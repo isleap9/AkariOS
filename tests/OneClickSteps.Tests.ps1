@@ -129,6 +129,7 @@ Describe 'One-click steps' {
             Set-Reg 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' 'Some App' 'x.exe' 'String'
             Set-Reg 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache\Tree\Microsoft' 'Id' 'a' 'String'
             Set-Reg 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache\Tree\OtherUpdater' 'Id' 'b' 'String'
+            Set-Reg 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache\Tree\Vendor''s' 'Id' 'c' 'String'
             New-Item "$TestDrive\Windows\System32\Tasks\Microsoft\keep" -ItemType File -Force | Out-Null
             New-Item "$TestDrive\Windows\System32\Tasks\OtherUpdater" -ItemType File -Force | Out-Null
             New-Item "$TestDrive\User\AppData\Microsoft\Windows\Start Menu\Programs\Startup\app.lnk" -ItemType File -Force | Out-Null
@@ -139,7 +140,8 @@ Describe 'One-click steps' {
                 Test-Path "$TestDrive\User\AppData\Microsoft\Windows\Start Menu\Programs\Startup\app.lnk" | Should Be $false
                 Test-Path "$TestDrive\Windows\System32\Tasks\OtherUpdater" | Should Be $false
                 Test-Path "$TestDrive\Windows\System32\Tasks\Microsoft\keep" | Should Be $true
-                Assert-MockCalled Run-Trusted -Exactly 1 -Scope It -ParameterFilter { $command -like '*OtherUpdater*' }
+                Assert-MockCalled Run-Trusted -Exactly 1 -Scope It
+                Assert-MockCalled Run-Trusted -Exactly 1 -Scope It -ParameterFilter { $command -like "*OtherUpdater' -Recurse -Force; Remove-Item*Vendor''s' -Recurse -Force" }
             }
         }
 
@@ -170,6 +172,11 @@ Describe 'Import-AkariRegText' {
         $script:imported | Should Match '\[-HKEY_USERS\\S-1-5-21-test\\Software\\Y\]'
         $script:imported | Should Match '\[HKEY_LOCAL_MACHINE\\Z\]'
         Assert-MockCalled Invoke-AkariRegExe -Exactly 1 -Scope It -ParameterFilter { $Arguments[0] -eq 'import' }
+    }
+    It 'names the keys Windows refuses, and only those' {
+        Mock Invoke-AkariRegExe { if ((Get-Content $Arguments[1] -Raw -Encoding Unicode) -match '\\K(3|6)\]') { 1 } else { 0 } }
+        $text = "Windows Registry Editor Version 5.00`r`n`r`n" + ((1..7 | ForEach-Object { "[HKEY_LOCAL_MACHINE\K$_]`r`n`"V`"=dword:0000000$_`r`n" }) -join "`r`n")
+        @(Get-AkariRegRefused $text) -join ',' | Should Be 'HKEY_LOCAL_MACHINE\K3,HKEY_LOCAL_MACHINE\K6'
     }
 }
 

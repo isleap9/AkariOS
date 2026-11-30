@@ -20,16 +20,20 @@ function Run-Trusted([String]$command) {
 # call: its command goes through a service command line, which has a length limit. HKCU rows are skipped (they belong to
 # the real user: Set-Reg them).
 function Invoke-AkariRegistryTrusted([hashtable[]]$Entries, [ValidateSet('Apply', 'Revert')][string]$Mode) {
-    $batch = ''
+    # each call takes over a second: the rows are kept short, and a key is made once for the rows that follow (s)
+    $head = 'function s($k){if(-not(Test-Path -LiteralPath $k)){New-Item -Path $k -Force}}'
+    $batch = ''; $made = ''
     foreach ($e in @($Entries | Where-Object { $_.Path -like 'HKLM:\*' })) {
-        $k = 'Registry::HKEY_LOCAL_MACHINE\' + $e.Path.Substring(6)
+        $k = 'HKLM:\' + $e.Path.Substring(6)
         $v = if ($Mode -eq 'Apply') { $e.Value } else { Resolve-AkariDefault $e.Default }
-        $cmd = if ($null -eq $v) { "Remove-ItemProperty -LiteralPath '$k' -Name '$($e.Name)' -ErrorAction SilentlyContinue" } else {
+        $cmd = if ($null -eq $v) { "Remove-ItemProperty -LiteralPath '$k' -Name '$($e.Name)' -ErrorAction 0" } else {
             $lit = if ($e.Type -eq 'Binary') { '([byte[]](' + (@($v | ForEach-Object { [int]$_ }) -join ',') + '))' } elseif ($e.Type -in 'String', 'ExpandString') { "'$($v -replace "'", "''")'" } else { "$v" }
-            "if (-not (Test-Path -LiteralPath '$k')) { New-Item -Path '$k' -Force | Out-Null }; New-ItemProperty -LiteralPath '$k' -Name '$($e.Name)' -Value $lit -PropertyType $($e.Type) -Force | Out-Null"
+            "New-ItemProperty -LiteralPath '$k' -Name '$($e.Name)' -Value $lit -PropertyType $($e.Type) -Force"
         }
-        if ($batch -and ($batch.Length + $cmd.Length) -gt 1200) { Run-Trusted $batch; $batch = '' }
-        $batch = if ($batch) { "$batch; $cmd" } else { $cmd }
+        if ($batch -and ($batch.Length + $cmd.Length + $k.Length) -gt 1200) { Run-Trusted $batch; $batch = ''; $made = '' }
+        if (-not $batch) { $batch = $head }
+        if ($null -ne $v -and $made -ne $k) { $batch += "; s '$k'"; $made = $k }
+        $batch += "; $cmd"
     }
     if ($batch) { Run-Trusted $batch }
 }

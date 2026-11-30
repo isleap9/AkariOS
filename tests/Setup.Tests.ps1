@@ -20,6 +20,15 @@ Describe 'Import-AkariAppSettings' {
             Assert-MockCalled Invoke-AkariRegExe -Exactly 1 -Scope It -ParameterFilter { $Arguments[0] -eq 'unload' }
         }
     }
+    Context 'the hive is still held at first' {
+        It 'tries the load and the unload again' {
+            New-Item "$TestDrive\User\Local\Packages\Some.App_x\Settings\settings.dat" -ItemType File -Force | Out-Null
+            $script:tries = @{ load = 0; unload = 0 }
+            Mock Invoke-AkariRegExe { $v = $Arguments[0]; if ($v -eq 'import') { return 0 }; $script:tries[$v]++; if ($script:tries[$v] -lt 3) { 1 } else { 0 } }
+            Import-AkariAppSettings 'Some.App_x' 'x' | Should Be $true
+            "$($script:tries.load) $($script:tries.unload)" | Should Be '3 3'
+        }
+    }
     Context 'the hive will not load' {
         Mock Invoke-AkariRegExe { 1 }
         It 'is $false and imports nothing' {

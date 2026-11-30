@@ -208,6 +208,37 @@ Describe 'Runs in phases' {
             Clear-AkariRun
         }
 
+        It 'writes each Outcome to akari.log as it comes, before a change that restarts the PC runs' {
+            Mock Test-AkariSafeMode { $false }
+            $script:seen = ''
+            $peek = & $mk @{ Id = 'peek'; Kind = 'Action'; Restarts = $true; Apply = { $script:seen = Get-Content $AkariLogFile -Raw } }
+            [void](Start-AkariPhases (New-AkariRun 'T' @(Phase 'p' 'Normal' 'a', 'peek')) @($a, $peek) 'C:\A\Akari.ps1')
+            $script:seen | Should Match 'Applied\s+a '
+            Clear-AkariRun
+        }
+
+        It 'keeps the history record and the times across a restart' {
+            $run = New-AkariRun 'T' @(Phase 'p' 'Normal' 'a')
+            $run.History = 'C:\h\1.json'; $run.Outcomes = @(New-AkariOutcome 'a' 'Apply' 'Applied' $false '' 12.3)
+            Save-AkariRun $run
+            $r = Get-AkariRun
+            $r.History | Should Be 'C:\h\1.json'
+            $r.Outcomes[0].Seconds | Should Be 12.3
+            Clear-AkariRun
+        }
+
+        It 'lists the slowest changes of a second or more, the slowest first' {
+            $o = 1..12 | ForEach-Object { New-AkariOutcome "t$_" 'Apply' 'Applied' $false '' ($_ / 2) }
+            $l = @(Get-AkariSlowest $o)
+            $l.Count | Should Be 10
+            $l[0] | Should Be '      6.0 s  t12'
+            (@(Get-AkariSlowest $o 20)).Count | Should Be 11
+            @(Get-AkariSlowest @((New-AkariOutcome 'a' 'Apply' 'Applied'))).Count | Should Be 0
+            $q = [Collections.Concurrent.ConcurrentQueue[string]]::new(); $LogQueue = $q
+            Write-AkariRunSummary @((New-AkariOutcome 'a' 'Apply' 'Applied' $false '' 2))
+            ($q.ToArray() -join '|') | Should Be 'Done: 1 applied|Slowest steps:|      2.0 s  a'
+        }
+
         It 'sums up a Run' {
             $q = [Collections.Concurrent.ConcurrentQueue[string]]::new(); $LogQueue = $q
             Write-AkariRunSummary @((New-AkariOutcome 'a' 'Apply' 'Applied'), (New-AkariOutcome 'b' 'Apply' 'Failed' $false 'boom'), (New-AkariOutcome 'c' 'Apply' 'Applied'))
@@ -269,7 +300,7 @@ Describe 'Presets with Phases' {
             ($p.Entries | Where-Object { $_.Id -eq 'oneclick-ddu-clean' }).Phase | Should Be 1
         }
         It 'ends with the restore point of the finished setup' {
-            @($p.Entries)[-1].Id | Should Be 'oneclick-restore-point'
+            @($p.Entries)[-1].Id | Should Be 'performance-clean-temp'
         }
         It 'builds a Run with the Entries on this PC (wildcards read once)' {
             Mock Get-AkariAppxInstalled { 'Microsoft.BingNews' }

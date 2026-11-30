@@ -65,7 +65,7 @@ function New-AkariEntry($Group, [hashtable]$Row) {
     $h = @{
         Id = "$($Group.Id)/$name"; Name = $(if ($Row.Display) { $Row.Display } else { $name }); Description = $Row.Description
         Section = $Group.Section; Category = $Group.Category; Kind = 'Action'; Button = $k.Button; Reboot = $k.Reboot
-        Risk = $risk; Keep = $keep; Group = $Group.Id; Package = $name; StoreId = $Row.StoreId; AppType = $Group.AppType
+        Risk = $risk; Keep = $keep; Group = $Group.Id; Package = $name; StoreId = $Row.StoreId; AppType = $Group.AppType; EntryKind = [string]$Group.EntryKind
         Apply = [scriptblock]::Create(($k.Apply -f (& $q $name), (& $q $Row.StoreId)))
         Detect = [scriptblock]::Create(($k.Detect -f (& $q $name), (& $q $Row.StoreId)))
     }

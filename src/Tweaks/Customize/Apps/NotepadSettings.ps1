@@ -18,7 +18,6 @@
     }
     Apply       = {
         Stop-Process -Name Notepad -Force -ErrorAction SilentlyContinue
-        Start-Sleep -Seconds 2
         $reg = "Windows Registry Editor Version 5.00`r`n`r`n[HKEY_LOCAL_MACHINE\AkariAppHive\LocalState]`r`n" +
             "`"OpenFile`"=hex(5f5e104):01,00,00,00,d1,55,24,57,d1,84,db,01`r`n" +
             "`"GhostFile`"=hex(5f5e10b):00,42,60,f1,5a,d1,84,db,01`r`n" +

@@ -6,6 +6,9 @@
                        "Name":  "Preparation: apps and tools",
                        "Boot":  "Normal",
                        "Tweaks":  [
+                                      "update-pause-one-year",
+                                      "update-store-auto-update",
+                                      "update-delivery-optimization",
                                       "install-7-zip",
                                       "install-vcredist",
                                       "install-helium",
@@ -50,7 +53,6 @@
                                       "input-background-polling-uncapped",
                                       "network-ipv4-only",
                                       "performance-bitlocker-off",
-                                      "update-pause-one-year",
                                       "apps-store-settings",
                                       "network-no-ics-control",
                                       "disable-memory-compression",
@@ -82,11 +84,9 @@
                                       "privacy-telemetry",
                                       "privacy-voice-activation",
                                       "privacy-web-search",
-                                      "update-delivery-optimization",
                                       "update-maps-auto-update",
                                       "update-no-app-archiving",
                                       "update-no-driver-updates",
-                                      "update-store-auto-update",
                                       "accessibility-shortcuts-off",
                                       "explorer-classic-context-menu",
                                       "explorer-desktop-recycle-bin",
@@ -173,8 +173,7 @@
                                       "apps-app-actions-off",
                                       "oneclick-startup-cleanup",
                                       "oneclick-performance-counters",
-                                      "performance-clean-temp",
-                                      "oneclick-restore-point"
+                                      "performance-clean-temp"
                                   ]
                    }
                ]

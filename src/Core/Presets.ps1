@@ -54,6 +54,8 @@ function Resolve-AkariPreset($Preset, $Tweaks, [switch]$Revert) {
     $items = [System.Collections.Generic.List[object]]::new()
     $unknown = [System.Collections.Generic.List[string]]::new()
     $seen = @{}
+    $index = @{}
+    foreach ($t in $Tweaks) { if ($t -and -not $index.ContainsKey([string]$t.Id)) { $index[[string]$t.Id] = $t } }
     foreach ($e in $Preset.Entries) {
         if ($e.Id -like '*/[*]') {
             $g = $e.Id.Substring(0, $e.Id.Length - 2)
@@ -62,7 +64,7 @@ function Resolve-AkariPreset($Preset, $Tweaks, [switch]$Revert) {
             foreach ($t in $hits) { if (-not $seen.ContainsKey($t.Id)) { $seen[$t.Id] = $true; $items.Add(@{ Id = $t.Id; Mode = 'Apply'; Phase = [int]$e.Phase }) } }
             continue
         }
-        $t = $Tweaks | Where-Object { $_.Id -eq $e.Id } | Select-Object -First 1
+        $t = $index[[string]$e.Id]
         if (-not $t) { $unknown.Add($e.Id); continue }
         if ($seen.ContainsKey($t.Id)) { continue }
         $seen[$t.Id] = $true

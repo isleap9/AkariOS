@@ -50,6 +50,122 @@ Describe 'Appx' {
     }
 }
 
+Describe 'A Run that removes several apps and features reads them once' {
+    $AkariLogFile = "$TestDrive\akari.log"; $AkariStatePath = "$TestDrive\state.json"
+    foreach ($f in 'Log', 'Registry', 'Loader', 'State', 'Runner', 'System', 'Appx') { . "$Root\Core\$f.ps1" }
+    $LogQueue = [Collections.Concurrent.ConcurrentQueue[string]]::new()
+    function Pk($name) { [pscustomobject]@{ Name = $name; PackageFullName = "${name}_1"; IsFramework = $false; IsResourcePackage = $false; NonRemovable = $false; SignatureKind = 'Store' } }
+    function Entry($kind, $name) { New-AkariEntry ([pscustomobject]@{ Id = 'g'; EntryKind = $kind; Section = 'Apps'; Category = 'Remove'; Risk = 'Safe'; KeepNames = @() }) @{ Name = $name } }
+    function Plan($entries) { @(Invoke-AkariPlan @($entries | ForEach-Object { @{ Id = $_.Id; Mode = 'Apply' } }) $entries) }
+    $script:onPc = @()
+    Mock Get-AkariAppxPackages { $script:reads++; $script:onPc[[Math]::Min($script:reads, $script:onPc.Count) - 1] | ForEach-Object { Pk $_ } }
+    Mock Remove-AppxPackage { if ($Package -eq 'Akari.Gone_1') { throw 'not found' }; if ($Package -eq 'Akari.Stuck_1') { throw 'refused' } }
+    Mock Get-AppxProvisionedPackage { 'Akari.A', 'Akari.B', 'Akari.Other', 'Akari.Stuck' | ForEach-Object { [pscustomobject]@{ DisplayName = $_; PackageName = "${_}_prov" } } }
+    Mock Remove-AppxProvisionedPackage { }
+    Mock Get-AkariCapabilitiesInstalled { 'Cap.A', 'Cap.B' }
+    Mock Get-WindowsCapability { }
+    Mock Remove-WindowsCapability { }
+    Mock Get-AkariFeaturesEnabled { 'Feat-A', 'Feat-B' }
+    Mock Get-WindowsOptionalFeature { }
+    Mock Disable-WindowsOptionalFeature { }
+    Mock Invoke-AkariDism { 0 }
+
+    It 'reads the packages and the provisioned list once, and removes both copies' {
+        $script:reads = 0; $script:onPc = @(, @('Akari.A', 'Akari.B'))
+        $o = Plan @((Entry 'AppxRemove' 'Akari.A'), (Entry 'AppxRemove' 'Akari.B'))
+        ($o | ForEach-Object { $_.Outcome }) -join ',' | Should Be 'Applied,Applied'
+        Assert-MockCalled Get-AkariAppxPackages -Exactly 1 -Scope It
+        Assert-MockCalled Remove-AppxPackage -Exactly 2 -Scope It
+        Assert-MockCalled Get-AppxProvisionedPackage -Exactly 1 -Scope It
+        Assert-MockCalled Remove-AppxProvisionedPackage -Exactly 2 -Scope It
+        Assert-MockCalled Remove-AppxProvisionedPackage -Exactly 0 -Scope It -ParameterFilter { $PackageName -eq 'Akari.Other_prov' }
+        $script:AkariAppBatch | Should BeNullOrEmpty
+    }
+    It 'reads again when a removal fails: still there = Failed, its provisioned copy stays' {
+        $script:reads = 0; $script:onPc = @(, @('Akari.A', 'Akari.Stuck'))
+        $o = Plan @((Entry 'AppxRemove' 'Akari.A'), (Entry 'AppxRemove' 'Akari.Stuck'))
+        ($o | ForEach-Object { "$($_.Outcome) $($_.Message)".Trim() }) -join ',' | Should Be 'Applied,Failed refused'
+        Assert-MockCalled Remove-AppxProvisionedPackage -Exactly 1 -Scope It
+    }
+    It 'takes an app gone meanwhile as done' {
+        $script:reads = 0; $script:onPc = @(@('Akari.A', 'Akari.Gone'), @('Akari.B'))
+        $o = Plan @((Entry 'AppxRemove' 'Akari.A'), (Entry 'AppxRemove' 'Akari.Gone'))
+        ($o | ForEach-Object { $_.Outcome }) -join ',' | Should Be 'Applied,Applied'
+    }
+    It 'checks capabilities and features one by one only when the list lacks them' {
+        $o = Plan @((Entry 'CapabilityRemove' 'Cap.A'), (Entry 'CapabilityRemove' 'Cap.B'), (Entry 'CapabilityRemove' 'Cap.No'), (Entry 'FeatureDisable' 'Feat-A'), (Entry 'FeatureDisable' 'Feat-B'))
+        ($o | ForEach-Object { $_.Outcome }) -join ',' | Should Be 'Applied,Applied,Already,Applied,Applied'
+        Assert-MockCalled Get-WindowsCapability -Exactly 1 -Scope It
+        Assert-MockCalled Get-WindowsOptionalFeature -Exactly 0 -Scope It
+        Assert-MockCalled Remove-WindowsCapability -Exactly 2 -Scope It
+        Assert-MockCalled Disable-WindowsOptionalFeature -Exactly 2 -Scope It
+    }
+    It 'takes a feature or capability that went with another one as done, and one still there as Failed' {
+        Mock Disable-WindowsOptionalFeature { throw 'Feature name is unknown.' }
+        Mock Remove-WindowsCapability { throw 'gone' }
+        Mock Get-WindowsOptionalFeature { if ($FeatureName -eq 'Feat-B') { [pscustomobject]@{ State = 'Enabled' } } }
+        $o = Plan @((Entry 'FeatureDisable' 'Feat-A'), (Entry 'FeatureDisable' 'Feat-B'), (Entry 'CapabilityRemove' 'Cap.A'), (Entry 'CapabilityRemove' 'Cap.B'))
+        ($o | ForEach-Object { $_.Outcome }) -join ',' | Should Be 'Applied,Failed,Applied,Applied'
+    }
+    It 'takes an app the read lacks as not on the PC, without reading again; a read that failed decides nothing' {
+        $script:reads = 0; $script:onPc = @(, @('Akari.A'))
+        $o = Plan @((Entry 'AppxRemove' 'Akari.No1'), (Entry 'AppxRemove' 'Akari.A'), (Entry 'AppxRemove' 'Akari.No2'))
+        ($o | ForEach-Object { $_.Outcome }) -join ',' | Should Be 'Already,Applied,Already'
+        $script:reads | Should Be 1
+        Mock Get-AkariAppxPackages { $script:reads++; if ($script:reads -eq 1) { throw 'busy' }; Pk 'Akari.A'; Pk 'Akari.B' }
+        $script:reads = 0
+        $o = Plan @((Entry 'AppxRemove' 'Akari.A'), (Entry 'AppxRemove' 'Akari.B'))
+        ($o | ForEach-Object { $_.Outcome }) -join ',' | Should Be 'Applied,Applied'
+    }
+    It 'turns the features off in one DISM call; one it could not turn off goes on its own' {
+        $script:reads = 0
+        Mock Get-AkariFeaturesEnabled { $script:reads++; if ($script:reads -eq 1) { 'Feat-A', 'Feat-B', 'Feat-C', 'Keep' } else { 'Feat-C', 'Keep' } }
+        Mock Disable-WindowsOptionalFeature { throw 'permanent' }
+        Mock Get-WindowsOptionalFeature { if ($FeatureName -eq 'Feat-C') { [pscustomobject]@{ State = 'Enabled' } } }
+        $o = Plan @((Entry 'CapabilityRemove' 'Cap.A'), (Entry 'FeatureDisable' 'Feat-A'), (Entry 'FeatureDisable' 'Feat-B'), (Entry 'FeatureDisable' 'Feat-C'), (Entry 'FeatureDisable' 'Feat-Gone'))
+        ($o | ForEach-Object { "$($_.Outcome) $($_.Message)".Trim() }) -join ',' | Should Be 'Already,Applied,Applied,Failed permanent,Already'
+        Assert-MockCalled Invoke-AkariDism -Exactly 1 -Scope It
+        Assert-MockCalled Invoke-AkariDism -Exactly 1 -Scope It -ParameterFilter { ($Arguments -join ' ') -eq '/Online /Disable-Feature /FeatureName:Feat-A /FeatureName:Feat-B /FeatureName:Feat-C /NoRestart /Quiet' }
+        Assert-MockCalled Disable-WindowsOptionalFeature -Exactly 1 -Scope It
+        $o[1].Reboot | Should Be $true
+    }
+    It 'turns them off one by one when the list cannot be read again' {
+        $script:reads = 0
+        Mock Get-AkariFeaturesEnabled { $script:reads++; if ($script:reads -eq 1) { 'Feat-A', 'Feat-B' } }
+        Mock Disable-WindowsOptionalFeature { }
+        $o = Plan @((Entry 'FeatureDisable' 'Feat-A'), (Entry 'FeatureDisable' 'Feat-B'))
+        ($o | ForEach-Object { $_.Outcome }) -join ',' | Should Be 'Applied,Applied'
+        Assert-MockCalled Disable-WindowsOptionalFeature -Exactly 2 -Scope It
+    }
+    It 'removes the optional features in one DISM call; one it left goes on its own' {
+        $script:reads = 0
+        Mock Get-AkariCapabilitiesInstalled { $script:reads++; if ($script:reads -eq 1) { 'Cap.A', 'Cap.B', 'Cap.C', 'Keep' } else { 'Cap.C', 'Keep' } }
+        Mock Remove-WindowsCapability { throw 'permanent' }
+        Mock Get-WindowsCapability { if ($Name -eq 'Cap.C') { [pscustomobject]@{ State = 'Installed' } } }
+        $o = Plan @((Entry 'CapabilityRemove' 'Cap.A'), (Entry 'CapabilityRemove' 'Cap.B'), (Entry 'CapabilityRemove' 'Cap.C'), (Entry 'CapabilityRemove' 'Cap.Gone'))
+        ($o | ForEach-Object { "$($_.Outcome) $($_.Message)".Trim() }) -join ',' | Should Be 'Applied,Applied,Failed permanent,Already'
+        Assert-MockCalled Invoke-AkariDism -Exactly 1 -Scope It
+        Assert-MockCalled Invoke-AkariDism -Exactly 1 -Scope It -ParameterFilter { ($Arguments -join ' ') -eq '/Online /Remove-Capability /CapabilityName:Cap.A /CapabilityName:Cap.B /CapabilityName:Cap.C /NoRestart /Quiet' }
+        Assert-MockCalled Remove-WindowsCapability -Exactly 1 -Scope It
+    }
+    It 'removes them one by one when the list cannot be read again' {
+        $script:reads = 0
+        Mock Get-AkariCapabilitiesInstalled { $script:reads++; if ($script:reads -eq 1) { 'Cap.A', 'Cap.B' } }
+        Mock Remove-WindowsCapability { }
+        $o = Plan @((Entry 'CapabilityRemove' 'Cap.A'), (Entry 'CapabilityRemove' 'Cap.B'))
+        ($o | ForEach-Object { $_.Outcome }) -join ',' | Should Be 'Applied,Applied'
+        Assert-MockCalled Remove-WindowsCapability -Exactly 2 -Scope It
+    }
+    It 'reads nothing up front for a single one' {
+        [void](Plan @((Entry 'CapabilityRemove' 'Cap.A')))
+        Assert-MockCalled Get-AkariCapabilitiesInstalled -Exactly 0 -Scope It
+    }
+    It 'times each change' {
+        $slow = ConvertTo-AkariTweak @{ Id = 'slow'; Name = 'slow'; Kind = 'Action'; Apply = { Start-Sleep -Milliseconds 300 } } 'x' $false
+        (Plan @($slow))[0].Seconds -ge 0.2 | Should Be $true
+    }
+}
+
 Describe 'Get-AkariAppxLogos' {
     . "$Root\Core\Appx.ps1"
     # a fake package folder: its manifest and the logo files Windows would have made

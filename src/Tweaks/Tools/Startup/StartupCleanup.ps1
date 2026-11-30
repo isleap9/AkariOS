@@ -26,9 +26,14 @@
         }
         # the task cache is TrustedInstaller's; the task files are the administrators'
         $tree = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache\Tree'
+        # a few per Run-Trusted call: each one stops and starts a service, and its command line has a length limit
+        $batch = ''
         foreach ($k in @(Get-ChildItem -LiteralPath (Resolve-AkariRegPath $tree) -ErrorAction SilentlyContinue | Where-Object { $_.PSChildName -ne 'Microsoft' })) {
-            Run-Trusted "Remove-Item -LiteralPath 'Registry::$($k.Name)' -Recurse -Force"
+            $cmd = "Remove-Item -LiteralPath 'Registry::$($k.Name.Replace("'", "''"))' -Recurse -Force"
+            if ($batch -and ($batch.Length + $cmd.Length) -gt 1200) { Run-Trusted $batch; $batch = '' }
+            $batch = if ($batch) { "$batch; $cmd" } else { $cmd }
         }
+        if ($batch) { Run-Trusted $batch }
         Get-ChildItem -LiteralPath "$env:SystemRoot\System32\Tasks" -Force -ErrorAction SilentlyContinue | Where-Object { $_.Name -ne 'Microsoft' } |
             Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
     }

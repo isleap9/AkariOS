@@ -20,7 +20,6 @@
         # the shell host keeps its hive open while these run
         'AppActions', 'CrossDeviceResume', 'DesktopStickerEditorWin32Exe', 'DiscoveryHubApp', 'FESearchHost', 'SearchHost', 'SoftLandingTask',
             'TextInputHost', 'VisualAssistExe', 'WebExperienceHostApp', 'WindowsBackupClient', 'WindowsMigration' | ForEach-Object { Stop-Process -Name $_ -Force -ErrorAction SilentlyContinue }
-        Start-Sleep -Seconds 2
         $reg = "Windows Registry Editor Version 5.00`r`n`r`n[HKEY_LOCAL_MACHINE\AkariAppHive\LocalState\DisabledApps]`r`n" +
             (@('Microsoft.Paint_8wekyb3d8bbwe', 'Microsoft.Windows.Photos_8wekyb3d8bbwe', 'MicrosoftWindows.Client.CBS_cw5n1h2txyewy') | ForEach-Object { "`"$_`"=hex(5f5e10b):01,61,ed,11,34,f7,9f,dc,01`r`n" }) -join ''
         $dat = Join-Path (Get-AkariUserFolder 'Local AppData') 'Packages\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\Settings\settings.dat'
@@ -30,7 +29,6 @@
     Revert      = {
         'AppActions', 'CrossDeviceResume', 'DesktopStickerEditorWin32Exe', 'DiscoveryHubApp', 'FESearchHost', 'SearchHost', 'SoftLandingTask',
             'TextInputHost', 'VisualAssistExe', 'WebExperienceHostApp', 'WindowsBackupClient', 'WindowsMigration' | ForEach-Object { Stop-Process -Name $_ -Force -ErrorAction SilentlyContinue }
-        Start-Sleep -Seconds 2
         $reg = "Windows Registry Editor Version 5.00`r`n`r`n[HKEY_LOCAL_MACHINE\AkariAppHive\LocalState\DisabledApps]`r`n" +
             (@('Microsoft.Paint_8wekyb3d8bbwe', 'Microsoft.Windows.Photos_8wekyb3d8bbwe', 'MicrosoftWindows.Client.CBS_cw5n1h2txyewy') | ForEach-Object { "`"$_`"=hex(5f5e10b):00,61,ed,11,34,f7,9f,dc,01`r`n" }) -join ''
         $dat = Join-Path (Get-AkariUserFolder 'Local AppData') 'Packages\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\Settings\settings.dat'

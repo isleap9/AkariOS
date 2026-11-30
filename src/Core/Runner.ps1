@@ -1,8 +1,17 @@
 ﻿# Runner: Applies or Reverts Tweaks and returns one Outcome per Tweak
 # (Applied, Reverted, Already, Skipped, Failed). The GUI and the CLI share it.
 
-function New-AkariOutcome([string]$Id, [string]$Mode, [string]$Outcome, [bool]$Reboot = $false, [string]$Message = '') {
-    [pscustomobject]@{ Id = $Id; Mode = $Mode; Outcome = $Outcome; Reboot = $Reboot; Message = $Message }
+# Seconds: how long the change took (Invoke-AkariPlan; 0 = not timed)
+function New-AkariOutcome([string]$Id, [string]$Mode, [string]$Outcome, [bool]$Reboot = $false, [string]$Message = '', [double]$Seconds = 0) {
+    [pscustomobject]@{ Id = $Id; Mode = $Mode; Outcome = $Outcome; Reboot = $Reboot; Message = $Message; Seconds = $Seconds }
+}
+
+# a change run by Invoke-AkariPlan, timed: its Outcome with Seconds
+function Invoke-AkariTimedTweak($Tweak, [string]$Mode, $Value = $null) {
+    $clock = [Diagnostics.Stopwatch]::StartNew()
+    $out = Invoke-AkariTweak $Tweak $Mode $Value
+    foreach ($o in @($out)) { if ($o -and $o.PSObject.Properties['Seconds']) { $o.Seconds = [Math]::Round($clock.Elapsed.TotalSeconds, 1) } }
+    $out
 }
 
 # $Value: Apply a Choice to this value instead of its Recommended value
@@ -172,6 +181,13 @@ function Set-AkariProgress([int]$Done, [int]$Total, [string]$Step = '') {
     if ($s -is [hashtable]) { $s.Step = $Step; $s.Total = $Total; $s.Done = $Done }
 }
 
+# id -> its Tweak (the first one with it): a Run looks hundreds up, and a search through every Tweak each time took seconds
+function Get-AkariTweakIndex($Tweaks) {
+    $index = @{}
+    foreach ($t in $Tweaks) { if ($t -and $t.Id -and -not $index.ContainsKey([string]$t.Id)) { $index[[string]$t.Id] = $t } }
+    $index
+}
+
 function Invoke-AkariPlan([object[]]$Items, $Tweaks) {
     $explorer = $false
     $now = [System.Collections.Generic.List[object]]::new()
@@ -179,25 +195,39 @@ function Invoke-AkariPlan([object[]]$Items, $Tweaks) {
     $safe = [System.Collections.Generic.List[object]]::new()
     # Core\Phases.ps1 (loaded with the Runner everywhere a Run can need Safe Mode)
     $inSafeMode = [bool](Get-Command Test-AkariSafeMode -ErrorAction SilentlyContinue) -and (Test-AkariSafeMode)
+    $index = Get-AkariTweakIndex $Tweaks
     foreach ($i in $Items) {
-        $t = $Tweaks | Where-Object { $_.Id -eq $i.Id } | Select-Object -First 1
+        $t = $index[[string]$i.Id]
         if ($t -and $t.SafeMode -and -not $inSafeMode -and -not ($t.Kind -eq 'Action' -and $i.Mode -eq 'Revert') -and -not (Test-AkariRequirement $t) -and ($t.Kind -eq 'Action' -or (Get-AkariState $t) -ne $(if ($i.Mode -eq 'Revert') { 'Default' } else { 'Optimized' }))) { $safe.Add(@{ Item = $i; Tweak = $t }) }
         elseif ($t -and (Test-AkariRestarts $t $i.Mode)) { $last.Add(@{ Item = $i; Tweak = $t }) } else { $now.Add(@{ Item = $i; Tweak = $t }) }
     }
     # steps: each change now, each Safe Mode Prepare, the one restarting change
     $total = $now.Count + $safe.Count + [Math]::Min(1, $last.Count)
     $done = 0
-    foreach ($x in $now) {
-        $i = $x.Item; $t = $x.Tweak
-        Set-AkariProgress $done $total $(if ($t) { $t.Name } else { $i.Id })
-        $done++
-        if (-not $t) { Write-Log "Failed: $($i.Id) (unknown tweak id)"; New-AkariOutcome $i.Id $i.Mode 'Failed' $false 'Unknown tweak id'; continue }
-        # X4: the values as they were, for Undo (Core\History.ps1; loaded where a recorded Run runs)
-        if ($AkariHistoryFile -and (Get-Command Add-AkariHistoryBefore -ErrorAction SilentlyContinue)) { Add-AkariHistoryBefore $AkariHistoryFile $t }
-        $o = Invoke-AkariTweak $t $i.Mode $i.Value
-        if ($t.Explorer -and $o.Outcome -in 'Applied', 'Reverted') { $explorer = $true }
-        $o
-    }
+    # several Store apps, Optional features or Windows features to remove: what is on the PC read once (Core\Appx.ps1)
+    $batch = [bool](Get-Command Start-AkariAppBatch -ErrorAction SilentlyContinue)
+    $kinds = @($now | Where-Object { $_.Tweak -and $_.Tweak.EntryKind -and $_.Item.Mode -eq 'Apply' } | ForEach-Object { "$($_.Tweak.EntryKind)" } |
+        Group-Object | Where-Object { $_.Count -gt 1 } | ForEach-Object { $_.Name })
+    $lastAppx = -1
+    for ($n = 0; $n -lt $now.Count; $n++) { if ($now[$n].Tweak -and "$($now[$n].Tweak.EntryKind)" -eq 'AppxRemove') { $lastAppx = $n } }
+    try {
+        if ($batch -and $kinds.Count) {
+            $of = { param($kind) @($now | Where-Object { $_.Tweak -and "$($_.Tweak.EntryKind)" -eq $kind -and $_.Item.Mode -eq 'Apply' } | ForEach-Object { $_.Tweak.Package }) }
+            Start-AkariAppBatch $kinds @(& $of 'FeatureDisable') @(& $of 'CapabilityRemove')
+        }
+        for ($n = 0; $n -lt $now.Count; $n++) {
+            $i = $now[$n].Item; $t = $now[$n].Tweak
+            Set-AkariProgress $done $total $(if ($t) { $t.Name } else { $i.Id })
+            $done++
+            if (-not $t) { Write-Log "Failed: $($i.Id) (unknown tweak id)"; New-AkariOutcome $i.Id $i.Mode 'Failed' $false 'Unknown tweak id'; continue }
+            # X4: the values as they were, for Undo (Core\History.ps1; loaded where a recorded Run runs)
+            if ($AkariHistoryFile -and (Get-Command Add-AkariHistoryBefore -ErrorAction SilentlyContinue)) { Add-AkariHistoryBefore $AkariHistoryFile $t }
+            $o = Invoke-AkariTimedTweak $t $i.Mode $i.Value
+            if ($t.Explorer -and $o.Outcome -in 'Applied', 'Reverted') { $explorer = $true }
+            $o
+            if ($batch -and $n -eq $lastAppx) { Complete-AkariAppxBatch }
+        }
+    } finally { if ($batch) { Stop-AkariAppBatch } }
     if ($explorer) { Set-AkariProgress $done $total 'Restarting Explorer'; Restart-AkariExplorer }
     # what the Safe Mode Tweaks need first (normal mode, network up); one whose Prepare failed is not taken there
     foreach ($x in @($safe)) {
@@ -231,7 +261,7 @@ function Invoke-AkariPlan([object[]]$Items, $Tweaks) {
         if ($n -eq 0) {
             Set-AkariProgress $done $total $x.Tweak.Name
             Write-Log "Last: $($x.Tweak.Name) (restarts the PC)"
-            Invoke-AkariTweak $x.Tweak $x.Item.Mode $x.Item.Value
+            Invoke-AkariTimedTweak $x.Tweak $x.Item.Mode $x.Item.Value
         } else {
             Write-Log "Skipped: $($x.Tweak.Name) (it restarts the PC too: select it again after this restart)"
             New-AkariOutcome $x.Tweak.Id $x.Item.Mode 'Skipped' $false 'restarts the PC too: run it after this restart'

@@ -80,8 +80,8 @@ Describe 'Presets\AkariOS.json' {
 
     It 'is exactly the debloat, the non-keep legacy app removals, One-click''s own steps and every Tweak marked AkariOS' {
         $want = @('appx/*', 'capability/*', 'feature/*') +
-            # One-click's own steps: Section OneClick, and the two that moved to Tools keeping their oneclick- id
-            @($loaded.Tweaks | Where-Object { $_.Section -eq 'OneClick' -or $_.Id -like 'oneclick-*' } | ForEach-Object { $_.Id }) +
+            # One-click's own steps: Section OneClick, and the startup cleanup that moved to Tools keeping its oneclick- id
+            @($loaded.Tweaks | Where-Object { $_.Section -eq 'OneClick' -or $_.Id -eq 'oneclick-startup-cleanup' } | ForEach-Object { $_.Id }) +
             @($loaded.Tweaks | Where-Object { -not $_.Group -and $_.Section -eq 'Apps' -and $_.Category -eq 'Remove' -and -not $_.Keep } | ForEach-Object { $_.Id }) +
             @($loaded.Tweaks | Where-Object { -not $_.Group -and $_.AkariOS } | ForEach-Object { $_.Id })
         @($want | Where-Object { $_ -notin $ids }) -join ',' | Should Be ''

@@ -20,13 +20,11 @@
         try { Start-Process 'ms-windows-store:settings' } catch { }
         Start-Sleep -Seconds 5
         'WinStore.App', 'backgroundTaskHost', 'StoreDesktopExtension' | ForEach-Object { Stop-Process -Name $_ -Force -ErrorAction SilentlyContinue }
-        Start-Sleep -Seconds 2
         $reg = (Get-Content -LiteralPath "$AkariTweakDir\Files\store-settings.reg" -Raw).Replace('{0}', '00')
         if (-not (Import-AkariAppSettings 'Microsoft.WindowsStore_8wekyb3d8bbwe' $reg)) { throw 'the Store''s settings could not be opened (open the Store once, then try again)' }
     }
     Revert      = {
         'WinStore.App', 'backgroundTaskHost', 'StoreDesktopExtension' | ForEach-Object { Stop-Process -Name $_ -Force -ErrorAction SilentlyContinue }
-        Start-Sleep -Seconds 2
         $reg = (Get-Content -LiteralPath "$AkariTweakDir\Files\store-settings.reg" -Raw).Replace('{0}', '01')
         if (-not (Import-AkariAppSettings 'Microsoft.WindowsStore_8wekyb3d8bbwe' $reg)) { throw 'the Store''s settings could not be opened' }
     }

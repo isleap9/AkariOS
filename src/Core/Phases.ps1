@@ -64,8 +64,8 @@ function Get-AkariRun {
         }
         @{ Name = [string]$p.Name; Boot = [string]$p.Boot; Items = @($items) }
     }
-    $outcomes = @($j.Outcomes | Where-Object { $_ } | ForEach-Object { New-AkariOutcome $_.Id $_.Mode $_.Outcome ([bool]$_.Reboot) ([string]$_.Message) })
-    @{ Name = [string]$j.Name; Sid = [string]$j.Sid; Next = [int]$j.Next; Phases = @($phases); Outcomes = $outcomes }
+    $outcomes = @($j.Outcomes | Where-Object { $_ } | ForEach-Object { New-AkariOutcome $_.Id $_.Mode $_.Outcome ([bool]$_.Reboot) ([string]$_.Message) ([double]$_.Seconds) })
+    @{ Name = [string]$j.Name; Sid = [string]$j.Sid; Next = [int]$j.Next; Phases = @($phases); Outcomes = $outcomes; History = [string]$j.History }
 }
 
 function Clear-AkariRun {
@@ -90,7 +90,8 @@ function Start-AkariPhases($Run, $Tweaks, [string]$AkariPath = "$AkariRoot\Akari
     if ($Run.Sid) { $script:AkariUserSid = $Run.Sid }
     Split-AkariSafeModePhases $Run $Tweaks
     $count = @($Run.Phases).Count
-    $find = { param($id) $Tweaks | Where-Object { $_.Id -eq $id } | Select-Object -First 1 }
+    $index = Get-AkariTweakIndex $Tweaks
+    $find = { param($id) $index[[string]$id] }
     $lastOut = @()
     # restarts and stops also go to akari.log: the console that shows them is gone after the restart. With a LogQueue
     # (the GUI's job) the GUI's Add-Log already writes every line there, so only the console (-Resume) writes it here.
@@ -139,10 +140,13 @@ function Start-AkariPhases($Run, $Tweaks, [string]$AkariPath = "$AkariRoot\Akari
             }
             $AkariHistoryFile = "$($Run.History)"
         }
-        $out = @(Invoke-AkariPlan $ph.Items $Tweaks); $lastOut = $out
+        # each Outcome to akari.log as it comes: a change that restarts the PC (DDU) may never hand back
+        $out = @(Invoke-AkariPlan $ph.Items $Tweaks | ForEach-Object {
+            if ($_.Outcome) { Write-ErrLog ('{0,-9} {1}  {2}{3}' -f $_.Outcome, $_.Id, "$($_.Message)".TrimEnd(), $(if ($_.Seconds) { "  ($(Format-AkariSeconds $_.Seconds))" })) }
+            $_
+        }); $lastOut = $out
         if ($AkariHistoryFile) { Add-AkariHistoryOutcomes $AkariHistoryFile $out }
         $Run.Outcomes = @($Run.Outcomes) + $out
-        foreach ($o in $out) { Write-ErrLog ('{0,-9} {1}  {2}' -f $o.Outcome, $o.Id, $o.Message) }
         Save-AkariRun $Run
         $out
         if ($safe -and @($out | Where-Object { $_.Outcome -eq 'Failed' }).Count) {
@@ -169,8 +173,8 @@ function Start-AkariPhases($Run, $Tweaks, [string]$AkariPath = "$AkariRoot\Akari
     if (Test-AkariSafeMode) { Set-AkariSafeBoot $false }
     if ($count -gt 1 -and @($lastOut | Where-Object { $_.Reboot }).Count) {
         Write-AkariRunSummary $Run.Outcomes
-        & $note 'All phases done. Restarting in 15 seconds to finish.'
-        Restart-AkariPC 15
+        & $note 'All phases done. Restarting in 5 seconds to finish.'
+        Restart-AkariPC 5
         return 'Restarting'
     }
     'Done'
@@ -182,11 +186,12 @@ function Start-AkariPhases($Run, $Tweaks, [string]$AkariPath = "$AkariRoot\Akari
 function Split-AkariSafeModePhases($Run, $Tweaks) {
     $phases = [System.Collections.Generic.List[object]]::new()
     foreach ($p in @($Run.Phases)) { $phases.Add($p) }
+    $index = Get-AkariTweakIndex $Tweaks
     for ($i = [int]$Run.Next; $i -lt $phases.Count; $i++) {
         $p = $phases[$i]
         if ($p.Boot -eq 'SafeMode') { continue }
         $move = @(foreach ($it in @($p.Items)) {
-            $t = $Tweaks | Where-Object { $_.Id -eq $it.Id } | Select-Object -First 1
+            $t = $index[[string]$it.Id]
             if (-not $t -or -not $t.SafeMode -or ($t.Kind -eq 'Action' -and $it.Mode -eq 'Revert') -or ($t.Requires -and (Test-AkariRequirement $t))) { continue }
             if ($t.Kind -ne 'Action' -and (Get-AkariState $t) -eq $(if ($it.Mode -eq 'Revert') { 'Default' } else { 'Optimized' })) { continue }
             $it
@@ -234,10 +239,22 @@ function New-AkariPresetRun($Preset, $Loaded, [switch]$Revert) {
     @{ Run = (New-AkariRun $Preset.Name @(Get-AkariPresetPhases $Preset $plan.Items -Revert:$Revert)); Tweaks = @($all); Unknown = $plan.Unknown }
 }
 
-# the end of a Run in Akari's console: how many of each Outcome, then every Failed one with its message
+# "12.3 s", whatever the PC's language
+function Format-AkariSeconds([double]$Seconds) { [string]::Format([Globalization.CultureInfo]::InvariantCulture, '{0:0.0} s', $Seconds) }
+
+# the $Count changes that took longest (1 second or more), the slowest first, one line each. Pure.
+function Get-AkariSlowest($Outcomes, [int]$Count = 10) {
+    @($Outcomes | Where-Object { $_ -and $_.Seconds -ge 1 } | Sort-Object { [double]$_.Seconds } -Descending | Select-Object -First $Count |
+        ForEach-Object { '  {0,9}  {1}' -f (Format-AkariSeconds $_.Seconds), $_.Id })
+}
+
+# the end of a Run in Akari's console: how many of each Outcome, every Failed one with its message, then the slowest
+# changes (in akari.log too)
 function Write-AkariRunSummary($Outcomes) {
     $o = @($Outcomes | Where-Object { $_ })
     $line = 'Done: ' + ((@('Applied', 'Reverted', 'Already', 'Skipped', 'Failed') | ForEach-Object { $n = $_; $c = @($o | Where-Object { $_.Outcome -eq $n }).Count; if ($c) { "$c $($n.ToLower())" } }) -join ', ')
     Write-Log $line; Write-ErrLog $line
     foreach ($f in @($o | Where-Object { $_.Outcome -eq 'Failed' })) { Write-Log "  Failed: $($f.Id): $($f.Message)" }
+    $slow = @(Get-AkariSlowest $o)
+    if ($slow.Count) { foreach ($l in @('Slowest steps:') + $slow) { Write-Log $l; Write-ErrLog $l } }
 }

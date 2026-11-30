@@ -128,15 +128,19 @@ function Invoke-AkariRegExe {
 
 # writes a Store app's own settings (the real user's Packages\<family>\Settings\settings.dat): the hive is loaded at
 # HKLM\AkariAppHive, $RegText (a .reg file whose keys start [HKEY_LOCAL_MACHINE\AkariAppHive) is imported, the hive
-# unloaded. The app must not be running. $false when the app has no settings yet or the hive would not load.
+# unloaded. The app must not be running; Windows lets go of a just closed app's hive a moment later, so the load (and
+# the unload) is tried again for up to 3 seconds. $false when the app has no settings yet or the hive would not load.
 function Import-AkariAppSettings([string]$Family, [string]$RegText) {
     $dat = Join-Path (Get-AkariUserFolder 'Local AppData') "Packages\$Family\Settings\settings.dat"
     if (-not (Test-Path -LiteralPath $dat)) { return $false }
     $file = Join-Path $env:TEMP "akari-$Family.reg"
     Set-Content -LiteralPath $file -Value $RegText -Encoding Unicode
-    if ((Invoke-AkariRegExe load 'HKLM\AkariAppHive' $dat) -ne 0) { return $false }
+    for ($n = 0; (Invoke-AkariRegExe load 'HKLM\AkariAppHive' $dat) -ne 0; $n++) { if ($n -ge 12) { return $false }; Start-Sleep -Milliseconds 250 }
     try { [void](Invoke-AkariRegExe import $file) }
-    finally { [gc]::Collect(); Start-Sleep -Seconds 1; [void](Invoke-AkariRegExe unload 'HKLM\AkariAppHive') }
+    finally {
+        [gc]::Collect()
+        for ($n = 0; (Invoke-AkariRegExe unload 'HKLM\AkariAppHive') -ne 0 -and $n -lt 12; $n++) { [gc]::Collect(); Start-Sleep -Milliseconds 250 }
+    }
     Remove-Item -LiteralPath $file -ErrorAction SilentlyContinue
     $true
 }
@@ -201,4 +205,21 @@ function Import-AkariRegText([string]$Text) {
     $file = Join-Path $env:TEMP "akari-import-$PID.reg"
     Set-Content -LiteralPath $file -Value $Text -Encoding Unicode
     try { Invoke-AkariRegExe import $file } finally { Remove-Item -LiteralPath $file -ErrorAction SilentlyContinue }
+}
+
+# the keys of a .reg text Windows refuses, after its import failed (reg.exe says only that one did): its keys imported
+# again in halves, down to the single ones that fail. At most $Max of them.
+function Get-AkariRegRefused([string]$Text, [int]$Max = 5) {
+    $keys = @([regex]::Matches($Text, '(?ms)^\[.*?(?=^\[|\z)') | ForEach-Object { $_.Value })
+    $todo = [System.Collections.Generic.Stack[object]]::new()
+    $todo.Push($keys)
+    $found = 0
+    while ($todo.Count -and $found -lt $Max) {
+        $part = @($todo.Pop())
+        if (-not $part.Count -or (Import-AkariRegText ("Windows Registry Editor Version 5.00`r`n`r`n" + ($part -join "`r`n"))) -eq 0) { continue }
+        if ($part.Count -eq 1) { $found++; ($part[0] -split "`r?`n")[0].Trim().Trim('[', ']'); continue }
+        $half = [int][Math]::Floor($part.Count / 2)
+        $todo.Push(@($part[$half..($part.Count - 1)]))
+        $todo.Push(@($part[0..($half - 1)]))
+    }
 }

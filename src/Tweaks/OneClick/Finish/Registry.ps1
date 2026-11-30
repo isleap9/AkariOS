@@ -12,6 +12,11 @@
     Description = 'Imports AkariOS''s reg.reg; its HKEY_CURRENT_USER keys go to the signed-in user.'
     Apply       = {
         $file = Join-Path $AkariRoot 'OneClick\reg.reg'
-        if ((Import-AkariRegText (Get-Content -LiteralPath $file -Raw)) -ne 0) { throw 'reg.exe could not import reg.reg' }
+        $text = Get-Content -LiteralPath $file -Raw
+        if ((Import-AkariRegText $text) -ne 0) {
+            # the rest of the file is in: say which keys are not
+            $no = @(Get-AkariRegRefused $text)
+            throw "reg.exe could not import reg.reg$(if ($no.Count) { ': Windows refused ' + ($no -join ', ') })"
+        }
     }
 }

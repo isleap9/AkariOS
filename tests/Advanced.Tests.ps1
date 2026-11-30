@@ -285,6 +285,26 @@ Describe 'Advanced tweaks' {
             }
         }
 
+        # its own Context: the mock must not reach the next test
+        Context 'the commands Invoke-AkariRegistryTrusted writes' {
+            It 'writes commands that make the keys and set or delete the values (run here on a test key)' {
+                $akariTrustedKey = "HKCU:\Software\AkariTest\$([guid]::NewGuid())"
+                Mock Run-Trusted { Invoke-Expression $command.Replace('HKLM:\', "$akariTrustedKey\") | Out-Null }
+                $rows = @(
+                    @{ Path = 'HKLM:\SOFTWARE\A\B'; Name = 'One'; Type = 'DWord'; Value = 4; Default = $null }
+                    @{ Path = 'HKLM:\SOFTWARE\A\B'; Name = 'Two'; Type = 'String'; Value = "it's"; Default = 'x' }
+                    @{ Path = 'HKLM:\SOFTWARE\A\C'; Name = 'Bin'; Type = 'Binary'; Value = [byte[]](1, 2); Default = $null })
+                try {
+                    Invoke-AkariRegistryTrusted $rows Apply
+                    $b = Get-ItemProperty "$akariTrustedKey\SOFTWARE\A\B"
+                    "$($b.One) $($b.Two) $((Get-ItemProperty "$akariTrustedKey\SOFTWARE\A\C").Bin -join ',')" | Should Be "4 it's 1,2"
+                    Invoke-AkariRegistryTrusted $rows Revert
+                    $b = Get-Item "$akariTrustedKey\SOFTWARE\A\B"
+                    "$($b.GetValueNames() -join ',') $($b.GetValue('Two'))" | Should Be 'Two x'
+                } finally { Remove-Item $akariTrustedKey -Recurse -Force -ErrorAction SilentlyContinue }
+            }
+        }
+
         Context 'Invoke-AkariRegistryTrusted' {
             It 'batches the HKLM rows into a few Run-Trusted calls, skipping HKCU' {
                 $rows = @(1..30 | ForEach-Object { @{ Path = "HKLM:\SOFTWARE\AkariTest\Key$_"; Name = "V$_"; Type = 'DWord'; Value = $_; Default = $null } }) +
