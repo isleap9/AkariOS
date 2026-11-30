@@ -2,11 +2,8 @@
 #   git tag -a v0.1.0 -m "release notes here"   (an annotated tag's message becomes the notes; else GitHub writes them)
 #   git push origin v0.1.0
 # Builds AkariOS-<version>.zip (one AkariOS\ folder with what Akari runs from) and Akari.ps1 (build/Bootstrap.ps1 filled in:
-# the one-liner `iwr .../releases/latest/download/Akari.ps1 -useb | iex`), and the native app (WinUI 3, ADR 0009): its
-# tests first, then build/Native.ps1 = AkariOS-Native.exe (portable) and AkariOS-Native-Setup.exe (Inno Setup,
-# build/AkariOS-Native.iss), each one's ProductVersion checked; the zip, Akari.ps1 and the setup are published (since
-# 1.5.0 not the portable exe: a portable copy updates by running the setup). Both updaters (Core/Update.ps1, app/AkariOS.Core/Update/) read the latest release and check their file against the SHA-256 GitHub
-# reports for it.
+# the one-liner `iwr .../releases/latest/download/Akari.ps1 -useb | iex`). The updater (Core/Update.ps1) reads the latest
+# release and checks the zip against the SHA-256 GitHub reports for it.
 # Windows runner: files get CRLF line endings, like a Windows checkout (.cmd and .reg files need them).
 name: Release
 
@@ -29,24 +26,6 @@ jobs:
           $ver = (Select-String -Path src/Core/Version.ps1 -Pattern "AkariVersion = '([^']+)'").Matches[0].Groups[1].Value
           if ("v$ver" -ne $env:GITHUB_REF_NAME) { throw "Tag $env:GITHUB_REF_NAME does not match `$AkariVersion = '$ver' in src/Core/Version.ps1" }
           "AKARI_VERSION=$ver" >> $env:GITHUB_ENV
-
-      - uses: actions/setup-dotnet@v4
-        with:
-          global-json-file: app/global.json
-
-      # a failing native test stops the release (run from app/: global.json picks the Microsoft Testing Platform)
-      - name: Test the native app
-        shell: pwsh
-        working-directory: app
-        run: dotnet test --solution AkariOS.Native.sln
-
-      - name: Build the native app and its installer
-        shell: pwsh
-        run: |
-          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
-          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress; if ($LASTEXITCODE -ne 0) { throw 'Inno Setup did not install' } }
-          powershell -NoProfile -ExecutionPolicy Bypass -File build/Native.ps1 -Iscc $iscc -Out dist
-          if ($LASTEXITCODE -ne 0) { throw 'build/Native.ps1 failed' }
 
       - name: Build the zip
         shell: pwsh
@@ -77,4 +56,4 @@ jobs:
           # checkout may leave an annotated tag lightweight: fetch it as it is
           git fetch --force origin "refs/tags/${tag}:refs/tags/${tag}"
           $notes = if ((git cat-file -t $tag) -eq 'tag') { '--notes-from-tag' } else { '--generate-notes' }
-          gh release create $tag "dist/AkariOS-$env:AKARI_VERSION.zip" dist/Akari.ps1 dist/AkariOS-Native-Setup.exe --title "AkariOS $env:AKARI_VERSION" $notes
+          gh release create $tag "dist/AkariOS-$env:AKARI_VERSION.zip" dist/Akari.ps1 --title "AkariOS $env:AKARI_VERSION" $notes
