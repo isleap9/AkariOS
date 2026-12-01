@@ -4,7 +4,7 @@ _ref/
 *.user
 # release files built by hand
 dist/
-# the native app: kept in the developer's folder only, off GitHub since 1.6.2 (local branch native-app)
+# the native app: kept in the developer's folder only, off GitHub since 1.6.2 (local branch native-wpf)
 /app/
 /build/Native.ps1
 /build/AkariOS-Native.iss

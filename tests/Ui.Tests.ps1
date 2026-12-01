@@ -736,7 +736,7 @@ $script:Queue = [System.Collections.Concurrent.ConcurrentQueue[string]]::new()
 $loaded = @{ Problems = @() }
 function Get-AkariAppxInstalled { @() }; function Start-AkariFeatureRead { }
 $AkariReadInline = $true  # the steps read the States and apps at once (no dispatcher runs here)
-foreach ($f in 'Motion', 'Aurora', 'Dialog', 'Selection', 'Catalogue', 'Cards', 'Apps', 'Steps', 'Pages', 'Shell', 'Rows', 'CataloguePage', 'ServicesPage', 'TasksPage', 'StartupPage', 'GamesPage', 'About', 'UnattendForm', 'Unattend', 'IsoBuilder', 'ImportExport') { . "$Root\UI\$f.ps1" }
+foreach ($f in 'Motion', 'Aurora', 'Dialog', 'Selection', 'Catalogue', 'Cards', 'Apps', 'Steps', 'Pages', 'Shell', 'Rows', 'CataloguePage', 'QuickPage', 'ServicesPage', 'TasksPage', 'StartupPage', 'GamesPage', 'About', 'UnattendForm', 'Unattend', 'IsoBuilder', 'ImportExport') { . "$Root\UI\$f.ps1" }
 $timer.Stop()
 function Test-AkariSafeMode { $false }
 function Get-AkariAppxPackages { @() }
@@ -787,6 +787,22 @@ Complete-AkariCatalogueJob $j; Start-AkariCatalogueNext
 "done=$($tog.Control.IsChecked)|$($script:RestartBar.Bar.Visibility)|$($script:RestartBar.Explorer.Visibility)|$($script:Job.Shared.Id)"
 $j = $script:Job; $j.Shared.Outcome = [pscustomobject]@{ Outcome = 'Applied'; Message = '' }; $script:Job = $null; Complete-AkariCatalogueJob $j
 "action=$($script:CatCards['tuning'].Done)|$(@(Get-AkariActivity).Count)"
+# Quick toggles: the fixture Toggle in a panel, its row following its card
+$script:QuickData = @(@{ Name = 'Desktop'; Icon = 'monitor'; Column = 1; Tweaks = @('cat-tog', 'nothing') }, @{ Name = 'Empty'; Icon = 'zap'; Column = 0; Tweaks = @('nothing') })
+Select-AkariPage 'Quick toggles'
+$q = $tog.Quick
+"quick=$script:Cat|$(NavOn)|$(Crumbs)|$($script:QuickPanels.Count)|$($script:QuickPanels[0].Count.Text)|$($q.Control.IsChecked)|$($q.Row.IsDescendantOf($StepBody))|$($HeaderActions.Content -ne $null)"
+Set-AkariCatalogueStates @{ 'cat-tog' = @{ State = 'Default'; Current = $null } }
+"quickOff=$($script:QuickPanels[0].Count.Text)|$($q.Control.IsChecked)|$($q.State.Visibility)"
+Set-AkariCatalogueStates @{ 'cat-tog' = @{ State = 'Custom'; Current = $null } }
+$n = $script:Jobs.Count
+$q.Control.IsChecked = $true; Click $q.Control
+"quickRun=$($script:Job.Shared.Id)|$($script:Job.Shared.Mode)|$($q.Control.IsEnabled)"
+$j = $script:Job; $j.Shared.Outcome = [pscustomobject]@{ Outcome = 'Applied'; Message = '' }; $j.Shared.State = 'Optimized'; $script:Job = $null
+Complete-AkariCatalogueJob $j
+"quickDone=$($script:QuickPanels[0].Count.Text)|$($tog.Control.IsChecked)|$($q.Control.IsChecked)"
+Set-AkariQuickColumns $true; "quickNarrow=$([Windows.Controls.Grid]::GetRow($script:QuickGrid.Tag.Right))"; Set-AkariQuickColumns $false
+Click $q.Row.Child.Children[1].Children[0]; "quickOpen=$script:Cat"
 # a Safe Mode Toggle asks Restart and apply / Later / Cancel; Later waits in the Safe Mode InfoBar
 Select-AkariPage 'Catalogue:Advanced/Security'
 $safe = $script:CatCards['cat-safe']
@@ -964,7 +980,7 @@ function Invoke-AkariDialog($Dialog) { $Dialog.FindName('DlgInput').Text = '  My
 
     It 'builds without errors' { $out['error'] | Should BeNullOrEmpty }
     It 'the nav pane: the pages, Optimize''s five sections, Settings at the bottom, 280 px' {
-        $out.nav | Should Be 'Home,Install AkariOS,Optimize,Catalogue:Optimize,Catalogue:Customize,Catalogue:Hardware,Catalogue:Advanced,Catalogue:Tools,Downloads,Install USB,ISO Builder,Settings'
+        $out.nav | Should Be 'Home,Install AkariOS,Optimize,Catalogue:Optimize,Catalogue:Customize,Catalogue:Hardware,Catalogue:Advanced,Catalogue:Tools,Quick toggles,Downloads,Install USB,ISO Builder,Settings'
         $out.navFoot | Should Be 'Settings|280'
     }
     It 'the Aurora banner''s light: Home''s palette and taller light on Home, Install''s on Install AkariOS, never hit-tested' {
@@ -1006,6 +1022,14 @@ function Invoke-AkariDialog($Dialog) { $Dialog.FindName('DlgInput').Text = '  My
         $out.queued | Should Be '1'
         $out.done | Should Be 'True|Visible|Visible|tuning'
         $out.action | Should Be 'True|2'
+    }
+    It 'Quick toggles: panels of the Toggles this PC has, a row following its card and acting through the Catalogue' {
+        $out.quick | Should Be 'Quick toggles|Quick toggles|Quick toggles|1|1 of 1 on|True|True|True'
+        $out.quickOff | Should Be '0 of 1 on|False|Collapsed'
+        $out.quickRun | Should Be 'cat-tog|Apply|False'
+        $out.quickDone | Should Be '1 of 1 on|True|True'
+        $out.quickNarrow | Should Be '1'
+        $out.quickOpen | Should Be 'Catalogue:Customize/Taskbar'
     }
     It 'a Safe Mode Tweak asks first; Later waits in the Safe Mode InfoBar; switched back, it leaves it' {
         $out.safe | Should Be 'Cancel,Later,Restart and apply|Apply|Waiting for Safe Mode|Visible|1 change waits for Safe Mode|0|Waiting for Safe Mode'

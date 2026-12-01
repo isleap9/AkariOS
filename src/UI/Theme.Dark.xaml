@@ -107,6 +107,7 @@
   <SolidColorBrush x:Key="NavHome" Color="#FF4D62"/>
   <SolidColorBrush x:Key="NavInstall" Color="#FF7A3C"/>
   <SolidColorBrush x:Key="NavOptimize" Color="#9B6CFF"/>
+  <SolidColorBrush x:Key="NavQuick" Color="#14B8A6"/>
   <SolidColorBrush x:Key="NavDownloads" Color="#3B8BFF"/>
   <SolidColorBrush x:Key="NavUsb" Color="#7C8BA1"/>
   <SolidColorBrush x:Key="NavIso" Color="#D03BE0"/>

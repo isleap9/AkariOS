@@ -263,8 +263,8 @@ function Add-Log([string]$m) {
 
 # ---- the NavigationView: its items (a NavItem radio button each: the icon, regular and filled for the selected one in
 # AccText, the label, Optimize's chevron) and Optimize's sections indented under it (NavKids)
-$AkariNav = [ordered]@{ Home = 'house'; 'Install AkariOS' = 'zap'; Optimize = 'sliders-horizontal'; Downloads = 'download'; 'Install USB' = 'usb'; 'ISO Builder' = 'disc-3' }
-$AkariNavColors = @{ Home = 'NavHome'; 'Install AkariOS' = 'NavInstall'; Optimize = 'NavOptimize'; Downloads = 'NavDownloads'; 'Install USB' = 'NavUsb'; 'ISO Builder' = 'NavIso'; Settings = 'NavSettings' }
+$AkariNav = [ordered]@{ Home = 'house'; 'Install AkariOS' = 'zap'; Optimize = 'sliders-horizontal'; 'Quick toggles' = 'circle-check'; Downloads = 'download'; 'Install USB' = 'usb'; 'ISO Builder' = 'disc-3' }
+$AkariNavColors = @{ Home = 'NavHome'; 'Install AkariOS' = 'NavInstall'; Optimize = 'NavOptimize'; 'Quick toggles' = 'NavQuick'; Downloads = 'NavDownloads'; 'Install USB' = 'NavUsb'; 'ISO Builder' = 'NavIso'; Settings = 'NavSettings' }
 $script:NavItems = [ordered]@{}
 $script:NavSync = $false
 
@@ -523,6 +523,7 @@ function Show-AkariPageNow {
             switch ($script:Cat) {
                 'Install AkariOS' { Show-AkariSteps }
                 'Optimize' { Show-AkariOptimize }
+                'Quick toggles' { Show-AkariQuick }
                 'Downloads' { Show-AkariDownloads }
                 'Install USB' { Show-AkariUnattend }
                 'ISO Builder' { Show-AkariIsoBuilder }

@@ -151,6 +151,8 @@ function Set-AkariCatalogueCard($e) {
             }
         }
     } finally { $e.Muted = $false }
+    # its row on the Quick toggles page or Home (UI\QuickPage.ps1)
+    if ($e.Quick) { Set-AkariQuickRow $e }
 }
 
 # a cached card into $Panel, taken out of the page it was on first (Home's Quick settings, Optimize's Tools)

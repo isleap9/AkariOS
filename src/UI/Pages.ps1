@@ -226,13 +226,22 @@ function Show-AkariHome {
     $script:HomeTiles = $tiles
     [void]$HomePanel.Children.Add($tiles)
     foreach ($x in $since) { [void]$HomePanel.Children.Add($x) }
-    # Quick settings: four AkariOS Tweaks as the Catalogue's own cards (they act right away)
+    # Quick settings: four AkariOS Tweaks as quick toggles (UI\QuickPage.ps1; they act right away); See all = their page
     $quick = @($AkariQuickSettings | ForEach-Object { Find-AkariTweak $_ } | Where-Object { $_ -and @(Get-AkariCatalogueTweaks @($_)).Count })
     if ($quick.Count) {
-        [void]$HomePanel.Children.Add((New-AkariSection 'Quick settings'))
-        $st = [Windows.Controls.StackPanel]::new()
-        foreach ($t in $quick) { $e = Get-AkariCatalogueCard $t; Set-AkariCardHighlight $e ''; if ($e.Card.Parent) { $e.Card.Parent.Children.Remove($e.Card) }; [void]$st.Children.Add($e.Card); Set-AkariCatalogueCard $e }
-        [void]$HomePanel.Children.Add($st)
+        $hd = [Windows.Controls.DockPanel]::new()
+        $all = [Windows.Controls.Button]::new()
+        $all.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'Link')
+        $all.Content = 'See all'; $all.VerticalAlignment = 'Bottom'; $all.Margin = [Windows.Thickness]::new(0, 0, 8, 8)
+        $all.Add_Click({ Select-AkariPage 'Quick toggles' })
+        [Windows.Controls.DockPanel]::SetDock($all, 'Right')
+        [void]$hd.Children.Add($all)
+        [void]$hd.Children.Add((New-AkariSection 'Quick settings'))
+        [void]$HomePanel.Children.Add($hd)
+        $script:QuickPanels = @()
+        $qp = New-AkariGlassPanel
+        foreach ($t in $quick) { Add-AkariQuickRow $qp $t }
+        [void]$HomePanel.Children.Add($qp.Card)
         if ($script:PageMoved) { Start-AkariCatalogueStates @($quick | Where-Object { -not (Get-AkariCatalogueCard $_).Busy }) }
     }
     # Recent activity

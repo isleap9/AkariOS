@@ -21,10 +21,20 @@ and run `AkariOS.exe`.
 
 Either way, AkariOS updates itself from its About page, and your settings and presets stay in `%LOCALAPPDATA%\Akari`.
 
+### The native app
+
+AkariOS is also a native Windows app (WPF on .NET, no PowerShell engine). From
+[Releases](https://github.com/isleap9/AkariOS/releases), `AkariOS-Native-Setup.exe` installs it to
+`C:\Program Files\AkariOS` with a Start menu shortcut and an uninstaller; there is nothing else to install first.
+
+It updates itself from Settings › About. It is separate from the PowerShell app above; presets are shared. Its own
+source isn't in this repository.
+
 > [!NOTE]
 > `AkariOS.exe` is a small launcher that starts `Akari.ps1` as administrator. It isn't code-signed, so the first time
 > Windows SmartScreen may say "Windows protected your PC": click **More info**, then **Run anyway**. Some antivirus
-> tools flag tools that change Windows settings; the source of everything is in this repository.
+> tools flag tools that change Windows settings; the source of the PowerShell app is all in this
+> repository. `AkariOS-Native-Setup.exe` isn't signed either.
 
 **Needs:** Windows 10 22H2 or Windows 11, Windows PowerShell 5.1 (built in), an administrator account. Run it on a
 PC you can reinstall, ideally a fresh install, the first time.
