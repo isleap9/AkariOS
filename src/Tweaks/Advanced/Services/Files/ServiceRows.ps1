@@ -17,19 +17,52 @@ function Get-ServiceRows([string]$Pick) {
     }
 }
 
-# the pick every row is at now, or $null (a start type changed by hand or by another tool)
+# the AkariOS pick's own rows: the few services it sets
+function Get-AkariOSServiceRows {
+    foreach ($a in (Import-PowerShellDataFile "$AkariTweakDir\Files\services.psd1").AkariOS) {
+        $row = @{ Path = "HKLM:\SYSTEM\CurrentControlSet\Services\$($a.Name)"; Name = 'Start'; Type = 'DWord'; Value = $a.Start; Default = $a.Default }
+        if (Get-AkariRegKey $row.Path) { $row }
+    }
+}
+
+# what AkariOS puts back first: the rows Off, Light or Manual set, where more than half of that pick's changes are there
+# (Windows keeps a few), at their Default; any other start type is the PC's own and stays
+function Get-ServiceUndoRows {
+    $own = @(Get-AkariOSServiceRows | ForEach-Object { $_.Path })
+    $seen = @{}
+    foreach ($pick in 'Off', 'Light', 'Manual') {
+        $set = @(Get-ServiceRows $pick | Where-Object { $_.Value -ne $_.Default })
+        $there = @($set | Where-Object { Test-AkariRegMatch (Get-AkariRegValue $_.Path 'Start') $_.Value })
+        if ($there.Count * 2 -le $set.Count) { continue }
+        foreach ($r in $there) {
+            if ($r.Path -in $own -or $seen[$r.Path]) { continue }
+            $seen[$r.Path] = $true
+            $r.Value = $r.Default
+            $r
+        }
+    }
+}
+
+# the pick every row is at now (AkariOS: its own rows are), or $null (a start type changed by hand or by another tool)
 function Get-ServicePick {
     $now = @{}
     foreach ($r in @(Get-ServiceRows 'Default')) { $now[$r.Path] = Get-AkariRegValue $r.Path 'Start' }
     foreach ($pick in 'Default', 'Off', 'Light', 'Manual') {
         if (-not @(Get-ServiceRows $pick | Where-Object { -not (Test-AkariRegMatch $now[$_.Path] $_.Value) }).Count) { return $pick }
     }
+    $own = @(Get-AkariOSServiceRows)
+    if ($own.Count -and -not @($own | Where-Object { -not (Test-AkariRegMatch (Get-AkariRegValue $_.Path 'Start') $_.Value) }).Count) { return 'AkariOS' }
     $null
 }
 
-# sets every row to the pick: as TrustedInstaller (many service keys are protected), then as admin for what that missed
+# sets the pick's rows (Default after AkariOS: its CDPUserSvc too; any other time that one is One-click's):
+# as TrustedInstaller (many service keys are protected), then as admin for what that missed
 function Set-ServicePick([string]$Pick) {
-    $rows = @(Get-ServiceRows $Pick)
+    $rows = if ($Pick -eq 'AkariOS') { @(Get-AkariOSServiceRows) + @(Get-ServiceUndoRows) } else { @(Get-ServiceRows $Pick) }
+    if ($Pick -eq 'Default' -and (Get-ServicePick) -eq 'AkariOS') {
+        $listed = @($rows | ForEach-Object { $_.Path })
+        foreach ($r in @(Get-AkariOSServiceRows)) { if ($r.Path -notin $listed) { $r.Value = $r.Default; $rows += $r } }
+    }
     Invoke-AkariRegistryTrusted $rows Apply
     foreach ($r in $rows) { try { Invoke-AkariRegistry @($r) Apply } catch { "Kept by Windows: $($r.Path) ($($_.Exception.Message))" } }
 }

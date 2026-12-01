@@ -1,4 +1,4 @@
-# Services page (Optimize > Advanced > Services): the services FR33THY and ZOICWARE change (services.psd1, with what
+# Services page (Optimize > Advanced > Services): the services AkariOS, FR33THY and ZOICWARE change (services.psd1, with what
 # each one sets), or with "Show all" every service on this PC, as in Windows' Services console; each with its startup
 # type (Automatic, Automatic (delayed start), Manual, Disabled) and Start / Stop, acting right away. The
 # Category's Tweaks (advanced-services-off) sit above it (UI\CataloguePage.ps1). The list is read once in the
@@ -30,13 +30,14 @@ function Get-AkariServiceDefault($Service, [hashtable]$Defaults) {
     $null
 }
 
-# name -> what FR33THY's and ZOICWARE's picks set it to ("Off (FR33THY): Disabled", "Light (ZOICWARE): Disabled",
+# name -> what AkariOS's, FR33THY's and ZOICWARE's picks set it to ("AkariOS: Manual", "Off (FR33THY): Disabled", "Light (ZOICWARE): Disabled",
 # "Manual (ZOICWARE): Manual"), from services.psd1: the services the page lists unless "Show all" is on
 function Get-AkariServiceSuggestions([string]$Path) {
     $out = @{}
     if (-not (Test-Path -LiteralPath $Path)) { return $out }
     $d = Import-PowerShellDataFile $Path
     $add = { param($n, $text) if (-not $out.ContainsKey($n)) { $out[$n] = @() }; $out[$n] += $text }
+    foreach ($a in $d.AkariOS) { & $add $a.Name "AkariOS: $(Get-AkariStartLabel $a.Start)" }
     foreach ($s in $d.Services) { if ($null -ne $s.Off) { & $add $s.Name "Off (FR33THY): $(Get-AkariStartLabel $s.Off)" } }
     foreach ($n in $d.Light) { & $add $n 'Light (ZOICWARE): Disabled' }
     foreach ($n in $d.Manual) { & $add $n 'Manual (ZOICWARE): Manual' }
@@ -59,7 +60,7 @@ function Test-AkariServiceChanged($Service, [hashtable]$Defaults) {
 }
 
 # the services $Filter ($AkariServiceFilters) and $Query (name, display name or description) leave, by display name;
-# with $Suggest (Get-AkariServiceSuggestions), only the ones FR33THY or ZOICWARE change ($null = every service)
+# with $Suggest (Get-AkariServiceSuggestions), only the ones AkariOS, FR33THY or ZOICWARE change ($null = every service)
 function Get-AkariServiceView($Services, [string]$Filter, [string]$Query, [hashtable]$Defaults, [hashtable]$Suggest = $null) {
     $q = "$Query".Trim()
     @($Services | Where-Object {
@@ -141,7 +142,7 @@ function Get-AkariServiceBar {
     $refresh.Add_Click({ if (-not $script:SvcReading) { $script:SvcList = $null; Show-Page } })
     [Windows.Controls.DockPanel]::SetDock($refresh, 'Right')
     [void]$bar.Children.Add($refresh)
-    $all = New-AkariBarSwitch 'Show all' 'Off: only the services FR33THY and ZOICWARE change, the ones known to be safe to turn off. On: every service on this PC, to go further.'
+    $all = New-AkariBarSwitch 'Show all' 'Off: only the services AkariOS, FR33THY and ZOICWARE change, the ones known to be safe to turn off. On: every service on this PC, to go further.'
     $all.Switch.Add_Click({ param($s, $a) $script:SvcAll = ($s.IsChecked -eq $true); Show-Page })
     [Windows.Controls.DockPanel]::SetDock($all.Panel, 'Right')
     [void]$bar.Children.Add($all.Panel)
@@ -185,7 +186,7 @@ function Show-AkariServiceList([string]$Query) {
     $view = @(Get-AkariServiceView $script:SvcList $script:SvcFilter $Query $script:SvcDefaults $(if ($script:SvcAll) { $null } else { $script:SvcSuggest }))
     $all = @($script:SvcList).Count
     $b.Count.Text = if ($script:SvcAll) { if ($view.Count -eq $all) { "$all services" } else { "$($view.Count) of $all services" } }
-                    else { "$($view.Count) services FR33THY and ZOICWARE change" }
+                    else { "$($view.Count) services AkariOS, FR33THY and ZOICWARE change" }
     foreach ($s in $view) {
         $e = $script:SvcRows[$s.Name]
         if (-not $e) { $e = New-AkariServiceRow $s; $script:SvcRows[$s.Name] = $e }

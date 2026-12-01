@@ -2,6 +2,8 @@
 # Off = "Services: Off", Default = "Services: Default" (Windows 11's: 2 automatic, 3 manual, 4 disabled). Left out: the
 # 53 services both blocks set the same way, and CDPUserSvc, hidserv and WSearch (system-no-windows-backup's,
 # system-keyboard-shortcuts-off's and system-start-search-shell-off's). A service this Windows doesn't have is skipped.
+# AkariOS: the only services its pick sets (One-click's CDPUserSvc, the spooler on Manual); the rest is left as it is, but
+# what Off, Light or Manual set goes back to its Default. CDPUserSvc is system-no-windows-backup's too (One-click's).
 # Light and Manual (ZOICWARE, https://github.com/zoicware/ZOICWARE, MIT): the services each one changes; every other
 # row is at its Default then. A row without Off: Off leaves it at its Default.
 @{
@@ -234,6 +236,10 @@
         @{ Name = 'UserManager'; Default = 2 }
         @{ Name = 'Wcmsvc'; Default = 2 }
         @{ Name = 'Winmgmt'; Default = 2 }
+    )
+    AkariOS = @(
+        @{ Name = 'Spooler'; Start = 3; Default = 2 }
+        @{ Name = 'CDPUserSvc'; Start = 4; Default = 2 }
     )
     # ZOICWARE "Disable Services": disabled (4). Left out: shpamsvc and RemoteRegistry, already disabled in Windows.
     Light = @(

@@ -225,8 +225,8 @@ Describe 'Advanced tweaks' {
             $t = Load 'Advanced\Services\ServicesOff.ps1'
             $data = Import-PowerShellDataFile "$Tw\Advanced\Services\Files\services.psd1"
             $list = @($data.Services)
-            # four of the services exist in this test's "Windows"
-            foreach ($s in 'WlanSvc', 'SysMain', 'StateRepository', 'Spooler') { New-Item "$tk\HKLM\SYSTEM\CurrentControlSet\Services\$s" -Force | Out-Null }
+            # five of the services exist in this test's "Windows" (TrkWks: what tells ZOICWARE's Manual from AkariOS)
+            foreach ($s in 'WlanSvc', 'SysMain', 'StateRepository', 'Spooler', 'TrkWks') { New-Item "$tk\HKLM\SYSTEM\CurrentControlSet\Services\$s" -Force | Out-Null }
             It 'lists FR33THY''s 216 changed start types, none another Tweak owns' {
                 @($list | Where-Object { $null -ne $_.Off }).Count | Should Be 216
                 @($list | Where-Object { $_.Name -in 'CDPUserSvc', 'hidserv', 'WSearch' -or $_.Off -eq $_.Default }).Count | Should Be 0
@@ -240,23 +240,58 @@ Describe 'Advanced tweaks' {
                 @($data.Manual | Where-Object { $_ -in 'Audiosrv', 'SysMain', 'WlanSvc', 'StateRepository', 'RpcSs', 'DcomLaunch', 'gpsvc' }).Count | Should Be 0
                 @($list | Where-Object { $_.Name -in $data.Manual -and $_.Default -ne 2 }).Count | Should Be 0
             }
-            It 'is a Choice: Off (Recommended), Light, Manual, Windows default' {
+            It 'is a Choice: AkariOS (Recommended), Off, Light, Manual, Windows default' {
                 $t.Kind | Should Be 'Choice'
-                $t.Recommended | Should Be 'Off'
+                $t.Recommended | Should Be 'AkariOS'
                 $t.Default | Should Be 'Default'
-                @($t.Choices.Value) -join ',' | Should Be 'Off,Light,Manual,Default'
+                @($t.Choices.Value) -join ',' | Should Be 'AkariOS,Off,Light,Manual,Default'
             }
             It 'is a SafeMode Tweak that asks first' {
                 $t.SafeMode | Should Be $true
                 $t.Confirm | Should Match 'Windows Update'
             }
-            It 'sets the services it finds as TrustedInstaller and as admin, skips the rest; Revert puts Windows'' start types back' {
+            It 'AkariOS (Recommended): One-click''s CDPUserSvc and the spooler on Manual, the rest left alone, Off undone; not in One-click' {
+                @($data.AkariOS | ForEach-Object { "$($_.Name)=$($_.Start)" }) -join ',' | Should Be 'Spooler=3,CDPUserSvc=4'
+                # CDPUserSvc as One-click's own Tweak sets it
+                $one = @((Load 'Customize\System\WindowsBackup.ps1').Registry | Where-Object { $_.Path -like '*\CDPUserSvc' })[0]
+                "$($one.Value) $($one.Default)" | Should Be '4 2'
+                [bool]$t.AkariOS | Should Be $false
+                Get-Content "$Root\Presets\AkariOS.json" -Raw | Should Not Match 'advanced-services-off'
+                $sv = 'HKLM:\SYSTEM\CurrentControlSet\Services'
+                foreach ($n in 'WlanSvc=3', 'SysMain=2', 'StateRepository=2', 'Spooler=2', 'TrkWks=4') { $k, $v = $n -split '='; Set-Reg "$sv\$k" 'Start' ([int]$v) }
+                New-Item "$tk\HKLM\SYSTEM\CurrentControlSet\Services\CDPUserSvc" -Force | Out-Null
+                Set-Reg "$sv\CDPUserSvc" 'Start' 2
+                # the PC's own start type (TrkWks) stays
                 (Invoke-AkariTweak $t Apply).Outcome | Should Be 'Applied'
+                Get-AkariRegValue "$sv\TrkWks" 'Start' | Should Be 4
+                Get-AkariRegValue "$sv\SysMain" 'Start' | Should Be 2
+                Get-AkariRegValue "$sv\CDPUserSvc" 'Start' | Should Be 4
+                Get-AkariChoiceValue $t | Should Be 'AkariOS'
+                # after Off: its changes back
+                (Invoke-AkariTweak $t Apply 'Off').Outcome | Should Be 'Applied'
+                Get-AkariState $t | Should Be 'Custom'
+                (Invoke-AkariTweak $t Apply).Outcome | Should Be 'Applied'
+                Get-AkariRegValue 'HKLM:\SYSTEM\CurrentControlSet\Services\Spooler' 'Start' | Should Be 3
+                Get-AkariRegValue 'HKLM:\SYSTEM\CurrentControlSet\Services\WlanSvc' 'Start' | Should Be 3
+                Get-AkariRegValue 'HKLM:\SYSTEM\CurrentControlSet\Services\SysMain' 'Start' | Should Be 2
+                Get-AkariChoiceValue $t | Should Be 'AkariOS'
+                Get-AkariState $t | Should Be 'Optimized'
+                (Invoke-AkariTweak $t Revert).Outcome | Should Be 'Reverted'
+                Get-AkariRegValue "$sv\CDPUserSvc" 'Start' | Should Be 2
+                Get-AkariState $t | Should Be 'Default'
+                # One-click's CDPUserSvc is not touched by the other picks' Revert
+                Set-Reg "$sv\CDPUserSvc" 'Start' 4
+                (Invoke-AkariTweak $t Apply 'Light').Outcome | Should Be 'Applied'
+                (Invoke-AkariTweak $t Revert).Outcome | Should Be 'Reverted'
+                Get-AkariRegValue "$sv\CDPUserSvc" 'Start' | Should Be 4
+            }
+            It 'Off sets the services it finds as TrustedInstaller and as admin, skips the rest; Revert puts Windows'' start types back' {
+                (Invoke-AkariTweak $t Apply 'Off').Outcome | Should Be 'Applied'
                 Assert-MockCalled Run-Trusted -Scope It -ParameterFilter { $command.Contains("Services\WlanSvc' -Name 'Start' -Value 4 -PropertyType DWord") }
                 Assert-MockCalled Run-Trusted -Exactly 0 -Scope It -ParameterFilter { $command.Contains('Services\BITS') }
                 Test-Path "$tk\HKLM\SYSTEM\CurrentControlSet\Services\BITS" | Should Be $false
                 Get-AkariRegValue 'HKLM:\SYSTEM\CurrentControlSet\Services\StateRepository' 'Start' | Should Be 3
-                Get-AkariState $t | Should Be 'Optimized'
+                Get-AkariChoiceValue $t | Should Be 'Off'
                 (Invoke-AkariTweak $t Revert).Outcome | Should Be 'Reverted'
                 Get-AkariRegValue 'HKLM:\SYSTEM\CurrentControlSet\Services\SysMain' 'Start' | Should Be 2
                 Get-AkariState $t | Should Be 'Default'

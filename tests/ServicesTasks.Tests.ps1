@@ -128,9 +128,9 @@ Describe 'Services and Scheduled tasks pages (pure parts)' {
         Get-AkariServiceDefault $list[4] $defaults | Should Be $null
     }
 
-    It 'lists by default only the services FR33THY or ZOICWARE change, with what each sets' {
+    It 'lists by default only the services AkariOS, FR33THY or ZOICWARE change, with what each sets' {
         $sug = Get-AkariServiceSuggestions (Join-Path $Root $AkariServiceDefaultsPath)
-        $sug['Spooler'] -join ', ' | Should Be 'Off (FR33THY): Disabled, Light (ZOICWARE): Disabled, Manual (ZOICWARE): Manual'
+        $sug['Spooler'] -join ', ' | Should Be 'AkariOS: Manual, Off (FR33THY): Disabled, Light (ZOICWARE): Disabled, Manual (ZOICWARE): Manual'
         $sug['CryptSvc'] -join ', ' | Should Be 'Manual (ZOICWARE): Manual'
         $sug.ContainsKey('RpcSs') | Should Be $false
         # cbdhsvc_4f2a1: its template; Odd: nobody's
