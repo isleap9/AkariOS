@@ -1,5 +1,7 @@
 # The native app is WPF again
 
+Superseded by ADR 0013 (2026-12-01: WinUI 3 again).
+
 Decided 2026-11-30 (plan `docs/plans/2026-11-30-native-wpf.md`). Supersedes ADR 0009; ADR 0007 stands again as
 written (C#, WPF on .NET 10, MVVM), its Look point included. The PowerShell app is not touched.
 

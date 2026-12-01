@@ -1,6 +1,6 @@
 # The native app is a WinUI 3 app on the WinUI 3 MVVM framework
 
-Superseded by ADR 0012 (2026-11-30: WPF again).
+Superseded by ADR 0012 (2026-11-30: WPF again), restored by ADR 0013 (2026-12-01).
 
 Decided 2026-11-19 (plan `docs/plans/2026-11-19-native-winui-3.md`). Supersedes ADR 0007's "WPF" and its **Look**
 point; the rest of ADR 0007 stands (one repo, shared data, the parity test, the same rules and vocabulary).

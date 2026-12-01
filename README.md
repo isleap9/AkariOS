@@ -23,7 +23,7 @@ Either way, AkariOS updates itself from its About page, and your settings and pr
 
 ### The native app
 
-AkariOS is also a native Windows app (WPF on .NET, no PowerShell engine). From
+AkariOS is also a native Windows app (WinUI 3 on .NET, no PowerShell engine). From
 [Releases](https://github.com/isleap9/AkariOS/releases), `AkariOS-Native-Setup.exe` installs it to
 `C:\Program Files\AkariOS` with a Start menu shortcut and an uninstaller; there is nothing else to install first.
 
