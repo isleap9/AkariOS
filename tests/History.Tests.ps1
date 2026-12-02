@@ -87,6 +87,28 @@ Describe 'Run history and Undo' {
             (Get-AkariExpected).ContainsKey('undo-tog') | Should Be $false
         }
 
+        It 'puts back only an entry or a mask''s bits, leaving what changed beside them since' {
+            $parts = ConvertTo-AkariTweak @{ Id = 'undo-parts'; Name = 'Parts'; Registry = @(
+                    @{ Path = $AkariTestKey; Name = 'Dx'; Type = 'String'; Entry = 'Swap'; Value = '1'; Default = $null }
+                    @{ Path = $AkariTestKey; Name = 'Mask'; Type = 'Binary'; Mask = '0f'; Value = [byte[]](0x01); Default = [byte[]](0x0f) }
+                ) } 'x' $false
+            Test-AkariUndoable $parts | Should Be $true
+            Set-Reg $AkariTestKey 'Dx' 'Swap=0;Hdr=1;' 'String'
+            Set-Reg $AkariTestKey 'Mask' ([byte[]](0x3f)) 'Binary'
+            $AkariHistoryFile = New-AkariHistory 'Parts'
+            $out = @(Invoke-AkariPlan @(@{ Id = 'undo-parts'; Mode = 'Apply' }) @($parts))
+            Add-AkariHistoryOutcomes $AkariHistoryFile $out
+            Get-AkariRegValue $AkariTestKey 'Dx' | Should Be 'Swap=1;Hdr=1;'
+            (Get-AkariRegValue $AkariTestKey 'Mask') -join ',' | Should Be '49'
+            # after the Run: the neighbours change
+            Set-Reg $AkariTestKey 'Dx' 'Swap=1;Hdr=0;Vrr=0;' 'String'
+            Set-Reg $AkariTestKey 'Mask' ([byte[]](0x81)) 'Binary'
+            $u = @(Invoke-AkariUndo (Read-AkariHistory $AkariHistoryFile) @($parts))
+            ($u | ForEach-Object { $_.Outcome }) -join ',' | Should Be 'Reverted'
+            Get-AkariRegValue $AkariTestKey 'Dx' | Should Be 'Swap=0;Hdr=0;Vrr=0;'
+            (Get-AkariRegValue $AkariTestKey 'Mask') -join ',' | Should Be '143'
+        }
+
         It 'reads a Tweak''s rows once per record (its first step)' {
             $h = New-AkariHistory 'Twice'
             Set-Reg $AkariTestKey 'Str' 'first' 'String'

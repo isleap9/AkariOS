@@ -1,6 +1,6 @@
 # Ported from AkariOS-Ultimate (FR33THY Ultimate) 5 Graphics\7 Intel Settings. Per Intel adapter key, in its 3DKeys
-# subkey (Revert deletes it, as the old script did). Its DirectXUserGlobalSettings value belongs to
-# gaming-windowed-optimizations.
+# subkey (Revert deletes it, as the old script did). Its DirectXUserGlobalSettings entries belong to
+# gaming-windowed-optimizations and gaming-vrr-optimizations-off.
 @{
     Id          = 'graphics-intel-settings'
     Name        = 'Intel graphics: VSync off, low latency on'

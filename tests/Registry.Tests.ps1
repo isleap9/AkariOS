@@ -269,3 +269,63 @@ Describe 'Test-AkariRegMatch' {
         Test-AkariRegMatch @('a', 'b') @('a') | Should Be $false
     }
 }
+
+Describe 'Rows that own part of a value' {
+    . "$Core\Registry.ps1"
+    $k = "HKCU:\Software\AkariTest\$([guid]::NewGuid())"
+    $swap = @{ Path = $k; Name = 'Dx'; Type = 'String'; Entry = 'SwapEffectUpgradeEnable'; Value = '1'; Default = $null }
+    $vrr = @{ Path = $k; Name = 'Dx'; Type = 'String'; Entry = 'VRROptimizeEnable'; Value = '0'; Default = $null }
+    $mask = @{ Path = $k; Name = 'Mask'; Type = 'Binary'; Mask = '0e,0c,04,00'; Value = [byte[]](0x90, 0x12, 0x03, 0x80); Default = [byte[]](0x9e, 0x1e, 0x07, 0x80) }
+
+    It 'parses, sets and removes entries, keeping the others in order (pure)' {
+        Get-AkariEntryValue 'A=1; b = 2 ;' 'B' | Should Be '2'
+        Get-AkariEntryValue 'A=1;' 'C' | Should Be $null
+        Set-AkariEntryValue 'A=1;B=2;' 'a' 5 | Should Be 'A=5;B=2;'
+        Set-AkariEntryValue 'A=1;' 'C' '0' | Should Be 'A=1;C=0;'
+        Set-AkariEntryValue 'A=1;B=2;' 'A' $null | Should Be 'B=2;'
+        Set-AkariEntryValue 'A=1;' 'A' $null | Should Be $null
+        Set-AkariEntryValue '' 'A' '1' | Should Be 'A=1;'
+    }
+
+    It 'merges and masks bits (pure)' {
+        (Merge-AkariMaskBytes ([byte[]](0xff, 0x00)) ([byte[]](0x00, 0xff)) '0f,0f') -join ',' | Should Be '240,15'
+        (Get-AkariMaskedBytes ([byte[]](0xff)) '0f,01') -join ',' | Should Be '15,0'
+    }
+
+    try {
+        It 'Apply sets only its entry; Revert removes only it' {
+            Set-Reg $k 'Dx' 'AutoHDREnable=1;' 'String'
+            Invoke-AkariRegistry @($swap) 'Apply'
+            Invoke-AkariRegistry @($vrr) 'Apply'
+            Get-AkariRegValue $k 'Dx' | Should Be 'AutoHDREnable=1;SwapEffectUpgradeEnable=1;VRROptimizeEnable=0;'
+            Get-AkariRegistryState @($swap) | Should Be 'Optimized'
+            Invoke-AkariRegistry @($swap) 'Revert'
+            Get-AkariRegValue $k 'Dx' | Should Be 'AutoHDREnable=1;VRROptimizeEnable=0;'
+            Get-AkariRegistryState @($swap) | Should Be 'Default'
+            Get-AkariRegistryState @($vrr) | Should Be 'Optimized'
+        }
+
+        It 'reads another text of its entry as Custom, and deletes the value with its last entry' {
+            Set-Reg $k 'Dx' 'SwapEffectUpgradeEnable=0;' 'String'
+            Get-AkariRegistryState @($swap) | Should Be 'Custom'
+            Invoke-AkariRegistry @($swap) 'Revert'
+            Get-AkariRegValue $k 'Dx' | Should Be $null
+        }
+
+        It 'Apply and Revert of a Mask row move only its bits' {
+            Set-Reg $k 'Mask' ([byte[]](0xff, 0xff, 0xff, 0xff)) 'Binary'
+            Get-AkariRegistryState @($mask) | Should Be 'Default'
+            Invoke-AkariRegistry @($mask) 'Apply'
+            (Get-AkariRegValue $k 'Mask') -join ',' | Should Be '241,243,251,255'
+            Get-AkariRegistryState @($mask) | Should Be 'Optimized'
+            Invoke-AkariRegistry @($mask) 'Revert'
+            (Get-AkariRegValue $k 'Mask') -join ',' | Should Be '255,255,255,255'
+        }
+
+        It 'a missing Mask value starts from Default' {
+            Remove-Reg $k 'Mask'
+            Invoke-AkariRegistry @($mask) 'Apply'
+            (Get-AkariRegValue $k 'Mask') -join ',' | Should Be '144,18,3,128'
+        }
+    } finally { Remove-Item -LiteralPath $k -Recurse -Force -ErrorAction SilentlyContinue }
+}

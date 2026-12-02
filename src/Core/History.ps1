@@ -3,7 +3,8 @@
 # so the PC gets the user's own values again, not only Windows' defaults (ADR 0001's Revert). Tweaks with code can only
 # go back to Windows' default (their Revert); Actions and removed apps can't be undone here.
 # A record: history\<yyyyMMdd-HHmmss>.json next to akari.log = { Name; When; Before = { id: [ rows ] }; Outcomes =
-# [ { Id; Mode; Outcome } ] }; a row = { Path; Name; Exists; Kind; Data } (Binary as hex text). The newest 10 are kept.
+# [ { Id; Mode; Outcome } ] }; a row = { Path; Name; Exists; Kind; Data } (Binary as hex text), plus Entry or Mask for
+# a row owning part of its value (Core\Registry.ps1 Test-AkariPartRow). The newest 10 are kept.
 # Only where $AkariHistoryDir is set (Akari.ps1 and its job; tests set their own). Invoke-AkariPlan records into
 # $AkariHistoryFile when it is set (Guided's Run; a Run in phases sets it from the Run's History).
 # The native app's AkariOS.Core/Runs/History.cs does the same.
@@ -39,7 +40,13 @@ function Read-AkariHistory([string]$Path) {
     $before = @{}
     if ($j.Before) {
         foreach ($p in $j.Before.PSObject.Properties) {
-            $before[$p.Name] = @(foreach ($r in @($p.Value)) { if ($r) { @{ Path = [string]$r.Path; Name = [string]$r.Name; Exists = [bool]$r.Exists; Kind = [string]$r.Kind; Data = $r.Data } } })
+            $before[$p.Name] = @(foreach ($r in @($p.Value)) {
+                if (-not $r) { continue }
+                $row = @{ Path = [string]$r.Path; Name = [string]$r.Name; Exists = [bool]$r.Exists; Kind = [string]$r.Kind; Data = $r.Data }
+                if ($null -ne $r.Entry) { $row.Entry = [string]$r.Entry }
+                if ($null -ne $r.Mask) { $row.Mask = [string]$r.Mask }
+                $row
+            })
         }
     }
     $outs = @(foreach ($o in @($j.Outcomes)) { if ($o) { @{ Id = [string]$o.Id; Mode = [string]$o.Mode; Outcome = [string]$o.Outcome } } })
@@ -95,9 +102,17 @@ function Test-AkariUndoable($Tweak) {
     $true
 }
 
-# one value row as it is now: @{ Path; Name; Exists; Kind; Data } (Data unexpanded; Binary as hex text)
-function Read-AkariUndoRow([string]$Path, [string]$Name) {
+# one value row as it is now: @{ Path; Name; Exists; Kind; Data } (Data unexpanded; Binary as hex text). With $Entry:
+# Exists / Data = that entry of the String and its text; with $Mask (hex text): the whole value, of which Undo puts
+# back only the mask's bits.
+function Read-AkariUndoRow([string]$Path, [string]$Name, [string]$Entry, [string]$Mask) {
+    if ($Entry) {
+        $v = Get-AkariRegValue $Path $Name
+        $text = Get-AkariEntryValue $(if ($v -is [string]) { $v } else { '' }) $Entry
+        return @{ Path = $Path; Name = $Name; Entry = $Entry; Exists = $null -ne $text; Kind = 'String'; Data = $text }
+    }
     $row = @{ Path = $Path; Name = $Name; Exists = $false; Kind = ''; Data = $null }
+    if ($Mask) { $row.Mask = $Mask }
     $k = Get-Item -LiteralPath (Resolve-AkariRegPath $Path) -ErrorAction SilentlyContinue
     if (-not $k) { return $row }
     $vn = if ($Name -eq '(default)') { '' } else { $Name }
@@ -117,7 +132,7 @@ function Add-AkariHistoryBefore([string]$Path, $Tweak) {
     try {
         $r = Read-AkariHistory $Path
         if (-not $r -or $r.Before.ContainsKey($Tweak.Id)) { return }
-        $r.Before[$Tweak.Id] = @(foreach ($row in @($Tweak.Registry | Where-Object { $_ })) { Read-AkariUndoRow $row.Path $row.Name })
+        $r.Before[$Tweak.Id] = @(foreach ($row in @($Tweak.Registry | Where-Object { $_ })) { Read-AkariUndoRow $row.Path $row.Name $row.Entry $(if ($null -ne $row.Mask) { (@(ConvertTo-AkariBytes $row.Mask) | ForEach-Object { '{0:x2}' -f $_ }) -join ',' }) })
         Save-AkariHistory $Path @{ Name = $r.Name; When = $r.When; Before = $r.Before; Outcomes = $r.Outcomes; Metrics = $r.Metrics }
     } catch { Write-ErrLog "history: $($_.Exception.Message)" }
 }
@@ -153,7 +168,19 @@ function Get-AkariUndoPlan($Record, $Tweaks) {
 
 # writes one saved row back: missing = removed, else its kind and data
 function Restore-AkariUndoRow($Row) {
+    if ($Row.Entry) {
+        # the entry alone: the String's other entries stay as they are now
+        $w = Resolve-AkariPartValue @{ Path = $Row.Path; Name = $Row.Name; Entry = $Row.Entry } $(if ($Row.Exists) { [string]$Row.Data })
+        if ($null -eq $w) { Remove-Reg $Row.Path $Row.Name } else { Set-Reg $Row.Path $Row.Name $w 'String' }
+        return
+    }
     if (-not $Row.Exists) { Remove-Reg $Row.Path $Row.Name; return }
+    if ($Row.Mask) {
+        # the mask's bits alone, from the saved value; the other bits stay as they are now
+        $saved = ConvertFrom-AkariHex ([string]$Row.Data)
+        Set-Reg $Row.Path $Row.Name (Resolve-AkariPartValue @{ Path = $Row.Path; Name = $Row.Name; Mask = $Row.Mask; Default = $saved } $saved) 'Binary'
+        return
+    }
     $data = switch ($Row.Kind) {
         'Binary' { ConvertFrom-AkariHex ([string]$Row.Data) }
         'DWord' { [int64]$Row.Data }

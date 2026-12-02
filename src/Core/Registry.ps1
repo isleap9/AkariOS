@@ -144,8 +144,106 @@ function Get-AkariRegKey([string]$Path) {
     if (Test-Path -LiteralPath $p) { 'Key' } else { $null }
 }
 
+# ---- rows that own part of a value (plan docs/plans/2026-12-02-registry-parts.md). Entry: one 'name=value;' entry of a
+# String (DirectXUserGlobalSettings); Value / Default = the entry's text, $null = the entry removed (the value too when
+# no entry is left). Mask: some bits of a Binary (UserPreferencesMask); hex text or [byte[]], Value and Default as long.
+function Test-AkariPartRow([hashtable]$Entry) { $null -ne $Entry.Entry -or $null -ne $Entry.Mask }
+
+# hex text or bytes -> [byte[]] ($null stays $null). Pure.
+function ConvertTo-AkariBytes($Data) {
+    if ($null -eq $Data) { return $null }
+    if ($Data -is [string]) { return , (ConvertFrom-AkariHex $Data) }
+    , [byte[]]@($Data)
+}
+
+# 'a=1;b=0;' -> the entries in order, @{ Name; Value } (parts trimmed; 'a' alone = Value ''). Pure.
+function ConvertFrom-AkariEntryText([string]$Text) {
+    $out = [Collections.Generic.List[object]]::new()
+    foreach ($part in "$Text".Split(';')) {
+        $part = $part.Trim()
+        if (-not $part) { continue }
+        $nv = $part.Split([char[]]'=', 2)
+        $out.Add(@{ Name = $nv[0].Trim(); Value = $(if ($nv.Count -eq 2) { $nv[1].Trim() } else { '' }) })
+    }
+    , $out.ToArray()
+}
+
+# an entry's text in $Text, or $null (names without case). Pure.
+function Get-AkariEntryValue([string]$Text, [string]$Entry) {
+    foreach ($p in (ConvertFrom-AkariEntryText $Text)) { if ($p.Name -eq $Entry) { return $p.Value } }
+    $null
+}
+
+# $Text with the entry set to $Value ($null = removed), the others kept in order, a new one last; $null when no entry
+# is left. Pure.
+function Set-AkariEntryValue([string]$Text, [string]$Entry, $Value) {
+    $pairs = [Collections.Generic.List[object]]::new()
+    foreach ($p in (ConvertFrom-AkariEntryText $Text)) { $pairs.Add($p) }
+    $i = -1
+    for ($j = 0; $j -lt $pairs.Count; $j++) { if ($pairs[$j].Name -eq $Entry) { $i = $j; break } }
+    if ($null -eq $Value) { if ($i -ge 0) { $pairs.RemoveAt($i) } }
+    elseif ($i -ge 0) { $pairs[$i] = @{ Name = $pairs[$i].Name; Value = "$Value" } }
+    else { $pairs.Add(@{ Name = $Entry; Value = "$Value" }) }
+    if (-not $pairs.Count) { return $null }
+    -join @(foreach ($p in $pairs) { "$($p.Name)=$($p.Value);" })
+}
+
+# the bytes AND the mask, as long as the mask (missing bytes read 0). Pure.
+function Get-AkariMaskedBytes($Bytes, $Mask) {
+    $b = ConvertTo-AkariBytes $Bytes; $m = ConvertTo-AkariBytes $Mask
+    if ($null -eq $b) { return $null }
+    , [byte[]]@(for ($i = 0; $i -lt $m.Length; $i++) { $(if ($i -lt $b.Length) { $b[$i] } else { 0 }) -band $m[$i] })
+}
+
+# $Current with the mask's bits taken from $Value, the rest kept; as long as the longer of the two. Pure.
+function Merge-AkariMaskBytes($Current, $Value, $Mask) {
+    $c = ConvertTo-AkariBytes $Current; $v = ConvertTo-AkariBytes $Value; $m = ConvertTo-AkariBytes $Mask
+    if ($null -eq $c) { $c = [byte[]]@() }
+    $n = [Math]::Max($c.Length, $m.Length)
+    , [byte[]]@(for ($i = 0; $i -lt $n; $i++) {
+        $cb = if ($i -lt $c.Length) { $c[$i] } else { 0 }
+        $mb = if ($i -lt $m.Length) { $m[$i] } else { 0 }
+        $vb = if ($i -lt $v.Length) { $v[$i] } else { 0 }
+        ($cb -band (0xFF -bxor $mb)) -bor ($vb -band $mb)
+    })
+}
+
+# what a part row's whole value becomes with its part set to $V (its Value or Default): the String with the entry set
+# ($null: no entry left, delete the value), or the Binary with the mask's bits from $V (a missing value starts from
+# the row's Default). Reads the value now; every writer calls it first.
+function Resolve-AkariPartValue([hashtable]$Entry, $V) {
+    $cur = Get-AkariRegValue $Entry.Path $Entry.Name
+    if ($null -ne $Entry.Entry) { return Set-AkariEntryValue $(if ($cur -is [string]) { $cur } else { '' }) $Entry.Entry $V }
+    $base = if ($null -ne $cur -and $cur -isnot [string]) { [byte[]]@($cur) } else { ConvertTo-AkariBytes (Resolve-AkariDefault $Entry.Default) }
+    , (Merge-AkariMaskBytes $base $V $Entry.Mask)
+}
+
+# what a row reads now, as its State compares it: a key row 'Key' / $null, an entry's text, the masked bytes, else the
+# value
+function Get-AkariRowValue([hashtable]$Entry) {
+    if (Test-AkariKeyRow $Entry) { return Get-AkariRegKey $Entry.Path }
+    $v = Get-AkariRegValue $Entry.Path $Entry.Name
+    if ($null -ne $Entry.Entry) { return Get-AkariEntryValue $(if ($v -is [string]) { $v } else { '' }) $Entry.Entry }
+    if ($null -ne $Entry.Mask) {
+        if ($null -eq $v -or $v -is [string]) { return $null }
+        return , (Get-AkariMaskedBytes ([byte[]]@($v)) $Entry.Mask)
+    }
+    , $v
+}
+
+# what a row reads when it holds $V, as Get-AkariRowValue gives it: an ExpandString expanded (%windir% -> C:\Windows),
+# the masked bytes, an entry as text. Pure.
+function Get-AkariRowExpected([hashtable]$Entry, $V) {
+    if ($null -eq $V) { return $null }
+    if ($null -ne $Entry.Mask) { return , (Get-AkariMaskedBytes $V $Entry.Mask) }
+    if ($null -ne $Entry.Entry) { return "$V" }
+    if ($Entry.Type -eq 'ExpandString' -and $V -is [string]) { return [Environment]::ExpandEnvironmentVariables($V) }
+    , $V
+}
+
 # Registry entries are @{ Path; Name; Type; Value; Default } (Default $null = delete on Revert), or key rows
-# @{ Path; Value; Default } (see Test-AkariKeyRow). Binary values: Type 'Binary', Value a [byte[]].
+# @{ Path; Value; Default } (see Test-AkariKeyRow). Binary values: Type 'Binary', Value a [byte[]]. A row with Entry or
+# Mask writes only its part (Test-AkariPartRow).
 function Invoke-AkariRegistry([hashtable[]]$Entries, [ValidateSet('Apply', 'Revert')][string]$Mode) {
     foreach ($e in $Entries) {
         $v = if ($Mode -eq 'Apply') { $e.Value } else { Resolve-AkariDefault $e.Default }
@@ -154,19 +252,20 @@ function Invoke-AkariRegistry([hashtable[]]$Entries, [ValidateSet('Apply', 'Reve
             if ($null -eq $v) { if (Test-Path -LiteralPath $p) { Remove-Item -LiteralPath $p -Recurse -Force } }
             elseif (-not (Test-Path -LiteralPath $p)) { New-Item -Path $p -Force | Out-Null }
         }
-        elseif ($null -eq $v) { Remove-Reg $e.Path $e.Name } else { Set-Reg $e.Path $e.Name $v $e.Type }
+        else {
+            if (Test-AkariPartRow $e) { $v = Resolve-AkariPartValue $e $v }
+            if ($null -eq $v) { Remove-Reg $e.Path $e.Name } else { Set-Reg $e.Path $e.Name $v $e.Type }
+        }
     }
 }
 
 function Get-AkariRegistryState([hashtable[]]$Entries) {
     try {
-        $cur = @(foreach ($e in $Entries) { if (Test-AkariKeyRow $e) { , (Get-AkariRegKey $e.Path) } else { , (Get-AkariRegValue $e.Path $e.Name) } })
+        $cur = @(foreach ($e in $Entries) { , (Get-AkariRowValue $e) })
         $opt = $true; $def = $true
-        # an ExpandString reads back expanded (%windir% -> C:\Windows): compare with the expected text expanded too
-        $x = { param($e, $v) if ($e.Type -eq 'ExpandString' -and $v -is [string]) { [Environment]::ExpandEnvironmentVariables($v) } else { $v } }
         for ($i = 0; $i -lt $Entries.Count; $i++) {
-            if (-not (Test-AkariRegMatch $cur[$i] (& $x $Entries[$i] $Entries[$i].Value))) { $opt = $false }
-            if (-not (Test-AkariRegMatch $cur[$i] (& $x $Entries[$i] (Resolve-AkariDefault $Entries[$i].Default)))) { $def = $false }
+            if (-not (Test-AkariRegMatch $cur[$i] (Get-AkariRowExpected $Entries[$i] $Entries[$i].Value))) { $opt = $false }
+            if (-not (Test-AkariRegMatch $cur[$i] (Get-AkariRowExpected $Entries[$i] (Resolve-AkariDefault $Entries[$i].Default)))) { $def = $false }
         }
         if ($opt) { return 'Optimized' }
         if ($def) { return 'Default' }

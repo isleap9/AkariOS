@@ -132,11 +132,13 @@ function Import-AkariTweakFile([string]$Path, [string]$TweaksRoot) {
                         if ($null -ne $x -and "$x" -ne 'Key') { throw "${rel}: key row '$($e.Path)': Value and Default must be 'Key' or `$null" }
                     }
                     if ($null -eq $e.Value -and -not @($defs | Where-Object { $null -ne $_ }).Count) { throw "${rel}: key row '$($e.Path)': Value and Default are both `$null" }
+                    if ($e.ContainsKey('Entry') -or $e.ContainsKey('Mask')) { throw "${rel}: key row '$($e.Path)' can't have Entry or Mask" }
                     continue
                 }
                 foreach ($k in 'Path', 'Name', 'Type', 'Value') { if (-not $e.ContainsKey($k)) { throw "${rel}: Registry entry is missing $k" } }
                 # Default may be $null (= delete on Revert), but it must be written down
                 if (-not $e.ContainsKey('Default')) { throw "${rel}: Registry entry '$($e.Name)' is missing Default (use `$null to delete on Revert)" }
+                Test-AkariPartRowShape $e $rel
             }
         }
         'Choice' {
@@ -147,6 +149,7 @@ function Import-AkariTweakFile([string]$Path, [string]$TweaksRoot) {
             } else {
                 if (-not $t.Registry -or $t.Registry.Count -ne 1) { throw "${rel}: a Choice needs exactly one Registry entry (or Value, Apply and Revert)" }
                 foreach ($k in 'Path', 'Name', 'Type') { if (-not $t.Registry[0].ContainsKey($k)) { throw "${rel}: Registry entry is missing $k" } }
+                if ($t.Registry[0].ContainsKey('Entry') -or $t.Registry[0].ContainsKey('Mask')) { throw "${rel}: Entry and Mask are for a Toggle's rows, not a Choice's" }
             }
             if (-not $t.Choices) { throw "${rel}: a Choice needs Choices" }
             foreach ($k in 'Recommended', 'Default') { if (-not $h.ContainsKey($k)) { throw "${rel}: a Choice needs $k" } }
@@ -181,6 +184,38 @@ function Import-AkariTweakFile([string]$Path, [string]$TweaksRoot) {
     $t
 }
 
+# a value row owning part of its value (Core\Registry.ps1 Test-AkariPartRow): Entry on a String, its name and texts
+# without ';' or '=' in the name and no ';' or edge spaces in a text; Mask on a Binary, Value and Default as long as it
+# (Default never $null: the mask's bits need a Windows value). Throws.
+function Test-AkariPartRowShape([hashtable]$e, [string]$rel) {
+    $hasEntry = $e.ContainsKey('Entry'); $hasMask = $e.ContainsKey('Mask')
+    if (-not $hasEntry -and -not $hasMask) { return }
+    $what = "Registry entry '$($e.Name)'"
+    if ($hasEntry -and $hasMask) { throw "${rel}: $what has both Entry and Mask" }
+    # each value once, a [byte[]] whole (an if statement's output would spread it)
+    $vals = [Collections.Generic.List[object]]::new()
+    $vals.Add($e.Value)
+    if ($e.Default -is [hashtable]) { foreach ($d in $e.Default.Values) { $vals.Add($d) } } else { $vals.Add($e.Default) }
+    if ($hasEntry) {
+        if ($e.Type -ne 'String') { throw "${rel}: $what has Entry, so its Type must be String" }
+        if (-not "$($e.Entry)".Trim() -or "$($e.Entry)" -match '[;=]' -or "$($e.Entry)" -ne "$($e.Entry)".Trim()) { throw "${rel}: $what's Entry must be a name without ';', '=' or edge spaces" }
+        if ($null -eq $e.Value) { throw "${rel}: $what's Value can't be `$null (the entry's text)" }
+        foreach ($x in $vals) {
+            if ($null -ne $x -and ("$x" -match ';' -or "$x" -ne "$x".Trim())) { throw "${rel}: $what's entry texts can't hold ';' or edge spaces" }
+        }
+        return
+    }
+    if ($e.Type -ne 'Binary') { throw "${rel}: $what has Mask, so its Type must be Binary" }
+    # the bytes as numbers: hex text ('0e,0c') or a [byte[]] (the loader runs without Registry.ps1 in tests)
+    $bytes = { param($x) if ($x -is [string]) { @(foreach ($h in $x.Split(',')) { if ($h.Trim()) { [Convert]::ToByte($h.Trim(), 16) } }) } else { @($x) } }
+    $m = @(& $bytes $e.Mask)
+    if (-not @($m | Where-Object { $_ }).Count) { throw "${rel}: $what's Mask has no bit set" }
+    foreach ($x in $vals) {
+        if ($null -eq $x) { throw "${rel}: $what has Mask, so its Value and Default can't be `$null" }
+        if (@(& $bytes $x).Count -ne $m.Count) { throw "${rel}: $what's Value and Default must be as long as its Mask" }
+    }
+}
+
 # one owner per registry value (M3 plan): the id of a loaded Tweak that already has one of $Tweak's rows (the same
 # value, or anything inside a key another Tweak deletes or creates, or a key around another Tweak's values), else
 # $null. $Owners: the rows loaded so far, @{ Id; Path; Name } (Name $null = a key row). Paths compare without case.
@@ -191,8 +226,26 @@ function Import-AkariTweakFile([string]$Path, [string]$TweaksRoot) {
 function ConvertTo-AkariOwnerPath([string]$Path) { ($Path -replace '^HKEY_CURRENT_USER\\', 'HKCU:\' -replace '^HKEY_LOCAL_MACHINE\\', 'HKLM:\').TrimEnd('\').ToLower() }
 
 # ValueRows = 'path|name' of value rows, KeyRows = paths of key rows, Under = every row's path and each key above it;
-# each -> id
-function New-AkariOwnerIndex { @{ ValueRows = @{}; KeyRows = @{}; Under = @{} } }
+# each -> id. Parts = 'path|name' of rows owning part of a value (Entry, Mask) -> @(@{ Id; Entry; Mask }): two of them
+# clash only on the same entry or a bit both masks set; a whole-value row clashes with any of them.
+function New-AkariOwnerIndex { @{ ValueRows = @{}; KeyRows = @{}; Under = @{}; Parts = @{} } }
+
+# a Mask as numbers (hex text or bytes), $null for no Mask
+function Get-AkariOwnerMask($Mask) {
+    if ($null -eq $Mask) { return $null }
+    if ($Mask -is [string]) { return , @(foreach ($h in $Mask.Split(',')) { if ($h.Trim()) { [Convert]::ToByte($h.Trim(), 16) } }) }
+    , @($Mask)
+}
+
+# whether a part row (its Entry, or its Mask as numbers) clashes with one already loaded
+function Test-AkariPartClash($Part, $Entry, $Mask) {
+    if ($null -ne $Entry -and $null -ne $Part.Entry) { return "$Entry" -eq "$($Part.Entry)" }
+    if ($null -ne $Mask -and $null -ne $Part.Mask) {
+        for ($i = 0; $i -lt [Math]::Min($Mask.Count, $Part.Mask.Count); $i++) { if ($Mask[$i] -band $Part.Mask[$i]) { return $true } }
+        return $false
+    }
+    $true
+}
 
 # a path, then each key above it, up to the hive
 function Get-AkariOwnerParents([string]$Path) {
@@ -203,8 +256,14 @@ function Get-AkariOwnerParents([string]$Path) {
 function Add-AkariRegistryOwner($Index, $Tweak) {
     foreach ($e in $Tweak.Registry) {
         $p = ConvertTo-AkariOwnerPath $e.Path
-        $map, $k = if ($e.ContainsKey('Name')) { $Index.ValueRows, "$p|$($e.Name)" } else { $Index.KeyRows, $p }
-        if (-not $map.ContainsKey($k)) { $map[$k] = $Tweak.Id }
+        if ($e.ContainsKey('Entry') -or $e.ContainsKey('Mask')) {
+            $k = "$p|$($e.Name)"
+            if (-not $Index.Parts.ContainsKey($k)) { $Index.Parts[$k] = [Collections.Generic.List[object]]::new() }
+            $Index.Parts[$k].Add(@{ Id = $Tweak.Id; Entry = $e.Entry; Mask = (Get-AkariOwnerMask $e.Mask) })
+        } else {
+            $map, $k = if ($e.ContainsKey('Name')) { $Index.ValueRows, "$p|$($e.Name)" } else { $Index.KeyRows, $p }
+            if (-not $map.ContainsKey($k)) { $map[$k] = $Tweak.Id }
+        }
         foreach ($q in Get-AkariOwnerParents $p) { if (-not $Index.Under.ContainsKey($q)) { $Index.Under[$q] = $Tweak.Id } }
     }
 }
@@ -214,6 +273,12 @@ function Find-AkariRegistryOwner($Tweak, $Index) {
         $p = ConvertTo-AkariOwnerPath $e.Path
         $o = if ($e.ContainsKey('Name')) { $Index.ValueRows["$p|$($e.Name)"] } else { $Index.Under[$p] }
         if ($o) { return $o }
+        $parts = if ($e.ContainsKey('Name')) { $Index.Parts["$p|$($e.Name)"] }
+        if ($parts) {
+            if (-not ($e.ContainsKey('Entry') -or $e.ContainsKey('Mask'))) { return $parts[0].Id }
+            $m = Get-AkariOwnerMask $e.Mask
+            foreach ($q in $parts) { if (Test-AkariPartClash $q $e.Entry $m) { return $q.Id } }
+        }
         foreach ($q in Get-AkariOwnerParents $p) { if ($Index.KeyRows[$q]) { return $Index.KeyRows[$q] } }
     }
     $null

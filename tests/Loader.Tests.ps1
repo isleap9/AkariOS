@@ -19,7 +19,7 @@ Describe 'Get-AkariTweaks' {
     }
 
     It 'loads exactly the valid fixtures' {
-        ($r.Tweaks.Id | Sort-Object) -join ',' | Should Be 'good-action,good-before,good-choice,good-group/Akari.Test.One,good-group/Akari.Test.Two,good-key,good-registry,good-winget,no-detect'
+        ($r.Tweaks.Id | Sort-Object) -join ',' | Should Be 'good-action,good-before,good-choice,good-entry,good-entry-two,good-group/Akari.Test.One,good-group/Akari.Test.Two,good-key,good-mask,good-registry,good-winget,no-detect,z-mask-apart'
     }
 
     It 'loads a key row, a Binary value, Requires and Explorer' {
@@ -115,7 +115,17 @@ Describe 'Get-AkariTweaks' {
         @{ File = 'PrepareNoSafeMode.ps1'; Says = 'Prepare is only for a SafeMode Tweak' }
         @{ File = 'ZOwner.ps1'; Says = "owned by 'good-registry'" }
         @{ File = 'ZOwnerKey.ps1'; Says = "owned by 'good-key'" }
+        @{ File = 'ZEntryClash.ps1'; Says = "owned by 'good-entry'" }
+        @{ File = 'ZEntryWhole.ps1'; Says = "owned by 'good-entry'" }
+        @{ File = 'ZMaskClash.ps1'; Says = "owned by 'good-mask'" }
+        @{ File = 'EntryBadType.ps1'; Says = 'Type must be String' }
+        @{ File = 'MaskBadLength.ps1'; Says = 'as long as its Mask' }
+        @{ File = 'ChoiceEntry.ps1'; Says = "not a Choice's" }
     )
+    It 'loads rows owning different parts of one value' {
+        foreach ($id in 'good-entry', 'good-entry-two', 'good-mask', 'z-mask-apart') { $byId.ContainsKey($id) | Should Be $true }
+        $byId['good-entry'].Registry[0].Entry | Should Be 'One'
+    }
     It 'reports a registry clash without loading the second Tweak' {
         $byId.ContainsKey('z-owner') | Should Be $false
         $byId.ContainsKey('z-owner-key') | Should Be $false

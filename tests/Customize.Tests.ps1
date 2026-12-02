@@ -46,6 +46,12 @@ Describe 'AkariOS marks match OneClick\reg.reg' {
         $same = @(foreach ($e in $t.Registry) {
             $want = if ($t.Kind -eq 'Choice') { $t.Recommended } else { $e.Value }
             $v = Get-AkariRegFileValue $reg $e
+            # a row owning part of a value: reg.reg's entry text or masked bits against the row's own
+            if ((Test-AkariPartRow $e) -and "$v" -ne 'absent') {
+                $v = if ($null -ne $e.Entry) { Get-AkariEntryValue "$v" $e.Entry } else { Get-AkariMaskedBytes $v $e.Mask }
+                if ($null -eq $v) { $v = 'absent' }
+                $want = Get-AkariRowExpected $e $want
+            }
             ("$v" -ne 'absent') -and (Test-AkariRegMatch $v $want)
         })
         [pscustomobject]@{ Id = $t.Id; Marked = $t.AkariOS; Same = -not ($same -contains $false) }

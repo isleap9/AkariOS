@@ -26,6 +26,8 @@ function Invoke-AkariRegistryTrusted([hashtable[]]$Entries, [ValidateSet('Apply'
     foreach ($e in @($Entries | Where-Object { $_.Path -like 'HKLM:\*' })) {
         $k = 'HKLM:\' + $e.Path.Substring(6)
         $v = if ($Mode -eq 'Apply') { $e.Value } else { Resolve-AkariDefault $e.Default }
+        # a row owning part of a value: the whole value worked out here (reading needs no TrustedInstaller)
+        if (Test-AkariPartRow $e) { $v = Resolve-AkariPartValue $e $v }
         $cmd = if ($null -eq $v) { "Remove-ItemProperty -LiteralPath '$k' -Name '$($e.Name)' -ErrorAction 0" } else {
             $lit = if ($e.Type -eq 'Binary') { '([byte[]](' + (@($v | ForEach-Object { [int]$_ }) -join ',') + '))' } elseif ($e.Type -in 'String', 'ExpandString') { "'$($v -replace "'", "''")'" } else { "$v" }
             "New-ItemProperty -LiteralPath '$k' -Name '$($e.Name)' -Value $lit -PropertyType $($e.Type) -Force"
