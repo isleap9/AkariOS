@@ -29,7 +29,7 @@ function Get-AkariDialogOrder([string[]]$Buttons) {
 # builds the dialog without showing it: its window, Tag.Result = the pressed button's text ($null = cancelled);
 # -Choices: one radio each under the text (Tag.Choices), -Selected picked at first
 function New-AkariDialog([string]$Message, [string]$Title = 'AkariOS', [string[]]$Buttons = @('OK'), [string]$Icon = 'Info', [switch]$TextBox,
-    [string[]]$Choices = @(), [int]$Selected = 0) {
+    [string[]]$Choices = @(), [int]$Selected = 0, $Content = $null, [int]$Width = 0) {
     $d = Get-AkariXaml "$Root\UI\Dialog.xaml"
     # the main window's brushes and button styles
     if ($window) { $d.Resources.MergedDictionaries.Add($window.Resources) }
@@ -50,6 +50,9 @@ function New-AkariDialog([string]$Message, [string]$Title = 'AkariOS', [string[]
         [void]$text.Children.Add($t)
     }
     if ($TextBox) { $d.FindName('DlgInput').Visibility = 'Visible' }
+    # an element of the caller's under the text (a Tweak's details), on a wider card
+    if ($Content) { $Content.Margin = [Windows.Thickness]::new(0, $(if ($text.Children.Count) { 12 } else { 0 }), 0, 0); [void]$text.Children.Add($Content) }
+    if ($Width) { $d.FindName('DlgCard').Width = $Width }
     for ($i = 0; $i -lt $Choices.Count; $i++) {
         $r = [Windows.Controls.RadioButton]::new()
         $r.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'Radio')

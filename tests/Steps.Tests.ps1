@@ -79,7 +79,7 @@ $script:Tweaks = @(
     ConvertTo-AkariTweak @{ Id = 'leg'; Name = 'Leg'; Description = 'D'; Section = 'Windows'; Category = ''; Risk = 'Safe'; Apply = { }; Revert = { } } 'x' $true
 )
 $AkariReadInline = $true  # the steps read the States and apps at once (no dispatcher runs here)
-$env:AKARI_MOTION = 'off'; . "$Root\UI\Motion.ps1"; . "$Root\UI\Aurora.ps1"
+$env:AKARI_MOTION = 'off'; . "$Root\UI\Motion.ps1"
 foreach ($f in 'Selection', 'Catalogue', 'Cards', 'Apps', 'Steps', 'Pages') { . "$Root\UI\$f.ps1" }
 . "$Root\..\tests\ShellStub.ps1"
 # no real AppX read in tests: no app installed, no data-list Group
@@ -152,8 +152,7 @@ $tweakBox.Text = ''
 Click $StepNext
 "review=$script:Step|$(($StepBody.Children | ForEach-Object { $_.GetType().Name }) -join ',')|$($StepNext.Content)|$($StepLabel.Text -replace '[^ -~]', '.')"
 "sums=$(($StepBody.Children[1].Children | ForEach-Object { $_.Child.Children[0].Text }) -join ',')"
-$rg = $StepBody.Children[2]; $rw = "$($rg.Tag.Left.Children.Count)|$([Windows.Controls.Grid]::GetColumn($rg.Tag.Right))|$($rg.Tag.Right.Style -eq $res.FindResource('GlassCard'))"
-Set-AkariReviewColumns $rg $true; "reviewPanels=$rw|$([Windows.Controls.Grid]::GetColumn($rg.Tag.Right)),$([Windows.Controls.Grid]::GetRow($rg.Tag.Right))"; Set-AkariReviewColumns $rg $false
+"reviewPanels=$(($StepBody.Children | Select-Object -Skip 2 | ForEach-Object { $_.Style -eq $res.FindResource('CategoryCard') }) -join ',')"
 "plan=$((Get-AkariPlanItems $script:Sel | ForEach-Object { $_.Id + ':' + $_.Mode }) -join ',')"
 Click $StepBack
 "reattached=$script:Step|$($StepBody.Children.Count)"
@@ -209,8 +208,8 @@ Click $StepBack; Click $StepBack
         $out.chOpened | Should Be 'False|True|Ch'
     }
     It 'Review: three summary cards and the changes, Apply n changes; planned in order: Apply, Revert, Choice' {
-        $out.review | Should Be '2|StackPanel,UniformGrid,Grid|Apply 3 changes|Step 3 of 3 . Review & Apply'
-        $out.reviewPanels | Should Be '2|1|True|0,1'
+        $out.review | Should Be '2|StackPanel,UniformGrid,Border,Border,Border|Apply 3 changes|Step 3 of 3 . Review & Apply'
+        $out.reviewPanels | Should Be 'True,True,True'
         $out.sums | Should Be '0,0,3'
         $out.plan | Should Be 'tog:Apply,opt:Revert,ch:Apply'
     }
@@ -291,7 +290,7 @@ $LogQueue = [Collections.Concurrent.ConcurrentQueue[string]]::new()
 $fake = ConvertTo-AkariTweak @{ Id = 'zz-fake-id'; Name = 'Fake'; Description = 'D'; Section = 'Optimize'; Category = 'Gaming'; Risk = 'Safe'; Apply = { }; Revert = { } } 'x' $false
 $script:Tweaks = @($fake)
 $AkariReadInline = $true  # the steps read the States and apps at once (no dispatcher runs here)
-$env:AKARI_MOTION = 'off'; . "$Root\UI\Motion.ps1"; . "$Root\UI\Aurora.ps1"
+$env:AKARI_MOTION = 'off'; . "$Root\UI\Motion.ps1"
 foreach ($f in 'Selection', 'Cards', 'Apps', 'Steps', 'Pages') { . "$Root\UI\$f.ps1" }
 . "$Root\..\tests\ShellStub.ps1"
 # no real AppX read in tests: no app installed, no data-list Group
@@ -423,10 +422,11 @@ Describe 'Get-AkariInstallCards' {
     }
     It 'sorts each card by name' { ($cards[0].Items | ForEach-Object { $_.Tweak.Id }) -join ',' | Should Be 'b1,b2' }
     It 'offers to restore only the Store apps missing from the PC' { ($cards[3].Items | ForEach-Object { $_.Tweak.Id }) -join ',' | Should Be 'photos' }
-    # winutil W5: AkariOS's eight, System tools / Documents / Network / Home server after Utilities, Languages after Dev tools
+    # winutil W5: AkariOS's eight, System tools / Documents / Network / Home server after Utilities, Languages after Dev tools;
+    # the native app's Customization, Security and Files & disks after System tools
     It 'orders the cards as AkariOS''s kinds, then winutil''s new ones' {
-        $AkariAppTypes -join ',' | Should Be ('Browsers,Communication,Game launchers,Gaming & hardware,Media,Utilities,System tools,Documents,' +
-            'Network & remote,Home server & streaming,Runtimes,Dev tools,Languages & SDKs')
+        $AkariAppTypes -join ',' | Should Be ('Browsers,Communication,Game launchers,Gaming & hardware,Media,Utilities,System tools,' +
+            'Customization,Security,Files & disks,Documents,Network & remote,Home server & streaming,Runtimes,Dev tools,Languages & SDKs')
     }
 }
 
@@ -463,9 +463,11 @@ Describe 'App icons' {
     It 'else none (the row shows the box placeholder)' { Get-AkariAppIconFile @{ Id = 'install-other'; Package = 'Akari.Other' } @{} $dir | Should Be $null }
 
     # build\AppIcons.ps1 makes them: run it after adding an app. More Clock Tool, the braille driver and six of
-    # winutil's apps (lazygit, fnm, JPEGView, K-Lite, Policy Plus, PuTTY) have no usable logo: they keep the box placeholder.
+    # winutil's apps (lazygit, fnm, JPEGView, K-Lite, Policy Plus, PuTTY) and five from the native app (Meld, Open-Shell,
+    # Sucrose, ExplorerPatcher, Input Leap) have no usable logo: they keep the box placeholder.
     It 'has a bundled icon for every app to install, legacy app and Store app to restore' {
-        $none = 'install-more-clock-tool', 'remove-brlapi', 'install-lazygit', 'install-fnm', 'install-jpegview', 'install-k-lite-codecs', 'install-policy-plus', 'install-putty'
+        $none = 'install-more-clock-tool', 'remove-brlapi', 'install-lazygit', 'install-fnm', 'install-jpegview', 'install-k-lite-codecs', 'install-policy-plus', 'install-putty',
+            'install-meld', 'install-open-shell', 'install-sucrose', 'install-explorerpatcher', 'install-input-leap'
         $ids = @(Get-ChildItem "$Root\Tweaks\Apps\Install\*.ps1", "$Root\Tweaks\Apps\Remove\*.ps1" | ForEach-Object {
             $text = Get-Content $_.FullName -Raw
             if ($text -notmatch 'EntryKind' -and $text -match "Id\s*=\s*'([^']+)'") { $Matches[1] }
@@ -549,7 +551,7 @@ $script:Tweaks = @(
     ConvertTo-AkariTweak @{ Id = 'tools-update-apps'; Name = 'Update all apps'; Description = 'D'; Section = 'Tools'; Category = 'Setup'; Kind = 'Action'; Risk = 'Safe'; Confirm = 'Update every app?'; Apply = { } } 'x' $false
 )
 $AkariReadInline = $true  # the steps read the States and apps at once (no dispatcher runs here)
-$env:AKARI_MOTION = 'off'; . "$Root\UI\Motion.ps1"; . "$Root\UI\Aurora.ps1"
+$env:AKARI_MOTION = 'off'; . "$Root\UI\Motion.ps1"
 foreach ($f in 'Selection', 'Cards', 'Apps', 'Steps', 'Pages') { . "$Root\UI\$f.ps1" }
 . "$Root\..\tests\ShellStub.ps1"
 # the fake PC has three of the listed apps and one the list doesn't know

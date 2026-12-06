@@ -10,6 +10,11 @@ param([switch]$List, [string[]]$Apply, [string[]]$Revert, [string]$Preset, [stri
 $AkariExpectedPath = Join-Path $env:LOCALAPPDATA 'Akari\expected.json'
 # the Run history Undo reads (Core\History.ps1)
 $AkariHistoryDir = Join-Path $env:LOCALAPPDATA 'Akari\history'
+# each Tweak's values before AkariOS first changed them, for its details and Undo (Core\Originals.ps1)
+$AkariOriginalsPath = Join-Path $env:LOCALAPPDATA 'Akari\originals.json'
+# the loaded Tweaks, kept between launches while the files are the same (Core\TweaksLoad.ps1; written elevated only,
+# Administrators and SYSTEM only)
+$AkariTweaksCache = Join-Path $env:ProgramData 'Akari\tweaks-cache.ps1'
 
 # ---- CLI: no relaunch, no WPF
 if ($List -or $Apply -or $Revert -or $Preset -or $RevertPreset) {
@@ -105,12 +110,6 @@ if (-not $isAdmin -or -not $isSta) {
 Write-AkariBanner "AkariOS $AkariVersion is launching..."
 
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Xaml
-Add-Type -MemberDefinition @'
-[DllImport("dwmapi.dll")] public static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int val, int size);
-[DllImport("dwmapi.dll")] public static extern int DwmGetWindowAttribute(IntPtr hwnd, int attr, [Out] int[] val, int size);
-[DllImport("user32.dll")] public static extern int GetWindowLong(IntPtr hwnd, int index);
-[DllImport("user32.dll")] public static extern int SetWindowLong(IntPtr hwnd, int index, int value);
-'@ -Name Dwm -Namespace Akari
 
 $Root = $PSScriptRoot
 if (-not $Root) { $Root = Split-Path -Parent $PSCommandPath }
@@ -119,7 +118,10 @@ foreach ($c in @($Root, (Split-Path -Parent $Root), "$Root\Tweaks")) {
     if ($c -and (Test-Path "$c\UI\MainWindow.xaml") -and (Test-Path "$c\Tweaks")) { $Root = $c; break }
 }
 # ---- Core: helpers, loader, state and runner (the background job loads the same files)
-foreach ($f in 'Log', 'Trusted', 'Registry', 'Loader', 'State', 'Runner', 'Legacy', 'Appx', 'Winget', 'AppSetup', 'Restore', 'System', 'Presets', 'Phases', 'Version', 'Update', 'Unattend', 'Iso', 'IsoDownload', 'Support', 'Startup', 'History', 'Games', 'Metrics') { . "$Root\Core\$f.ps1" }
+foreach ($f in 'Log', 'Trusted', 'Registry', 'Loader', 'State', 'Runner', 'Legacy', 'Appx', 'Winget', 'AppSetup', 'Restore', 'System', 'Presets', 'Phases', 'Version', 'Update', 'Unattend', 'Iso', 'IsoDownload', 'Support', 'Startup', 'History', 'Games', 'Metrics', 'DiskUsage') { . "$Root\Core\$f.ps1" }
+# the Tweaks, Legacy and the Catalogue read in a runspace of their own while the window is made (Core\TweaksLoad.ps1;
+# received before the window shows); it also unblocks the files and compiles the window's Dwm calls
+$script:TweaksLoad = Start-AkariTweaksLoad $Root
 # the folder an update replaces (the zip's folder, or C:\AkariOS from the one-liner); none when run through iex
 $AkariInstallDir = if ($PSScriptRoot) { $Root } else { '' }
 # after an update: the previous copy (<folder>.old) and the download folder go
@@ -128,9 +130,6 @@ Remove-AkariUpdateLeftover $AkariInstallDir
 Clear-AkariIsoLeftover
 # covers the whole script, the CLI / -Resume branches above too (a trap applies to its entire scope)
 trap { Write-AkariCrash $_ -Wait:$Resume; exit 1 }
-# remove 'downloaded from the internet' marks so Windows never nags about these files
-Get-ChildItem $Root -Filter *.ps1 -File -ErrorAction SilentlyContinue | Unblock-File -ErrorAction SilentlyContinue
-foreach ($sub in 'Tweaks', 'UI', 'OneClick') { Get-ChildItem "$Root\$sub" -Recurse -File -ErrorAction SilentlyContinue | Unblock-File -ErrorAction SilentlyContinue }
 $script:Tweaks = [System.Collections.Generic.List[object]]::new()
 $script:RowCache   = @{}
 $script:Cat    = 'Home'
@@ -144,18 +143,33 @@ foreach ($need in 'UI\MainWindow.xaml', 'Tweaks') {
         exit
     }
 }
-$loaded = Get-AkariTweaks "$Root\Tweaks"
-# legacy Add-Tweak files first (adapter), then the one-file tweaks
-foreach ($t in @(Import-AkariLegacyTweaks "$Root\Tweaks") + @($loaded.Tweaks)) { $script:Tweaks.Add($t) }
+
+# ---- GUI: Guided steps, shell, Legacy rows (UI\*.ps1), then show the window
+foreach ($f in 'Motion', 'Dialog', 'Selection', 'Catalogue', 'Cards', 'Apps', 'Steps', 'Pages', 'Shell', 'Rows', 'CataloguePage', 'QuickPage', 'ServicesPage', 'TasksPage', 'StartupPage', 'GamesPage', 'DiskPage', 'About', 'UnattendForm', 'Unattend', 'IsoBuilder', 'ImportExport') { . "$Root\UI\$f.ps1" }
+
+# ---- the Tweaks from the background load (here, if it failed)
+$bg = Receive-AkariTweaksLoad $script:TweaksLoad
+if ($bg) {
+    $loaded = $bg.Loaded
+    $script:Tweaks.AddRange($bg.All)
+    # the Catalogue it worked out, for this list (UI\Catalogue.ps1 Get-AkariCatalogueOf)
+    $bg.Catalogue.Source = $script:Tweaks
+    $script:AkariCatalogueMemo = $bg.Catalogue
+} else {
+    $loaded = Get-AkariTweaks "$Root\Tweaks"
+    # legacy Add-Tweak files first (adapter), then the one-file tweaks
+    foreach ($t in @(Import-AkariLegacyTweaks "$Root\Tweaks") + @($loaded.Tweaks)) { $script:Tweaks.Add($t) }
+    foreach ($p in @(Test-AkariPorted $loaded.Ported $script:Tweaks)) { $loaded.Problems.Add($p) }
+}
+# the window's Dwm calls (the background load compiles them; here, if it didn't)
+if (-not ('Akari.Dwm' -as [type])) { Add-AkariDwmType }
 # data-list Groups (the apps list): the Apps step builds Entries for installed apps the data file doesn't list
 $script:Groups = @($loaded.Groups)
 # legacy ids replaced by one-file Tweaks (Tweaks\Ported.psd1): Guided hides them, Optimize > Legacy keeps them
 $script:Ported = $loaded.Ported
-foreach ($p in @(Test-AkariPorted $script:Ported $script:Tweaks)) { $loaded.Problems.Add($p) }
-
-# ---- GUI: Guided steps, shell, Legacy rows (UI\*.ps1), then show the window
-foreach ($f in 'Motion', 'Aurora', 'Dialog', 'Selection', 'Catalogue', 'Cards', 'Apps', 'Steps', 'Pages', 'Shell', 'Rows', 'CataloguePage', 'QuickPage', 'ServicesPage', 'TasksPage', 'StartupPage', 'GamesPage', 'About', 'UnattendForm', 'Unattend', 'IsoBuilder', 'ImportExport') { . "$Root\UI\$f.ps1" }
 [void]$window.ShowDialog()
+# the background load's last work (a missed Tweaks cache written, Unblock) finished and disposed
+Wait-AkariTweaksLoad $script:TweaksLoad
 
 # ---- One-click: the window closed to hand this console to the AkariOS preset's Run (Core\Phases.ps1 restarts the PC
 # between its phases and goes on through Akari.ps1 -Resume)

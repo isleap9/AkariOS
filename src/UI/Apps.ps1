@@ -53,8 +53,9 @@ function Get-AkariLegacyRemoveList($Tweaks) {
 
 # the Install tab's cards, in this order (an app with another AppType goes under Other, before the restore card);
 # System tools to Home server & streaming and Languages & SDKs came with winutil's apps (W5)
-$AkariAppTypes = 'Browsers', 'Communication', 'Game launchers', 'Gaming & hardware', 'Media', 'Utilities', 'System tools', 'Documents',
-    'Network & remote', 'Home server & streaming', 'Runtimes', 'Dev tools', 'Languages & SDKs'
+$AkariAppTypes = 'Browsers', 'Communication', 'Game launchers', 'Gaming & hardware', 'Media', 'Utilities', 'System tools',
+    'Customization', 'Security', 'Files & disks', 'Documents', 'Network & remote', 'Home server & streaming', 'Runtimes', 'Dev tools',
+    'Languages & SDKs'
 $AkariRestoreType = 'Restore removed apps'
 
 # an install's Caution mark (paid, or adds a driver or service; the row's description says which): @{ Icon; Brush;
@@ -254,7 +255,7 @@ $AkariDownloadCategories = [ordered]@{
     Browsers      = @('Browsers')
     Communication = @('Communication')
     Media         = @('Media')
-    Tools         = @('Utilities', 'System tools', 'Documents', 'Network & remote', 'Home server & streaming')
+    Tools         = @('Utilities', 'System tools', 'Customization', 'Security', 'Files & disks', 'Documents', 'Network & remote', 'Home server & streaming')
     Development   = @('Runtimes', 'Dev tools', 'Languages & SDKs')
 }
 # the Store apps the debloat removed: under All only, labelled as the Store's
@@ -1032,7 +1033,7 @@ function Add-AkariWindowsFeatures([string[]]$Capabilities, [string[]]$Features, 
 # Windows apps, built once: the lead, the four lists' SelectorBar, the command bar (Select recommended, AkariOS,
 # Clear, Only installed, "n selected", the accent Remove (n)), the search, then the list's cards. The features are read
 # in the background (one read for Guided and here).
-# a toolbar (a DockPanel, $Right docked right) that wraps on a narrow page (ADR 0011: Downloads' toolbars under
+# a toolbar (a DockPanel, $Right docked right) that wraps on a narrow page (Downloads' toolbars under
 # 800 px, the bar being the page less its sides): $Right goes on a row of its own under the rest
 function Enable-AkariBarWrap($Bar, $Right, [double]$Under = 728) {
     $Bar.Tag = @{ Right = $Right; Under = $Under }
@@ -1341,7 +1342,7 @@ function Set-AkariDownloadsFilter([bool]$Animate) {
 }
 
 function Show-AkariDownloads {
-    # the banner; External apps' Update all apps (winutil W4) on its right (ADR 0011, the native DownloadsPage)
+    # the header; External apps' Update all apps (winutil W4) on its right
     $up = $null
     if ($script:DlSection -ne 'Windows') {
         $up = New-AkariAppsButton 'Update all apps' 'Update every app winget knows a newer version of' { Start-AkariUpdateApps } 'arrow-clockwise'
@@ -1362,7 +1363,7 @@ function Show-AkariDownloads {
         return
     }
     $n = @(Get-AkariInstallList $script:Tweaks | Where-Object { -not $_.Tweak.Group }).Count
-    # the section's lead (Update all apps is in the banner)
+    # the section's lead (Update all apps is in the header)
     $dp = [Windows.Controls.DockPanel]::new(); $dp.Margin = [Windows.Thickness]::new(0, 0, 0, 16)
     $lead = New-AkariText "Apps, game launchers, runtimes and tools, installed from winget where possible. $n in the catalogue." 14 'Mu'
     [void]$dp.Children.Add($lead)

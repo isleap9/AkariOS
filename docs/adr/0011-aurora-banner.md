@@ -1,5 +1,7 @@
 # Both apps wear the Aurora banner: a page's light, the Akari bloom and glass
 
+**Superseded by ADR 0016 (2.0.0)**: both apps are flat WinUI 3 again; only the pane header and the coloured nav icons stay.
+
 Decided 2026-11-26 (the design canvas "AkariOS app redesign", page D; the native app since 2026-11-26, the PowerShell
 app since 2026-11-27, plan `docs/plans/2026-11-26-aurora-powershell.md`). Amends ADR 0008: everything there stands but its "no glows"
 rule, which this replaces for the page background, the banner and the cards listed below.

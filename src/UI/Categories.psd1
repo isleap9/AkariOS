@@ -7,7 +7,8 @@
         # Optimize
         @{ Section = 'Optimize'; Category = 'Gaming'; Group = 'Speed'; Line = 'Game Mode, Game DVR and Game Bar, GPU scheduling, windowed games' }
         @{ Section = 'Optimize'; Category = 'Performance'; Group = 'Speed'; Line = 'Background apps, visual effects, timer resolution, memory compression, temporary files' }
-        @{ Section = 'Optimize'; Category = 'Power'; Group = 'Speed'; Line = 'Ultimate Performance plan, hibernate and fast startup, device power saving, sleep' }
+        @{ Section = 'Optimize'; Category = 'Power'; Group = 'Speed'; Line = 'Ultimate Performance plan, power mode, hibernate and fast startup, device power saving' }
+        @{ Section = 'Optimize'; Category = 'Power plan'; Group = 'Speed'; Line = 'Presets, screen and sleep timeouts, processor states, buttons and lid, battery' }
         @{ Section = 'Optimize'; Category = 'Network'; Group = 'Speed'; Line = 'DNS server, IPv6, network throttling, vendor download servers' }
         @{ Section = 'Optimize'; Category = 'Privacy'; Group = 'Windows'; Line = 'Ads and suggestions, Copilot and AI, activity history, app permissions, location' }
         @{ Section = 'Optimize'; Category = 'Update'; Group = 'Windows'; Line = 'Pause or defer updates, no driver updates, Store app updates, stay on this version' }

@@ -6,7 +6,7 @@
 
 # Category icons (the prototype's CAT_ICON, as UI\Icons.xaml keys); a Category not listed here gets 'settings'
 $AkariCategoryGlyphs = @{
-    Gaming = 'gamepad-2'; Performance = 'gauge'; Power = 'power'; Privacy = 'eye-off'; Network = 'globe'; Update = 'refresh-cw'
+    Gaming = 'gamepad-2'; Performance = 'gauge'; Power = 'power'; 'Power plan' = 'sliders-horizontal'; Privacy = 'eye-off'; Network = 'globe'; Update = 'refresh-cw'
     Security = 'shield'; Display = 'monitor'; Tuning = 'cpu'; Graphics = 'monitor'; Input = 'keyboard'; Accessibility = 'accessibility'
     Apps = 'apps'; 'Context menu' = 'list-bullet'; Explorer = 'folder'; Notifications = 'bell'; Sound = 'volume-2'; Start = 'layout-grid'
     System = 'app-window'; Taskbar = 'panel-bottom'; Theme = 'paint-brush'; Features = 'apps'; 'Scheduled tasks' = 'calendar'
@@ -194,8 +194,8 @@ function New-AkariSettingsCard([string]$Icon, [string]$Title, [string]$Desc = ''
     if (-not $Desc) { $dd.Visibility = 'Collapsed' }
     [void]$txt.Children.Add($dd)
     [void]$dp.Children.Add($txt)
-    # CardButton / GlassRow (ADR 0011: a row on the glass that opens a page) are buttons
-    $button = $Style -in 'CardButton', 'GlassRow', 'GlassListButton'
+    # CardButton and ListButton are buttons
+    $button = $Style -in 'CardButton', 'ListButton'
     $card = if ($button) { [Windows.Controls.Button]::new() } else { [Windows.Controls.Border]::new() }
     if ($Style -ne 'Plain') { $card.SetResourceReference([Windows.FrameworkElement]::StyleProperty, $Style) }
     if ($button) { $card.Content = $dp } else { $card.Child = $dp }
@@ -245,12 +245,12 @@ function New-AkariExpanderRow($Content, $End = $null, [double]$Left = 52) {
     $b
 }
 
-# a glass panel (ADR 0011, the native app's ReviewGroupTemplate / Settings' sections): a GlassCard with no padding, an
-# optional header (icon, title, a Mu line) over a Div hairline, then its rows (Add-AkariGlassRow) split by hairlines,
+# a list panel (Settings' sections, Review's groups, Quick toggles): a Panel with no padding, an
+# optional header (icon, title, a Mu line) over a Div hairline, then its rows (Add-AkariListRow) split by hairlines,
 # none under the last. Returns @{ Card; Head; Body }
-function New-AkariGlassPanel([string]$Icon = '', [string]$Title = '', [string]$Sub = '') {
+function New-AkariListPanel([string]$Icon = '', [string]$Title = '', [string]$Sub = '') {
     $card = [Windows.Controls.Border]::new()
-    $card.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'GlassCard')
+    $card.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'Panel')
     $card.Padding = [Windows.Thickness]::new(0)
     $sp = [Windows.Controls.StackPanel]::new()
     $head = $null
@@ -276,19 +276,9 @@ function New-AkariGlassPanel([string]$Icon = '', [string]$Title = '', [string]$S
     $card.Child = $sp
     @{ Card = $card; Head = $head; Body = $body }
 }
-# a toolbar on the glass (ADR 0011: the Catalogue's lists): $Bar inside a GlassCard, which takes over its margin
-function New-AkariGlassBar($Bar) {
-    $g = [Windows.Controls.Border]::new()
-    $g.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'GlassCard')
-    $g.Padding = [Windows.Thickness]::new(12, 8, 12, 8)
-    $g.Margin = $Bar.Margin
-    $Bar.Margin = [Windows.Thickness]::new(0)
-    $g.Child = $Bar
-    $g
-}
-# a row into a glass panel's body: a hairline above all but the first; a CardRow loses its own fill (the glass shows),
-# a GlassListRow / GlassListButton (-Hover) keeps its hover fill
-function Add-AkariGlassRow($Panel, $Row, [switch]$Hover) {
+# a row into a list panel's body: a hairline above all but the first; a CardRow loses its own fill (the panel's shows),
+# a ListRow / ListButton (-Hover) keeps its hover fill
+function Add-AkariListRow($Panel, $Row, [switch]$Hover) {
     $top = if ($Panel.Body.Children.Count) { [Windows.Thickness]::new(0, 1, 0, 0) } else { [Windows.Thickness]::new(0) }
     if ($Row -is [Windows.Controls.Border]) {
         if (-not $Hover) { $Row.Background = $null }

@@ -15,6 +15,7 @@ $AkariCatalogueLists = @{
     'Catalogue:Advanced/Scheduled tasks' = @{ Show = 'Show-AkariTaskList'; Hint = 'Search tasks' }
     'Catalogue:Tools/Startup'            = @{ Show = 'Show-AkariStartupList'; Hint = 'Search startup apps' }
     'Catalogue:Optimize/Gaming'          = @{ Show = 'Show-AkariGameList'; Hint = 'Search games' }
+    'Catalogue:Tools/Cleanup'            = @{ Show = 'Show-AkariDiskList'; Hint = '' }
 }
 
 # the Tweaks the Catalogue lists: one-file Toggles, Choices and Actions (no Legacy, no Group Entries, not the Apps or
@@ -136,4 +137,91 @@ function Get-AkariCatalogueStateText($Tweak, [string]$State, [string]$Busy, [boo
     if ($SafePending) { return 'Waiting for Safe Mode' }
     if ($Tweak.Kind -eq 'Action') { return '' }
     switch ($State) { 'Optimized' { 'Optimized' } 'Default' { 'Windows default' } 'Custom' { 'Custom value' } default { 'State unknown' } }
+}
+
+# ---- the setting pages' sections (Akari-Tool's look, ADR 0014; both apps since ADR 0017): UI\SettingGroups.psd1, shared
+# with the native app's Shell/SettingGroups and CataloguePageViewModel.Sections
+
+# a Category page's sections: @(@{ Title; Tweaks }) in order. Each group listed for the page with its Tweaks in the
+# group's order (none here = left out), then the rest under More; none listed = one section with no title. $Groups =
+# the psd1's Groups (@{ Page = 'Optimize/Gaming'; Name; Tweaks }). Pure.
+function Get-AkariSettingSections($List, [string]$Key, $Groups) {
+    $page = if ($Key.StartsWith($AkariCataloguePrefix)) { $Key.Substring($AkariCataloguePrefix.Length) } else { $Key }
+    $all = @($List)
+    $listed = @($Groups | Where-Object { $_.Page -eq $page })
+    if (-not $listed.Count) { return @{ Title = ''; Tweaks = $all } }
+    $byId = @{}
+    foreach ($t in $all) { $byId[$t.Id] = $t }
+    $used = @{}
+    $out = [Collections.Generic.List[object]]::new()
+    foreach ($g in $listed) {
+        $mine = @(foreach ($id in @($g.Tweaks)) { if ($byId.ContainsKey($id) -and -not $used.ContainsKey($id)) { $used[$id] = $true; $byId[$id] } })
+        if ($mine.Count) { $out.Add(@{ Title = [string]$g.Name; Tweaks = $mine }) }
+    }
+    $left = @($all | Where-Object { -not $used.ContainsKey($_.Id) })
+    # More only beside titled sections: none of them on this PC = the page's one untitled section
+    if ($left.Count) { $out.Add(@{ Title = $(if ($out.Count) { $AkariCategoryMore } else { '' }); Tweaks = $left }) }
+    if (-not $out.Count) { $out.Add(@{ Title = ''; Tweaks = @() }) }
+    $out.ToArray()
+}
+
+# a setting's pill, where it stands at rest: Recommended (Optimized), Windows default, Custom, or '' (an Action, busy,
+# failed, waiting for Safe Mode, a State not read). The native TweakCardViewModel.Pill. Pure.
+function Get-AkariSettingPill($Tweak, [string]$State, [string]$Busy, [bool]$SafePending, [string]$Error) {
+    if ($Tweak.Kind -eq 'Action' -or $Busy -or $SafePending -or $Error) { return '' }
+    switch ($State) { 'Optimized' { 'Recommended' } 'Default' { 'Windows default' } 'Custom' { 'Custom' } default { '' } }
+}
+
+# Apply recommended may set it with the others: off AkariOS's value, not Advanced, not Safe Mode. Pure.
+function Test-AkariApplyRecommended($Tweak, [string]$Pill) {
+    $Pill -in 'Windows default', 'Custom' -and $Tweak.Risk -ne 'Advanced' -and -not $Tweak.SafeMode
+}
+
+# a section heading's count: '' with no pill shown, else All as recommended / 1 differs / n differ. Pure.
+function Get-AkariDifferText([int]$Pills, [int]$Differ) {
+    if (-not $Pills) { return '' }
+    switch ($Differ) { 0 { 'All as recommended' } 1 { '1 differs from recommended' } default { "$Differ differ from recommended" } }
+}
+
+# Apply recommended's question: the names (12, then "and n more"), Caution named. Pure.
+function Get-AkariApplyRecommendedText($Tweaks) {
+    $all = @($Tweaks)
+    $names = @($all | Select-Object -First 12 | ForEach-Object { "- $($_.Name)" })
+    if ($all.Count -gt 12) { $names += "- and $($all.Count - 12) more" }
+    $text = "$($all.Count) setting$(if ($all.Count -ne 1) { 's' }) change to AkariOS's recommended value:`n`n" + ($names -join "`n")
+    if (@($all | Where-Object { $_.Risk -eq 'Caution' }).Count) { $text += "`n`nSome of these are marked Caution: read them first." }
+    $text
+}
+
+# ---- Optimize > Power plan's presets (UI\PowerPresets.psd1, shared with the native app's Shell/PowerPresets): build
+# the plan setting by setting, or set every Choice of the page from a preset at once
+
+# the value a preset gives a Choice: its own entry, else its All; 'Recommended' / 'Default' = the Tweak's. Pure.
+function Get-AkariPowerPresetValue($Preset, $Tweak) {
+    $v = if ($Preset.Values -and $Preset.Values.ContainsKey($Tweak.Id)) { $Preset.Values[$Tweak.Id] } else { $Preset.All }
+    if ($v -eq 'Recommended') { return $Tweak.Recommended }
+    if ($v -eq 'Default') { return Resolve-AkariDefault $Tweak.Default }
+    $v
+}
+
+# the changes a preset makes: @(@{ Id; Mode; Value }) for each Choice of $Tweaks not on its value yet ($Current: id ->
+# its Choice value as read, $null = not read: changed too). Mode Revert for the Default, Apply for the rest (Value
+# $null = Recommended). Pure.
+function Get-AkariPowerPresetPlan($Preset, $Tweaks, [hashtable]$Current) {
+    foreach ($t in @($Tweaks | Where-Object { $_.Kind -eq 'Choice' })) {
+        $want = Get-AkariPowerPresetValue $Preset $t
+        if ($Current.ContainsKey($t.Id) -and $null -ne $Current[$t.Id] -and (Test-AkariRegMatch $Current[$t.Id] $want)) { continue }
+        if (Test-AkariRegMatch $want (Resolve-AkariDefault $t.Default)) { @{ Id = $t.Id; Mode = 'Revert'; Value = $null } }
+        elseif (Test-AkariRegMatch $want $t.Recommended) { @{ Id = $t.Id; Mode = 'Apply'; Value = $null } }
+        else { @{ Id = $t.Id; Mode = 'Apply'; Value = $want } }
+    }
+}
+
+# the preset the page's Choices are on now ($Current as above, every one read), or ''. Pure.
+function Get-AkariPowerPresetActive($Presets, $Tweaks, [hashtable]$Current) {
+    $choices = @($Tweaks | Where-Object { $_.Kind -eq 'Choice' })
+    if (-not $choices.Count) { return '' }
+    foreach ($t in $choices) { if (-not $Current.ContainsKey($t.Id) -or $null -eq $Current[$t.Id]) { return '' } }
+    foreach ($p in @($Presets)) { if (-not @(Get-AkariPowerPresetPlan $p $choices $Current).Count) { return [string]$p.Name } }
+    ''
 }

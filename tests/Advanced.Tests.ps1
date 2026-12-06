@@ -221,8 +221,9 @@ Describe 'Advanced tweaks' {
             }
         }
 
-        Context 'Services off (in Safe Mode)' {
+        Context 'Windows services (no Safe Mode) and most services off (in Safe Mode)' {
             $t = Load 'Advanced\Services\ServicesOff.ps1'
+            $off = Load 'Advanced\Services\ServicesAllOff.ps1'
             $data = Import-PowerShellDataFile "$Tw\Advanced\Services\Files\services.psd1"
             $list = @($data.Services)
             # five of the services exist in this test's "Windows" (TrkWks: what tells ZOICWARE's Manual from AkariOS)
@@ -240,15 +241,21 @@ Describe 'Advanced tweaks' {
                 @($data.Manual | Where-Object { $_ -in 'Audiosrv', 'SysMain', 'WlanSvc', 'StateRepository', 'RpcSs', 'DcomLaunch', 'gpsvc' }).Count | Should Be 0
                 @($list | Where-Object { $_.Name -in $data.Manual -and $_.Default -ne 2 }).Count | Should Be 0
             }
-            It 'is a Choice: AkariOS (Recommended), Off, Light, Manual, Windows default' {
+            It 'is a Choice: AkariOS (Recommended), Light, Manual, Windows default; no Safe Mode, asks first' {
                 $t.Kind | Should Be 'Choice'
                 $t.Recommended | Should Be 'AkariOS'
                 $t.Default | Should Be 'Default'
-                @($t.Choices.Value) -join ',' | Should Be 'AkariOS,Off,Light,Manual,Default'
+                @($t.Choices.Value) -join ',' | Should Be 'AkariOS,Light,Manual,Default'
+                [bool]$t.SafeMode | Should Be $false
+                $t.Confirm | Should Match 'Light turns off Bluetooth'
             }
-            It 'is a SafeMode Tweak that asks first' {
-                $t.SafeMode | Should Be $true
-                $t.Confirm | Should Match 'Windows Update'
+            It 'FR33THY''s Off is its own SafeMode Toggle that asks first, not in the AkariOS preset' {
+                "$($off.Kind) $($off.Risk) $($off.SafeMode) $($off.Reboot) $([bool]$off.AkariOS)" | Should Be 'Toggle Advanced True True False'
+                $off.Confirm | Should Match 'Windows Update'
+                Get-Content "$Root\Presets\AkariOS.json" -Raw | Should Not Match 'advanced-services-all-off'
+            }
+            It 'the Choice refuses an old preset''s Off (it needs Safe Mode now)' {
+                (Invoke-AkariTweak $t Apply 'Off').Outcome | Should Be 'Failed'
             }
             It 'AkariOS (Recommended): One-click''s CDPUserSvc and the spooler on Manual, the rest left alone, Off undone; not in One-click' {
                 @($data.AkariOS | ForEach-Object { "$($_.Name)=$($_.Start)" }) -join ',' | Should Be 'Spooler=3,CDPUserSvc=4'
@@ -268,8 +275,9 @@ Describe 'Advanced tweaks' {
                 Get-AkariRegValue "$sv\CDPUserSvc" 'Start' | Should Be 4
                 Get-AkariChoiceValue $t | Should Be 'AkariOS'
                 # after Off: its changes back
-                (Invoke-AkariTweak $t Apply 'Off').Outcome | Should Be 'Applied'
+                (Invoke-AkariTweak $off Apply).Outcome | Should Be 'Applied'
                 Get-AkariState $t | Should Be 'Custom'
+                Get-AkariChoiceValue $t | Should Be $null
                 (Invoke-AkariTweak $t Apply).Outcome | Should Be 'Applied'
                 Get-AkariRegValue 'HKLM:\SYSTEM\CurrentControlSet\Services\Spooler' 'Start' | Should Be 3
                 Get-AkariRegValue 'HKLM:\SYSTEM\CurrentControlSet\Services\WlanSvc' 'Start' | Should Be 3
@@ -286,14 +294,16 @@ Describe 'Advanced tweaks' {
                 Get-AkariRegValue "$sv\CDPUserSvc" 'Start' | Should Be 4
             }
             It 'Off sets the services it finds as TrustedInstaller and as admin, skips the rest; Revert puts Windows'' start types back' {
-                (Invoke-AkariTweak $t Apply 'Off').Outcome | Should Be 'Applied'
+                (Invoke-AkariTweak $off Apply).Outcome | Should Be 'Applied'
                 Assert-MockCalled Run-Trusted -Scope It -ParameterFilter { $command.Contains("Services\WlanSvc' -Name 'Start' -Value 4 -PropertyType DWord") }
                 Assert-MockCalled Run-Trusted -Exactly 0 -Scope It -ParameterFilter { $command.Contains('Services\BITS') }
                 Test-Path "$tk\HKLM\SYSTEM\CurrentControlSet\Services\BITS" | Should Be $false
                 Get-AkariRegValue 'HKLM:\SYSTEM\CurrentControlSet\Services\StateRepository' 'Start' | Should Be 3
-                Get-AkariChoiceValue $t | Should Be 'Off'
-                (Invoke-AkariTweak $t Revert).Outcome | Should Be 'Reverted'
+                Get-AkariState $off | Should Be 'Optimized'
+                Get-AkariState $t | Should Be 'Custom'
+                (Invoke-AkariTweak $off Revert).Outcome | Should Be 'Reverted'
                 Get-AkariRegValue 'HKLM:\SYSTEM\CurrentControlSet\Services\SysMain' 'Start' | Should Be 2
+                Get-AkariState $off | Should Be 'Default'
                 Get-AkariState $t | Should Be 'Default'
                 Get-AkariChoiceValue $t | Should Be 'Default'
             }

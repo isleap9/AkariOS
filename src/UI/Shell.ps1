@@ -34,15 +34,26 @@ $window = Get-AkariXaml "$Root\UI\MainWindow.xaml"
 $window.Resources.MergedDictionaries.Add((Get-AkariXaml "$Root\UI\Controls.xaml"))
 $window.Resources.MergedDictionaries.Add((Get-AkariXaml "$Root\UI\Icons.xaml"))
 foreach ($n in 'Shell', 'Body', 'TopBar', 'BackBtn', 'PaneBtn', 'Logo', 'TitleText', 'AppVersionText', 'AppVersionRun', 'PaneHead', 'PaneLogo', 'LogoGlow',
-               'Nav', 'SearchBox', 'Search', 'SearchHint', 'SearchKey', 'NavFoot', 'NavList', 'NavLayer', 'NavPill', 'Layer', 'Aurora', 'PageScroll', 'Page',
+               'Nav', 'SearchBox', 'Search', 'SearchHint', 'SearchKey', 'NavFoot', 'NavList', 'NavLayer', 'NavPill', 'Layer', 'PageScroll', 'Page',
                'PageHeader', 'Crumbs', 'Heading', 'HeaderLead', 'HeaderActions', 'CatBars', 'StepsPanel', 'StepBody', 'HomePanel', 'Rows', 'StepFooter', 'StepBack', 'StepNext',
                'StepLabel', 'StepBar', 'StepFill', 'PageFooter', 'PageFooterHost', 'Toasts', 'BusyToast', 'BusyLogo', 'StatusText', 'StatusBar', 'StatusFill', 'StatusLoop',
                'ModalOverlay') { Set-Variable $n $window.FindName($n) }
 $AppVersionText.Text = $AkariVersion; $AppVersionRun.Text = $AkariVersion
 # the page glides on the mouse wheel (UI\Motion.ps1)
 Enable-AkariSmoothScroll $PageScroll
-# the Aurora banner's light behind the top of the content layer (UI\Aurora.ps1)
-New-AkariAurora $Aurora
+# high contrast (SystemParameters.HighContrast, followed live): the nav icons' colours (Shell's $AkariNavColors) on the
+# system's text colour (keys in the window's own resources win over the theme dictionary), the pane logo's glow gone
+function Update-AkariContrast {
+    $hc = [bool][Windows.SystemParameters]::HighContrast
+    $navKeys = 'NavHome', 'NavInstall', 'NavOptimize', 'NavQuick', 'NavDownloads', 'NavUsb', 'NavIso', 'NavSettings'
+    if ($hc) { foreach ($k in $navKeys) { $window.Resources[$k] = [Windows.SystemColors]::WindowTextBrush } }
+    else { foreach ($k in $navKeys) { if ($window.Resources.Contains($k)) { $window.Resources.Remove($k) } } }
+    $LogoGlow.Visibility = if ($hc) { 'Collapsed' } else { 'Visible' }
+}
+Update-AkariContrast
+[Windows.SystemParameters]::add_StaticPropertyChanged([ComponentModel.PropertyChangedEventHandler]{
+    param($s, $e) if ($e.PropertyName -eq 'HighContrast') { $window.Dispatcher.BeginInvoke([Action] { Update-AkariContrast }) | Out-Null }
+})
 
 # ---- theme: UI\Theme.Dark.xaml or UI\Theme.Light.xaml, merged first into the window's resources (every brush is a
 # DynamicResource, so swapping the dictionary repaints the window); System follows Windows' app mode and changes with it
@@ -133,7 +144,8 @@ function Set-AkariTheme([string]$Theme = 'System', [switch]$Save) {
     Set-AkariAccent
     Update-AkariFrame
     Update-AkariLogo
-    Update-AkariAuroraTheme
+    # the pane logo's glow: 0.33 dark, 0.25 light
+    $LogoGlow.Opacity = if ($name -eq 'Light') { 0.25 } else { 0.33 }
     if ($Save) { Save-AkariThemeSetting $Theme }
 }
 
@@ -430,8 +442,8 @@ $Layer.Add_SizeChanged({ param($s, $e) Update-AkariHomeWidth $e.NewSize.Width })
 
 # the page header (the native app's rule): the last part is the heading; the parts before it, when there are any, are a
 # small line of links above it (Mu, Tx on hover) with a chevron after each. $Parts: strings, or @(label, page) for a
-# link. $Parts empty = no header (Home). The banner (ADR 0011): -Lead = one line under the title (Mu), -Actions = the
-# page's main actions (an element) on the right at the bottom, under the text below 640 px (Update-AkariHeaderLayout).
+# link. $Parts empty = no header (Home). -Lead = one line under the title (Mu), -Actions = the page's main actions (an
+# element) on the title's right, under the text below 640 px (Update-AkariHeaderLayout).
 function Set-AkariHeader($Parts, [string]$Lead = '', $Actions = $null) {
     $Crumbs.Children.Clear()
     $parts = @($Parts)
@@ -458,13 +470,13 @@ function Set-AkariHeader($Parts, [string]$Lead = '', $Actions = $null) {
     $last = $parts[-1]
     $Heading.Text = if ($last -is [array]) { $last[0] } else { $last }
 }
-# the banner's actions: on the right at the bottom, under the text below 640 px (the native PageBanner's NarrowWidth)
+# the header's actions: on the title's right, under the text below 640 px
 function Update-AkariHeaderLayout([double]$Width) {
     $narrow = $Width -lt 640
     [Windows.Controls.Grid]::SetColumn($HeaderActions, $(if ($narrow) { 0 } else { 1 }))
     [Windows.Controls.Grid]::SetRow($HeaderActions, $(if ($narrow) { 1 } else { 0 }))
     $HeaderActions.HorizontalAlignment = if ($narrow) { 'Left' } else { 'Right' }
-    $HeaderActions.Margin = if ($narrow) { [Windows.Thickness]::new(4, 0, 0, 8) } else { [Windows.Thickness]::new(24, 8, 0, 8) }
+    $HeaderActions.Margin = if ($narrow) { [Windows.Thickness]::new(0, 12, 0, 0) } else { [Windows.Thickness]::new(24, 0, 0, 0) }
 }
 $PageHeader.Add_SizeChanged({ param($s, $e) if ($e.WidthChanged) { Update-AkariHeaderLayout $e.NewSize.Width } })
 
@@ -512,8 +524,6 @@ function Show-AkariPageNow {
     $StepsPanel.Visibility = 'Collapsed'; $HomePanel.Visibility = 'Collapsed'
     Set-AkariFooter $false
     Set-AkariPageFooter $null
-    # the page's light (UI\Aurora.ps1): its palette, Home's taller one; Downloads' palette follows its section
-    Set-AkariAuroraPalette (Get-AkariPagePalette $script:Cat $script:Query $script:DlSection) ($script:Cat -eq 'Home') $script:Cat
     switch -Wildcard ($script:Cat) {
         'Home' { Set-AkariHeader @(); $HomePanel.Visibility = 'Visible'; Show-AkariHome }
         'Search' { Show-AkariCataloguePage $script:Query }
@@ -563,7 +573,7 @@ function Select-AkariPage([string]$Name) { Open-AkariPage $Name $script:Cat }
 function Get-AkariOptimizeTarget { 'Optimize' }
 
 # ---- Guided's footer (.foot): slides up from the bottom when Guided shows, down when it leaves (Motion.Slow)
-# a page's own footer on the glass (Install USB): $Content (an element) in PageFooter, $null = none
+# a page's own footer (Install USB): $Content (an element) in PageFooter, $null = none
 function Set-AkariPageFooter($Content) {
     if ($Content -and $Content.Parent) { $Content.Parent.Content = $null }
     $PageFooterHost.Content = $Content
@@ -586,9 +596,8 @@ function Show-AkariToast([string]$Title, [string]$Text = '') {
     $b = [Windows.Controls.Border]::new()
     $b.Width = 340; $b.Margin = [Windows.Thickness]::new(0, 8, 0, 0); $b.Padding = [Windows.Thickness]::new(16, 14, 16, 14)
     $b.CornerRadius = [Windows.CornerRadius]::new(8); $b.BorderThickness = [Windows.Thickness]::new(1)
-    # on the glass (ADR 0011), as the busy toast
-    $b.SetResourceReference([Windows.Controls.Border]::BackgroundProperty, 'Glass')
-    $b.SetResourceReference([Windows.Controls.Border]::BorderBrushProperty, 'GlassStroke')
+    $b.SetResourceReference([Windows.Controls.Border]::BackgroundProperty, 'S2')
+    $b.SetResourceReference([Windows.Controls.Border]::BorderBrushProperty, 'Fly')
     $fx = [Windows.Media.Effects.DropShadowEffect]::new(); $fx.BlurRadius = 16; $fx.ShadowDepth = 8; $fx.Direction = 270
     # an Effect is not a FrameworkElement: its colour is the theme's ShadeFly now (a toast lives seconds)
     $fx.Color = $window.FindResource('ShadeFly')

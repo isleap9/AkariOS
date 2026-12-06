@@ -223,3 +223,6 @@ function Invoke-AkariUndo($Record, $Tweaks, [switch]$NoDefaults) {
     }
     if ($explorer) { Restart-AkariExplorer }
 }
+
+# a Tweak's values before AkariOS first changed them, for its details and Undo (part of the same rows' model)
+. (Join-Path $PSScriptRoot 'Originals.ps1')

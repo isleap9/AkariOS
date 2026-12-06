@@ -1,4 +1,4 @@
-# Logging. Write-Log goes to $LogQueue when it exists (GUI job: the GUI prints it to its console window) or straight to the console.
+﻿# Logging. Write-Log goes to $LogQueue when it exists (GUI job: the GUI prints it to its console window) or straight to the console.
 if (-not $AkariLogFile) { $AkariLogFile = "$env:LOCALAPPDATA\Akari\akari.log" }
 
 function Write-Log([string]$m) {
@@ -132,13 +132,36 @@ function Get-AkariBannerArt([string]$Path = $AkariBannerPath, [double]$Scale = 0
     }
 }
 
+# the banner's art as Get-AkariBannerArt makes it, kept in $AkariBannerCache (it took ~0.45 s at every launch): read
+# back while the first line still names ascii.txt's size and write time, else made and written again
+$AkariBannerCache = Join-Path ([IO.Path]::GetDirectoryName($AkariLogFile)) 'banner.txt'
+function Get-AkariBannerArtCached([string]$Path = $AkariBannerPath, [string]$Cache = $AkariBannerCache) {
+    if (-not $Path -or -not [IO.File]::Exists($Path)) { return @() }
+    $f = [IO.FileInfo]::new($Path)
+    $key = "akari-banner 1 $($f.Length) $($f.LastWriteTimeUtc.Ticks)"
+    try {
+        if ($Cache -and [IO.File]::Exists($Cache)) {
+            $lines = [IO.File]::ReadAllLines($Cache)
+            if ($lines.Count -gt 1 -and $lines[0] -eq $key) { return @($lines[1..($lines.Count - 1)]) }
+        }
+    } catch { }
+    $art = @(Get-AkariBannerArt $Path)
+    try {
+        if ($Cache -and $art.Count) {
+            [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($Cache))
+            [IO.File]::WriteAllLines($Cache, [string[]](@($key) + $art))
+        }
+    } catch { }
+    $art
+}
+
 function Write-AkariBanner([string]$Line) {
     $Host.UI.RawUI.WindowTitle = 'AkariOS (Administrator) - keep this window open'
     # UTF-8, so the rules and marks draw (Consolas and Cascadia have them)
     try { [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false) } catch { }
     try { $Host.UI.RawUI.BackgroundColor = 'Black'; $Host.UI.RawUI.ForegroundColor = 'Gray'; Clear-Host } catch { }
     Write-Host ''
-    $art = @(Get-AkariBannerArt)
+    $art = @(Get-AkariBannerArtCached)
     if ($art.Count) {
         # the logo's two strokes: dots white, + and = dark grey
         foreach ($r in $art) {

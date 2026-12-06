@@ -9,7 +9,7 @@
        dialog's smoke. The frame is extended over the whole window (GlassFrameThickness -1) so Windows draws Mica behind
        it; Windows draws the caption buttons (minimize, maximize, close) itself, in a hole Body leaves for them. -->
   <WindowChrome.WindowChrome>
-    <WindowChrome CaptionHeight="32" GlassFrameThickness="-1" ResizeBorderThickness="6"
+    <WindowChrome CaptionHeight="48" GlassFrameThickness="-1" ResizeBorderThickness="6"
                   UseAeroCaptionButtons="True" CornerRadius="0"/>
   </WindowChrome.WindowChrome>
 
@@ -347,7 +347,7 @@
 
   <Grid x:Name="Shell">
     <Grid.RowDefinitions>
-      <RowDefinition Height="32"/>
+      <RowDefinition Height="48"/>
       <RowDefinition Height="*"/>
     </Grid.RowDefinitions>
     <Grid.ColumnDefinitions>
@@ -358,13 +358,17 @@
     <!-- Mica behind the whole window on Windows 11 (Tint over it), the solid Bg on Windows 10 (Update-AkariFrame) -->
     <Border x:Name="Body" Grid.RowSpan="2" Grid.ColumnSpan="2" Background="{DynamicResource Bg}"/>
 
-    <!-- Title bar, 32 px, as Windows' own (the native app's): the 16 px logo and "AkariOS"; Windows' caption buttons at the
-         right. BackBtn stays for the history (Alt+Left walks back) but is never shown: the pane has the menu button alone. -->
+    <!-- Title bar, 48 px (the window's drag region; its buttons stay clickable): Back (Alt+Left, disabled with no
+         history), the 16 px logo and "AkariOS" in Caption (the version is in the pane's header); Windows' own caption
+         buttons at the right. -->
     <Grid x:Name="TopBar" Grid.ColumnSpan="2">
       <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-        <Button x:Name="BackBtn" Visibility="Collapsed" IsEnabled="False" Focusable="False"/>
+        <Button x:Name="BackBtn" Style="{StaticResource Ghost}" Width="40" Height="36" Padding="0" Margin="4,0,0,0" IsEnabled="False"
+                ToolTip="Back (Alt+Left)" Foreground="{DynamicResource Mu}" WindowChrome.IsHitTestVisibleInChrome="True">
+          <Viewbox Width="16" Height="16"><Path Style="{StaticResource Ic}" Data="{DynamicResource Ic.arrow-left}"/></Viewbox>
+        </Button>
         <!-- the logo for the theme (Update-AkariLogo, UI\Shell.ps1) -->
-        <Image x:Name="Logo" Width="16" Height="16" Margin="12,0,10,0" RenderOptions.BitmapScalingMode="HighQuality"/>
+        <Image x:Name="Logo" Width="16" Height="16" Margin="8,0,12,0" RenderOptions.BitmapScalingMode="HighQuality"/>
         <TextBlock x:Name="TitleText" Text="AkariOS" FontFamily="{DynamicResource FontSmall}" FontSize="12" VerticalAlignment="Center"/>
       </StackPanel>
     </Grid>
@@ -375,12 +379,12 @@
          (Move-AkariNavPill, UI\Shell.ps1). The pane's width is one of ADR 0008's three animated sizes. -->
     <Grid x:Name="Nav" Grid.Row="1" Width="280" ClipToBounds="True">
       <DockPanel Margin="0,0,0,8">
-        <!-- the menu button (compact mode), as the native NavigationView's -->
+        <!-- the menu button (compact mode) at the top of the pane (kept from 1.6.1, ADR 0016) -->
         <Button x:Name="PaneBtn" DockPanel.Dock="Top" Style="{StaticResource Ghost}" Width="40" Height="36" Padding="0" Margin="4,2,0,0"
                 HorizontalAlignment="Left" ToolTip="Collapse navigation" Foreground="{DynamicResource Mu}">
           <Viewbox Width="16" Height="16"><Path Style="{StaticResource Ic}" Data="{DynamicResource Ic.menu}"/></Viewbox>
         </Button>
-        <!-- the pane's header (the native app's): the logo over the accent's glow, AkariOS and its version; gone in compact mode -->
+        <!-- the pane's header (kept from 1.6.1, ADR 0016): the logo over the accent's glow, AkariOS and its version; gone in compact mode -->
         <StackPanel x:Name="PaneHead" DockPanel.Dock="Top" Orientation="Horizontal" Margin="16,4,0,12">
           <Grid Width="48" Height="48">
             <Ellipse x:Name="LogoGlow" Fill="{DynamicResource Acc}" Opacity="0.33" IsHitTestVisible="False">
@@ -438,30 +442,26 @@
     <Border x:Name="Layer" Grid.Row="1" Grid.Column="1" Background="{DynamicResource Surf}" BorderBrush="{DynamicResource Div}"
             BorderThickness="1,1,0,0" CornerRadius="8,0,0,0" ClipToBounds="True">
       <Grid>
-        <!-- The Aurora banner's light (ADR 0011, UI\Aurora.ps1): the page's glows and the Akari bloom behind the top of the
-             layer, filled by New-AkariAurora, set per page by Show-AkariPageNow; the page scrolls over it -->
-        <Grid x:Name="Aurora" Height="460" VerticalAlignment="Top" IsHitTestVisible="False" Focusable="False"/>
         <!-- PageScroll glides on the wheel (Enable-AkariSmoothScroll) and goes back to the top on a new page -->
         <ScrollViewer x:Name="PageScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
           <!-- the page fills the layer up to 1064 px (its 36 px sides included), centred in a wider window as the
                native app's (Views\PageLayout.cs): MaxWidth 992 + the margins, Stretch centres it past that -->
           <Grid>
           <StackPanel x:Name="Page" Margin="36,28,36,120" MaxWidth="992">
-            <!-- the page's banner (ADR 0011, Set-AkariHeader): on the light with no card, at least 150 px, the text at its
-                 bottom with 8 px between lines: the crumbs (links), the 40 px title, one line of lead; the page's main
-                 actions on the right at the bottom (under the text below 640 px: Update-AkariHeaderLayout) -->
-            <Grid x:Name="PageHeader" MinHeight="150" Margin="0,0,0,12">
+            <!-- the page's title (Set-AkariHeader): the crumbs (links), the 28 px title, one line of lead in Mu; the page's
+                 main actions on its right (under the text below 640 px: Update-AkariHeaderLayout) -->
+            <Grid x:Name="PageHeader" Margin="0,0,0,20">
               <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-              <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-              <StackPanel VerticalAlignment="Bottom" Margin="4,8,0,8">
-                <StackPanel x:Name="Crumbs" Orientation="Horizontal" Margin="0,0,0,8" Visibility="Collapsed"/>
-                <TextBlock x:Name="Heading" FontFamily="{DynamicResource FontDisplay}" FontSize="40" LineHeight="52" FontWeight="SemiBold"
+              <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+              <StackPanel VerticalAlignment="Bottom">
+                <StackPanel x:Name="Crumbs" Orientation="Horizontal" Margin="0,0,0,4" Visibility="Collapsed"/>
+                <TextBlock x:Name="Heading" FontFamily="{DynamicResource FontDisplay}" FontSize="28" LineHeight="36" FontWeight="SemiBold"
                            TextWrapping="Wrap"/>
                 <TextBlock x:Name="HeaderLead" FontFamily="{DynamicResource FontText}" FontSize="14" LineHeight="20" Foreground="{DynamicResource Mu}"
-                           TextWrapping="Wrap" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0" Visibility="Collapsed"/>
+                           TextWrapping="Wrap" MaxWidth="760" HorizontalAlignment="Left" Margin="0,4,0,0" Visibility="Collapsed"/>
               </StackPanel>
               <ContentControl x:Name="HeaderActions" Grid.Column="1" VerticalAlignment="Bottom" HorizontalAlignment="Right"
-                              Margin="24,8,0,8" Focusable="False" IsTabStop="False" Visibility="Collapsed"/>
+                              Margin="24,0,0,0" Focusable="False" IsTabStop="False" Visibility="Collapsed"/>
             </Grid>
             <!-- InfoBars at the top of a page: restart required, changes waiting for Safe Mode (UI\CataloguePage.ps1) -->
             <StackPanel x:Name="CatBars"/>
@@ -475,10 +475,10 @@
           </StackPanel>
           </Grid>
         </ScrollViewer>
-        <!-- Guided's footer (.foot) on the glass (ADR 0011): slides up from the bottom; "Step n of 3 . Name", a progress
-             bar, Cancel / Back and the accent Next ("Apply n changes" on the last step) -->
-        <Border x:Name="StepFooter" VerticalAlignment="Bottom" Visibility="Collapsed" Background="{DynamicResource Glass}"
-                BorderBrush="{DynamicResource GlassStroke}" BorderThickness="0,1,0,0" Padding="36,16">
+        <!-- Guided's footer (.foot): slides up from the bottom; "Step n of 3 . Name", a progress bar, Cancel / Back and
+             the accent Next ("Apply n changes" on the last step) -->
+        <Border x:Name="StepFooter" VerticalAlignment="Bottom" Visibility="Collapsed" Background="{DynamicResource Bg}"
+                BorderBrush="{DynamicResource Div}" BorderThickness="0,1,0,0" Padding="36,16">
           <Border.RenderTransform><TranslateTransform/></Border.RenderTransform>
           <DockPanel>
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
@@ -494,9 +494,9 @@
             </StackPanel>
           </DockPanel>
         </Border>
-        <!-- a page's own footer on the glass (ADR 0011; Set-AkariPageFooter): Install USB's saves beside the USB's name -->
-        <Border x:Name="PageFooter" VerticalAlignment="Bottom" Visibility="Collapsed" Background="{DynamicResource Glass}"
-                BorderBrush="{DynamicResource GlassStroke}" BorderThickness="0,1,0,0" Padding="36,12">
+        <!-- a page's own footer (Set-AkariPageFooter): Install USB's saves beside the USB's name -->
+        <Border x:Name="PageFooter" VerticalAlignment="Bottom" Visibility="Collapsed" Background="{DynamicResource Bg}"
+                BorderBrush="{DynamicResource Div}" BorderThickness="0,1,0,0" Padding="36,12">
           <ContentControl x:Name="PageFooterHost" Focusable="False" IsTabStop="False"/>
         </Border>
       </Grid>
@@ -505,7 +505,7 @@
     <!-- Toasts (.toast): at the bottom right, stacking upwards; a Run's is sticky, with an indeterminate bar
          (BusyToast: the job's label in StatusText, its progress in StatusFill, else the sliding StatusLoop) -->
     <StackPanel x:Name="Toasts" Grid.RowSpan="2" Grid.ColumnSpan="2" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,20,12">
-      <Border x:Name="BusyToast" Width="340" Margin="0,8,0,0" Padding="16,14" Background="{DynamicResource Glass}" BorderBrush="{DynamicResource GlassStroke}"
+      <Border x:Name="BusyToast" Width="340" Margin="0,8,0,0" Padding="16,14" Background="{DynamicResource S2}" BorderBrush="{DynamicResource Fly}"
               BorderThickness="1" CornerRadius="8" Visibility="Collapsed">
         <Border.Effect><DropShadowEffect Color="{DynamicResource ShadeFly}" BlurRadius="16" ShadowDepth="8" Direction="270" Opacity="1"/></Border.Effect>
         <DockPanel>

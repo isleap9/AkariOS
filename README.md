@@ -21,6 +21,14 @@ and run `AkariOS.exe`.
 
 Either way, AkariOS updates itself from its About page, and your settings and presets stay in `%LOCALAPPDATA%\Akari`.
 
+### Individual scripts
+
+Prefer the old way, one script per tweak? `AkariOS-Scripts-<version>.zip` on
+[Releases](https://github.com/isleap9/AkariOS/releases) has every AkariOS tweak as its own PowerShell script, made from
+the app's own tweak files: right-click one and pick Run with PowerShell. Each asks for administrator rights and shows a
+menu (Apply or Windows default, a setting's values); `-Mode Apply` / `-Mode Revert` runs it without the menu. The apps
+are one Installers menu; Store apps, Optional features and Windows features list what is on the PC.
+
 ### The native app
 
 AkariOS is also a native Windows app (WinUI 3 on .NET, no PowerShell engine). From
@@ -88,7 +96,7 @@ generator and others: see [CREDITS.md](CREDITS.md) for each tweak's source. MIT 
   release zip ships it as one `AkariOS\` folder.
 - `tests/`: Pester 3.4, `powershell -NoProfile -ExecutionPolicy Bypass -File tests\Run.ps1` (tests never change this
   PC: they use test registry keys, TestDrive and mocks).
-- `build/Bootstrap.ps1`: the one-liner's script; `build/Launcher.cs`: `AkariOS.exe`; `.github/workflows/release.yml`
-  builds both and publishes a release on a `v*` tag.
+- `build/Bootstrap.ps1`: the one-liner's script; `build/Launcher.cs`: `AkariOS.exe`; `build/Scripts.ps1`: the
+  individual scripts; `.github/workflows/release.yml` builds them and publishes a release on a `v*` tag.
 - `docs/`: the plan, the glossary, decisions (ADRs) and milestone plans. [AGENTS.md](AGENTS.md) is the guide for
   contributors and coding agents.

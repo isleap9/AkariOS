@@ -1,6 +1,9 @@
 # Loader: reads one-file tweaks (Tweaks\<Section>\<Category>\*.ps1, each returning a hashtable)
 # into normalized tweak objects, and reports files that break the rules in docs\PLAN.md §7.
 
+# the cache and the background load (Get-AkariTweaks, the GUI's launch)
+. "$PSScriptRoot\TweaksLoad.ps1"
+
 $AkariTweakFields = 'Id', 'Name', 'Description', 'Section', 'Category', 'Kind', 'Risk', 'Button', 'Confirm', 'Reboot', 'SafeMode',
     'Requires', 'Registry', 'Choices', 'Recommended', 'Default', 'Editable', 'Apply', 'Revert', 'Detect', 'Check', 'Actions', 'Source', 'Legacy',
     'EntryKind', 'Entries', 'KeepNames', 'Group', 'Package', 'Keep', 'Winget', 'WingetSource', 'Before', 'After', 'AppType', 'StoreId', 'Explorer', 'AkariOS', 'Restarts', 'Guided', 'Prepare', 'Value', 'RemoveWith'
@@ -56,8 +59,10 @@ function New-AkariEntry($Group, [hashtable]$Row) {
     $k = $AkariEntryKinds[[string]$Group.EntryKind]
     if (-not $k) { throw "unknown EntryKind '$($Group.EntryKind)'" }
     $name = [string]$Row.Name
-    $known = Get-AkariEntryRow $Group $name
-    if ($known -and -not $Row.Display) { foreach ($f in 'Display', 'Description', 'Risk', 'Keep', 'StoreId') { if ($null -eq $Row[$f]) { $Row[$f] = $known[$f] } } }
+    # a row with its own Display keeps its own fields: the data file's row is looked up only without one (the
+    # loader's rows all have it; looking each one up against every row took ~0.2 s)
+    $known = if (-not $Row.Display) { Get-AkariEntryRow $Group $name }
+    if ($known) { foreach ($f in 'Display', 'Description', 'Risk', 'Keep', 'StoreId') { if ($null -eq $Row[$f]) { $Row[$f] = $known[$f] } } }
     $keep = [bool]$Row.Keep
     if (-not $keep) { foreach ($p in $Group.KeepNames) { if ($p -and $name -like $p) { $keep = $true; break } } }
     $risk = if ($Row.Risk) { $Row.Risk } elseif ($keep) { 'Advanced' } else { 'Caution' }
@@ -103,8 +108,8 @@ function Import-AkariTweakFile([string]$Path, [string]$TweaksRoot) {
             if ($h.EntryKind -eq 'StoreInstall' -and "$($r.StoreId)" -notmatch '^[A-Z0-9]+$') { throw "${rel}: Entry '$($r.Name)': StoreId must be a Microsoft Store product id" }
         }
     } elseif ($h.Kind -and $h.Kind -notin 'Toggle', 'Choice', 'Action') { throw "${rel}: Kind must be Toggle, Choice, Action or Group" }
-    foreach ($r in @($h.Requires | Where-Object { $_ })) {
-        if ($r -notin $AkariRequirements) { throw "${rel}: Requires '$r' is not one of $($AkariRequirements -join ', ')" }
+    foreach ($r in @($h.Requires)) {
+        if ($r -and $r -notin $AkariRequirements) { throw "${rel}: Requires '$r' is not one of $($AkariRequirements -join ', ')" }
     }
     # string work, not Split-Path: this runs for every file (the cmdlets took ~0.4 ms each)
     $parent = [IO.Path]::GetDirectoryName($Path)
@@ -158,18 +163,8 @@ function Import-AkariTweakFile([string]$Path, [string]$TweaksRoot) {
             }
         }
         'Action' {
-            if ($t.Winget) {
-                # an app from winget: the engine runs Before, installs it (Core\Winget.ps1), then runs After; Detect = installed
-                if ($t.Apply) { throw "${rel}: an Action with Winget gets its Apply from the engine; put extra steps in Before / After" }
-                $ids = @($t.Winget)
-                foreach ($i in $ids) { if ($i -notmatch '^[\w.+-]+$') { throw "${rel}: Winget id '$i' is not a package id" } }
-                # WingetSource 'msstore': a Microsoft Store app (its id is a Store product id)
-                $src = if ($t.WingetSource) { [string]$t.WingetSource } else { 'winget' }
-                if ($src -notin 'winget', 'msstore') { throw "${rel}: WingetSource must be winget or msstore" }
-                $tail = if ($src -eq 'msstore') { " 'msstore'" } else { '' }
-                $t.Apply = [scriptblock]::Create((@($t.Before | Where-Object { $_ } | ForEach-Object { "$_" }) + @($ids | ForEach-Object { "Install-AkariWingetPackage '$_'$tail" }) + @("$($t.After)")) -join "`n")
-                $t.Detect = [scriptblock]::Create((@($ids | ForEach-Object { "(Test-AkariWingetInstalled '$_'$tail)" }) -join ' -and '))
-            } elseif ($t.After -or $t.Before) { throw "${rel}: Before and After are only for an Action with Winget" }
+            if ($t.Winget) { Add-AkariWingetBlocks $t $rel }
+            elseif ($t.After -or $t.Before) { throw "${rel}: Before and After are only for an Action with Winget" }
             if (-not $t.Apply) { throw "${rel}: an Action needs Apply" }
             # the file's text through .NET (Select-String took ~0.6 ms a file); a line, any case, as Select-String reads it
             $full = if ([IO.Path]::IsPathRooted($Path)) { $Path } else { Convert-Path -LiteralPath $Path }
@@ -182,6 +177,21 @@ function Import-AkariTweakFile([string]$Path, [string]$TweaksRoot) {
         if ($t.$b -and "$($t.$b)" -match '(?i)\b(Pause|Read-Host|Clear-Host)\b') { throw "${rel}: $b uses $($Matches[1]); tweaks must not be interactive" }
     }
     $t
+}
+
+# an app from winget (an Action with Winget): the engine runs Before, installs it (Core\Winget.ps1), then runs After;
+# Detect = installed. Sets $t.Apply and $t.Detect; throws "<rel>: <reason>" on a bad id or source. The loader and the
+# individual scripts (build\Scripts.ps1) call it.
+function Add-AkariWingetBlocks($t, [string]$rel) {
+    if ($t.Apply) { throw "${rel}: an Action with Winget gets its Apply from the engine; put extra steps in Before / After" }
+    $ids = @($t.Winget)
+    foreach ($i in $ids) { if ($i -notmatch '^[\w.+-]+$') { throw "${rel}: Winget id '$i' is not a package id" } }
+    # WingetSource 'msstore': a Microsoft Store app (its id is a Store product id)
+    $src = if ($t.WingetSource) { [string]$t.WingetSource } else { 'winget' }
+    if ($src -notin 'winget', 'msstore') { throw "${rel}: WingetSource must be winget or msstore" }
+    $tail = if ($src -eq 'msstore') { " 'msstore'" } else { '' }
+    $t.Apply = [scriptblock]::Create((@($t.Before | Where-Object { $_ } | ForEach-Object { "$_" }) + @($ids | ForEach-Object { "Install-AkariWingetPackage '$_'$tail" }) + @("$($t.After)")) -join "`n")
+    $t.Detect = [scriptblock]::Create((@($ids | ForEach-Object { "(Test-AkariWingetInstalled '$_'$tail)" }) -join ' -and '))
 }
 
 # a value row owning part of its value (Core\Registry.ps1 Test-AkariPartRow): Entry on a String, its name and texts
@@ -223,7 +233,12 @@ function Test-AkariPartRowShape([hashtable]$e, [string]$rel) {
 # inside an earlier key row, or when it is a key row with an earlier row inside it. The rows loaded so far are kept
 # indexed (comparing every pair took ~18 s for the real tree): New-AkariOwnerIndex, Add-AkariRegistryOwner; then
 # Find-AkariRegistryOwner <tweak> <index> -> the first owner's id, or $null.
-function ConvertTo-AkariOwnerPath([string]$Path) { ($Path -replace '^HKEY_CURRENT_USER\\', 'HKCU:\' -replace '^HKEY_LOCAL_MACHINE\\', 'HKLM:\').TrimEnd('\').ToLower() }
+# string work, not -replace: it runs for every row of every Tweak
+function ConvertTo-AkariOwnerPath([string]$Path) {
+    if ($Path.StartsWith('HKEY_CURRENT_USER\', [StringComparison]::OrdinalIgnoreCase)) { $Path = 'HKCU:\' + $Path.Substring(18) }
+    elseif ($Path.StartsWith('HKEY_LOCAL_MACHINE\', [StringComparison]::OrdinalIgnoreCase)) { $Path = 'HKLM:\' + $Path.Substring(19) }
+    $Path.TrimEnd('\').ToLower()
+}
 
 # ValueRows = 'path|name' of value rows, KeyRows = paths of key rows, Under = every row's path and each key above it;
 # each -> id. Parts = 'path|name' of rows owning part of a value (Entry, Mask) -> @(@{ Id; Entry; Mask }): two of them
@@ -264,7 +279,9 @@ function Add-AkariRegistryOwner($Index, $Tweak) {
             $map, $k = if ($e.ContainsKey('Name')) { $Index.ValueRows, "$p|$($e.Name)" } else { $Index.KeyRows, $p }
             if (-not $map.ContainsKey($k)) { $map[$k] = $Tweak.Id }
         }
-        foreach ($q in Get-AkariOwnerParents $p) { if (-not $Index.Under.ContainsKey($q)) { $Index.Under[$q] = $Tweak.Id } }
+        # the path, then each key above it (Get-AkariOwnerParents inline: a function's output for every row was slow)
+        $q = $p
+        while ($true) { if (-not $Index.Under.ContainsKey($q)) { $Index.Under[$q] = $Tweak.Id }; $i = $q.LastIndexOf('\'); if ($i -lt 0) { break }; $q = $q.Substring(0, $i) }
     }
 }
 
@@ -279,14 +296,31 @@ function Find-AkariRegistryOwner($Tweak, $Index) {
             $m = Get-AkariOwnerMask $e.Mask
             foreach ($q in $parts) { if (Test-AkariPartClash $q $e.Entry $m) { return $q.Id } }
         }
-        foreach ($q in Get-AkariOwnerParents $p) { if ($Index.KeyRows[$q]) { return $Index.KeyRows[$q] } }
+        if ($Index.KeyRows.Count) {
+            $q = $p
+            while ($true) { if ($Index.KeyRows[$q]) { return $Index.KeyRows[$q] }; $i = $q.LastIndexOf('\'); if ($i -lt 0) { break }; $q = $q.Substring(0, $i) }
+        }
     }
     $null
 }
 
+# @{ Tweaks; Groups; Problems; Ported } of a Tweaks folder: from the cache while it still matches the files
+# ($AkariTweaksCache, Core\TweaksLoad.ps1), else read (Import-AkariTweakTree) and cached again
 function Get-AkariTweaks([string]$TweaksRoot) {
     # the file system path (.NET lists it below; a PSDrive path such as TestDrive:\ means nothing to it)
     $TweaksRoot = (Resolve-Path $TweaksRoot).ProviderPath
+    if (-not $AkariTweaksCache) { return Import-AkariTweakTree $TweaksRoot }
+    $key = Get-AkariTweaksKey $TweaksRoot
+    $c = Read-AkariTweaksCache $AkariTweaksCache $key
+    if ($c) { return $c }
+    $r = Import-AkariTweakTree $TweaksRoot
+    try { Save-AkariTweaksCache $AkariTweaksCache $key $r }
+    catch { if (Get-Command Write-ErrLog -ErrorAction SilentlyContinue) { Write-ErrLog "The Tweaks cache was not written: $($_.Exception.Message)" } }
+    $r
+}
+
+# reads every one-file Tweak of a Tweaks folder (a file system path)
+function Import-AkariTweakTree([string]$TweaksRoot) {
     $tweaks = [System.Collections.Generic.List[object]]::new()
     $groups = [System.Collections.Generic.List[object]]::new()
     $problems = [System.Collections.Generic.List[object]]::new()

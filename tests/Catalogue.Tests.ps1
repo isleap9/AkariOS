@@ -147,3 +147,120 @@ Describe 'Categories.psd1' {
         (@($info | ForEach-Object { "$($_.Section)/$($_.Category)" } | Where-Object { $_ -notin $have }) -join ',') | Should Be ''
     }
 }
+
+# The setting pages' sections (UI\SettingGroups.psd1, shared with the native app; ADR 0014, both apps since ADR 0017)
+Describe 'Setting sections' {
+    foreach ($f in 'Registry', 'Loader', 'System') { . "$Core\$f.ps1" }
+    . "$Root\UI\Catalogue.ps1"
+    Mock Test-AkariRequirement { $null }
+    $t = { param($id, $kind = 'Toggle', $risk = 'Safe') @{ Id = $id; Name = "N $id"; Kind = $kind; Risk = $risk; SafeMode = $false } }
+    $groups = @(
+        @{ Page = 'Optimize/Gaming'; Name = 'First'; Tweaks = @('b', 'a') }
+        @{ Page = 'Optimize/Gaming'; Name = 'Gone'; Tweaks = @('z') }
+        @{ Page = 'Optimize/Gaming'; Name = 'Second'; Tweaks = @('c') }
+    )
+    $list = @((& $t 'a'), (& $t 'b'), (& $t 'c'), (& $t 'd'))
+
+    It 'puts a page''s Tweaks in its listed sections in their order, none on this PC left out, the rest under More' {
+        $s = @(Get-AkariSettingSections $list 'Catalogue:Optimize/Gaming' $groups)
+        ($s | ForEach-Object { "$($_.Title)=$(@($_.Tweaks | ForEach-Object { $_.Id }) -join '')" }) -join ',' | Should Be 'First=ba,Second=c,More=d'
+    }
+    It 'makes a page with none listed, or none of its listed ones here, one section with no title' {
+        $s = @(Get-AkariSettingSections $list 'Catalogue:Customize/Theme' $groups)
+        $s.Count | Should Be 1; $s[0].Title | Should Be ''; @($s[0].Tweaks).Count | Should Be 4
+        $s = @(Get-AkariSettingSections @((& $t 'q')) 'Catalogue:Optimize/Gaming' $groups)
+        $s.Count | Should Be 1; $s[0].Title | Should Be ''; $s[0].Tweaks[0].Id | Should Be 'q'
+        $s = @(Get-AkariSettingSections @() 'Catalogue:Optimize/Gaming' $groups)
+        $s.Count | Should Be 1; @($s[0].Tweaks).Count | Should Be 0
+    }
+    It 'gives a setting its pill at rest only' {
+        Get-AkariSettingPill (& $t 'a') 'Optimized' '' $false '' | Should Be 'Recommended'
+        Get-AkariSettingPill (& $t 'a') 'Default' '' $false '' | Should Be 'Windows default'
+        Get-AkariSettingPill (& $t 'a') 'Custom' '' $false '' | Should Be 'Custom'
+        Get-AkariSettingPill (& $t 'a') 'Unknown' '' $false '' | Should Be ''
+        Get-AkariSettingPill (& $t 'a') 'Default' 'Reading' $false '' | Should Be ''
+        Get-AkariSettingPill (& $t 'a') 'Default' '' $true '' | Should Be ''
+        Get-AkariSettingPill (& $t 'a') 'Default' '' $false 'boom' | Should Be ''
+        Get-AkariSettingPill (& $t 'a' 'Action') 'Default' '' $false '' | Should Be ''
+    }
+    It 'lets Apply recommended set what is off AkariOS''s value, but Advanced and Safe Mode ones' {
+        Test-AkariApplyRecommended (& $t 'a') 'Windows default' | Should Be $true
+        Test-AkariApplyRecommended (& $t 'a') 'Custom' | Should Be $true
+        Test-AkariApplyRecommended (& $t 'a') 'Recommended' | Should Be $false
+        Test-AkariApplyRecommended (& $t 'a') '' | Should Be $false
+        Test-AkariApplyRecommended (& $t 'a' 'Toggle' 'Advanced') 'Custom' | Should Be $false
+        $sm = & $t 'a'; $sm.SafeMode = $true
+        Test-AkariApplyRecommended $sm 'Custom' | Should Be $false
+    }
+    It 'words the heading''s count and the question' {
+        Get-AkariDifferText 0 0 | Should Be ''
+        Get-AkariDifferText 3 0 | Should Be 'All as recommended'
+        Get-AkariDifferText 3 1 | Should Be '1 differs from recommended'
+        Get-AkariDifferText 3 2 | Should Be '2 differ from recommended'
+        $q = Get-AkariApplyRecommendedText @((& $t 'a'), (& $t 'b' 'Toggle' 'Caution'))
+        $q | Should Be "2 settings change to AkariOS's recommended value:`n`n- N a`n- N b`n`nSome of these are marked Caution: read them first."
+        $many = @(1..14 | ForEach-Object { & $t "x$_" })
+        (Get-AkariApplyRecommendedText $many).Split("`n")[-1] | Should Be '- and 2 more'
+    }
+
+    # every listed page names each of its Tweaks once (the native SettingGroupsTests)
+    $real = @((Import-PowerShellDataFile "$Root\UI\SettingGroups.psd1").Groups)
+    $cat = New-AkariCatalogue (Get-AkariTweaks "$Root\Tweaks").Tweaks
+    It 'names each Tweak of a listed page once, and only Tweaks of that page' {
+        $bad = @(foreach ($page in @($real | ForEach-Object { $_.Page } | Select-Object -Unique)) {
+            $have = @(Find-AkariCatalogueList $cat "Catalogue:$page" '' | ForEach-Object { $_.Id })
+            $named = @($real | Where-Object { $_.Page -eq $page } | ForEach-Object { $_.Tweaks })
+            foreach ($id in $have) { if (@($named | Where-Object { $_ -eq $id }).Count -ne 1) { "$page/$id" } }
+            foreach ($id in $named) { if ($id -notin $have) { "$page/$id?" } }
+        })
+        $bad -join ', ' | Should Be ''
+    }
+}
+
+# Optimize > Power plan's presets (UI\PowerPresets.psd1, shared with the native app)
+Describe 'Power plan presets' {
+    foreach ($f in 'Registry', 'Loader', 'System') { . "$Core\$f.ps1" }
+    . "$Root\UI\Catalogue.ps1"
+    Mock Test-AkariRequirement { $null }
+    $c = { param($id, $rec) @{ Id = $id; Name = $id; Kind = 'Choice'; Recommended = $rec; Default = 'Default'; Choices = @(@{ Value = '0' }, @{ Value = '5' }, @{ Value = '100' }, @{ Value = 'Default' }) } }
+    $list = @((& $c 'min' '100'), (& $c 'max' '100'), @{ Id = 'act'; Kind = 'Action' })
+    $ako = @{ Name = 'AkariOS'; All = 'Recommended'; Values = @{} }
+    $bal = @{ Name = 'Balanced'; All = 'Default'; Values = @{} }
+    $low = @{ Name = 'Low'; All = 'Default'; Values = @{ min = '5' } }
+
+    It 'gives each Choice its own value, else the preset''s All' {
+        Get-AkariPowerPresetValue $low $list[0] | Should Be '5'
+        Get-AkariPowerPresetValue $low $list[1] | Should Be 'Default'
+        Get-AkariPowerPresetValue $ako $list[1] | Should Be '100'
+    }
+    It 'changes only the Choices not on the preset''s value: Revert for the Default, Apply for the rest' {
+        $p = @(Get-AkariPowerPresetPlan $low $list @{ min = '100'; max = 'Default' })
+        ($p | ForEach-Object { "$($_.Id):$($_.Mode):$($_.Value)" }) -join ',' | Should Be 'min:Apply:5'
+        $p = @(Get-AkariPowerPresetPlan $ako $list @{ min = '100'; max = $null })
+        ($p | ForEach-Object { "$($_.Id):$($_.Mode):$($_.Value)" }) -join ',' | Should Be 'max:Apply:'
+        $p = @(Get-AkariPowerPresetPlan $bal $list @{ min = '5'; max = 'Default' })
+        ($p | ForEach-Object { "$($_.Id):$($_.Mode):$($_.Value)" }) -join ',' | Should Be 'min:Revert:'
+    }
+    It 'names the preset in use only when every Choice is read' {
+        Get-AkariPowerPresetActive @($ako, $bal, $low) $list @{ min = '5'; max = 'Default' } | Should Be 'Low'
+        Get-AkariPowerPresetActive @($ako, $bal, $low) $list @{ min = 'Default'; max = 'Default' } | Should Be 'Balanced'
+        Get-AkariPowerPresetActive @($ako, $bal, $low) $list @{ min = '0'; max = 'Default' } | Should Be ''
+        Get-AkariPowerPresetActive @($ako, $bal, $low) $list @{ min = '100' } | Should Be ''
+    }
+
+    $data = Import-PowerShellDataFile "$Root\UI\PowerPresets.psd1"
+    $page = @((Get-AkariTweaks "$Root\Tweaks").Tweaks | Where-Object { "$($_.Section)/$($_.Category)" -eq $data.Page })
+    It 'has presets for a page of power setting Choices, each value one of its Choice''s' {
+        @($page | Where-Object { $_.Kind -eq 'Choice' }).Count | Should Be 26
+        @($data.Presets).Count | Should Be 3
+        $bad = @(foreach ($p in $data.Presets) {
+            if ($p.All -notin 'Recommended', 'Default') { "$($p.Name): All" }
+            foreach ($id in @($p.Values.Keys)) {
+                $t = @($page | Where-Object { $_.Id -eq $id })[0]
+                if (-not $t) { "$($p.Name): $id?" }
+                elseif (@($t.Choices | Where-Object { "$($_.Value)" -eq "$($p.Values[$id])" }).Count -ne 1) { "$($p.Name): $id=$($p.Values[$id])" }
+            }
+        })
+        $bad -join ', ' | Should Be ''
+    }
+}

@@ -70,26 +70,130 @@ function New-AkariCatalogueCard($t) {
     $rt = New-AkariText 'Running' 12 'Mu'; $rt.Margin = [Windows.Thickness]::new(8, 0, 0, 0); $rt.VerticalAlignment = 'Center'
     [void]$ring.Children.Add($rt)
     [void]$act.Children.Add($ring)
-    # the native app's card (Views/Cards.xaml's CardTemplate): no icon; the name, then the id in Cascadia Mono (Ter) with
-    # the AkariOS / Risk badges, the description, the State line; the marks and the control on the right
-    $card = New-AkariSettingsCard '' $t.Name '' @((New-AkariMarks $t), $act)
+    # what it changes, and Undo (Core\Originals.ps1): Toggles and Choices
+    $info = $null
+    if ($t.Kind -ne 'Action') { $info = New-AkariDetailsButton $t.Id }
+    $card = New-AkariSettingsCard (Get-AkariCategoryIcon $t.Category) $t.Name '' @((New-AkariBadges $t), (New-AkariMarks $t), $info, $act)
     $card.Card.Tag = $t.Id
-    $idRow = [Windows.Controls.WrapPanel]::new(); $idRow.Margin = [Windows.Thickness]::new(0, 2, 0, 2)
-    $id = New-AkariText $t.Id 12 'Ter'; Set-AkariFont $id Mono
-    $id.Margin = [Windows.Thickness]::new(0, 0, 8, 0); $id.VerticalAlignment = 'Center'
-    [void]$idRow.Children.Add($id)
-    [void]$idRow.Children.Add((New-AkariBadges $t))
-    $card.Text.Children.Insert(1, $idRow)
+    # the description, with the Tweak's id after it in Cascadia Mono, Ter
     $d = $card.Desc
-    $d.Text = [string]$t.Description
-    $d.Visibility = if ($t.Description) { 'Visible' } else { 'Collapsed' }
-    $d.TextWrapping = 'Wrap'
-    # the State line: Optimized, Windows default, reading, waiting, running, failed, waiting for Safe Mode
+    $d.Visibility = 'Visible'
+    $d.Text = ''
+    if ($t.Description) { [void]$d.Inlines.Add([Windows.Documents.Run]::new("$($t.Description) ")) }
+    $id = [Windows.Documents.Run]::new($t.Id)
+    $id.SetResourceReference([Windows.Documents.TextElement]::FontFamilyProperty, 'FontMono')
+    $id.SetResourceReference([Windows.Documents.TextElement]::ForegroundProperty, 'Ter')
+    [void]$d.Inlines.Add($id)
+    # the pill (Akari-Tool's look, ADR 0014): Recommended / Windows default / Custom at rest
+    $e.Pill = [Windows.Controls.Border]::new()
+    $e.Pill.CornerRadius = [Windows.CornerRadius]::new(4); $e.Pill.Padding = [Windows.Thickness]::new(6, 1, 6, 1)
+    $e.Pill.Margin = [Windows.Thickness]::new(0, 6, 0, 0); $e.Pill.HorizontalAlignment = 'Left'; $e.Pill.Visibility = 'Collapsed'
+    $e.Pill.Child = New-AkariText '' 12 'Mu'
+    [void]$card.Text.Children.Add($e.Pill)
+    $e.PillKind = ''
+    # the State line: reading, waiting, running, failed, waiting for Safe Mode (empty at rest)
     $e.StateText = New-AkariText '' 12 'Ter'
-    $e.StateText.Margin = [Windows.Thickness]::new(0, 2, 0, 0)
+    $e.StateText.Margin = [Windows.Thickness]::new(0, 4, 0, 0)
     [void]$card.Text.Children.Add($e.StateText)
     $e.Card = $card.Card; $e.Control = $ctl; $e.Ring = $ring; $e.Name = $card.Title
     $e
+}
+
+# the details button of a card or row (the native card's): an info icon, What it changes
+function New-AkariDetailsButton([string]$Id) {
+    $b = [Windows.Controls.Button]::new()
+    $b.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'Ghost')
+    $b.MinWidth = 0; $b.Padding = [Windows.Thickness]::new(8)
+    $b.VerticalAlignment = 'Center'
+    $b.Content = New-AkariIcon 'info' 16 'Mu'
+    $b.ToolTip = 'What it changes'
+    [Windows.Automation.AutomationProperties]::SetName($b, 'What it changes')
+    $b.Tag = $Id
+    $b.Add_Click({ param($s, $a) Show-AkariTweakDetails ([string]$s.Tag) })
+    $b
+}
+
+# the job's step for Undo (Start-AkariCatalogueNext)
+$script:CatUndoCode = @'
+try {
+    Invoke-AkariOriginalUndo $t.Id
+    Write-Log "Reverted: $($t.Name) (as it was before AkariOS)"
+    $AkariShared.Outcome = New-AkariOutcome $t.Id 'Revert' 'Reverted' $t.Reboot 'as it was before AkariOS'
+} catch {
+    Write-Log "Failed: $($t.Name): $($_.Exception.Message)"
+    $AkariShared.Outcome = New-AkariOutcome $t.Id 'Revert' 'Failed' $false $_.Exception.Message
+}
+'@
+
+# ---- "What it changes" and Undo for one Tweak (the native TweakDetails, Core\Originals.ps1)
+
+# (pure) the line above the values when Undo can put them back
+function Get-AkariUndoLine($When) {
+    if ($When -is [datetime] -and $When -gt [datetime]::MinValue) { "Undo puts back the values this PC had before AkariOS first changed it, on $($When.ToShortDateString())." }
+    else { 'Undo puts back the values this PC had before AkariOS first changed it.' }
+}
+
+# the dialog's body: the id, the Undo line, the note, then each value: Now, Optimized, Windows default, Before AkariOS
+function New-AkariDetailsBody($Details) {
+    $sv = [Windows.Controls.ScrollViewer]::new()
+    $sv.MaxHeight = 420; $sv.VerticalScrollBarVisibility = 'Auto'; $sv.HorizontalScrollBarVisibility = 'Disabled'
+    $sp = [Windows.Controls.StackPanel]::new()
+    $id = New-AkariText $Details.Id 12 'Ter'
+    Set-AkariFont $id Mono
+    [void]$sp.Children.Add($id)
+    if ($Details.UndoWhen) { $u = New-AkariText (Get-AkariUndoLine $Details.UndoWhen) 14; $u.TextWrapping = 'Wrap'; $u.Margin = [Windows.Thickness]::new(0, 8, 0, 0); [void]$sp.Children.Add($u) }
+    if ($Details.Note) { $n = New-AkariText $Details.Note 14 'Mu'; $n.TextWrapping = 'Wrap'; $n.Margin = [Windows.Thickness]::new(0, 8, 0, 0); [void]$sp.Children.Add($n) }
+    $applied = if ($Details.IsChoice) { 'Recommended' } else { 'Optimized' }
+    foreach ($r in @($Details.Rows)) {
+        $box = [Windows.Controls.Border]::new()
+        $box.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'Panel')
+        $box.Padding = [Windows.Thickness]::new(12); $box.Margin = [Windows.Thickness]::new(0, 8, 0, 0)
+        $in = [Windows.Controls.StackPanel]::new()
+        $name = New-AkariText $r.Name 14 'Tx' 'SemiBold'; $name.TextWrapping = 'Wrap'
+        [void]$in.Children.Add($name)
+        $path = New-AkariText $r.Path 11 'Ter'; $path.TextWrapping = 'Wrap'
+        Set-AkariFont $path Mono
+        [void]$in.Children.Add($path)
+        $g = [Windows.Controls.Grid]::new(); $g.Margin = [Windows.Thickness]::new(0, 8, 0, 0)
+        $cols = @(@('Now', $r.Now), @($applied, $r.Applied), @('Windows default', $r.Default))
+        if ($null -ne $r.Before) { $cols += , @('Before AkariOS', $r.Before) }
+        for ($i = 0; $i -lt 4; $i++) { [void]$g.ColumnDefinitions.Add([Windows.Controls.ColumnDefinition]::new()) }
+        for ($i = 0; $i -lt $cols.Count; $i++) {
+            $c = [Windows.Controls.StackPanel]::new(); $c.Margin = [Windows.Thickness]::new(0, 0, 12, 0)
+            [void]$c.Children.Add((New-AkariText $cols[$i][0] 12 'Mu'))
+            $v = New-AkariText ([string]$cols[$i][1]) 14; $v.TextWrapping = 'Wrap'
+            [void]$c.Children.Add($v)
+            [Windows.Controls.Grid]::SetColumn($c, $i)
+            [void]$g.Children.Add($c)
+        }
+        [void]$in.Children.Add($g)
+        $box.Child = $in
+        [void]$sp.Children.Add($box)
+    }
+    $sv.Content = $sp
+    $sv
+}
+
+# a card's details button: the values read now (a few registry reads), then the dialog; Undo queues as any change
+function Show-AkariTweakDetails([string]$Id) {
+    $e = $script:CatCards[$Id]
+    if (-not $e) { return }
+    $d = Get-AkariTweakDetails $e.Tweak
+    $buttons = if ($d.UndoWhen -and -not $e.Busy) { @('Close', 'Undo my change') } else { @('Close') }
+    try { $r = Invoke-AkariDialog (New-AkariDialog '' 'What it changes' $buttons 'None' -Content (New-AkariDetailsBody $d) -Width 640) }
+    catch { Write-ErrLog "Dialog: $($_.Exception.Message)"; return }
+    if ($r -eq 'Undo my change') { Invoke-AkariCatalogueUndo $Id }
+}
+
+# the values from before AkariOS first changed the Tweak, queued as any change (a restore point first)
+function Invoke-AkariCatalogueUndo([string]$Id) {
+    $e = $script:CatCards[$Id]
+    if (-not $e -or $e.Busy) { return }
+    $e.Error = ''
+    $e.Busy = 'Waiting'
+    Set-AkariCatalogueCard $e
+    $script:CatQueue.Add(@{ Id = $Id; Mode = 'Revert'; Value = $null; Kind = 'Undo' })
+    Start-AkariCatalogueNext
 }
 
 # a card's name and description with $Query highlighted (the prototype's <mark>: AccText, SemiBold), or plain
@@ -117,8 +221,20 @@ function Set-AkariCatalogueCard($e) {
         $e.StateText.SetResourceReference([Windows.Controls.TextBlock]::ForegroundProperty, 'Bad')
     } else {
         $e.StateText.Text = Get-AkariCatalogueStateText $t $e.State $e.Busy $pending
+        # at rest the switch or combobox says it all: only Custom / Unknown, and the busy states, keep a line
+        if (-not $e.Busy -and -not $pending -and $e.State -in 'Optimized', 'Default') { $e.StateText.Text = '' }
         $e.StateText.SetResourceReference([Windows.Controls.TextBlock]::ForegroundProperty, $(if ($pending) { 'Warn' } else { 'Ter' }))
     }
+    # the pill says where it stands at rest; the State line then only for what it can't (Custom's line goes)
+    $e.PillKind = Get-AkariSettingPill $t $e.State $e.Busy $pending $e.Error
+    if ($e.PillKind) {
+        $fg, $bg = switch ($e.PillKind) { 'Recommended' { 'Ok', 'OkSoft' } 'Custom' { 'Tx', 'WarnSoft' } default { 'Mu', 'Sub' } }
+        $e.Pill.Child.Text = $e.PillKind
+        $e.Pill.Child.SetResourceReference([Windows.Controls.TextBlock]::ForegroundProperty, $fg)
+        $e.Pill.SetResourceReference([Windows.Controls.Border]::BackgroundProperty, $bg)
+        $e.Pill.Visibility = 'Visible'
+        $e.StateText.Text = ''
+    } else { $e.Pill.Visibility = 'Collapsed' }
     $e.StateText.Visibility = if ($e.StateText.Text) { 'Visible' } else { 'Collapsed' }
     $e.Control.IsEnabled = -not $e.Busy
     $running = ($e.Busy -eq 'Running' -and $t.Kind -eq 'Action')
@@ -151,13 +267,17 @@ function Set-AkariCatalogueCard($e) {
             }
         }
     } finally { $e.Muted = $false }
-    # its row on the Quick toggles page or Home (UI\QuickPage.ps1)
+    # its row on the Quick toggles page or Home (UI\QuickPage.ps1), its section's heading
     if ($e.Quick) { Set-AkariQuickRow $e }
+    if ($e.Section) { Update-AkariSettingSection $e.Section }
+    if ($script:PresetTiles.Count -and $t.Category -eq 'Power plan') { Update-AkariPowerPresets }
 }
 
 # a cached card into $Panel, taken out of the page it was on first (Home's Quick settings, Optimize's Tools)
 function Add-AkariCard($Panel, $e) {
     if ($e.Card.Parent) { $e.Card.Parent.Children.Remove($e.Card) }
+    # a setting page's section takes it again (Show-AkariCataloguePage)
+    $e.Section = $null
     [void]$Panel.Children.Add($e.Card)
 }
 
@@ -172,6 +292,124 @@ function Get-AkariCatalogueCard($t) {
 
 # each Category's group and line on its Section's page (shared with the native app's Shell/CategoryInfo)
 $script:CategoryInfo = @((Import-PowerShellDataFile "$Root\UI\Categories.psd1").Categories)
+
+# each Category's titled sections (shared with the native app's Shell/SettingGroups)
+$script:SettingGroups = @((Import-PowerShellDataFile "$Root\UI\SettingGroups.psd1").Groups)
+
+# Optimize > Power plan's presets (UI\PowerPresets.psd1, shared with the native app)
+$script:PowerPresets = Import-PowerShellDataFile "$Root\UI\PowerPresets.psd1"
+$script:PresetTiles = @{}
+$script:PresetList = @()
+
+# the presets above the page's sections: a tile each, the one the plan is on now says so
+function New-AkariPowerPresets($List) {
+    $script:PresetTiles = @{}
+    $script:PresetList = @($List)
+    $sp = [Windows.Controls.StackPanel]::new()
+    [void]$sp.Children.Add((New-AkariSection 'Presets' -First))
+    $grid = New-AkariCardGrid 220
+    foreach ($p in @($script:PowerPresets.Presets)) {
+        $tile = New-AkariTile $p.Icon $p.Name $p.Line 'Use this preset' { param($s, $a) Invoke-AkariPowerPreset ([string]$s.Tag) }
+        $tile.Tag = $p.Name
+        Add-AkariGridCard $grid $tile
+        $script:PresetTiles[$p.Name] = $tile
+    }
+    Update-AkariCardGrid $grid
+    [void]$sp.Children.Add($grid)
+    $hint = New-AkariText 'Or build your own below: each setting applies right away.' 12 'Mu'
+    $hint.Margin = [Windows.Thickness]::new(1, 12, 0, 0)
+    [void]$sp.Children.Add($hint)
+    Update-AkariPowerPresets
+    $sp
+}
+
+# the page's Choice values as read (id -> value; $null = not read yet, busy or failed)
+function Get-AkariPowerCurrent {
+    $cur = @{}
+    foreach ($t in $script:PresetList) {
+        $e = $script:CatCards[$t.Id]
+        $cur[$t.Id] = if ($e -and -not $e.Busy -and -not $e.Error -and $e.State -ne 'Unknown') { $e.Current } else { $null }
+    }
+    $cur
+}
+
+# the tiles after a card changed: the preset in use says In use, with the accent outline
+function Update-AkariPowerPresets {
+    $on = Get-AkariPowerPresetActive $script:PowerPresets.Presets $script:PresetList (Get-AkariPowerCurrent)
+    foreach ($name in @($script:PresetTiles.Keys)) {
+        $tile = $script:PresetTiles[$name]
+        $tile.Content.Children[0].Children[0].Text = if ($name -eq $on) { 'In use' } else { 'Use this preset' }
+        if ($name -eq $on) { $tile.SetResourceReference([Windows.Controls.Control]::BorderBrushProperty, 'Acc') }
+        else { $tile.ClearValue([Windows.Controls.Control]::BorderBrushProperty) }
+    }
+}
+
+# a preset's tile: one question naming how many settings change, then each queued as its own change
+function Invoke-AkariPowerPreset([string]$Name) {
+    $p = @($script:PowerPresets.Presets | Where-Object { $_.Name -eq $Name })[0]
+    if (-not $p) { return }
+    $plan = @(Get-AkariPowerPresetPlan $p $script:PresetList (Get-AkariPowerCurrent) | Where-Object { $script:CatCards[$_.Id] -and -not $script:CatCards[$_.Id].Busy })
+    if (-not $plan.Count) { Show-AkariToast "$Name preset" 'Every power plan setting already has its value.'; return }
+    $n = $plan.Count
+    if (-not (Confirm-AkariDialog "$n power plan setting$(if ($n -ne 1) { 's' }) change to the $Name preset's values. Each applies to the current power plan, plugged in and on battery." "Apply $n" 'Cancel' 'Question' "Use the $Name preset?")) { return }
+    foreach ($it in $plan) {
+        $e = $script:CatCards[$it.Id]
+        $e.Error = ''; $e.Busy = 'Waiting'
+        Set-AkariCatalogueCard $e
+        $script:CatQueue.Add(@{ Id = $it.Id; Mode = $it.Mode; Value = $it.Value })
+    }
+    Start-AkariCatalogueNext
+}
+
+# a setting page's section (Akari-Tool's look, ADR 0014): its heading (the title, or none) with, when it has settings,
+# "n differ from recommended" and Apply recommended -> @{ Title; Page; Ids; Heading; Text; Button }
+function New-AkariSettingSection([string]$Title, $Tweaks, [string]$Page, [bool]$First) {
+    $s = @{ Title = $Title; Page = $Page; Ids = @($Tweaks | ForEach-Object { $_.Id }); Heading = $null; Text = $null; Button = $null }
+    $bulk = @($Tweaks | Where-Object { $_.Kind -ne 'Action' }).Count -gt 0
+    if (-not $Title -and -not $bulk) { return $s }
+    $dp = [Windows.Controls.DockPanel]::new()
+    $dp.Margin = [Windows.Thickness]::new(1, $(if ($First) { 0 } else { 30 }), 0, 8)
+    if ($bulk) {
+        $right = [Windows.Controls.StackPanel]::new(); $right.Orientation = 'Horizontal'; $right.VerticalAlignment = 'Center'
+        $s.Text = New-AkariText '' 12 'Mu'; $s.Text.VerticalAlignment = 'Center'; $s.Text.Margin = [Windows.Thickness]::new(0, 0, 12, 0)
+        [void]$right.Children.Add($s.Text)
+        $s.Button = New-AkariBarButton 'Apply recommended' { param($x, $a) Invoke-AkariApplyRecommended $x.Tag }
+        $s.Button.Tag = $s
+        [void]$right.Children.Add($s.Button)
+        [Windows.Controls.DockPanel]::SetDock($right, 'Right')
+        [void]$dp.Children.Add($right)
+    }
+    $t = New-AkariText $Title 14 'Tx' 'SemiBold'; $t.VerticalAlignment = 'Center'
+    [void]$dp.Children.Add($t)
+    $s.Heading = $dp
+    $s
+}
+
+# a section's heading after a card changed: the count off AkariOS's value, Apply recommended on while it has any
+function Update-AkariSettingSection($s) {
+    if (-not $s.Text) { return }
+    $cards = @($s.Ids | ForEach-Object { $script:CatCards[$_] } | Where-Object { $_ })
+    $pills = @($cards | Where-Object { $_.PillKind }).Count
+    $differ = @($cards | Where-Object { Test-AkariApplyRecommended $_.Tweak $_.PillKind }).Count
+    $s.Text.Text = Get-AkariDifferText $pills $differ
+    $s.Button.IsEnabled = $differ -gt 0
+}
+
+# Apply recommended: every setting of the section off AkariOS's value that can go with the others, after one question
+# naming them; each queues as its own change (the native CatalogueViewModel.ApplyRecommendedAsync)
+function Invoke-AkariApplyRecommended($s) {
+    $targets = @($s.Ids | ForEach-Object { $script:CatCards[$_] } | Where-Object { $_ -and -not $_.Busy -and (Test-AkariApplyRecommended $_.Tweak $_.PillKind) })
+    if (-not $targets.Count) { return }
+    $title = if ($s.Title) { $s.Title } else { $s.Page }
+    $text = Get-AkariApplyRecommendedText @($targets | ForEach-Object { $_.Tweak })
+    if (-not (Confirm-AkariDialog $text "Apply $($targets.Count)" 'Cancel' 'Question' "Apply recommended: $title")) { return }
+    foreach ($e in $targets) {
+        $e.Error = ''; $e.Busy = 'Waiting'
+        Set-AkariCatalogueCard $e
+        $script:CatQueue.Add(@{ Id = $e.Tweak.Id; Mode = 'Apply'; Value = $null })
+    }
+    Start-AkariCatalogueNext
+}
 
 # the section and category of a Catalogue page key. Pure.
 function Split-AkariCatalogueKey([string]$Key) {
@@ -228,7 +466,16 @@ function Show-AkariCataloguePage([string]$Query) {
     $extra = $AkariCatalogueLists[$key]
     if (-not $list.Count -and -not $extra) { [void]$Rows.Children.Add((New-AkariEmpty 'search' 'Nothing here yet' '')); return }
     $body = [Windows.Controls.StackPanel]::new()
-    foreach ($t in $list) { $e = Get-AkariCatalogueCard $t; Set-AkariCardHighlight $e ''; Add-AkariCard $body $e; Set-AkariCatalogueCard $e }
+    # Power plan: its presets first
+    $first = $true
+    if ($key -eq "$AkariCataloguePrefix$($script:PowerPresets.Page)") { [void]$body.Children.Add((New-AkariPowerPresets $list)); $first = $false }
+    # its sections (UI\SettingGroups.psd1), each heading with Apply recommended, then its cards
+    foreach ($part in @(Get-AkariSettingSections $list $key $script:SettingGroups)) {
+        $s = New-AkariSettingSection $part.Title @($part.Tweaks) $k.Category $first
+        if ($s.Heading) { [void]$body.Children.Add($s.Heading); $first = $false }
+        foreach ($t in @($part.Tweaks)) { $e = Get-AkariCatalogueCard $t; Set-AkariCardHighlight $e ''; Add-AkariCard $body $e; $e.Section = $s; Set-AkariCatalogueCard $e }
+        Update-AkariSettingSection $s
+    }
     # Services, Scheduled tasks: the category's Tweaks, then its list ($AkariCatalogueLists)
     if ($extra) {
         $hold = $Rows
@@ -275,7 +522,7 @@ function New-AkariCategoryRow($Row) {
     $badge.Child = New-AkariText "$($Row.Count)" 12 'Mu'
     $badge.ToolTip = "$($Row.Count) tweak$(if ($Row.Count -ne 1) { 's' })"
     $chev = New-AkariIcon 'chevron-right' 12 'Mu'
-    $c = New-AkariSettingsCard (Get-AkariCategoryIcon $Row.Category) $Row.Category $Row.Line @($badge, $chev) 'GlassRow'
+    $c = New-AkariSettingsCard (Get-AkariCategoryIcon $Row.Category) $Row.Category $Row.Line @($badge, $chev) 'CardButton'
     $c.Desc.TextWrapping = 'Wrap'
     $c.Card.Margin = [Windows.Thickness]::new(0, 0, 0, 4)
     $c.Card.Tag = $Row.Key
@@ -426,15 +673,17 @@ function Start-AkariCatalogueNext {
     $e.Busy = 'Running'
     Set-AkariCatalogueCard $e
     $q = { param($s) "'" + ([string]$s -replace "'", "''") + "'" }
+    # Undo (the details dialog): the values from before AkariOS, not the Tweak's Revert
+    $run = if ($it.Kind -eq 'Undo') { $script:CatUndoCode } else { '$AkariShared.Outcome = Invoke-AkariTweak $t $AkariShared.Mode $AkariShared.Value' }
     $code = @"
 `$t = Import-AkariTweakFile -Path $(& $q $t.Source) -TweaksRoot $(& $q "$Root\Tweaks")
-`$AkariShared.Outcome = Invoke-AkariTweak `$t `$AkariShared.Mode `$AkariShared.Value
+$run
 `$AkariShared.State = Get-AkariState `$t
 if (`$t.Kind -eq 'Choice') { `$AkariShared.Current = Get-AkariChoiceValue `$t }
 "@
     # the first change of the session gets an AkariOS restore point first (not for Check / Open buttons)
     $code = Add-AkariRestoreFirst $code $(if ($t.Kind -eq 'Action') { $t.Button } else { '' })
-    $verb = if ($t.Kind -eq 'Action') { $t.Button.ToLower() } elseif ($it.Mode -eq 'Apply') { 'apply' } else { 'revert' }
+    $verb = if ($t.Kind -eq 'Action') { $t.Button.ToLower() } elseif ($it.Kind -eq 'Undo') { 'undo' } elseif ($it.Mode -eq 'Apply') { 'apply' } else { 'revert' }
     $label = "$($t.Name): $verb"
     Set-Busy $true $label $false
     Add-Log $label
@@ -477,25 +726,34 @@ function Complete-AkariCatalogueJob($Job) {
 # ---- the InfoBars at the top of Optimize's pages: Restart required (Restart now, Restart Explorer), changes waiting
 # for Safe Mode (Restart into Safe Mode); each opens and closes by animating its height (ADR 0008)
 
-$script:RestartBar = New-AkariInfoBar 'Warn' 'Restart required' '' @(
-    (New-AkariBarButton 'Restart Explorer' { Start-AkariCatalogueExplorer }),
-    (New-AkariBarButton 'Restart now' { Start-AkariCatalogueRestart }))
-$script:RestartBar.Explorer = $script:RestartBar.Actions.Children[0]
-$script:RestartBar.Reboot = $script:RestartBar.Actions.Children[1]
-$script:SafeBar = New-AkariInfoBar 'Warn' '' 'Akari restarts into Safe Mode, applies them and restarts back.' @(
-    (New-AkariBarButton 'Restart into Safe Mode' { Start-AkariCatalogueSafeRun }))
-$script:SafeBar.Apply = $script:SafeBar.Actions.Children[0]
-# the Safe Mode bar's icon is power, not the warning sign
-Set-AkariIcon $script:SafeBar.Bar.Child.Children[0] 'power'
-foreach ($b in $script:RestartBar.Bar, $script:SafeBar.Bar) { $b.Visibility = 'Collapsed'; [void]$CatBars.Children.Add($b) }
+# made the first time one has something to say (making them took ~0.1 s of the launch)
+$script:RestartBar = $null; $script:SafeBar = $null
+function Initialize-AkariCatalogueBars {
+    if ($script:RestartBar) { return }
+    $script:RestartBar = New-AkariInfoBar 'Warn' 'Restart required' '' @(
+        (New-AkariBarButton 'Restart Explorer' { Start-AkariCatalogueExplorer }),
+        (New-AkariBarButton 'Restart now' { Start-AkariCatalogueRestart }))
+    $script:RestartBar.Explorer = $script:RestartBar.Actions.Children[0]
+    $script:RestartBar.Reboot = $script:RestartBar.Actions.Children[1]
+    $script:SafeBar = New-AkariInfoBar 'Warn' '' 'Akari restarts into Safe Mode, applies them and restarts back.' @(
+        (New-AkariBarButton 'Restart into Safe Mode' { Start-AkariCatalogueSafeRun }))
+    $script:SafeBar.Apply = $script:SafeBar.Actions.Children[0]
+    # the Safe Mode bar's icon is power, not the warning sign
+    Set-AkariIcon $script:SafeBar.Bar.Child.Children[0] 'power'
+    foreach ($b in $script:RestartBar.Bar, $script:SafeBar.Bar) { $b.Visibility = 'Collapsed'; [void]$CatBars.Children.Add($b) }
+}
 
 # shows the bars that have something to say (on Optimize's pages only)
 function Update-AkariCatalogueBars {
     $on = ($script:Cat -like "$AkariCataloguePrefix*" -or $script:Cat -eq 'Optimize')
     $n = $script:SafePending.Count
+    $lines = @(Get-AkariRestartBarText $script:CatExplorer.Count $script:CatReboot.Count)
+    if (-not $script:RestartBar) {
+        if (-not $n -and -not $lines.Count) { return }
+        Initialize-AkariCatalogueBars
+    }
     $script:SafeBar.Title.Text = "$n change$(if ($n -ne 1) { 's wait' } else { ' waits' }) for Safe Mode"
     if ($on -and $n) { Show-AkariInfoBar $script:SafeBar.Bar } else { Hide-AkariInfoBar $script:SafeBar.Bar }
-    $lines = @(Get-AkariRestartBarText $script:CatExplorer.Count $script:CatReboot.Count)
     $script:RestartBar.Text.Text = $lines -join ' '
     if ($on -and $lines.Count) { Show-AkariInfoBar $script:RestartBar.Bar } else { Hide-AkariInfoBar $script:RestartBar.Bar }
     $script:RestartBar.Explorer.Visibility = if ($script:CatExplorer.Count) { 'Visible' } else { 'Collapsed' }

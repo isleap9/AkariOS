@@ -17,6 +17,19 @@ Describe 'Console banner (Assets\ascii.txt)' {
         @(Get-AkariBannerArt "$TestDrive\none.txt").Count | Should Be 0
     }
 
+    It 'keeps the art in a cache file, made again when ascii.txt changes' {
+        Set-Content "$TestDrive\c.txt" @('..++', '..+=', '   .', '  ==')
+        $want = @(Get-AkariBannerArt "$TestDrive\c.txt")
+        (Get-AkariBannerArtCached "$TestDrive\c.txt" "$TestDrive\cache.txt") -join '|' | Should Be ($want -join '|')
+        (Get-Content "$TestDrive\cache.txt")[0] | Should Match '^akari-banner 1 '
+        # read back from the cache: a changed cache file shows it was not made again
+        $lines = @(Get-Content "$TestDrive\cache.txt"); $lines[1] = 'cached'; Set-Content "$TestDrive\cache.txt" $lines
+        (Get-AkariBannerArtCached "$TestDrive\c.txt" "$TestDrive\cache.txt")[0] | Should Be 'cached'
+        # ascii.txt changed: made again
+        Set-Content "$TestDrive\c.txt" @('++++', '++++'); (Get-Item "$TestDrive\c.txt").LastWriteTimeUtc = [DateTime]::UtcNow.AddMinutes(1)
+        (Get-AkariBannerArtCached "$TestDrive\c.txt" "$TestDrive\cache.txt") -join '|' | Should Be ((Get-AkariBannerArt "$TestDrive\c.txt") -join '|')
+    }
+
     It 'finds the AkariOS logo next to Core and it fits a default console (80 x 30, with the lines under it)' {
         $a = @(Get-AkariBannerArt)
         $a.Count | Should BeGreaterThan 10

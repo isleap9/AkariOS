@@ -50,6 +50,8 @@ function Invoke-AkariTweak($Tweak, [ValidateSet('Apply', 'Revert')][string]$Mode
         Write-Log "Already: $($Tweak.Name)"
         return New-AkariOutcome $Tweak.Id $Mode 'Already'
     }
+    # the values as they were, kept on the first change for its details and Undo (Core\Originals.ps1)
+    $original = if ($AkariOriginalsPath -and (Get-Command Get-AkariOriginalRows -ErrorAction SilentlyContinue)) { try { Get-AkariOriginalRows $Tweak } catch { $null } }
     try {
         if ($Tweak.Kind -eq 'Choice') {
             $v = if ($Mode -eq 'Revert') { Resolve-AkariDefault $Tweak.Default } elseif ($null -ne $Value) { $Value } else { $Tweak.Recommended }
@@ -75,6 +77,7 @@ function Invoke-AkariTweak($Tweak, [ValidateSet('Apply', 'Revert')][string]$Mode
     }
     if ($Tweak.Kind -eq 'Toggle' -and -not $Tweak.Detect -and -not $Tweak.Registry) { Set-AkariRememberedState $Tweak.Id ($Mode -eq 'Apply') }
     Set-AkariExpected $Tweak $Mode $Value
+    if ($null -ne $original) { Add-AkariOriginal $Tweak.Id $original }
     $done = if ($Mode -eq 'Apply') { 'Applied' } else { 'Reverted' }
     Write-Log "${done}: $($Tweak.Name)"
     New-AkariOutcome $Tweak.Id $Mode $done $Tweak.Reboot
@@ -285,9 +288,12 @@ function Start-AkariJob([string]$Code, $Queue, [string]$CoreDir, [hashtable]$Sha
     # where Invoke-AkariTweak records what each setting should be (State.ps1, X3)
     $rs.SessionStateProxy.SetVariable('AkariExpectedPath', $AkariExpectedPath)
     $rs.SessionStateProxy.SetVariable('AkariHistoryDir', $AkariHistoryDir)
+    $rs.SessionStateProxy.SetVariable('AkariOriginalsPath', $AkariOriginalsPath)
+    # Get-AkariTweaks' cache (Core\TweaksLoad.ps1): a job that loads the Tweaks reads it too
+    $rs.SessionStateProxy.SetVariable('AkariTweaksCache', $AkariTweaksCache)
     $ps = [powershell]::Create()
     $ps.Runspace = $rs
-    $pre = (@('Log', 'Compat', 'Trusted', 'Registry', 'Loader', 'State', 'Runner', 'Legacy', 'Restore', 'Appx', 'Winget', 'AppSetup', 'System', 'Phases', 'Presets', 'Iso', 'IsoDownload', 'Startup', 'History', 'Games', 'Metrics') | ForEach-Object { ". '$CoreDir\$_.ps1'" }) -join "`n"
+    $pre = (@('Log', 'Compat', 'Trusted', 'Registry', 'Loader', 'State', 'Runner', 'Legacy', 'Restore', 'Appx', 'Winget', 'AppSetup', 'System', 'Phases', 'Presets', 'Iso', 'IsoDownload', 'Startup', 'History', 'Games', 'Metrics', 'DiskUsage') | ForEach-Object { ". '$CoreDir\$_.ps1'" }) -join "`n"
     $wrapped = $pre + "`ntry {`n& {`n" + $Code + "`n} *>&1 | Out-String -Stream | ForEach-Object { if (`$_.Trim()) { Write-Log `$_ } }`n} catch { Write-Log ('Error: ' + `$_.Exception.Message) }"
     [void]$ps.AddScript($wrapped)
     @{ Ps = $ps; Rs = $rs; Handle = $ps.BeginInvoke(); Shared = $Shared }

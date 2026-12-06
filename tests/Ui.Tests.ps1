@@ -18,8 +18,8 @@ function Invoke-Probe([string]$Path, [hashtable]$Params = @{}) {
 
 # the styles the UI files define (Controls.xaml, MainWindow.xaml) and use
 $AkariStyles = 'Switch', 'CatSwitch', 'Check', 'Radio', 'Combo', 'ComboItem', 'SettingCard', 'CategoryCard', 'CardRow', 'Panel', 'CardButton', 'ExpHead',
-    'Accent', 'ModeCard', 'Selector', 'NavItem', 'Crumb', 'GlassCard', 'GlassTile', 'GlassRow', 'GlassListRow', 'GlassListButton'
-$AkariRetired = 'Segmented', 'SegItem', 'Tab', 'Chip', 'ModeCardHot', 'StepNum'
+    'Accent', 'ModeCard', 'Selector', 'NavItem', 'Crumb', 'ListRow', 'ListButton'
+$AkariRetired = 'Segmented', 'SegItem', 'Tab', 'Chip', 'ModeCardHot', 'StepNum', 'GlassCard', 'GlassTile', 'GlassRow', 'GlassListRow', 'GlassListButton'
 
 Describe 'UI files' {
     It 'UI scripts and Akari.ps1 have no parse errors' {
@@ -183,7 +183,7 @@ Describe 'Icons (UI\Icons.xaml, Fluent System Icons)' {
 }
 
 Describe 'Themes (UI\Theme.Dark.xaml, UI\Theme.Light.xaml)' {
-    # brushes (the glass stroke is a gradient), and the colours DropShadowEffects and the Aurora need (Shade*, Aurora*)
+    # brushes, and the colours DropShadowEffects need (Shade*)
     $keys = { param($f) $x = ([xml](Get-Content $f -Raw)).ResourceDictionary; @($x.SolidColorBrush) + @($x.LinearGradientBrush) + @($x.Color) | Where-Object { $_ } | ForEach-Object { $_.Key } }
     $value = { param($f, $k) $x = ([xml](Get-Content $f -Raw)).ResourceDictionary; @(@($x.SolidColorBrush) | Where-Object { $_.Key -eq $k } | ForEach-Object { $_.Color }) + @(@($x.Color) | Where-Object { $_.Key -eq $k } | ForEach-Object { $_.'#text' }) | Select-Object -First 1 }
     $dark = @(& $keys "$Root\UI\Theme.Dark.xaml" | Sort-Object)
@@ -719,7 +719,7 @@ Add-Type -AssemblyName PresentationFramework
 $env:AKARI_MOTION = 'off'
 $AkariLogFile = $LogFile
 $AkariPresetDir = Join-Path (Split-Path $LogFile) 'presets'
-foreach ($f in 'Log', 'Registry', 'Loader', 'State', 'Runner', 'Restore', 'Version', 'Update', 'Unattend', 'Presets', 'Iso', 'IsoDownload', 'History', 'Metrics') { . "$Root\Core\$f.ps1" }
+foreach ($f in 'Log', 'Registry', 'Loader', 'State', 'Runner', 'Restore', 'Version', 'Update', 'Unattend', 'Presets', 'Iso', 'IsoDownload', 'History', 'Metrics', 'DiskUsage') { . "$Root\Core\$f.ps1" }
 # the Install USB page reads no drive and no PC setting here
 function Get-AkariSetupDrives { }
 function Get-AkariUnattendDefaults { @{} }
@@ -736,7 +736,7 @@ $script:Queue = [System.Collections.Concurrent.ConcurrentQueue[string]]::new()
 $loaded = @{ Problems = @() }
 function Get-AkariAppxInstalled { @() }; function Start-AkariFeatureRead { }
 $AkariReadInline = $true  # the steps read the States and apps at once (no dispatcher runs here)
-foreach ($f in 'Motion', 'Aurora', 'Dialog', 'Selection', 'Catalogue', 'Cards', 'Apps', 'Steps', 'Pages', 'Shell', 'Rows', 'CataloguePage', 'QuickPage', 'ServicesPage', 'TasksPage', 'StartupPage', 'GamesPage', 'About', 'UnattendForm', 'Unattend', 'IsoBuilder', 'ImportExport') { . "$Root\UI\$f.ps1" }
+foreach ($f in 'Motion', 'Dialog', 'Selection', 'Catalogue', 'Cards', 'Apps', 'Steps', 'Pages', 'Shell', 'Rows', 'CataloguePage', 'QuickPage', 'ServicesPage', 'TasksPage', 'StartupPage', 'GamesPage', 'DiskPage', 'About', 'UnattendForm', 'Unattend', 'IsoBuilder', 'ImportExport') { . "$Root\UI\$f.ps1" }
 $timer.Stop()
 function Test-AkariSafeMode { $false }
 function Get-AkariAppxPackages { @() }
@@ -749,15 +749,14 @@ function Crumbs { (@($Crumbs.Children | Where-Object { $_ -is [Windows.Controls.
 "nav=$(@($script:NavItems.Keys) -join ',')"
 "navFoot=$($NavFoot.Children[1].Tag)|$($Nav.Width)"
 Show-Page; "home=$($HomePanel.Visibility)|$(NavOn)|$($PageHeader.Visibility)|$($BackBtn.IsEnabled)"
-"auroraHome=$($script:AuroraState.Palette)|$($script:AuroraState.Tall)|$($Aurora.Children.Count)|$($Aurora.IsHitTestVisible)"
+"titleBar=$($BackBtn.Visibility)|$($Shell.RowDefinitions[0].Height.Value)|$($PaneHead.Visibility)|$($AppVersionRun.Text -eq $AkariVersion)|$($null -eq $window.FindName('Aurora'))"
 "homeStats=$($script:HomeStat.Tweaks.Text)|$(@($script:Jobs | Where-Object { $_.Code -match 'Get-AkariExportItems' }).Count)|$($script:HomeTiles.Children.Count)"
 "homeHero=$($script:HeroOneClick.Style -eq $window.FindResource('Accent'))|$($script:HomeTiles.Children[0].BorderBrush -eq $window.FindResource('Acc'))"
 $t0 = $script:HomeTiles.Children[0]; $t1 = $script:HomeTiles.Children[1]
-$f0 = $HomePanel.Children[1].Children[0]
-"homeGlass=$($t0.Style -eq $window.FindResource('GlassTile'))|$($t0.Content -is [Windows.Controls.DockPanel])|$($t0.Content.Children[0].Children[-1].Children[0].Foreground -eq $window.FindResource('AccText'))|$($t1.Content.Children[0].Children[-1].Children[0].Foreground -eq $window.FindResource('Ter'))|$($HomePanel.Children[0] -is [Windows.Controls.Grid])|$($HomePanel.Children[0].Children[1].Children[1].FontSize)|$($f0.Style -eq $window.FindResource('GlassCard'))|$($HomePanel.Children[1].Columns)|$($HomePanel.Children[0].Children[1].Children[0].Text -like 'AkariOS *')"
+"homeFlat=$($t0.Style -eq $window.FindResource('ModeCard'))|$($t0.Content -is [Windows.Controls.DockPanel])|$($HomePanel.Children[0].Style -eq $window.FindResource('Panel'))|$($script:HeroFacts -is [Windows.Controls.Border])|$($script:HeroFacts.IsDescendantOf($HomePanel.Children[0]))"
 Complete-AkariHomeStats @{ Apps = 12; Applied = 34 }; "homeStatsDone=$($script:HomeStat.Apps.Text)|$($script:HomeStat.Applied.Text)"
 $script:Jobs = @()
-Click $script:HeroChoose; "auroraInstall=$($script:AuroraState.Palette)|$($script:AuroraState.Tall)"
+Click $script:HeroChoose
 "choose=$script:Cat|$script:Mode|$script:Step|$(NavOn)|$($StepFooter.Visibility)|$(Crumbs)|$($StepLabel.Text -replace '[^ -~]', '.')|$($StepBack.Content)|$($BackBtn.IsEnabled)"
 Click $StepNext; "next=$script:Step|$($StepLabel.Text -replace '[^ -~]', '.')"
 Step-AkariHistoryBack; "backStep=$script:Cat|$script:Step"
@@ -787,6 +786,38 @@ Complete-AkariCatalogueJob $j; Start-AkariCatalogueNext
 "done=$($tog.Control.IsChecked)|$($script:RestartBar.Bar.Visibility)|$($script:RestartBar.Explorer.Visibility)|$($script:Job.Shared.Id)"
 $j = $script:Job; $j.Shared.Outcome = [pscustomobject]@{ Outcome = 'Applied'; Message = '' }; $script:Job = $null; Complete-AkariCatalogueJob $j
 "action=$($script:CatCards['tuning'].Done)|$(@(Get-AkariActivity).Count)"
+# what it changes (Core\Originals.ps1): the card's info button, the dialog, Undo queued as a change
+function LogicalAll($el) { foreach ($c in [Windows.LogicalTreeHelper]::GetChildren($el)) { if ($c -is [Windows.DependencyObject]) { $c; LogicalAll $c } } }
+$info = @(LogicalAll $tog.Card | Where-Object { $_ -is [Windows.Controls.Button] -and $_.ToolTip -eq 'What it changes' })
+function Invoke-AkariDialog($Dialog) { $script:Shown = $Dialog; $null }
+Show-AkariTweakDetails 'cat-tog'
+"details=$($info.Count)|$($script:Shown.FindName('DlgTitle').Text)|$($script:Shown.FindName('DlgCard').Width)|$($script:Shown.FindName('DlgText').Children[-1].GetType().Name)|$($script:Shown.FindName('DlgButtons').Children.Count)|$(@(LogicalAll $script:CatCards['tuning'].Card | Where-Object { $_ -is [Windows.Controls.Button] -and $_.ToolTip -eq 'What it changes' }).Count)"
+function Get-AkariTweakDetails($Tweak) { @{ Id = $Tweak.Id; Name = $Tweak.Name; IsChoice = $false; Rows = @(@{ Name = 'V'; Path = 'HKCU:\X'; Now = '1'; Applied = '1'; Default = '0'; Before = '5' }); Note = ''; UndoWhen = [datetime]::new(2026, 12, 1) } }
+function Invoke-AkariDialog($Dialog) { $script:Shown = $Dialog; 'Undo my change' }
+Show-AkariTweakDetails 'cat-tog'
+"undo=$($script:Shown.FindName('DlgButtons').Children.Count)|$($script:Job.Label)|$($tog.Busy)"
+$j = $script:Job; $j.Shared.Outcome = [pscustomobject]@{ Outcome = 'Reverted'; Message = '' }; $j.Shared.State = 'Default'; $script:Job = $null; Complete-AkariCatalogueJob $j
+# the pill and the section's heading (UI\SettingGroups.psd1): Windows default, then Apply recommended queues it
+"pill=$($tog.Pill.Child.Text)|$($tog.Pill.Visibility)|$($tog.StateText.Visibility)|$($tog.Section.Text.Text)|$($tog.Section.Button.IsEnabled)|$($null -ne $tog.Section.Heading.Parent)"
+Invoke-AkariApplyRecommended $tog.Section
+"applyRec=$($script:Job.Label)|$($script:Job.Shared.Mode)|$($tog.Pill.Visibility)"
+$j = $script:Job; $j.Shared.Outcome = [pscustomobject]@{ Outcome = 'Applied'; Message = '' }; $j.Shared.State = 'Optimized'; $script:Job = $null; Complete-AkariCatalogueJob $j
+# back on, as the probes below expect it
+"bulk=$($tog.Pill.Child.Text)|$($tog.Section.Text.Text)|$($tog.Section.Button.IsEnabled)"
+# Power plan's presets (UI\PowerPresets.psd1): a tile each, none in use with nothing read
+$pp = New-AkariPowerPresets @()
+"presets=$($script:PresetTiles.Count)|$((@($script:PowerPresets.Presets) | ForEach-Object { $script:PresetTiles[$_.Name].Content.Children[0].Children[0].Text }) -join ',')|$($pp.Children.Count)"
+$script:PresetTiles = @{}
+# Disk space under Tools > Cleanup (UI\DiskPage.ps1): the drives, a scan's result as two list panels
+function Get-AkariDiskDrives { 'D:\', "$env:SystemDrive\" }
+Invoke-AkariNav 'Catalogue:Tools/Cleanup'
+$dp = $script:Disk.Parts
+$diskIdle = "$($dp.Wrap.IsDescendantOf($Rows))|$($dp.Drive.SelectedItem)|$($dp.Scan.IsEnabled)|$($dp.Stop.Visibility)|$($dp.Folders.Card.Visibility)"
+$fake = [pscustomobject]@{ Root = 'C:\'; Bytes = 3000; Files = 3; Seconds = 1.2; Stopped = $false
+    Folders = @([pscustomobject]@{ Path = 'C:\Big'; Name = 'Big'; Bytes = 2000; Files = 2; IsFolder = $true })
+    LargestFiles = @([pscustomobject]@{ Path = 'C:\Big\a.bin'; Name = 'a.bin'; Bytes = 1500; Files = 1; IsFolder = $false }, [pscustomobject]@{ Path = 'C:\b.bin'; Name = 'b.bin'; Bytes = 500; Files = 1; IsFolder = $false }) }
+Complete-AkariDiskScan @{ Scan = $fake }
+"disk=$diskIdle|$($dp.Folders.Body.Children.Count)|$($dp.Files.Body.Children.Count)|$($dp.Folders.Card.Visibility)|$($dp.Status.Text -replace '[^ -~]', '.')"
 # Quick toggles: the fixture Toggle in a panel, its row following its card
 $script:QuickData = @(@{ Name = 'Desktop'; Icon = 'monitor'; Column = 1; Tweaks = @('cat-tog', 'nothing') }, @{ Name = 'Empty'; Icon = 'zap'; Column = 0; Tweaks = @('nothing') })
 Select-AkariPage 'Quick toggles'
@@ -983,15 +1014,12 @@ function Invoke-AkariDialog($Dialog) { $Dialog.FindName('DlgInput').Text = '  My
         $out.nav | Should Be 'Home,Install AkariOS,Optimize,Catalogue:Optimize,Catalogue:Customize,Catalogue:Hardware,Catalogue:Advanced,Catalogue:Tools,Quick toggles,Downloads,Install USB,ISO Builder,Settings'
         $out.navFoot | Should Be 'Settings|280'
     }
-    It 'the Aurora banner''s light: Home''s palette and taller light on Home, Install''s on Install AkariOS, never hit-tested' {
-        $out.auroraHome | Should Be 'Home|True|2|False'
-        $out.auroraInstall | Should Be 'Install|False'
-    }
+    It 'the shell (ADR 0016): the 48 px title bar with Back, the pane header with the version, no Aurora' { $out.titleBar | Should Be 'Visible|48|Visible|True|True' }
     It 'Home: no header, its nav item selected, no history yet' { $out.home | Should Be 'Visible|Home|Collapsed|False' }
-    It 'Home (ADR 0011, as the native app): the hero on the light (overline, 40 px headline), the facts as three glass cards, glass tiles with no bloom' { $out.homeGlass | Should Be 'True|True|True|True|True|40|True|3|True' }
+    It 'Home (ADR 0016): the hero card with the facts inside it, flat tiles' { $out.homeFlat | Should Be 'True|True|True|True|True' }
     It 'Home: Tweaks counted at once, the other facts in one background read, three tiles, One-click the accent and recommended one' {
         $out.homeStats | Should Be '4|1|3'
-        $out.homeHero | Should Be 'True|False'
+        $out.homeHero | Should Be 'True|True'
         $out.homeStatsDone | Should Be '12|34'
     }
     It 'Choose changes opens Guided on its first step, with the footer and a breadcrumb' {
@@ -1013,9 +1041,24 @@ function Invoke-AkariDialog($Dialog) { $Dialog.FindName('DlgInput').Text = '  My
     It 'a category row opens its own page: its cards only, Optimize > Section > Category' {
         $out.category | Should Be 'Catalogue:Customize/Taskbar|Catalogue:Customize|Optimize>Customize>Taskbar|True|True'
     }
-    It 'reads States in the background: skeletons and a waiting switch until they arrive' {
+    It 'Tools > Cleanup lists Disk space: the system drive picked, a scan as its biggest folders and files' {
+        $out.disk | Should Match '^True\|C:\\|True\|Collapsed\|Collapsed\|1\|2\|Visible\|2.9 KB in 3 files on C:\, read in 1 s\.'
+    }
+    It 'a Toggle card has What it changes: the values in a wide dialog, Undo queued as a change' {
+        $out.details | Should Be '1|What it changes|640|ScrollViewer|1|0'
+        $out.undo | Should Be '2|Cat toggle: undo|Running'
+    }
+    It 'a setting shows its pill, its section heading counts what differs, Apply recommended queues it (Akari-Tool''s look)' {
+        $out.pill | Should Be 'Windows default|Visible|Collapsed|1 differs from recommended|True|True'
+        $out.applyRec | Should Be 'Cat toggle: apply|Apply|Collapsed'
+        $out.bulk | Should Be 'Recommended|All as recommended|False'
+    }
+    It 'Power plan has a tile per preset (PowerPresets.psd1) over its settings' {
+        $out.presets | Should Be '3|Use this preset,Use this preset,Use this preset|3'
+    }
+    It 'reads States in the background: skeletons and a waiting switch until they arrive, no State line at rest' {
         $out.reading | Should Be 'Reading.|False|True'
-        $out.read | Should Be 'Windows default|False|True|True|True'
+        $out.read | Should Be '|False|True|True|True'
     }
     It 'a switch applies right away in the job; a second change queues; Explorer changes show the restart InfoBar' {
         $out.run | Should Be 'Applying.|Catalogue|Apply'
@@ -1049,8 +1092,8 @@ function Invoke-AkariDialog($Dialog) { $Dialog.FindName('DlgInput').Text = '  My
         $out.downloads | Should Be 'Downloads|Downloads|Downloads'
         $out.remove | Should Be 'Downloads|Downloads|Windows|False|Store apps,Optional features,Windows features,Legacy apps|Windows apps,External apps'
     }
-    It 'the banner (ADR 0011): a 40 px title, the lead, the page''s actions on the right (under the text when narrow)' {
-        $out.banner | Should Be 'Collapsed|True|External|Remove Windows'' own apps, or download and install the apps you use.|Visible|Update every app winget knows a newer version of|40|150'
+    It 'the header (ADR 0016): a 28 px title, the lead, the page''s actions on the right (under the text when narrow)' {
+        $out.banner | Should Be 'Collapsed|True|External|Remove Windows'' own apps, or download and install the apps you use.|Visible|Update every app winget knows a newer version of|28|0'
         $out.bannerNarrow | Should Be '1,0,Left|0,1,Right'
         $out.bannerWindows | Should Be 'Collapsed|True'
     }
@@ -1104,9 +1147,9 @@ function Invoke-AkariDialog($Dialog) { $Dialog.FindName('DlgInput').Text = '  My
         $out.accentWindows | Should Be '#FF6FD38C|#FF9FF5B5'
         $out.accentAkari | Should Be '#FFFF6B7D'
     }
-    It 'the title bar: AkariOS and the version; the window icon is AkariLogo.ico' {
+    It 'the title bar: Back, the pane header with AkariOS and the version (ADR 0016); the window icon is AkariLogo.ico' {
         $out.version | Should Be 'True'
-        $out.pane | Should Be 'Visible|Collapsed|True|True|#FFFF4D62'
+        $out.pane | Should Be 'Visible|Visible|True|True|#FFFF4D62'
         $out.winIcon | Should Be 'IconBitmapDecoder|AkariLogo.ico|9'
     }
     It 'collapses the pane to 48 px under 1000 px (tooltips on its items), and with the pane toggle' {

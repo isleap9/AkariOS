@@ -48,7 +48,7 @@ function New-AkariUnattendButton([string]$Text, [string]$Style, [scriptblock]$Cl
     $b
 }
 
-# a numbered section's heading (the design's page D): the number in AccText, its name
+# a numbered section's heading: the number in AccText, its name
 function New-AkariNumberedHeading([int]$N, [string]$Text) {
     $h = [Windows.Controls.StackPanel]::new(); $h.Orientation = 'Horizontal'
     $h.Margin = [Windows.Thickness]::new(4, 8, 0, 8)
@@ -57,18 +57,18 @@ function New-AkariNumberedHeading([int]$N, [string]$Text) {
     $h
 }
 
-# builds the page once (the prototype's PAGES.usb, the design's numbered sections, ADR 0011): 1 Drive (the USB found,
-# Refresh, on the glass), the generator's checks, 2 Setup choices (his sections as expanders); Open file... and Reset to
-# defaults go in the banner ($p.Commands), Save to a folder... and the accent Save to USB in the glass footer beside the
+# builds the page once (the prototype's PAGES.usb, numbered sections): 1 Drive (the USB found, Refresh), the
+# generator's checks, 2 Setup choices (his sections as expanders); Open file... and Reset to defaults go in the
+# header ($p.Commands), Save to a folder... and the accent Save to USB in the page's footer beside the
 # USB's name ($p.Footer: Set-AkariPageFooter)
 function Get-AkariUnattendView {
     if ($script:UnattendView) { return $script:UnattendView }
     $p = @{}
     $stack = [Windows.Controls.StackPanel]::new()
     [void]$stack.Children.Add((New-AkariNumberedHeading 1 'Drive'))
-    # the drive bar (.usbbar) on the glass; its button under the text below 700 px
+    # the drive bar (.usbbar); its button under the text below 700 px
     $bar = [Windows.Controls.Border]::new()
-    $bar.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'GlassCard')
+    $bar.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'Panel')
     $bar.Margin = [Windows.Thickness]::new(0, 0, 0, 20)
     $dp = [Windows.Controls.DockPanel]::new()
     $ic = New-AkariIcon 'usb' 16 'Tx'; $ic.Margin = [Windows.Thickness]::new(0, 0, 12, 0); $ic.VerticalAlignment = 'Center'
@@ -97,7 +97,7 @@ function Get-AkariUnattendView {
     $p.Error = New-AkariText '' 14 'Bad'
     $p.Error.Margin = [Windows.Thickness]::new(0, -8, 0, 12)
     [void]$stack.Children.Add($p.Error)
-    # the command bar: in the banner (Show-AkariUnattend)
+    # the command bar: in the header (Show-AkariUnattend)
     $cmd = [Windows.Controls.StackPanel]::new(); $cmd.Orientation = 'Horizontal'
     [void]$cmd.Children.Add((New-AkariAppsButton "Open file$([char]0x2026)" 'A file made on Schneegans'' site or by Akari' { Invoke-AkariUnattendOpen } 'folder-open'))
     $reset = New-AkariAppsButton 'Reset to defaults' 'Every section back to the defaults and this PC''s settings' {

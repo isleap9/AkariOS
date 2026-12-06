@@ -1,4 +1,4 @@
-# The Quick toggles page: the Toggles people reach for most, in glass panels (UI\QuickToggles.psd1, shared with the native
+# The Quick toggles page: the Toggles people reach for most, in list panels (UI\QuickToggles.psd1, shared with the native
 # app). A row is the Catalogue's card of that Tweak in a compact look: its switch goes through Invoke-AkariCatalogueChange,
 # so a change acts, queues, asks and waits for Safe Mode exactly as on its own page. Home shows four of them. Dot-sourced
 # by Akari.ps1 after UI\CataloguePage.ps1; the pure helpers come first.
@@ -35,7 +35,7 @@ function Get-AkariQuickRow($t) {
     $e = Get-AkariCatalogueCard $t
     if ($e.Quick) { return $e }
     $row = [Windows.Controls.Border]::new()
-    $row.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'GlassListRow')
+    $row.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'ListRow')
     $row.Padding = [Windows.Thickness]::new(16, 9, 16, 9); $row.MinHeight = 56
     $row.Tag = $t.Id
     $dp = [Windows.Controls.DockPanel]::new()
@@ -86,11 +86,11 @@ function Set-AkariQuickCount($Panel) {
     $Panel.Count.Text = Get-AkariQuickCount @($Panel.Ids | ForEach-Object { $script:CatCards[$_].State })
 }
 
-# a Tweak's row into a glass panel, taken out of the page it was on first
+# a Tweak's row into a list panel, taken out of the page it was on first
 function Add-AkariQuickRow($Panel, $t) {
     $e = Get-AkariQuickRow $t
     if ($e.Quick.Row.Parent) { $e.Quick.Row.Parent.Children.Remove($e.Quick.Row) }
-    Add-AkariGlassRow $Panel $e.Quick.Row -Hover
+    Add-AkariListRow $Panel $e.Quick.Row -Hover
     Set-AkariCatalogueCard $e
 }
 
@@ -112,7 +112,7 @@ function Show-AkariQuick {
     $cols = @([Windows.Controls.StackPanel]::new(), [Windows.Controls.StackPanel]::new())
     foreach ($c in $cols) { [void]$grid.Children.Add($c) }
     foreach ($g in @(Get-AkariQuickGroups $script:QuickData $tweaks)) {
-        $p = New-AkariGlassPanel '' $g.Name
+        $p = New-AkariListPanel '' $g.Name
         $p.Card.Margin = [Windows.Thickness]::new(0, 0, 0, 12)
         # the head: the tinted icon square, the name, how many are on
         $blob = New-AkariBlob $g.Icon 36; $blob.Margin = [Windows.Thickness]::new(0, 0, 12, 0)

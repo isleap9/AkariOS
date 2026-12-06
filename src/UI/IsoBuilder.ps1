@@ -21,14 +21,21 @@ $AkariIsoLeads = @(
 # the mode's file (Groups, Settings, AkariOS, Minimal: it prunes the component store, so it asks
 # $AkariIsoMinimalAgreement before it is picked).
 $AkariIsoModeIcons = @{ AkariOS = 'zap'; Lite = 'disc-3'; Minimal = 'flask-conical'; Custom = 'settings-2' }
-$AkariIsoModes = @(
-    if (Get-Command Get-AkariIsoModes -ErrorAction SilentlyContinue) {
-        foreach ($m in @(Get-AkariIsoModes)) {
-            @{ Id = $m.Id; Name = $m.Name; Icon = $AkariIsoModeIcons[$m.Id]; Tag = $m.Tag; Available = $true; Text = $m.Description; Data = $m }
-        }
+# read the first time the page asks (reading the data files took ~70 ms of the launch)
+$script:AkariIsoModesRead = $null
+function Get-AkariIsoModeList {
+    if ($null -eq $script:AkariIsoModesRead) {
+        $script:AkariIsoModesRead = @(
+            if (Get-Command Get-AkariIsoModes -ErrorAction SilentlyContinue) {
+                foreach ($m in @(Get-AkariIsoModes)) {
+                    @{ Id = $m.Id; Name = $m.Name; Icon = $AkariIsoModeIcons[$m.Id]; Tag = $m.Tag; Available = $true; Text = $m.Description; Data = $m }
+                }
+            }
+            @{ Id = 'Custom'; Name = 'Custom'; Icon = 'settings-2'; Tag = 'Choose yourself'; Available = $true; Text = 'Pick the removal groups and the image''s own apps and features yourself.'; Data = $null }
+        )
     }
-    @{ Id = 'Custom'; Name = 'Custom'; Icon = 'settings-2'; Tag = 'Choose yourself'; Available = $true; Text = 'Pick the removal groups and the image''s own apps and features yourself.'; Data = $null }
-)
+    $script:AkariIsoModesRead
+}
 # the agreement Minimal asks for before it is picked (Tiny11 Core's warning, ADR 0010; the native MinimalAgreement)
 $AkariIsoMinimalAgreement = "Minimal is for test virtual machines only. The Windows it builds:`n" +
 "- never gets Windows Update, so no security fixes`n" +
@@ -264,9 +271,8 @@ function New-AkariIsoRadio([string]$Group, [string]$Text) {
 }
 # a card with a heading: @{ Card; Panel }
 function New-AkariIsoCard([string]$Title, [string]$Sub = '') {
-    # a step card on the glass (ADR 0011)
     $card = [Windows.Controls.Border]::new()
-    $card.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'GlassCard')
+    $card.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'Panel')
     $card.Margin = [Windows.Thickness]::new(0, 0, 0, 8)
     $card.Padding = [Windows.Thickness]::new(16)
     $sp = [Windows.Controls.StackPanel]::new()
@@ -301,7 +307,7 @@ function Get-AkariComboTag($Combo) { if ($Combo.SelectedItem) { $Combo.SelectedI
 # the build modes as tiles in a card grid (Start and Components each have their own); picked = the accent border
 function New-AkariIsoModes {
     $g = New-AkariCardGrid 200
-    foreach ($m in $AkariIsoModes) {
+    foreach ($m in (Get-AkariIsoModeList)) {
         $t = New-AkariTile $m.Icon $m.Name $m.Text $m.Tag { param($s, $e) Select-AkariIsoMode ([string]$s.Tag) }
         $t.Tag = $m.Id
         $t.IsEnabled = $m.Available
@@ -542,7 +548,7 @@ function Test-AkariIsoBusy { [bool]($script:Job -and "$($script:Job.Kind)" -like
 # image picked; $script:IsoParts.SideSummary follows the edition
 function New-AkariIsoSide([int]$Step) {
     $b = [Windows.Controls.Border]::new()
-    $b.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'GlassCard')
+    $b.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'Panel')
     $b.Width = 280; $b.Margin = [Windows.Thickness]::new(24, 0, 0, 0); $b.VerticalAlignment = 'Top'
     $sp = [Windows.Controls.StackPanel]::new()
     for ($i = 0; $i -lt $AkariIsoStepNames.Count; $i++) {
@@ -589,7 +595,7 @@ function Show-AkariIsoBuilder {
         default { $p.Steps[$st.Step] }
     }
     if ($panel.Parent) { $panel.Parent.Children.Remove($panel) }
-    # the step beside a 280 px glass side panel (ADR 0011: the steps as a list, the image picked); under 1000 px the
+    # the step beside a 280 px side panel (the steps as a list, the image picked); under 1000 px the
     # panel goes and the stepper row and image line show above the step (Set-AkariIsoLayout)
     $col = [Windows.Controls.Grid]::new()
     $cd = [Windows.Controls.ColumnDefinition]::new(); $cd.Width = [Windows.GridLength]::new(1, 'Star'); $cd.MaxWidth = 860
@@ -655,7 +661,7 @@ function Open-AkariIsoStart {
 }
 # a mode's tile: picked (a new one applied: Set-AkariIsoMode); on Start, also the next step
 function Select-AkariIsoMode([string]$Id) {
-    $m = @($AkariIsoModes | Where-Object { $_.Id -eq $Id })[0]
+    $m = @(Get-AkariIsoModeList | Where-Object { $_.Id -eq $Id })[0]
     if (-not $m -or -not $m.Available) { return }
     if ($script:IsoState.Mode -ne $Id -and $m.Data -and $m.Data.Minimal -and
         -not (Confirm-AkariDialog $AkariIsoMinimalAgreement 'I understand' 'Cancel' 'Warning' 'Build a Minimal image?')) { return }
@@ -669,7 +675,7 @@ function Select-AkariIsoMode([string]$Id) {
 function Set-AkariIsoMode {
     $p = $script:IsoParts
     if (-not $p -or -not $p.GroupChecks) { return }
-    $m = @($AkariIsoModes | Where-Object { $_.Id -eq $script:IsoState.Mode })[0].Data
+    $m = @(Get-AkariIsoModeList | Where-Object { $_.Id -eq $script:IsoState.Mode })[0].Data
     $script:IsoState.Applying = $true
     try {
         foreach ($cb in $p.GroupChecks) {
@@ -697,7 +703,7 @@ function Get-AkariIsoPickedGroups {
 }
 # the AkariOS mode's bake for the picked edition (Get-AkariIsoBake on the AkariOS preset), else $null
 function Get-AkariIsoPageBake {
-    $m = @($AkariIsoModes | Where-Object { $_.Id -eq $script:IsoState.Mode })[0].Data
+    $m = @(Get-AkariIsoModeList | Where-Object { $_.Id -eq $script:IsoState.Mode })[0].Data
     if (-not $m -or -not $m.AkariOS) { return $null }
     $preset = Find-AkariPreset $AkariIsoBakePreset (Join-Path $Root 'Presets')
     if (-not $preset) { return $null }
@@ -718,7 +724,7 @@ function New-AkariIsoReview {
     $p = $script:IsoParts
     $sp = [Windows.Controls.StackPanel]::new()
     if ($st.BuildError) { [void]$sp.Children.Add((New-AkariInfoBar 'Bad' 'Can''t build yet' $st.BuildError).Bar) }
-    $m = @($AkariIsoModes | Where-Object { $_.Id -eq $st.Mode })[0]
+    $m = @(Get-AkariIsoModeList | Where-Object { $_.Id -eq $st.Mode })[0]
     $bake = Get-AkariIsoPageBake
     $bakeInfo = if ($bake) { @{ InImage = @($bake.InImage).Count; Later = @($bake.Later).Count; FirstSignIn = [bool]($p.FirstSignIn.IsChecked -and $p.AkariOS.IsChecked) } } else { $null }
     $lists = @(foreach ($lp in $p.Lists.Values) {
@@ -732,7 +738,7 @@ function New-AkariIsoReview {
     $g = New-AkariCardGrid 320
     foreach ($c in $cards) {
         $b = [Windows.Controls.Border]::new()
-        $b.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'GlassCard')
+        $b.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'Panel')
         $b.Padding = [Windows.Thickness]::new(20, 16, 20, 16); $b.Margin = [Windows.Thickness]::new(4); $b.MinHeight = 170
         $v = [Windows.Controls.StackPanel]::new()
         $ic = New-AkariIcon $c.Icon 24 'AccText'; $ic.HorizontalAlignment = 'Left'; $ic.Margin = [Windows.Thickness]::new(0, 0, 0, 8)
@@ -765,7 +771,7 @@ function New-AkariIsoBuildView {
     Set-AkariIsoCurrentOp
     [void]$sp.Children.Add($cur)
     $card = [Windows.Controls.Border]::new()
-    $card.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'GlassCard')
+    $card.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'Panel')
     $card.Padding = [Windows.Thickness]::new(8, 6, 8, 6)
     $rows = [Windows.Controls.StackPanel]::new()
     foreach ($s in @($st.Stages)) {

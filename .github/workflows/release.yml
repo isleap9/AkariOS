@@ -2,7 +2,8 @@
 #   git tag -a v0.1.0 -m "release notes here"   (an annotated tag's message becomes the notes; else GitHub writes them)
 #   git push origin v0.1.0
 # Builds AkariOS-<version>.zip (one AkariOS\ folder with what Akari runs from) and Akari.ps1 (build/Bootstrap.ps1 filled in:
-# the one-liner `iwr .../releases/latest/download/Akari.ps1 -useb | iex`). The updater (Core/Update.ps1) reads the latest
+# the one-liner `iwr .../releases/latest/download/Akari.ps1 -useb | iex`), and AkariOS-Scripts-<version>.zip (one
+# script per Tweak, build/Scripts.ps1). The updater (Core/Update.ps1) reads the latest
 # release and checks the zip against the SHA-256 GitHub reports for it.
 # The release is made as a draft, which nobody sees (the one-liner and the updaters stay on the one before): the native
 # app's setup is built on the developer's PC (build/Native.ps1, git-ignored), added to it, then it is published by hand:
@@ -52,6 +53,13 @@ jobs:
           if ($boot -match '__AKARI_') { throw 'build/Bootstrap.ps1 still has a placeholder' }
           [IO.File]::WriteAllText("$PWD/dist/Akari.ps1", $boot, [Text.UTF8Encoding]::new($false))
 
+      - name: Build the individual scripts
+        shell: pwsh
+        run: |
+          # one self-contained .ps1 per Tweak (build/Scripts.ps1), in Windows PowerShell like the app itself
+          powershell -NoProfile -ExecutionPolicy Bypass -File build/Scripts.ps1 -Out dist/AkariOS-Scripts -Zip "dist/AkariOS-Scripts-$env:AKARI_VERSION.zip"
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path "dist/AkariOS-Scripts-$env:AKARI_VERSION.zip")) { throw 'build/Scripts.ps1 failed' }
+
       - name: Draft the release
         shell: pwsh
         env:
@@ -61,4 +69,4 @@ jobs:
           # checkout may leave an annotated tag lightweight: fetch it as it is
           git fetch --force origin "refs/tags/${tag}:refs/tags/${tag}"
           $notes = if ((git cat-file -t $tag) -eq 'tag') { '--notes-from-tag' } else { '--generate-notes' }
-          gh release create $tag --draft "dist/AkariOS-$env:AKARI_VERSION.zip" dist/Akari.ps1 --title "AkariOS $env:AKARI_VERSION" $notes
+          gh release create $tag --draft "dist/AkariOS-$env:AKARI_VERSION.zip" "dist/AkariOS-Scripts-$env:AKARI_VERSION.zip" dist/Akari.ps1 --title "AkariOS $env:AKARI_VERSION" $notes

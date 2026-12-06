@@ -37,7 +37,7 @@
     # 8 Advanced. Not listed: rebar, smt-ht, core1-thread1, priority (per-game tools, not settings); ulps (Graphics).
     # adv-defender's Default Definitions feature removal is feature/Windows-Defender-Default-Definitions on Apps > Remove.
     'adv-defender'       = @('security-defender-settings', 'security-defender-tasks-off', 'security-defender-off')
-    'services'           = @('advanced-services-off')
+    'services'           = @('advanced-services-all-off')
     'firewall'           = @('security-firewall-off')
     'spectre-meltdown'   = @('security-spectre-meltdown-off')
     'dep'                = @('security-dep-off')

@@ -8,11 +8,12 @@
 # apps on the user's PC are read there at run time. Each icon is saved as a 64 x 64 PNG with no background
 # (-Force: make every icon again; -Refresh: download them again too).
 # The logos belong to their owners; Akari shows them only to name each app (CREDITS.md).
-param([switch]$Force, [switch]$Refresh)
+# -SitesFile <psd1> -Out <folder>: that file's rows instead of $Sites, no Store apps (another list into another folder).
+param([switch]$Force, [switch]$Refresh, [string]$SitesFile, [string]$Out)
 
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path $PSScriptRoot
-$out = Join-Path $repo 'src\Assets\Apps'
+$out = if ($Out) { [IO.Path]::GetFullPath((Join-Path $repo $Out)) } else { Join-Path $repo 'src\Assets\Apps' }
 . (Join-Path $repo 'src\Core\Appx.ps1')
 Add-Type -AssemblyName System.Drawing
 
@@ -249,6 +250,66 @@ $Sites = [ordered]@{
     'install-nextcloud-desktop'         = 'nextcloud.com'
     'install-syncthing'                 = 'syncthing.net'
     'install-synctrayzor'               = 'https://raw.githubusercontent.com/GermanCoding/SyncTrayzor/HEAD/src/SyncTrayzor/Icons/default.ico'
+    # the apps that came from the native app (ADR 0014, N3b, Akari-Tool's list); no icon (the box placeholder): Meld and
+    # Open-Shell (their sites answer 404), Sucrose, ExplorerPatcher and Input Leap (on GitHub: its favicon is GitHub's)
+    'install-thorium'                   = 'thorium.rocks'
+    'install-duckduckgo'                = 'duckduckgo.com'
+    'install-pale-moon'                 = 'palemoon.org'
+    'install-opera'                     = 'opera.com'
+    'install-arc'                       = 'arc.net'
+    'install-nilesoft-shell'            = 'nilesoft.org'
+    'install-rainmeter'                 = 'rainmeter.net'
+    'install-windhawk'                  = 'windhawk.net'
+    'install-startallback'              = 'startallback.com'
+    'install-winstep-nexus'             = 'winstep.net'
+    'install-johns-background-switcher' = 'johnsad.ventures'
+    'install-lively-wallpaper'          = 'rocksdanister.com/lively'
+    'install-eclipse-java'              = 'eclipseide.org'
+    'install-winmerge'                  = 'winmerge.org'
+    'install-openoffice'                = 'openoffice.org'
+    'install-evernote'                  = 'evernote.com'
+    'install-cherrytree'                = 'giuspen.com/cherrytree'
+    'install-microsoft-365'             = 'office.com'
+    'install-teracopy'                  = 'codesector.com'
+    'install-advanced-renamer'          = 'advancedrenamer.com'
+    'install-bulk-rename-utility'       = 'bulkrenameutility.co.uk'
+    'install-windirstat'                = 'windirstat.net'
+    'install-anyburn'                   = 'anyburn.com'
+    'install-imgburn'                   = 'imgburn.com'
+    'install-makemkv'                   = 'makemkv.com'
+    'install-sandisk-dashboard'         = 'sandisk.com'
+    'install-hibit-uninstaller'         = 'hibitsoft.ir'
+    'install-faststone-viewer'          = 'faststone.org'
+    'install-flameshot'                 = 'flameshot.org'
+    'install-greenshot'                 = 'getgreenshot.org'
+    'install-inkscape'                  = 'inkscape.org'
+    'install-krita'                     = 'krita.org'
+    'install-xnview'                    = 'xnview.com'
+    'install-xnview-mp'                 = 'xnview.com/en/xnviewmp'
+    'install-capcut'                    = 'capcut.com'
+    'install-fxsound'                   = 'fxsound.com'
+    'install-gom-player'                = 'gomlab.com'
+    'install-kdenlive'                  = 'kdenlive.org'
+    'install-mpc-be'                    = 'sourceforge.net/projects/mpcbe'
+    'install-mediainfo'                 = 'mediaarea.net'
+    'install-shotcut'                   = 'shotcut.org'
+    'install-smplayer'                  = 'smplayer.info'
+    'install-mediamonkey'               = 'mediamonkey.com'
+    'install-losslesscut'               = 'losslesscut.app'
+    'install-openaudible'               = 'openaudible.org'
+    'install-trillian'                  = 'trillian.im'
+    'install-pidgin'                    = 'pidgin.im'
+    'install-em-client'                 = 'emclient.com'
+    'install-windows-firewall-control'  = 'binisoft.org'
+    'install-adwcleaner'                = 'malwarebytes.com/adwcleaner'
+    'install-malwarebytes'              = 'malwarebytes.com'
+    'install-onionshare'                = 'onionshare.org'
+    'install-anydesk'                   = 'anydesk.com'
+    'install-ultraviewer'               = 'ultraviewer.net'
+    'install-chrome-remote-desktop'     = 'remotedesktop.google.com'
+    'install-realvnc-server'            = 'realvnc.com'
+    'install-realvnc-viewer'            = 'realvnc.com'
+    'install-teamviewer'                = 'teamviewer.com'
     # restore card apps a developer PC may not have
     'Microsoft.ZuneVideo'                    = 'microsoft.com'
     'Microsoft.GamingServices'               = 'xbox.com'
@@ -259,9 +320,16 @@ $Sites = [ordered]@{
     'MicrosoftCorporationII.MicrosoftFamily' = 'microsoft.com'
 }
 
-# the restore card's Store apps: their logos from this PC's packages
-$store = Import-PowerShellDataFile (Join-Path $repo 'src\Tweaks\Apps\Install\StoreApps.psd1')
-foreach ($a in $store.Rows) { if (-not $Sites.Contains($a.Name)) { $Sites[$a.Name] = "appx:$($a.Name)" } }
+if ($SitesFile) {
+    $rows = Import-PowerShellDataFile (Join-Path $repo $SitesFile)
+    $Sites = [ordered]@{}
+    foreach ($k in ($rows.Keys | Sort-Object)) { $Sites[$k] = $rows[$k] }
+}
+else {
+    # the restore card's Store apps: their logos from this PC's packages
+    $store = Import-PowerShellDataFile (Join-Path $repo 'src\Tweaks\Apps\Install\StoreApps.psd1')
+    foreach ($a in $store.Rows) { if (-not $Sites.Contains($a.Name)) { $Sites[$a.Name] = "appx:$($a.Name)" } }
+}
 
 # every user's packages need an elevated shell; without one, only 'appx:' rows (made already, or reported) go without
 $logos = try { Get-AkariAppxLogos @(Get-AkariAppxPackages) } catch { Write-Warning "no Store logos: $($_.Exception.Message)"; @{} }

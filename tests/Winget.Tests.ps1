@@ -362,17 +362,17 @@ Describe 'The real app installs' {
     It 'loads every install with no Errors' {
         @($r.Problems | Where-Object { $_.Level -eq 'Error' }).Count | Should Be 0
         # + OneDrive, Remote Desktop Connection, Snipping Tool (Windows 10) in the restore card (batch 2c);
-        # + winutil W5a's 79, W5b's 52, W5c's 25
-        $apps.Count | Should Be 226
+        # + winutil W5a's 79, W5b's 52, W5c's 25; + the native app's 63 (N3b, both apps' since the port)
+        $apps.Count | Should Be 289
     }
 
-    It 'installs most apps with winget' { @($apps | Where-Object { $_.Winget }).Count | Should Be 217 }
+    It 'installs most apps with winget' { @($apps | Where-Object { $_.Winget }).Count | Should Be 280 }
 
-    # winutil W5: the cards hold at most 30 rows, and every app has a named card (nothing under Other)
+    # winutil W5: every app has a named type (nothing under Other), none over 45 (Media: 41 since the native app's came)
     . "$Root\UI\Apps.ps1"
-    It 'puts every app in a named card of at most 30 rows' {
+    It 'puts every app in a named type of at most 45 apps' {
         @($apps | Where-Object { $_.AppType -notin @($AkariAppTypes) + $AkariRestoreType } | ForEach-Object { $_.Id }) -join ', ' | Should Be ''
-        @($apps | Group-Object AppType | Where-Object { $_.Name -ne $AkariRestoreType -and $_.Count -gt 30 } | ForEach-Object { "$($_.Name) ($($_.Count))" }) -join ', ' | Should Be ''
+        @($apps | Group-Object AppType | Where-Object { $_.Name -ne $AkariRestoreType -and $_.Count -gt 45 } | ForEach-Object { "$($_.Name) ($($_.Count))" }) -join ', ' | Should Be ''
     }
 
     $w5 = @(Get-ChildItem "$Root\Tweaks\Apps\Install\*.ps1" | Where-Object { (Get-Content $_.FullName -TotalCount 3) -match 'config/applications\.json' })
