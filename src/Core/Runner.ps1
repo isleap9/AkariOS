@@ -182,6 +182,8 @@ function Test-AkariRestarts($Tweak, [string]$Mode) {
 function Set-AkariProgress([int]$Done, [int]$Total, [string]$Step = '') {
     $s = Get-Variable AkariShared -ValueOnly -ErrorAction SilentlyContinue
     if ($s -is [hashtable]) { $s.Step = $Step; $s.Total = $Total; $s.Done = $Done }
+    # a console Run (One-click, -Resume) draws the bar at the last line instead (Core\Console.ps1)
+    elseif (Get-Command Show-AkariConsoleBar -ErrorAction SilentlyContinue) { Show-AkariConsoleBar 'Run' 'Progress' $Done $Total $Step }
 }
 
 # id -> its Tweak (the first one with it): a Run looks hundreds up, and a search through every Tweak each time took seconds

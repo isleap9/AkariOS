@@ -8,8 +8,42 @@ $AkariFilesUrl = 'https://github.com/isleap9/AkariOS-Files/releases/download/Fil
 # downloads $Name from AkariOS-Files to $OutFile (its folder is created); returns $OutFile
 function Save-AkariFile([string]$Name, [string]$OutFile) {
     New-Item (Split-Path $OutFile) -ItemType Directory -Force -ErrorAction SilentlyContinue | Out-Null
-    Invoke-WebRequest "$AkariFilesUrl/$Name" -OutFile $OutFile -UseBasicParsing -ErrorAction Stop
+    Save-AkariUrl "$AkariFilesUrl/$Name" $OutFile
     $OutFile
+}
+
+# downloads $Url to $OutFile. In a console Run (One-click, -Resume) it streams with a live progress bar at the last
+# line (ZOICWARE's download bar, ideas only; Core\Console.ps1), drawn over the Run's bar and cleared at the end;
+# anywhere else (the GUI, tests, a redirected CLI) a plain Invoke-WebRequest. Throws on failure.
+function Save-AkariUrl([string]$Url, [string]$OutFile, [string]$Label = 'Downloading') {
+    $bars = (Get-Command Test-AkariConsoleBars -ErrorAction SilentlyContinue) -and (Test-AkariConsoleBars)
+    if (-not $bars) {
+        $ProgressPreference = 'SilentlyContinue'
+        Invoke-WebRequest $Url -OutFile $OutFile -UseBasicParsing -ErrorAction Stop
+        return
+    }
+    try {
+        $req = [Net.HttpWebRequest]::Create($Url)
+        $req.UserAgent = 'AkariOS'
+        $resp = $req.GetResponse()
+        $total = [double]$resp.ContentLength
+        $in = $resp.GetResponseStream()
+        $out = [IO.File]::Create($OutFile)
+        try {
+            $buf = New-Object byte[] 131072
+            $done = 0.0; $last = -1
+            while (($n = $in.Read($buf, 0, $buf.Length)) -gt 0) {
+                $out.Write($buf, 0, $n); $done += $n
+                $pct = if ($total -gt 0) { [int](100 * $done / $total) } else { [int]($done / 1MB) }
+                if ($pct -ne $last) { Show-AkariConsoleBar 'Download' $Label $done $total (Format-AkariDownloaded $done $total); $last = $pct }
+            }
+        } finally { $out.Close(); $in.Close(); $resp.Close() }
+        Clear-AkariConsoleBar 'Download'
+    } catch {
+        Clear-AkariConsoleBar 'Download'
+        $ProgressPreference = 'SilentlyContinue'
+        Invoke-WebRequest $Url -OutFile $OutFile -UseBasicParsing -ErrorAction Stop
+    }
 }
 
 # removes autostart Run values whose name matches one of $Names (wildcards allowed): the real user's, and the
@@ -200,6 +234,47 @@ function Get-AkariAppSettingState([string]$Family, $Rows) {
 }
 
 # imports .reg text with reg.exe; its HKEY_CURRENT_USER keys go to the real user (rule 6). Returns reg.exe's exit code.
+# a key as one comparable text: lower case, the .reg hive names as the Tweaks' (HKCU:, HKLM:, HKCR = HKLM:\SOFTWARE\Classes),
+# ControlSet001 as CurrentControlSet. Pure.
+function ConvertTo-AkariRegKeyText([string]$Key) {
+    $k = $Key.Trim().TrimEnd('\')
+    foreach ($p in @(@('Registry::', ''), @('HKEY_CURRENT_USER', 'HKCU:'), @('HKEY_LOCAL_MACHINE', 'HKLM:'), @('HKEY_CLASSES_ROOT', 'HKLM:\SOFTWARE\Classes'),
+            @('HKCR:', 'HKLM:\SOFTWARE\Classes'), @('HKEY_USERS', 'HKU:'))) {
+        if ($k.StartsWith($p[0], [StringComparison]::OrdinalIgnoreCase)) { $k = $p[1] + $k.Substring($p[0].Length) }
+    }
+    $k.ToLowerInvariant() -replace '\\controlset001\\', '\currentcontrolset\'
+}
+
+# .reg text without the values in $Skip ('<path>|<name>', the Tweaks' paths; '<path>|' = that whole key section),
+# a value's continuation lines with it. One-click's left-out Tweaks (Get-AkariOneClickRegSkip). Pure.
+function Remove-AkariRegTextValues([string]$Text, $Skip) {
+    $set = @{}
+    foreach ($s in @($Skip | Where-Object { $_ })) {
+        $i = $s.LastIndexOf('|')
+        $set["$(ConvertTo-AkariRegKeyText $s.Substring(0, $i))|$($s.Substring($i + 1).ToLowerInvariant())"] = $true
+    }
+    if (-not $set.Count) { return $Text }
+    $out = [Text.StringBuilder]::new()
+    $key = $null; $dropKey = $false; $dropping = $false
+    foreach ($line in ($Text -split '(?<=\n)')) {
+        $l = $line.Trim()
+        if ($l -match '^\[-?(.+)\]$') {
+            $key = ConvertTo-AkariRegKeyText $Matches[1]
+            $dropKey = $set.ContainsKey("$key|"); $dropping = $false
+            if (-not $dropKey) { [void]$out.Append($line) }
+            continue
+        }
+        if ($dropKey) { continue }
+        if ($dropping) { $dropping = $l.EndsWith('\'); continue }
+        if ($key -and $l -match '^(@|"((?:[^"\\]|\\.)*)")=') {
+            $name = if ($Matches[1] -eq '@') { '(default)' } else { $Matches[2] -replace '\\\\', '\' -replace '\\"', '"' }
+            if ($set.ContainsKey("$key|$($name.ToLowerInvariant())")) { $dropping = $l.EndsWith('\'); continue }
+        }
+        [void]$out.Append($line)
+    }
+    $out.ToString()
+}
+
 function Import-AkariRegText([string]$Text) {
     $Text = $Text -replace '\[(-?)HKEY_CURRENT_USER\\', "[`$1HKEY_USERS\$(Get-AkariUserSid)\"
     $file = Join-Path $env:TEMP "akari-import-$PID.reg"

@@ -12,7 +12,7 @@
         @{ Name = 'Connections'; Icon = 'wifi'; Glyph = 'E701'; Column = 1; Tweaks = @(
             'services-wifi-off', 'services-bluetooth-off', 'services-vpn-off', 'services-printing-off') }
         @{ Name = 'Desktop'; Icon = 'monitor'; Glyph = 'E7F4'; Column = 1; Tweaks = @(
-            'notifications-off', 'notifications-no-center', 'theme-no-transparency', 'performance-visual-effects',
+            'notifications-off', 'notifications-no-center', 'theme-no-transparency', 'visual-minimize-animation-off',
             'theme-no-lock-screen', 'input-clipboard-history') }
     )
 }

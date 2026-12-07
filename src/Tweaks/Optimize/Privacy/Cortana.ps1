@@ -5,8 +5,9 @@
     Section     = 'Optimize'
     Category    = 'Privacy'
     Risk        = 'Safe'
-    Description = 'Group policy: Cortana is not allowed. Windows Search keeps working on this PC.'
+    Description = 'Group policy: Cortana is not allowed, and its consent to use search data stays off. Windows Search keeps working on this PC.'
     Registry    = @(
         @{ Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\Windows Search'; Name = 'AllowCortana'; Type = 'DWord'; Value = 0; Default = $null }
+        @{ Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\Windows Search'; Name = 'CortanaConsent'; Type = 'DWord'; Value = 0; Default = $null }
     )
 }

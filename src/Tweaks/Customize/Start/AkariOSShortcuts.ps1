@@ -8,7 +8,6 @@
     Kind        = 'Action'
     Button      = 'Add'
     Risk        = 'Safe'
-    AkariOS     = $true
     Description = 'Adds Recycle Bin, both Start menu folders and both Startup folders to All apps, to tidy Start and startup apps quickly.'
     Detect      = { Test-Path "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\Startup Programs 2.lnk" }
     Apply       = {

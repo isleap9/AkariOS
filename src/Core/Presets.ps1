@@ -56,11 +56,14 @@ function Resolve-AkariPreset($Preset, $Tweaks, [switch]$Revert) {
     $seen = @{}
     $index = @{}
     foreach ($t in $Tweaks) { if ($t -and -not $index.ContainsKey([string]$t.Id)) { $index[[string]$t.Id] = $t } }
+    # Except: Entry ids a wildcard leaves out (One-click's kept Xbox apps)
+    $except = @{}
+    foreach ($x in @($Preset.Except)) { if ($x) { $except[[string]$x] = $true } }
     foreach ($e in $Preset.Entries) {
         if ($e.Id -like '*/[*]') {
             $g = $e.Id.Substring(0, $e.Id.Length - 2)
             # nothing found = nothing of that Group on this PC (capability / feature Entries exist only once read)
-            $hits = @($Tweaks | Where-Object { $_.Group -eq $g -and -not $_.Keep })
+            $hits = @($Tweaks | Where-Object { $_.Group -eq $g -and -not $_.Keep -and -not $except.ContainsKey([string]$_.Id) })
             foreach ($t in $hits) { if (-not $seen.ContainsKey($t.Id)) { $seen[$t.Id] = $true; $items.Add(@{ Id = $t.Id; Mode = 'Apply'; Phase = [int]$e.Phase }) } }
             continue
         }
@@ -170,13 +173,61 @@ function Get-AkariPresetPhases($Preset, $Items, [switch]$Revert) {
     $out
 }
 
-# ---- One-click's own picks on the AkariOS preset (the native OneClickPicks): the browser the user chose in place of
-# the preset's Helium, and no Ultimate Performance plan on a laptop (no sleep, CPU always at 100%: too much on battery)
+# ---- One-click's own picks on the AkariOS preset (Start-AkariOneClick asks them in one dialog): the browser in place
+# of the preset's Helium; how much of Windows Security to change (AkariOS = the preset's three Tweaks, Vbs = only
+# virtualization-based security off, Windows = none of them); whether DDU cleans the graphics drivers; whether the
+# Xbox apps Game Pass needs stay; the AkariOS wallpaper, a black one or Windows' own; and no Ultimate Performance plan
+# on a laptop (no sleep, CPU always at 100%: too much on battery). Then (2026-12-07, asked step by step) Windows Update,
+# Edge, OneDrive, notifications, IPv6, the theme, the taskbar, animations, which Store apps go, and the timer
+# resolution service (off unless picked).
 
 $AkariOneClickBrowser = 'install-helium'
 $AkariOneClickEdge = 'install-microsoft-edge'
 $AkariOneClickRemoveEdge = 'remove-edge'
 $AkariOneClickPowerPlan = 'power-ultimate-plan'
+# the preset's security Tweaks; Vbs puts security-vbs-off in the last one's place (a normal boot, no Safe Mode)
+$AkariOneClickSecurity = @('security-defender-settings', 'security-uac-off', 'security-defender-tasks-off')
+$AkariOneClickVbs = 'security-vbs-off'
+$AkariOneClickDrivers = @('oneclick-ddu-prepare', 'oneclick-ddu-clean')
+# Game Pass, Xbox sign-in and the Game Bar: left out of appx/* when the Xbox apps are kept
+$AkariOneClickXbox = @('Microsoft.GamingApp', 'Microsoft.XboxIdentityProvider', 'Microsoft.Xbox.TCUI', 'Microsoft.XboxGamingOverlay',
+    'Microsoft.XboxGameOverlay', 'Microsoft.XboxSpeechToTextOverlay')
+$AkariOneClickWallpaper = 'theme-akarios-wallpaper'
+$AkariOneClickBlackWallpaper = 'theme-black-wallpaper'
+# Windows Update: Paused = the preset's; SecurityOnly = update-mode's Security updates only (Pro) in the pause's place;
+# Windows = neither the pause nor the driver block
+$AkariOneClickUpdate = @('update-pause-one-year', 'update-no-driver-updates')
+$AkariOneClickUpdateMode = 'update-mode'
+$AkariOneClickOneDrive = 'remove-onedrive'
+$AkariOneClickNotifications = 'notifications-off'
+$AkariOneClickIpv4 = 'network-ipv4-only'
+# Theme: Dark keeps only dark mode; Windows leaves all of these out
+$AkariOneClickDarkMode = 'theme-dark-mode'
+$AkariOneClickBlackTheme = @('theme-black-accent', 'theme-black-lock-screen', 'theme-no-transparency', 'theme-no-signin-blur')
+# Taskbar: the layout ones (Windows = left out); the widgets, chat, Copilot and the other hidden extras stay
+$AkariOneClickTaskbar = @('taskbar-align-left', 'taskbar-hide-search', 'taskbar-hide-task-view', 'taskbar-unpin-all',
+    'taskbar-show-all-tray-icons', 'taskbar-far-corner-desktop', 'taskbar-never-small-icons')
+# Animations kept: the visual effects Choice and every visual-* Toggle left out
+$AkariOneClickAnimations = 'performance-visual-effects'
+# Store apps: Everyday keeps these too (Except); None leaves appx/* out
+$AkariOneClickStoreApps = 'appx/*'
+$AkariOneClickEveryday = @('Microsoft.WindowsCalculator', 'Microsoft.WindowsCamera', 'Microsoft.ZuneMusic',
+    'Microsoft.WindowsSoundRecorder', 'Microsoft.WindowsAlarms', 'Microsoft.MicrosoftStickyNotes')
+$AkariOneClickTimer = 'performance-timer-resolution'
+# reg.reg values a left-out Tweak sets through a script block, not Registry rows: '<path>|<name>' (see Get-AkariOneClickRegSkip)
+$AkariOneClickRegExtra = @{
+    'performance-visual-effects'  = @('HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\VisualEffects|VisualFXSetting')
+    'taskbar-never-small-icons'   = @('HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced|IconSizePreference')
+    'taskbar-show-all-tray-icons' = @('HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer|EnableAutoTray')
+}
+
+# the picks that leave the preset as it is (an AkariOS ISO's first sign-in: no one to ask), plus the chassis. Pure.
+# The timer resolution service is the exception: One-click installs it only when asked (TimerResolution).
+function New-AkariOneClickPicks([string]$Chassis = 'Desktop') {
+    @{ Browser = $AkariOneClickBrowser; Chassis = $Chassis; Security = 'AkariOS'; Drivers = $true; KeepXbox = $false; Wallpaper = 'AkariOS'
+       Update = 'Paused'; KeepEdge = $false; KeepOneDrive = $false; Notifications = $true; Ipv4Only = $true; Theme = 'AkariOS'
+       Taskbar = 'AkariOS'; Animations = $true; StoreApps = 'All'; TimerResolution = $false }
+}
 
 # the browsers One-click can install (installs of AppType Browsers): the preset's own first, then by name. Pure.
 function Get-AkariOneClickBrowsers($Tweaks) {
@@ -184,32 +235,127 @@ function Get-AkariOneClickBrowsers($Tweaks) {
         Sort-Object @{ Expression = { $_.Id -ne $AkariOneClickBrowser } }, @{ Expression = { $_.Name } }
 }
 
-# the preset with the picks: $Browser = an install Tweak's id, '' = none (the preset's browser left out); Edge picked
-# keeps Edge (its removal left out); $Chassis Laptop leaves the power plan out. A copy; its entries keep their phase.
-# Pure.
-function Get-AkariOneClickPreset($Preset, [string]$Browser, [string]$Chassis) {
+# the preset with the picks (New-AkariOneClickPicks' shape): Browser = an install Tweak's id, '' = none (the preset's
+# browser left out), Edge keeps Edge (its removal left out); Security AkariOS / Vbs / Windows; Drivers $false leaves
+# DDU out; KeepXbox puts the Xbox apps in Except (Resolve-AkariPreset leaves them out of appx/*); Wallpaper AkariOS /
+# Black / Windows; Chassis Laptop leaves the power plan out; Update Paused / SecurityOnly / Windows; KeepEdge,
+# KeepOneDrive; Notifications and Ipv4Only $false leave those out; Theme AkariOS / Dark / Windows; Taskbar AkariOS /
+# Windows; Animations $false; StoreApps All / Everyday / None; TimerResolution $false leaves the service out. A pick
+# missing = the preset's. A phase left with nothing goes (no restart into Safe Mode for nothing), the later ones
+# renumbered. Skip = the ids left out or replaced (their reg.reg values: Get-AkariOneClickRegSkip). A copy: the preset
+# and its entries are left alone. Pure.
+function Get-AkariOneClickPreset($Preset, $Picks) {
+    $browser = [string]$Picks.Browser
+    $drop = @{}
+    $swap = @{}
+    if ($browser -eq $AkariOneClickEdge) { $drop[$AkariOneClickRemoveEdge] = $true }
+    if ($Picks.Chassis -eq 'Laptop') { $drop[$AkariOneClickPowerPlan] = $true }
+    if ($Picks.Security -and $Picks.Security -ne 'AkariOS') {
+        foreach ($id in $AkariOneClickSecurity) { $drop[$id] = $true }
+        if ($Picks.Security -eq 'Vbs') { $swap[$AkariOneClickSecurity[-1]] = $AkariOneClickVbs }
+    }
+    if ($null -ne $Picks.Drivers -and -not $Picks.Drivers) { foreach ($id in $AkariOneClickDrivers) { $drop[$id] = $true } }
+    if ($Picks.Wallpaper -eq 'Black') { $swap[$AkariOneClickWallpaper] = $AkariOneClickBlackWallpaper }
+    elseif ($Picks.Wallpaper -eq 'Windows') { $drop[$AkariOneClickWallpaper] = $true }
+    if ($Picks.Update -eq 'Windows') { foreach ($id in $AkariOneClickUpdate) { $drop[$id] = $true } }
+    elseif ($Picks.Update -eq 'SecurityOnly') { $swap[$AkariOneClickUpdate[0]] = @{ Id = $AkariOneClickUpdateMode; HasValue = $true; Value = 'SecurityOnly' } }
+    if ($Picks.KeepEdge) { $drop[$AkariOneClickRemoveEdge] = $true }
+    if ($Picks.KeepOneDrive) { $drop[$AkariOneClickOneDrive] = $true }
+    if ($null -ne $Picks.Notifications -and -not $Picks.Notifications) { $drop[$AkariOneClickNotifications] = $true }
+    if ($null -ne $Picks.Ipv4Only -and -not $Picks.Ipv4Only) { $drop[$AkariOneClickIpv4] = $true }
+    if ($Picks.Theme -in 'Dark', 'Windows') { foreach ($id in $AkariOneClickBlackTheme) { $drop[$id] = $true } }
+    if ($Picks.Theme -eq 'Windows') { $drop[$AkariOneClickDarkMode] = $true }
+    if ($Picks.Taskbar -eq 'Windows') { foreach ($id in $AkariOneClickTaskbar) { $drop[$id] = $true } }
+    $noAnimations = ($null -ne $Picks.Animations -and -not $Picks.Animations)
+    if ($noAnimations) { $drop[$AkariOneClickAnimations] = $true }
+    if ($Picks.StoreApps -eq 'None') { $drop[$AkariOneClickStoreApps] = $true }
+    if (-not $Picks.TimerResolution) { $drop[$AkariOneClickTimer] = $true }
+
     $entries = [Collections.Generic.List[object]]::new()
+    $skip = [Collections.Generic.List[string]]::new()
     $placed = $false
     foreach ($e in @($Preset.Entries)) {
         if ($e.Id -eq $AkariOneClickBrowser) {
-            if ($Browser -and -not $placed) { $x = $e.Clone(); $x.Id = $Browser; $entries.Add($x) }
+            if ($browser -and -not $placed) { $x = $e.Clone(); $x.Id = $browser; $entries.Add($x) }
             $placed = $true
             continue
         }
-        if ($Browser -and $e.Id -eq $Browser) { if (-not $placed) { $entries.Add($e) }; $placed = $true; continue }
-        if ($e.Id -eq $AkariOneClickRemoveEdge -and $Browser -eq $AkariOneClickEdge) { continue }
-        if ($e.Id -eq $AkariOneClickPowerPlan -and $Chassis -eq 'Laptop') { continue }
-        $entries.Add($e)
+        if ($browser -and $e.Id -eq $browser) { if (-not $placed) { $entries.Add($e.Clone()) }; $placed = $true; continue }
+        if ($swap.ContainsKey($e.Id)) {
+            $x = $e.Clone(); $s = $swap[$e.Id]
+            if ($s -is [hashtable]) { foreach ($k in $s.Keys) { $x[$k] = $s[$k] } } else { $x.Id = $s }
+            $skip.Add($e.Id); $entries.Add($x); continue
+        }
+        if ($drop.ContainsKey($e.Id) -or ($noAnimations -and $e.Id -like 'visual-*')) { $skip.Add($e.Id); continue }
+        $entries.Add($e.Clone())
     }
-    if ($Browser -and -not $placed) { $entries.Insert(0, @{ Id = $Browser; HasValue = $false; Phase = 0 }) }
+    if ($browser -and -not $placed) { $entries.Insert(0, @{ Id = $browser; HasValue = $false; Phase = 0 }) }
     $p = $Preset.Clone()
+    if ($Preset.Phases) {
+        $map = @{}
+        $kept = [Collections.Generic.List[object]]::new()
+        for ($k = 0; $k -lt @($Preset.Phases).Count; $k++) {
+            if (@($entries | Where-Object { [int]$_.Phase -eq $k }).Count) { $map[$k] = $kept.Count; $kept.Add($Preset.Phases[$k]) }
+        }
+        foreach ($e in $entries) { $e.Phase = $map[[int]$e.Phase] }
+        $p.Phases = $kept.ToArray()
+    }
     $p.Entries = $entries.ToArray()
+    $keep = @()
+    if ($Picks.KeepXbox) { $keep += $AkariOneClickXbox }
+    if ($Picks.StoreApps -eq 'Everyday') { $keep += $AkariOneClickEveryday }
+    if ($keep.Count) { $p.Except = @(@($Preset.Except | Where-Object { $_ }) + @($keep | ForEach-Object { "appx/$_" })) }
+    $p.Skip = $skip.ToArray()
     $p
 }
 
-# what the picks leave out, as lines for akari.log. Pure.
-function Get-AkariOneClickNotes([string]$Browser, [string]$Chassis) {
-    if ($Browser) { "One-click: browser $Browser." } else { 'One-click: no browser installed.' }
-    if ($Browser -eq $AkariOneClickEdge) { 'One-click: Microsoft Edge kept (remove-edge left out).' }
-    if ($Chassis -eq 'Laptop') { 'One-click: this PC is a laptop, the Ultimate Performance power plan is left out.' }
+# the reg.reg values oneclick-registry leaves out because their Tweaks are: '<path>|<name>' (a key row: '<path>|'),
+# from each skipped Tweak's Registry rows and $AkariOneClickRegExtra. Pure.
+function Get-AkariOneClickRegSkip($Skip, $Tweaks) {
+    $index = @{}
+    foreach ($t in @($Tweaks)) { if ($t -and -not $index.ContainsKey([string]$t.Id)) { $index[[string]$t.Id] = $t } }
+    $out = [Collections.Generic.List[string]]::new()
+    foreach ($id in @($Skip | Where-Object { $_ })) {
+        foreach ($x in @($AkariOneClickRegExtra[$id])) { if ($x) { $out.Add($x) } }
+        $t = $index[[string]$id]
+        if (-not $t) { continue }
+        foreach ($r in @($t.Registry | Where-Object { $_ -and $_.Path })) { $out.Add("$($r.Path)|$(if ($r.ContainsKey('Name')) { $r.Name })") }
+    }
+    @($out | Select-Object -Unique)
+}
+
+# what the picks change, as lines for akari.log. Pure.
+function Get-AkariOneClickNotes($Picks) {
+    if ($Picks.Browser) { "One-click: browser $($Picks.Browser)." } else { 'One-click: no browser installed.' }
+    if ($Picks.Browser -eq $AkariOneClickEdge) { 'One-click: Microsoft Edge kept (remove-edge left out).' }
+    switch ($Picks.Security) {
+        'Vbs' { 'One-click: Windows Security: only virtualization-based security off (security-vbs-off).' }
+        'Windows' { 'One-click: Windows Security left as it is.' }
+    }
+    if ($null -ne $Picks.Drivers -and -not $Picks.Drivers) { 'One-click: graphics drivers kept (no DDU).' }
+    if ($Picks.KeepXbox) { 'One-click: the Xbox apps are kept.' }
+    switch ($Picks.Wallpaper) {
+        'Black' { 'One-click: black wallpaper.' }
+        'Windows' { 'One-click: the wallpaper is left as it is.' }
+    }
+    switch ($Picks.Update) {
+        'SecurityOnly' { 'One-click: Windows Update gets security updates only.' }
+        'Windows' { 'One-click: Windows Update is left as it is.' }
+    }
+    if ($Picks.KeepEdge) { 'One-click: Microsoft Edge kept.' }
+    if ($Picks.KeepOneDrive) { 'One-click: OneDrive kept.' }
+    if ($null -ne $Picks.Notifications -and -not $Picks.Notifications) { 'One-click: notifications kept.' }
+    if ($null -ne $Picks.Ipv4Only -and -not $Picks.Ipv4Only) { 'One-click: IPv6 kept.' }
+    switch ($Picks.Theme) {
+        'Dark' { 'One-click: dark mode only (no black accent, lock screen or transparency change).' }
+        'Windows' { 'One-click: the theme is left as it is.' }
+    }
+    if ($Picks.Taskbar -eq 'Windows') { 'One-click: the taskbar layout is left as it is.' }
+    if ($null -ne $Picks.Animations -and -not $Picks.Animations) { 'One-click: animations and visual effects kept.' }
+    switch ($Picks.StoreApps) {
+        'Everyday' { 'One-click: everyday Store apps kept (Calculator, Camera, Snipping Tool, Media Player...).' }
+        'None' { 'One-click: no Store apps removed.' }
+    }
+    if ($Picks.TimerResolution) { 'One-click: the timer resolution service is installed.' }
+    if ($Picks.Chassis -eq 'Laptop') { 'One-click: this PC is a laptop, the Ultimate Performance power plan is left out.' }
 }

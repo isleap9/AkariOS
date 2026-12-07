@@ -235,8 +235,11 @@ Describe 'Runs in phases' {
             (@(Get-AkariSlowest $o 20)).Count | Should Be 11
             @(Get-AkariSlowest @((New-AkariOutcome 'a' 'Apply' 'Applied'))).Count | Should Be 0
             $q = [Collections.Concurrent.ConcurrentQueue[string]]::new(); $LogQueue = $q
+            Set-Content -LiteralPath $AkariLogFile -Value '' -Force
             Write-AkariRunSummary @((New-AkariOutcome 'a' 'Apply' 'Applied' $false '' 2))
-            ($q.ToArray() -join '|') | Should Be 'Done: 1 applied|Slowest steps:|      2.0 s  a'
+            # the slowest steps are a diagnostic: akari.log only, not the console finish screen
+            ($q.ToArray() -join '|') | Should Be 'Done: 1 applied'
+            (@(Get-Content -LiteralPath $AkariLogFile) -join '|') | Should Match 'Slowest steps:\|.*2\.0 s  a'
         }
 
         It 'sums up a Run' {

@@ -285,7 +285,6 @@
     <Setter Property="Background" Value="{DynamicResource S1}"/>
     <Setter Property="BorderBrush" Value="{DynamicResource Bd}"/>
     <Setter Property="BorderThickness" Value="1"/>
-    <Setter Property="Tag" Value="4"/>
     <Setter Property="Padding" Value="16,12"/>
     <Setter Property="MinHeight" Value="68"/>
     <Setter Property="Margin" Value="0,0,0,4"/>
@@ -295,7 +294,7 @@
       <Setter.Value>
         <ControlTemplate TargetType="Button">
           <Grid Background="Transparent">
-            <Border CornerRadius="{TemplateBinding Tag}" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"/>
+            <Border CornerRadius="4" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"/>
             <Border x:Name="H" CornerRadius="4" Margin="1" Background="{DynamicResource CtlH}" Opacity="0"/>
             <Border x:Name="P" CornerRadius="4" Margin="1" Background="{DynamicResource S1Alt}" Opacity="0"/>
             <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center" HorizontalAlignment="Stretch"/>

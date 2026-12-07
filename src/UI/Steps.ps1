@@ -498,29 +498,175 @@ function Update-AkariStepFooter {
 
 # One-click: the AkariOS preset's Run (Presets\AkariOS.json: preparation, Safe Mode, then the debloat and tweaks, with
 # restarts in between: Core\Phases.ps1), in Akari's own console: the window closes and Akari.ps1 starts the Run there
-# after ShowDialog returns (no new window).
-# $Chassis Laptop adds the laptop note (the native LaptopNote)
-function Confirm-AkariOneClick([string]$Chassis = '') {
-    $q = "AkariOS changes a lot of Windows, including security features.`n" +
-         "- Run it on a fresh install or a PC you can reinstall. Undo (Settings > Recovery) puts settings back; removed apps and drivers stay removed.`n" +
-         "- Security is reduced on purpose (Defender settings, UAC, memory integrity).`n" +
-         "- Your PC restarts several times, once into Safe Mode. Save your work and don't interrupt it.`n" +
-         "- Graphics and audio drivers are removed. Install a fresh graphics driver afterwards.`n" +
-         "- It is tuned for desktops: power saving is turned off.`n" +
-         "- It needs an internet connection."
-    if ($Chassis -eq 'Laptop') { $q += "`n`nThis PC is a laptop: the Ultimate Performance power plan is left out, so your power plan and battery life stay as they are." }
-    Confirm-AkariDialog $q 'Start One-click' 'Cancel' 'Warning' 'Start One-click now?'
+# after ShowDialog returns (no new window). First the choices (Read-AkariOneClickPicks), then the warning built from
+# them (Confirm-AkariOneClick); Akari.ps1 applies the picks to the preset (Get-AkariOneClickPreset).
+
+# One-click's questions, each @{ Key; Title; Text; Options = @{ Label; Value; Note }; Selected }, in the order asked:
+# the browser (only when the installs list one), Edge, OneDrive, Store apps, Xbox, Windows Security, graphics drivers,
+# Windows Update (Security updates only on Pro and higher: $IsHome leaves it out), notifications, IPv6, the theme, the
+# wallpaper, the taskbar, animations, the timer resolution service. A laptop starts on Keep my drivers. Pure.
+function Get-AkariOneClickQuestions($Browsers, [string]$Chassis = '', [bool]$IsHome = $false) {
+    $laptop = ($Chassis -eq 'Laptop')
+    $rec = 'Recommended'
+    $b = @($Browsers | Where-Object { $_ })
+    if ($b.Count) {
+        $opts = @($b | ForEach-Object { @{ Label = [string]$_.Name; Value = [string]$_.Id; Note = $(if ($_.Id -eq $AkariOneClickBrowser) { $rec } else { '' }) } }) +
+            @{ Label = 'No browser'; Value = ''; Note = '' }
+        @{ Key = 'Browser'; Title = 'Browser'; Text = 'Pick a browser to install.'; Options = $opts; Selected = 0 }
+    }
+    @{ Key = 'KeepEdge'; Title = 'Microsoft Edge'; Selected = 0
+       Text = 'AkariOS removes Microsoft Edge (WebView2, which apps need, stays). It stays anyway when Edge is the browser you picked.'
+       Options = @(
+           @{ Label = 'Remove Microsoft Edge'; Value = $false; Note = $rec }
+           @{ Label = 'Keep Microsoft Edge'; Value = $true; Note = '' }) }
+    @{ Key = 'KeepOneDrive'; Title = 'OneDrive'; Selected = 0
+       Text = 'Keep OneDrive if you sync files or back up your folders with it.'
+       Options = @(
+           @{ Label = 'Remove OneDrive'; Value = $false; Note = $rec }
+           @{ Label = 'Keep OneDrive'; Value = $true; Note = '' }) }
+    @{ Key = 'StoreApps'; Title = 'Store apps'; Selected = 0
+       Text = 'The Microsoft Store, Photos, Paint, Notepad and the Snipping Tool always stay.'
+       Options = @(
+           @{ Label = 'Remove every app AkariOS removes'; Value = 'All'; Note = $rec }
+           @{ Label = 'Keep the everyday apps (Calculator, Camera, Media Player, Clock, Sound Recorder, Sticky Notes)'; Value = 'Everyday'; Note = '' }
+           @{ Label = 'Don''t remove Store apps'; Value = 'None'; Note = '' }) }
+    @{ Key = 'KeepXbox'; Title = 'Xbox and Game Pass'; Selected = 0
+       Text = 'The Xbox app, Xbox sign-in and the Game Bar are needed for Game Pass and some Microsoft Store games.'
+       Options = @(
+           @{ Label = 'Remove the Xbox apps'; Value = $false; Note = $rec }
+           @{ Label = 'Keep the Xbox apps'; Value = $true; Note = '' }) }
+    @{ Key = 'Security'; Title = 'Windows Security'; Selected = 0
+       Text = 'Some anti-cheats need virtualization-based security or memory integrity on: leave Windows Security as it is for them.'
+       Options = @(
+           @{ Label = 'AkariOS optimization'; Value = 'AkariOS'; Note = $rec }
+           @{ Label = 'Only turn off virtualization-based security'; Value = 'Vbs'; Note = '' }
+           @{ Label = 'Leave Windows Security as it is'; Value = 'Windows'; Note = '' }) }
+    @{ Key = 'Drivers'; Title = 'Graphics drivers'; Selected = $(if ($laptop) { 1 } else { 0 })
+       Text = 'Display Driver Uninstaller removes the graphics and audio drivers in Safe Mode; you install a fresh graphics driver afterwards. A laptop''s own drivers can be hard to get back.'
+       Options = @(
+           @{ Label = 'Clean them with DDU'; Value = $true; Note = $(if ($laptop) { '' } else { $rec }) }
+           @{ Label = 'Keep my drivers'; Value = $false; Note = $(if ($laptop) { $rec } else { '' }) }) }
+    $update = @(@{ Label = 'Pause updates for a year, no driver updates'; Value = 'Paused'; Note = $rec })
+    if (-not $IsHome) { $update += @{ Label = 'Security updates only'; Value = 'SecurityOnly'; Note = '' } }
+    $update += @{ Label = 'Leave Windows Update as it is'; Value = 'Windows'; Note = '' }
+    @{ Key = 'Update'; Title = 'Windows Update'; Selected = 0; Options = $update
+       Text = 'Paused, Windows doesn''t update or restart while you play; you update by hand when you choose to.' }
+    @{ Key = 'Notifications'; Title = 'Notifications'; Selected = 0
+       Text = 'Keep them if you rely on alerts from apps such as Discord, mail or your calendar.'
+       Options = @(
+           @{ Label = 'Turn notifications off'; Value = $true; Note = $rec }
+           @{ Label = 'Keep notifications'; Value = $false; Note = '' }) }
+    @{ Key = 'Ipv4Only'; Title = 'IPv6'; Selected = 0
+       Text = 'AkariOS turns IPv6 off. Keep it if your internet provider or network needs it.'
+       Options = @(
+           @{ Label = 'IPv4 only'; Value = $true; Note = $rec }
+           @{ Label = 'Keep IPv6 on'; Value = $false; Note = '' }) }
+    @{ Key = 'Theme'; Title = 'Theme'; Selected = 0; Text = ''
+       Options = @(
+           @{ Label = 'AkariOS black theme (dark mode, black accent and lock screen, no transparency)'; Value = 'AkariOS'; Note = $rec }
+           @{ Label = 'Dark mode only'; Value = 'Dark'; Note = '' }
+           @{ Label = 'Leave the theme as it is'; Value = 'Windows'; Note = '' }) }
+    @{ Key = 'Wallpaper'; Title = 'Wallpaper'; Selected = 0; Text = ''
+       Options = @(
+           @{ Label = 'AkariOS wallpaper'; Value = 'AkariOS'; Note = $rec }
+           @{ Label = 'Black wallpaper'; Value = 'Black'; Note = '' }
+           @{ Label = 'Leave it as it is'; Value = 'Windows'; Note = '' }) }
+    @{ Key = 'Taskbar'; Title = 'Taskbar'; Selected = 0
+       Text = 'Either way Widgets, Chat, Copilot and the other extras are hidden.'
+       Options = @(
+           @{ Label = 'AkariOS taskbar (left aligned, no search or Task view, apps unpinned, every tray icon shown)'; Value = 'AkariOS'; Note = $rec }
+           @{ Label = 'Leave the taskbar layout as it is'; Value = 'Windows'; Note = '' }) }
+    @{ Key = 'Animations'; Title = 'Animations'; Selected = 0
+       Text = 'Windows'' animations, fades and shadows. Off feels snappier; on looks like Windows usually does.'
+       Options = @(
+           @{ Label = 'Turn animations off'; Value = $true; Note = $rec }
+           @{ Label = 'Keep the animations'; Value = $false; Note = '' }) }
+    @{ Key = 'TimerResolution'; Title = 'Timer resolution service'; Selected = 0
+       Text = 'A small service that keeps the Windows timer at about 0.5 ms for smoother frame pacing. It uses a little more power.'
+       Options = @(
+           @{ Label = 'Don''t install it'; Value = $false; Note = $rec }
+           @{ Label = 'Install the timer resolution service'; Value = $true; Note = '' }) }
 }
 
-# One-click's browser (the native one's question): Helium (recommended) first, the other browsers, No browser last.
-# The picked install's id, '' for none, $null when cancelled. No browser installs loaded = '' without asking.
-function Read-AkariOneClickBrowser {
-    $browsers = @(Get-AkariOneClickBrowsers $script:Tweaks)
-    if (-not $browsers.Count) { return '' }
-    $names = @($browsers | ForEach-Object { if ($_.Id -eq $AkariOneClickBrowser) { "$($_.Name) (recommended)" } else { $_.Name } }) + 'No browser'
-    $i = Select-AkariChoice 'AkariOS removes Microsoft Edge. Pick the browser to install instead.' $names 0 'Continue' 'Which browser should One-click install?'
-    if ($null -eq $i) { return $null }
-    if ($i -lt $browsers.Count) { $browsers[$i].Id } else { '' }
+# the picks (New-AkariOneClickPicks' shape) from each question's picked option index (by Key). Pure.
+function ConvertTo-AkariOneClickPicks($Questions, $Picked, [string]$Chassis = '') {
+    $p = New-AkariOneClickPicks $Chassis
+    $p.Browser = ''
+    foreach ($q in @($Questions)) {
+        $i = if ($Picked.ContainsKey($q.Key)) { [int]$Picked[$q.Key] } else { [int]$q.Selected }
+        $p[$q.Key] = $q.Options[$i].Value
+    }
+    $p
+}
+
+# an option as the dialog shows it: its label, "(Recommended)" after the recommended one. Pure.
+function Get-AkariOneClickOptionText($Option) {
+    if ($Option.Note) { "$($Option.Label) ($($Option.Note))" } else { [string]$Option.Label }
+}
+
+# the summary page: one "- Title: answer" line per question. Pure.
+function Get-AkariOneClickSummary($Questions, $Picked) {
+    $lines = @('Check your choices. Back changes them; nothing changes on this PC until you start.')
+    foreach ($q in @($Questions)) {
+        $i = if ($Picked.ContainsKey($q.Key)) { [int]$Picked[$q.Key] } else { [int]$q.Selected }
+        $lines += "- $($q.Title): $($q.Options[$i].Label)"
+    }
+    $lines -join "`n"
+}
+
+# the buttons of question $Index of $Count: no Back on the first. Pure.
+function Get-AkariOneClickButtons([int]$Index) {
+    if ($Index -eq 0) { , @('Cancel', 'Next') } else { , @('Cancel', 'Back', 'Next') }
+}
+
+# One-click's choices, one question per dialog (Back / Next), then the summary (Back / Continue); the picks, or $null
+# when cancelled. A dialog that can't open = the recommended picks.
+function Read-AkariOneClickPicks([string]$Chassis = '', [bool]$IsHome = $false) {
+    $questions = @(Get-AkariOneClickQuestions @(Get-AkariOneClickBrowsers $script:Tweaks) $Chassis $IsHome)
+    $picked = @{}
+    try {
+        $i = 0
+        while ($true) {
+            if ($i -ge $questions.Count) {
+                $d = New-AkariDialog (Get-AkariOneClickSummary $questions $picked) 'One-click: your choices' @('Cancel', 'Back', 'Continue') 'None' -Width 560
+                $r = Invoke-AkariDialog $d
+                if ($r -eq 'Back') { $i = $questions.Count - 1; continue }
+                if ($r -ne 'Continue') { return $null }
+                break
+            }
+            $q = $questions[$i]
+            $sel = if ($picked.ContainsKey($q.Key)) { [int]$picked[$q.Key] } else { [int]$q.Selected }
+            $labels = [string[]]@($q.Options | ForEach-Object { Get-AkariOneClickOptionText $_ })
+            $d = New-AkariDialog ([string]$q.Text) "$($q.Title) ($($i + 1) of $($questions.Count))" (Get-AkariOneClickButtons $i) 'None' -Choices $labels -Selected $sel -Width 560
+            $r = Invoke-AkariDialog $d
+            if ($r -notin 'Back', 'Next') { return $null }
+            for ($k = 0; $k -lt $d.Tag.Choices.Count; $k++) { if ($d.Tag.Choices[$k].IsChecked) { $picked[$q.Key] = $k } }
+            if ($r -eq 'Back') { $i-- } else { $i++ }
+        }
+    } catch { Write-ErrLog "Dialog: $($_.Exception.Message)" }
+    ConvertTo-AkariOneClickPicks $questions $picked $Chassis
+}
+
+# the warning before One-click starts, from the picks (the native LaptopNote for a laptop). Pure.
+function Get-AkariOneClickConfirmText($Picks) {
+    $lines = @("AkariOS changes a lot of Windows.",
+        '- Run it on a fresh install or a PC you can reinstall. Undo (Settings > Recovery) puts settings back; removed apps and drivers stay removed.')
+    switch ($Picks.Security) {
+        'AkariOS' { $lines += '- Security is reduced on purpose (Defender settings, UAC, memory integrity).' }
+        'Vbs' { $lines += '- Virtualization-based security is turned off.' }
+    }
+    $safe = ($Picks.Security -eq 'AkariOS') -or $Picks.Drivers
+    $lines += "- Your PC restarts several times$(if ($safe) { ', once into Safe Mode' }). Save your work and don't interrupt it."
+    if ($Picks.Drivers) { $lines += '- Graphics and audio drivers are removed. Install a fresh graphics driver afterwards.' }
+    $lines += '- It is tuned for desktops: power saving is turned off.'
+    $lines += '- It needs an internet connection.'
+    $q = $lines -join "`n"
+    if ($Picks.Chassis -eq 'Laptop') { $q += "`n`nThis PC is a laptop: the Ultimate Performance power plan is left out, so your power plan and battery life stay as they are." }
+    $q
+}
+
+function Confirm-AkariOneClick($Picks) {
+    Confirm-AkariDialog (Get-AkariOneClickConfirmText $Picks) 'Start One-click' 'Cancel' 'Warning' 'Start One-click now?'
 }
 
 function Start-AkariOneClick {
@@ -528,13 +674,13 @@ function Start-AkariOneClick {
     if (-not (Test-Path $path)) { Show-AkariMessage "Missing: $path" 'Error'; return }
     if ($script:Busy) { Show-AkariMessage "$($script:BusyLabel) is still running. Start One-click when it is done." 'Info' 'One-click'; return }
     $chassis = try { Get-AkariChassis } catch { 'Desktop' }
-    if (-not (Confirm-AkariOneClick $chassis)) { return }
-    $browser = Read-AkariOneClickBrowser
-    if ($null -eq $browser) { return }
-    foreach ($n in Get-AkariOneClickNotes $browser $chassis) { Write-ErrLog $n }
+    $isHome = try { (Get-AkariEdition) -like 'Core*' } catch { $false }
+    $picks = Read-AkariOneClickPicks $chassis $isHome
+    if ($null -eq $picks) { return }
+    if (-not (Confirm-AkariOneClick $picks)) { return }
+    foreach ($n in Get-AkariOneClickNotes $picks) { Write-ErrLog $n }
     # Akari.ps1 applies them to the preset in the console (Get-AkariOneClickPreset)
-    $script:OneClickBrowser = $browser
-    $script:OneClickChassis = $chassis
+    $script:OneClickPicks = $picks
     # asked here, in the window; Akari.ps1 makes it in the console before phase 1
     $script:OneClickRestore = Get-AkariRestoreChoice 'OneClick'
     Write-ErrLog "One-click started: $path"

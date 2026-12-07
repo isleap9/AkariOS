@@ -89,9 +89,20 @@ Describe 'One-click steps' {
 
         Context 'reg.reg' {
             $t = Load 'OneClick\Finish\Registry.ps1'
+            $AkariRunPath = "$TestDrive\run.json"
             It 'imports OneClick\reg.reg through Import-AkariRegText' {
                 (Invoke-AkariTweak $t Apply).Outcome | Should Be 'Applied'
-                Assert-MockCalled Import-AkariRegText -Exactly 1 -Scope It -ParameterFilter { $Text -like 'Windows Registry Editor Version 5.00*' -and $Text.Length -gt 10000 }
+                Assert-MockCalled Import-AkariRegText -Exactly 1 -Scope It -ParameterFilter { $Text -like 'Windows Registry Editor Version 5.00*' -and $Text.Length -gt 10000 -and $Text -match '"VisualFXSetting"=' }
+            }
+            It 'leaves out the values the saved Run''s RegSkip names (the Tweaks One-click''s picks left out)' {
+                $run = New-AkariRun 'AkariOS' @(@{ Name = 'p'; Boot = 'Normal'; Items = @(@{ Id = 'oneclick-registry'; Mode = 'Apply' }) })
+                $run.RegSkip = @('HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\VisualEffects|VisualFXSetting', 'HKCU:\Control Panel\Desktop|UserPreferencesMask')
+                Save-AkariRun $run
+                (Get-AkariRun).RegSkip.Count | Should Be 2
+                (Invoke-AkariTweak $t Apply).Outcome | Should Be 'Applied'
+                Assert-MockCalled Import-AkariRegText -Exactly 1 -Scope It -ParameterFilter {
+                    $Text -notmatch '"VisualFXSetting"=' -and $Text -notmatch '"UserPreferencesMask"=' -and $Text -match '"MinAnimate"=' -and $Text.Length -gt 10000 }
+                Remove-Item $AkariRunPath
             }
         }
 
@@ -159,6 +170,25 @@ Describe 'One-click steps' {
     } finally {
         foreach ($n in $real.Keys) { Set-Item "env:$n" $real[$n] }
         Remove-Item $tk -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}
+
+Describe 'Remove-AkariRegTextValues' {
+    foreach ($f in 'Log', 'Registry', 'AppSetup') { . "$Core\$f.ps1" }
+    $text = "Windows Registry Editor Version 5.00`r`n`r`n[HKEY_CURRENT_USER\Software\A]`r`n`"Keep`"=dword:00000001`r`n`"Drop`"=hex:01,02,\`r`n  03,04`r`n`"After`"=`"x`"`r`n`r`n" +
+        "[HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Control\B]`r`n@=`"d`"`r`n`"V`"=dword:0`r`n`r`n[HKEY_CLASSES_ROOT\C]`r`n`"W`"=dword:1`r`n`r`n[-HKEY_CURRENT_USER\Software\Gone]`r`n"
+    It 'drops the named values with their continuation lines, keeps the rest as it was' {
+        $r = Remove-AkariRegTextValues $text @('HKCU:\Software\A|drop')
+        $r | Should Be $text.Replace("`"Drop`"=hex:01,02,\`r`n  03,04`r`n", '')
+        $r | Should Match '"After"="x"'
+    }
+    It 'matches ControlSet001 as CurrentControlSet, HKCR as HKLM\SOFTWARE\Classes, (default) as @, and a whole key' {
+        $r = Remove-AkariRegTextValues $text @('HKLM:\SYSTEM\CurrentControlSet\Control\B|(default)', 'HKLM:\SOFTWARE\Classes\C|W', 'HKCU:\Software\Gone|')
+        $r | Should Not Match '@="d"'
+        $r | Should Match '"V"=dword:0'
+        $r | Should Not Match '"W"='
+        $r | Should Not Match 'Gone'
+        Remove-AkariRegTextValues $text @() | Should Be $text
     }
 }
 

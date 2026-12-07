@@ -94,32 +94,70 @@ $script:Cat = 'Install AkariOS'; Show-Page
 $tiles = $StepBody.Children[0]
 "chooser=$($tiles.Children.Count)|$($Heading.Text)|$($StepFooter.Visibility)|$($tiles.Children[0].BorderBrush -eq $res.FindResource('Acc'))"
 "chooserParts=$(($StepBody.Children | ForEach-Object { $_.GetType().Name }) -join ',')|$($StepBody.Children[3].Tag)|$($HeaderLead.Text)"
-# One-click: declined, then accepted (Start-Process and the window are stubs: nothing is launched)
+# One-click: the choices dialog, then the warning (Start-Process, the window and the dialog are stubs: nothing is launched)
 $realRoot = $Root; $Root = 'X:\Akari'
 function Test-Path($p) { $true }
 function Write-ErrLog($m) { }
 function Start-Process { $script:newWindow = $true }
 function Get-AkariRestoreChoice { $false }
 $window = [pscustomobject]@{}; $window | Add-Member ScriptMethod Close { $script:closed = $true }
-function Confirm-AkariOneClick { $script:Chassis = $args[0]; $false }
 function Get-AkariChassis { 'Laptop' }
-Click $tiles.Children[0]
-"declinedLaunch=$([bool]$script:OneClickPath)|$script:Chassis"
-function Confirm-AkariOneClick { $true }
-# the browser question: Helium (recommended) first, then by name, No browser last; cancelled = nothing launched
+function Get-AkariEdition { 'Professional' }
+# the dialog stubs: each dialog is recorded, $script:OnDlg answers it (its radios as objects with IsChecked)
+function New-AkariDialog { param($Message, $Title, $Buttons, $Icon, [string[]]$Choices = @(), [int]$Selected = 0, $Content, $Width)
+    $cs = [Collections.Generic.List[object]]::new()
+    for ($i = 0; $i -lt $Choices.Count; $i++) { $cs.Add([pscustomobject]@{ Content = $Choices[$i]; IsChecked = ($i -eq $Selected) }) }
+    [pscustomobject]@{ Title = $Title; Message = $Message; Buttons = ($Buttons -join '/'); Tag = @{ Choices = $cs } } }
+function Invoke-AkariDialog { param($d) $script:Dlgs.Add($d); & $script:OnDlg $d }
 $hold = $script:Tweaks
 $script:Tweaks = @($hold) + @(
     ConvertTo-AkariTweak @{ Id = 'install-vivaldi'; Name = 'Vivaldi'; Section = 'Apps'; Category = 'Install'; Kind = 'Action'; AppType = 'Browsers'; Apply = { } } 'x' $false
     ConvertTo-AkariTweak @{ Id = 'install-helium'; Name = 'Helium'; Section = 'Apps'; Category = 'Install'; Kind = 'Action'; AppType = 'Browsers'; Apply = { } } 'x' $false
     ConvertTo-AkariTweak @{ Id = 'install-brave'; Name = 'Brave'; Section = 'Apps'; Category = 'Install'; Kind = 'Action'; AppType = 'Browsers'; Apply = { } } 'x' $false)
-function Select-AkariChoice { $script:Asked = $args[1] -join ','; $null }
+$bare = { param($d) $d.Title -replace ' \(\d+ of \d+\)$', '' }
+# every question with its own answer, then Cancel on the summary: nothing launched
+$script:Dlgs = [Collections.Generic.List[object]]::new()
+$script:OnDlg = { param($d) if ($d.Title -eq 'One-click: your choices') { 'Cancel' } else { 'Next' } }
+function Confirm-AkariOneClick { $script:Confirmed = $true; $true }
 Click $tiles.Children[0]
-"browserCancel=$script:Asked|$([bool]$script:OneClickPath)"
-function Select-AkariChoice { 2 }
+$titles = @($script:Dlgs | ForEach-Object { & $bare $_ }) -join ','
+$opts = @($script:Dlgs | Where-Object { (& $bare $_) -in 'Browser', 'Graphics drivers', 'Windows Update', 'Timer resolution service' } |
+    ForEach-Object { (@($_.Tag.Choices | ForEach-Object { "$($_.Content)$(if ($_.IsChecked) { '@' })" }) -join '/') }) -join ';'
+$sum = $script:Dlgs[$script:Dlgs.Count - 1]
+"pickCancel=$titles|$($script:Dlgs[0].Title)|$($script:Dlgs[0].Buttons)|$($script:Dlgs[1].Buttons)|$($sum.Buttons)|$([bool]$script:OneClickPath)|$([bool]$script:Confirmed)"
+"pickOptions=$opts"
+"pickSummary=$($sum.Message -match '- Graphics drivers: Keep my drivers')|$($sum.Message -match '- Timer resolution service: Don''t install it')"
+# Cancel on a question stops at once
+$script:Dlgs = [Collections.Generic.List[object]]::new()
+$script:OnDlg = { param($d) 'Cancel' }
+Click $tiles.Children[0]
+"pickStop=$($script:Dlgs.Count)|$([bool]$script:OneClickPath)|$([bool]$script:Confirmed)"
+# the warning declined: nothing launched; it was given the picks
+$script:Dlgs = [Collections.Generic.List[object]]::new()
+$script:OnDlg = { param($d) if ($d.Title -eq 'One-click: your choices') { 'Continue' } else { 'Next' } }
+function Confirm-AkariOneClick { $script:ConfirmPicks = $args[0]; $false }
+Click $tiles.Children[0]
+"declinedLaunch=$([bool]$script:OneClickPath)|$($script:ConfirmPicks.Chassis)|$($script:ConfirmPicks.Drivers)|$($script:ConfirmPicks.Browser)|$($script:ConfirmPicks.TimerResolution)|$($script:ConfirmPicks.Update)"
+# accepted with other picks, going Back once from the drivers to the security question
+$script:Dlgs = [Collections.Generic.List[object]]::new()
+$script:Want = @{ 'Browser' = 2; 'Windows Security' = 1; 'Graphics drivers' = 0; 'Xbox and Game Pass' = 1; 'Wallpaper' = 1; 'Taskbar' = 1; 'Timer resolution service' = 1; 'Windows Update' = 1 }
+$script:WentBack = $false
+$script:OnDlg = { param($d)
+    $t = & $bare $d
+    if ($script:Want.ContainsKey($t)) { for ($i = 0; $i -lt $d.Tag.Choices.Count; $i++) { $d.Tag.Choices[$i].IsChecked = ($i -eq $script:Want[$t]) } }
+    if ($t -eq 'Graphics drivers' -and -not $script:WentBack) { $script:WentBack = $true; return 'Back' }
+    if ($t -eq 'One-click: your choices') { 'Continue' } else { 'Next' } }
+function Confirm-AkariOneClick { $true }
 Click $tiles.Children[0]
 $script:Tweaks = $hold
-"launched=$script:OneClickPath"; "closed=$script:closed"; "newWindow=$([bool]$script:newWindow)"; "picks=$script:OneClickBrowser|$script:OneClickChassis"
-Remove-Item Function:\Test-Path; $Root = $realRoot
+$pk = $script:OneClickPicks
+"pickBack=$(@($script:Dlgs | Where-Object { (& $bare $_) -eq 'Windows Security' }).Count)|$(@($script:Dlgs | Where-Object { (& $bare $_) -eq 'Windows Security' })[1].Tag.Choices[1].IsChecked)"
+"launched=$script:OneClickPath"; "closed=$script:closed"; "newWindow=$([bool]$script:newWindow)"; "picks=$($pk.Browser)|$($pk.Chassis)|$($pk.Security)|$($pk.Drivers)|$($pk.KeepXbox)|$($pk.Wallpaper)|$($pk.Taskbar)|$($pk.TimerResolution)|$($pk.Update)|$($pk.Theme)"
+# the warning follows the picks
+$full = Get-AkariOneClickConfirmText (New-AkariOneClickPicks 'Desktop')
+$light = Get-AkariOneClickConfirmText @{ Security = 'Windows'; Drivers = $false; Chassis = 'Laptop' }
+"confirmText=$($full -match 'Safe Mode')|$($full -match 'Graphics and audio')|$($full -match 'reduced on purpose')|$($light -match 'Safe Mode')|$($light -match 'Graphics and audio')|$($light -match 'reduced')|$($light -match 'laptop')"
+Remove-Item Function:\Test-Path, Function:\New-AkariDialog, Function:\Invoke-AkariDialog; $Root = $realRoot
 Initialize-AkariSteps
 Click $tiles.Children[1]
 "mode=$script:Mode|$script:Step|$($StepFooter.Visibility)|$($StepNext.Content)|$($StepBack.Content)|$($StepLabel.Text -replace '[^ -~]', '.')|$(@($Crumbs.Children | ForEach-Object { $_.Text }) -join '>')>$($Heading.Text)"
@@ -174,11 +212,20 @@ Click $StepBack; Click $StepBack
         $out.chooser | Should Be '2|Install AkariOS|Collapsed|True'
         $out.chooserParts | Should Be 'UniformGrid,TextBlock,Border,Border|Warn|Two ways to optimize Windows. Both make a restore point first.'
     }
-    It 'One-click asks first, saying when the PC is a laptop; No launches nothing' { $out.declinedLaunch | Should Be 'False|Laptop' }
-    It 'One-click asks for the browser next: Helium (recommended) first, then by name, No browser last; Cancel launches nothing' {
-        $out.browserCancel | Should Be 'Helium (recommended),Brave,Vivaldi,No browser|False'
+    It 'One-click asks its questions one at a time (n of m), Back from the second, then the summary; Cancel there launches nothing' {
+        $out.pickCancel | Should Be ('Browser,Microsoft Edge,OneDrive,Store apps,Xbox and Game Pass,Windows Security,Graphics drivers,Windows Update,Notifications,IPv6,Theme,Wallpaper,Taskbar,Animations,Timer resolution service,One-click: your choices|' +
+            'Browser (1 of 15)|Cancel/Next|Cancel/Back/Next|Cancel/Back/Continue|False|False')
     }
-    It 'One-click hands the picked browser and the chassis to the console' { $out.picks | Should Be 'install-vivaldi|Laptop' }
+    It 'One-click''s options: Helium first then by name, No browser last; a laptop starts on Keep my drivers; Pro gets Security updates only; no timer service at first' {
+        $out.pickOptions | Should Be ('Helium (Recommended)@/Brave/Vivaldi/No browser;Clean them with DDU/Keep my drivers (Recommended)@;' +
+            'Pause updates for a year, no driver updates (Recommended)@/Security updates only/Leave Windows Update as it is;Don''t install it (Recommended)@/Install the timer resolution service')
+    }
+    It 'One-click''s summary lists every answer' { $out.pickSummary | Should Be 'True|True' }
+    It 'Cancel on a question stops at once' { $out.pickStop | Should Be '1|False|False' }
+    It 'One-click then warns with the picks; No launches nothing' { $out.declinedLaunch | Should Be 'False|Laptop|False|install-helium|False|Paused' }
+    It 'Back goes to the question before with its answer kept' { $out.pickBack | Should Be '2|True' }
+    It 'One-click hands the picks to the console' { $out.picks | Should Be 'install-vivaldi|Laptop|Vbs|True|True|Black|Windows|True|SecurityOnly|AkariOS' }
+    It 'One-click''s warning names Safe Mode, the drivers and the security only when picked' { $out.confirmText | Should Be 'True|True|True|False|False|False|True' }
     It 'One-click runs in Akari''s own console, no new window' { $out.newWindow | Should Be 'False' }
     It 'One-click Yes hands the AkariOS preset to the console and closes the window' {
         $out.launched | Should Match 'Presets\\AkariOS\.json'

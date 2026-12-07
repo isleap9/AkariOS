@@ -1,6 +1,8 @@
 ﻿# Store (AppX) apps for the appx Group (Appx.ps1), one row per package.
 # Names, descriptions and Risk from Win11Debloat's Config/Apps.json (MIT, Raphire): safe = Safe, optional = Caution,
 # unsafe = Advanced. Keep = FR33THY's keep-list (Ultimate "bloatware"): "Select all removable" leaves these alone.
+# AkariOS adds the Microsoft Store and Windows 11's Snipping Tool (ScreenSketch) to it; the old Windows 10 Snipping
+# Tool still goes (remove-snipping-tool-legacy).
 @{
     Apps = @(
         @{ Name = 'Clipchamp.Clipchamp'; Display = 'Clipchamp'; Description = 'Video editor from Microsoft'; Risk = 'Safe' }
@@ -94,7 +96,7 @@
         @{ Name = 'Microsoft.Paint'; Display = 'Paint'; Description = 'Classic Paint (Traditional 2D paint application)'; Risk = 'Caution'; Keep = $true }
         @{ Name = 'Microsoft.People'; Display = 'People'; Description = 'Required for & included with Mail & Calendar (discontinued)'; Risk = 'Safe' }
         @{ Name = 'Microsoft.RemoteDesktop'; Display = 'Remote Desktop'; Description = 'Remote Desktop client app'; Risk = 'Caution' }
-        @{ Name = 'Microsoft.ScreenSketch'; Display = 'Snipping Tool'; Description = 'Snipping Tool (Screenshot and annotation tool)'; Risk = 'Caution' }
+        @{ Name = 'Microsoft.ScreenSketch'; Display = 'Snipping Tool'; Description = 'Snipping Tool (Screenshot and annotation tool)'; Risk = 'Caution'; Keep = $true }
         @{ Name = 'Microsoft.StartExperiencesApp'; Display = 'Widgets Experience'; Description = 'This app powers Windows Widgets My Feed'; Risk = 'Caution' }
         @{ Name = 'Microsoft.Whiteboard'; Display = 'Whiteboard'; Description = 'Digital collaborative whiteboard app'; Risk = 'Caution' }
         @{ Name = 'Microsoft.Windows.Photos'; Display = 'Photos'; Description = 'Default photo viewing and basic editing app'; Risk = 'Caution'; Keep = $true }

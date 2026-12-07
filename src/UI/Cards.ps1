@@ -6,7 +6,7 @@
 
 # Category icons (the prototype's CAT_ICON, as UI\Icons.xaml keys); a Category not listed here gets 'settings'
 $AkariCategoryGlyphs = @{
-    Gaming = 'gamepad-2'; Performance = 'gauge'; Power = 'power'; 'Power plan' = 'sliders-horizontal'; Privacy = 'eye-off'; Network = 'globe'; Update = 'refresh-cw'
+    Gaming = 'gamepad-2'; Performance = 'gauge'; Power = 'power'; 'Power plan' = 'sliders-horizontal'; Privacy = 'eye-off'; Network = 'globe'; Update = 'refresh-cw'; 'Visual effects' = 'sparkle'
     Security = 'shield'; Display = 'monitor'; Tuning = 'cpu'; Graphics = 'monitor'; Input = 'keyboard'; Accessibility = 'accessibility'
     Apps = 'apps'; 'Context menu' = 'list-bullet'; Explorer = 'folder'; Notifications = 'bell'; Sound = 'volume-2'; Start = 'layout-grid'
     System = 'app-window'; Taskbar = 'panel-bottom'; Theme = 'paint-brush'; Features = 'apps'; 'Scheduled tasks' = 'calendar'

@@ -6,7 +6,8 @@
     Categories = @(
         # Optimize
         @{ Section = 'Optimize'; Category = 'Gaming'; Group = 'Speed'; Line = 'Game Mode, Game DVR and Game Bar, GPU scheduling, windowed games' }
-        @{ Section = 'Optimize'; Category = 'Performance'; Group = 'Speed'; Line = 'Background apps, visual effects, timer resolution, memory compression, temporary files' }
+        @{ Section = 'Optimize'; Category = 'Performance'; Group = 'Speed'; Line = 'Background apps, timer resolution, memory compression, temporary files' }
+        @{ Section = 'Optimize'; Category = 'Visual effects'; Group = 'Speed'; Line = 'Performance Options in one place: animations, shadows, Peek, font smoothing' }
         @{ Section = 'Optimize'; Category = 'Power'; Group = 'Speed'; Line = 'Ultimate Performance plan, power mode, hibernate and fast startup, device power saving' }
         @{ Section = 'Optimize'; Category = 'Power plan'; Group = 'Speed'; Line = 'Presets, screen and sleep timeouts, processor states, buttons and lid, battery' }
         @{ Section = 'Optimize'; Category = 'Network'; Group = 'Speed'; Line = 'DNS server, IPv6, network throttling, vendor download servers' }

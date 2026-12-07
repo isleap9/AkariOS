@@ -40,7 +40,9 @@ if ($List -or $Apply -or $Revert -or $Preset -or $RevertPreset) {
         # between them and goes on in Akari's console (Akari.ps1 -Resume)
         $r = New-AkariPresetRun $p $loaded -Revert:([bool]$RevertPreset)
         foreach ($u in $r.Unknown) { [Console]::Error.WriteLine("Warning: preset $($p.Name): '$u' is not a Tweak here") }
+        $AkariConsoleBars = $true
         $outcomes = @(Start-AkariPhases $r.Run $r.Tweaks | Where-Object { $_.Outcome })
+        Clear-AkariConsoleBar
     } else {
         $mode = if ($Apply) { 'Apply' } else { 'Revert' }
         $ids = if ($Apply) { $Apply } else { $Revert }
@@ -65,11 +67,12 @@ if ($Resume) {
     }
     foreach ($f in 'Log', 'Trusted', 'Registry', 'Loader', 'State', 'Runner', 'Appx', 'Winget', 'AppSetup', 'System', 'Presets', 'Phases', 'Restore', 'History', 'Version') { . "$PSScriptRoot\Core\$f.ps1" }
     Write-AkariBanner 'AkariOS is continuing...'
+    $AkariConsoleBars = $true
     $run = Get-AkariRun
     if (-not $run) { Write-Log 'Nothing to continue.'; exit }
     $loaded = Get-AkariTweaks (Join-Path $PSScriptRoot 'Tweaks')
     $status = @(Start-AkariPhases $run (Get-AkariRunTweaks $run $loaded) | Where-Object { $_ -is [string] }) | Select-Object -Last 1
-    if ($status -ne 'Restarting') { Write-AkariRunSummary $run.Outcomes; Write-AkariConsoleClose }
+    Clear-AkariConsoleBar; if ($status -ne 'Restarting') { Write-AkariRunSummary $run.Outcomes; Write-AkariConsoleClose }
     exit
 }
 
@@ -83,15 +86,17 @@ if ($FirstSignIn) {
     }
     foreach ($f in 'Log', 'Trusted', 'Registry', 'Loader', 'State', 'Runner', 'Appx', 'Winget', 'AppSetup', 'System', 'Presets', 'Phases', 'Restore', 'History', 'Version') { . "$PSScriptRoot\Core\$f.ps1" }
     Write-AkariBanner 'AkariOS is finishing setting up this Windows...'
+    $AkariConsoleBars = $true
     $loaded = Get-AkariTweaks (Join-Path $PSScriptRoot 'Tweaks')
     $oneClickPreset = Find-AkariPreset 'AkariOS' (Join-Path $PSScriptRoot 'Presets')
     if (-not $oneClickPreset) { Write-Log 'The AkariOS preset could not be read.'; [void][Console]::ReadLine(); exit }
-    # the browser is the preset's (no one to ask); a laptop gets no Ultimate Performance plan, as in One-click
-    $oneClickPreset = Get-AkariOneClickPreset $oneClickPreset $AkariOneClickBrowser (Get-AkariChassis)
+    # the preset's own picks (no one to ask); a laptop gets no Ultimate Performance plan, as in One-click
+    $oneClickPreset = Get-AkariOneClickPreset $oneClickPreset (New-AkariOneClickPicks (Get-AkariChassis))
     Write-Log 'Reading the apps and features on this PC...'
     $r = New-AkariPresetRun $oneClickPreset $loaded
+    $r.Run.RegSkip = @(Get-AkariOneClickRegSkip $oneClickPreset.Skip $r.Tweaks)
     $status = @(Start-AkariPhases $r.Run $r.Tweaks | Where-Object { $_ -is [string] }) | Select-Object -Last 1
-    if ($status -ne 'Restarting') { Write-AkariRunSummary $r.Run.Outcomes; Write-AkariConsoleClose }
+    Clear-AkariConsoleBar; if ($status -ne 'Restarting') { Write-AkariRunSummary $r.Run.Outcomes; Write-AkariConsoleClose }
     exit
 }
 
@@ -175,6 +180,7 @@ Wait-AkariTweaksLoad $script:TweaksLoad
 # between its phases and goes on through Akari.ps1 -Resume)
 if ($script:OneClickPath) {
     Write-AkariBanner 'AkariOS One-click is running...'
+    $AkariConsoleBars = $true
     # an AkariOS restore point before the first change (unless the window said no); if it fails, the user decides
     if ($script:OneClickRestore) {
         $rp = New-AkariRestorePoint 'AkariOS'
@@ -186,10 +192,12 @@ if ($script:OneClickPath) {
     # not $preset: that is the -Preset parameter ([string]; names ignore case)
     $oneClickPreset = Read-AkariPreset $script:OneClickPath $true
     if (-not $oneClickPreset) { Write-Log "One-click: $($script:OneClickPath) could not be read."; [void][Console]::ReadLine(); exit }
-    # the window's picks: the browser, and no Ultimate Performance plan on a laptop
-    $oneClickPreset = Get-AkariOneClickPreset $oneClickPreset $script:OneClickBrowser $script:OneClickChassis
+    # the window's picks (Read-AkariOneClickPicks), and no Ultimate Performance plan on a laptop
+    $oneClickPreset = Get-AkariOneClickPreset $oneClickPreset $script:OneClickPicks
     Write-Log 'Reading the apps and features on this PC...'
     $r = New-AkariPresetRun $oneClickPreset $loaded
+    # the left-out Tweaks' reg.reg values: oneclick-registry leaves them out (kept in run.json across the restarts)
+    $r.Run.RegSkip = @(Get-AkariOneClickRegSkip $oneClickPreset.Skip $r.Tweaks)
     $status = @(Start-AkariPhases $r.Run $r.Tweaks | Where-Object { $_ -is [string] }) | Select-Object -Last 1
-    if ($status -ne 'Restarting') { Write-AkariRunSummary $r.Run.Outcomes; Write-AkariConsoleClose }
+    Clear-AkariConsoleBar; if ($status -ne 'Restarting') { Write-AkariRunSummary $r.Run.Outcomes; Write-AkariConsoleClose }
 }

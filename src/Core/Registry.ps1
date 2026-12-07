@@ -146,7 +146,7 @@ function Get-AkariRegKey([string]$Path) {
 
 # ---- rows that own part of a value (plan docs/plans/2026-12-02-registry-parts.md). Entry: one 'name=value;' entry of a
 # String (DirectXUserGlobalSettings); Value / Default = the entry's text, $null = the entry removed (the value too when
-# no entry is left). Mask: some bits of a Binary (UserPreferencesMask); hex text or [byte[]], Value and Default as long.
+# no entry is left). Mask: some bits of a Binary (UserPreferencesMask); hex text or [byte[]], Value as long, Default at least as long (the whole value a write starts from).
 function Test-AkariPartRow([hashtable]$Entry) { $null -ne $Entry.Entry -or $null -ne $Entry.Mask }
 
 # hex text or bytes -> [byte[]] ($null stays $null). Pure.
@@ -210,11 +210,13 @@ function Merge-AkariMaskBytes($Current, $Value, $Mask) {
 
 # what a part row's whole value becomes with its part set to $V (its Value or Default): the String with the entry set
 # ($null: no entry left, delete the value), or the Binary with the mask's bits from $V (a missing value starts from
-# the row's Default). Reads the value now; every writer calls it first.
+# the row's Default, which also replaces a value that isn't Binary or is shorter than it: UserPreferencesMask written
+# as hex(2) or cut short). Reads the value now; every writer calls it first.
 function Resolve-AkariPartValue([hashtable]$Entry, $V) {
     $cur = Get-AkariRegValue $Entry.Path $Entry.Name
     if ($null -ne $Entry.Entry) { return Set-AkariEntryValue $(if ($cur -is [string]) { $cur } else { '' }) $Entry.Entry $V }
-    $base = if ($null -ne $cur -and $cur -isnot [string]) { [byte[]]@($cur) } else { ConvertTo-AkariBytes (Resolve-AkariDefault $Entry.Default) }
+    $def = ConvertTo-AkariBytes (Resolve-AkariDefault $Entry.Default)
+    $base = if ($null -ne $cur -and $cur -isnot [string] -and @($cur).Count -ge $def.Length) { [byte[]]@($cur) } else { $def }
     , (Merge-AkariMaskBytes $base $V $Entry.Mask)
 }
 

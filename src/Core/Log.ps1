@@ -1,6 +1,10 @@
 ﻿# Logging. Write-Log goes to $LogQueue when it exists (GUI job: the GUI prints it to its console window) or straight to the console.
 if (-not $AkariLogFile) { $AkariLogFile = "$env:LOCALAPPDATA\Akari\akari.log" }
 
+# the console's palette, the segment writer, the banner's fetch and the progress bar (ZOICWARE's winfetch and download
+# bar, ideas only). Dot-sourced here so it is loaded wherever Log is.
+. "$PSScriptRoot\Console.ps1"
+
 function Write-Log([string]$m) {
     if (-not $m -or -not $m.Trim()) { return }
     $m = $m.TrimEnd()
@@ -61,13 +65,11 @@ function Write-AkariConsoleLine([string]$Message, [switch]$Stamp) {
     }
     try {
         if ($Message -match '^Phase (\d+) of (\d+): (.+)$') { try { $Host.UI.RawUI.WindowTitle = "AkariOS $([char]0x00B7) phase $($Matches[1]) of $($Matches[2]) $([char]0x00B7) $($Matches[3])" } catch { } }
-        foreach ($s in @(ConvertTo-AkariConsoleLine $Message (Get-Date -Format 'HH:mm:ss'))) {
-            if ($s.Text -eq '') { [Console]::Out.WriteLine(); continue }
-            [Console]::ForegroundColor = $s.Color
-            [Console]::Out.Write($s.Text)
-        }
-        [Console]::ResetColor()
+        # a progress bar at the last line is wiped first, so the log line takes its place, then drawn again under it
+        Hide-AkariConsoleBarLine
+        Write-AkariSegments (ConvertTo-AkariConsoleLine $Message (Get-Date -Format 'HH:mm:ss'))
         [Console]::Out.WriteLine()
+        Write-AkariConsoleBarLine
     } catch { try { [Console]::Out.WriteLine($Message) } catch { } }
 }
 
@@ -138,7 +140,7 @@ $AkariBannerCache = Join-Path ([IO.Path]::GetDirectoryName($AkariLogFile)) 'bann
 function Get-AkariBannerArtCached([string]$Path = $AkariBannerPath, [string]$Cache = $AkariBannerCache) {
     if (-not $Path -or -not [IO.File]::Exists($Path)) { return @() }
     $f = [IO.FileInfo]::new($Path)
-    $key = "akari-banner 1 $($f.Length) $($f.LastWriteTimeUtc.Ticks)"
+    $key = "akari-banner 2 $($f.Length) $($f.LastWriteTimeUtc.Ticks)"
     try {
         if ($Cache -and [IO.File]::Exists($Cache)) {
             $lines = [IO.File]::ReadAllLines($Cache)
@@ -157,19 +159,32 @@ function Get-AkariBannerArtCached([string]$Path = $AkariBannerPath, [string]$Cac
 
 function Write-AkariBanner([string]$Line) {
     $Host.UI.RawUI.WindowTitle = 'AkariOS (Administrator) - keep this window open'
-    # UTF-8, so the rules and marks draw (Consolas and Cascadia have them)
+    # UTF-8, so the blocks, rules and marks draw (Consolas and Cascadia have them)
     try { [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false) } catch { }
+    # set the console's own default colours (black background), so spaces never show PowerShell's dark blue and a
+    # colour reset lands on black; then clear
+    try { [Console]::BackgroundColor = 'Black'; [Console]::ForegroundColor = 'Gray' } catch { }
     try { $Host.UI.RawUI.BackgroundColor = 'Black'; $Host.UI.RawUI.ForegroundColor = 'Gray'; Clear-Host } catch { }
     Write-Host ''
     $art = @(Get-AkariBannerArtCached)
     if ($art.Count) {
-        # the logo's two strokes: dots white, + and = dark grey
-        foreach ($r in $art) {
-            Write-Host '  ' -NoNewline
-            foreach ($m in [regex]::Matches($r, '[+=]+|[^+=]+')) {
-                Write-Host $m.Value -NoNewline -ForegroundColor $(if ($m.Value -match '^[+=]') { 'DarkGray' } else { 'White' })
+        # the logo (coloured blocks: white stroke, red stroke) beside this PC's facts (the fetch), centred on its height
+        $facts = try { Get-AkariFetchFacts } catch { @{ User = $env:USERNAME; Computer = $env:COMPUTERNAME } }
+        $lines = try { Get-AkariFetchLines $facts } catch { @() }
+        # widen the console so the logo and facts sit side by side (the big logo needs the room); best effort
+        $artW = [int]($art | Measure-Object Length -Maximum).Maximum
+        $infoW = 14 + [int](@($lines | ForEach-Object { $_.Value.Length }) + 0 | Measure-Object -Maximum).Maximum
+        $need = 2 + $artW + 4 + $infoW + 2
+        try {
+            $max = [Console]::LargestWindowWidth
+            if ($need -gt [Console]::WindowWidth -and $need -le $max) {
+                [Console]::BufferWidth = [Math]::Max([Console]::BufferWidth, $need)
+                [Console]::WindowWidth = $need
             }
-            Write-Host ''
+        } catch { }
+        $width = try { [Math]::Max(80, [Console]::WindowWidth - 1) } catch { 120 }
+        foreach ($row in @(ConvertTo-AkariBannerRows $art $lines $env:USERNAME $env:COMPUTERNAME $width)) {
+            Write-AkariSegments $row; [Console]::Out.WriteLine()
         }
     } else {
         Write-Host '     _    _              _  ___  ____  ' -ForegroundColor White
@@ -180,10 +195,9 @@ function Write-AkariBanner([string]$Line) {
     }
     Write-Host ''
     # the header: what runs and the version, a rule, what to expect
-    $ver = if ($AkariVersion) { "  AkariOS $AkariVersion" } else { '' }
-    Write-Host "  $Line" -ForegroundColor White -NoNewline
-    Write-Host $ver -ForegroundColor DarkGray
-    Write-Host "  $($AkariConsoleRule * ($AkariConsoleWidth - 2))" -ForegroundColor DarkRed
+    $rule = [Math]::Min($width - 2, $AkariConsoleWidth - 2)
+    Write-AkariSegments @(@{ Text = "  $Line"; Color = 'White' }, @{ Text = $(if ($AkariVersion) { "  AkariOS $AkariVersion" } else { '' }); Color = 'DarkGray' }); [Console]::Out.WriteLine()
+    Write-AkariSegments @(@{ Text = "  $($AkariConsoleRule * $rule)"; Color = 'DarkRed' }); [Console]::Out.WriteLine()
     Write-Host '  Keep this window open. Your PC may restart along the way; AkariOS carries on by itself.' -ForegroundColor DarkGray
     Write-Host ''
 }

@@ -195,7 +195,7 @@ function Add-AkariWingetBlocks($t, [string]$rel) {
 }
 
 # a value row owning part of its value (Core\Registry.ps1 Test-AkariPartRow): Entry on a String, its name and texts
-# without ';' or '=' in the name and no ';' or edge spaces in a text; Mask on a Binary, Value and Default as long as it
+# without ';' or '=' in the name and no ';' or edge spaces in a text; Mask on a Binary, Value as long as it, Default at least as long
 # (Default never $null: the mask's bits need a Windows value). Throws.
 function Test-AkariPartRowShape([hashtable]$e, [string]$rel) {
     $hasEntry = $e.ContainsKey('Entry'); $hasMask = $e.ContainsKey('Mask')
@@ -220,9 +220,13 @@ function Test-AkariPartRowShape([hashtable]$e, [string]$rel) {
     $bytes = { param($x) if ($x -is [string]) { @(foreach ($h in $x.Split(',')) { if ($h.Trim()) { [Convert]::ToByte($h.Trim(), 16) } }) } else { @($x) } }
     $m = @(& $bytes $e.Mask)
     if (-not @($m | Where-Object { $_ }).Count) { throw "${rel}: $what's Mask has no bit set" }
+    # Value as long as the Mask; a Default may be longer: the whole value a write starts from when there is none
     foreach ($x in $vals) {
         if ($null -eq $x) { throw "${rel}: $what has Mask, so its Value and Default can't be `$null" }
-        if (@(& $bytes $x).Count -ne $m.Count) { throw "${rel}: $what's Value and Default must be as long as its Mask" }
+    }
+    if (@(& $bytes $e.Value).Count -ne $m.Count) { throw "${rel}: $what's Value must be as long as its Mask" }
+    foreach ($x in $vals | Select-Object -Skip 1) {
+        if (@(& $bytes $x).Count -lt $m.Count) { throw "${rel}: $what's Default must be at least as long as its Mask" }
     }
 }
 

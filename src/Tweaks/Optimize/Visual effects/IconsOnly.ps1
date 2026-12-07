@@ -2,8 +2,8 @@
 @{
     Id          = 'explorer-icons-only'
     Name        = 'Icons, never thumbnails'
-    Section     = 'Customize'
-    Category    = 'Explorer'
+    Section     = 'Optimize'
+    Category    = 'Visual effects'
     Risk        = 'Safe'
     Guided      = $false
     Explorer    = $true

@@ -224,6 +224,7 @@ Describe 'Customize: tweaks with script blocks' {
         }
 
         Context 'Classic right-click menu' {
+            Mock Get-AkariBuildRevision { '22631.5000' }
             $t = Load 'Customize\Explorer\ClassicContextMenu.ps1'
             $clsid = "$AkariTestKey\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}"
             It 'writes an empty (default) under InprocServer32, and Revert deletes the whole key' {
@@ -233,6 +234,27 @@ Describe 'Customize: tweaks with script blocks' {
                 Get-AkariState $t | Should Be 'Optimized'
                 (Invoke-AkariTweak $t Revert).Outcome | Should Be 'Reverted'
                 Test-Path -LiteralPath $clsid | Should Be $false
+            }
+            $new = "$AkariTestKey\Software\Classes\CLSID\{51668040-5e31-4023-bbe3-149163bd80f1}"
+            It 'leaves the 26H2 menu''s key alone before its update (26300.9000)' {
+                Mock Get-AkariBuildRevision { '26300.9000' }
+                (Invoke-AkariTweak $t Apply).Outcome | Should Be 'Applied'
+                Test-Path -LiteralPath $new | Should Be $false
+                Get-AkariState $t | Should Be 'Optimized'
+            }
+            It 'also overrides the 26H2 menu once a PC has its update (26200.9818), and reads Custom without it' {
+                Mock Get-AkariBuildRevision { '26200.9818' }
+                Get-AkariState $t | Should Be 'Custom'
+                (Invoke-AkariTweak $t Apply).Outcome | Should Be 'Applied'
+                (Get-Item -LiteralPath "$new\InprocServer32").GetValue('') | Should Be ''
+                Get-AkariState $t | Should Be 'Optimized'
+                (Invoke-AkariTweak $t Revert).Outcome | Should Be 'Reverted'
+                Test-Path -LiteralPath $new | Should Be $false
+                Test-Path -LiteralPath $clsid | Should Be $false
+            }
+            It 'knows which builds can have the new menu (pure)' {
+                . "$Tw\Customize\Explorer\Files\ClassicMenu.ps1"
+                (@('22631.5000', '26100.9817', '26100.9818', '26300.9974', '28000.3620') | ForEach-Object { Test-ClassicMenuNew $_ }) -join ',' | Should Be 'False,False,True,True,True'
             }
         }
 

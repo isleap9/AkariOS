@@ -6,10 +6,10 @@
     # 6 Windows\1 Start Menu Taskbar (its Default's AuxilliaryPins MailPin is not ported: the Mail app is gone)
     'start-taskbar'   = @('taskbar-align-left', 'taskbar-hide-search', 'taskbar-hide-task-view', 'taskbar-hide-chat', 'taskbar-hide-copilot',
                           'taskbar-disable-widgets', 'taskbar-disable-news-interests', 'taskbar-hide-meet-now', 'taskbar-hide-security-icon',
-                          'taskbar-show-all-tray-icons', 'taskbar-unpin-all', 'start-hide-recommended', 'start-new-menu', 'start-all-apps-list',
+                          'taskbar-show-all-tray-icons', 'taskbar-unpin-all', 'start-hide-recommended', 'start-new-menu', 'start-all-apps-view',
                           'start-hide-accessibility-folders', 'start-akarios-pins')
     # 6 Windows\2 Start Menu Layout
-    'start-layout'    = @('start-new-menu', 'start-all-apps-list')
+    'start-layout'    = @('start-new-menu', 'start-all-apps-view')
     # 6 Windows\3 Start Menu Shortcuts
     'start-shortcuts' = @('start-akarios-shortcuts')
     # 6 Windows\8 Widgets
@@ -18,8 +18,8 @@
     'context-menu'      = @('explorer-classic-context-menu', 'explorer-trim-context-menu')
     # 6 Windows\5 Theme Black (its Control Panel\Colors Background "0 0 0" is the Default already)
     'theme-black'       = @('theme-dark-mode', 'theme-no-transparency', 'theme-black-accent')
-    # 6 Windows\6 Signout Lockscreen Wallpaper Black (the black desktop wallpaper is now the AkariOS wallpaper)
-    'signout-wallpaper' = @('theme-black-lock-screen', 'theme-no-signin-blur', 'theme-akarios-wallpaper')
+    # 6 Windows\6 Signout Lockscreen Wallpaper Black
+    'signout-wallpaper' = @('theme-black-lock-screen', 'theme-no-signin-blur', 'theme-black-wallpaper')
     # 6 Windows\7 User Account Pictures Black
     'account-pictures'  = @('theme-black-account-pictures')
     # 6 Windows\24-30, 35 (Task 6)
@@ -100,7 +100,7 @@
                              'sound-no-scheme', 'sound-no-startup-sound', 'start-compact-layout', 'start-hide-account-notifications',
                              'start-hide-browsing-sites', 'start-hide-most-used', 'start-hide-pinned-section', 'start-hide-recent-items',
                              'start-hide-recently-added', 'start-hide-suggestions', 'start-more-pins', 'system-100-percent-scaling',
-                             'system-alt-tab-windows-only', 'system-black-console', 'system-bsod-details', 'system-default-printer',
+                             'system-alt-tab', 'system-black-console', 'system-bsod-details', 'system-default-printer',
                              'system-long-paths', 'system-menu-show-delay', 'system-no-autoplay', 'system-no-cross-device',
                              'system-no-dynamic-lighting', 'system-no-troubleshooters', 'system-no-web-services', 'system-no-windows-backup',
                              'system-no-wpbt', 'system-password-sign-in', 'system-settings-hide-home', 'system-snap', 'system-terminal-not-default',

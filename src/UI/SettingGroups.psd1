@@ -10,9 +10,15 @@
         @{ Page = 'Optimize/Gaming'; Name = 'Display'; Tweaks = @('gaming-windowed-optimizations', 'gaming-vrr-optimizations-off', 'gaming-auto-hdr', 'gaming-auto-color-management') }
 
         # Optimize > Performance
-        @{ Page = 'Optimize/Performance'; Name = 'Processor and memory'; Tweaks = @('performance-system-responsiveness', 'performance-timer-resolution', 'disable-memory-compression', 'performance-visual-effects') }
-        @{ Page = 'Optimize/Performance'; Name = 'Startup and background'; Tweaks = @('performance-background-apps-off', 'performance-startup-delay-off', 'performance-open-startup-apps', 'performance-open-startup-taskmgr', 'performance-maintenance-off') }
+        @{ Page = 'Optimize/Performance'; Name = 'Processor and memory'; Tweaks = @('performance-system-responsiveness', 'performance-timer-resolution', 'disable-memory-compression') }
+        @{ Page = 'Optimize/Performance'; Name = 'Startup and background'; Tweaks = @('performance-background-apps-off', 'performance-startup-delay-off', 'performance-open-startup-apps', 'performance-open-startup-taskmgr', 'performance-maintenance-off', 'performance-no-first-logon-animation') }
         @{ Page = 'Optimize/Performance'; Name = 'Storage'; Tweaks = @('performance-last-access-off', 'performance-write-cache-flushing-off', 'performance-defrag-schedule-off', 'performance-storage-sense-off', 'performance-bitlocker-off', 'performance-icon-cache', 'performance-clean-temp') }
+
+        # Optimize > Visual effects: Performance Options' Visual Effects tab, the dropdown then one Toggle per checkbox
+        @{ Page = 'Optimize/Visual effects'; Name = 'All at once'; Tweaks = @('performance-visual-effects') }
+        @{ Page = 'Optimize/Visual effects'; Name = 'Animations'; Tweaks = @('visual-animate-controls-off', 'visual-minimize-animation-off', 'visual-taskbar-animations-off', 'visual-menu-animation-off', 'visual-tooltip-animation-off', 'visual-menu-fade-off', 'visual-combo-animation-off', 'visual-smooth-scroll-off') }
+        @{ Page = 'Optimize/Visual effects'; Name = 'Shadows and transparency'; Tweaks = @('visual-cursor-shadow-off', 'visual-window-shadows-off', 'visual-selection-rectangle-off', 'visual-icon-shadows-off', 'visual-peek-off') }
+        @{ Page = 'Optimize/Visual effects'; Name = 'Windows, thumbnails and text'; Tweaks = @('visual-drag-contents-off', 'visual-save-thumbnails', 'explorer-icons-only', 'visual-font-smoothing-off') }
 
         # Optimize > Power
         # Optimize > Power: AkariOS's own plan and switches
@@ -47,35 +53,35 @@
         @{ Page = 'Customize/Taskbar'; Name = 'System tray'; Tweaks = @('taskbar-show-all-tray-icons', 'taskbar-hide-tray-arrow', 'taskbar-hide-security-icon', 'taskbar-battery-percentage', 'taskbar-simple-quick-settings', 'taskbar-quick-settings-unpin', 'taskbar-clock-seconds') }
 
         # Customize > Start
-        @{ Page = 'Customize/Start'; Name = 'Layout'; Tweaks = @('start-new-menu', 'start-compact-layout', 'start-all-apps-list', 'start-more-pins', 'start-hide-pinned-section', 'start-hide-user-tile', 'start-hide-accessibility-folders') }
+        @{ Page = 'Customize/Start'; Name = 'Layout'; Tweaks = @('start-new-menu', 'start-compact-layout', 'start-all-apps-view', 'start-more-pins', 'start-hide-pinned-section', 'start-hide-user-tile', 'start-hide-accessibility-folders') }
         @{ Page = 'Customize/Start'; Name = 'AkariOS'; Tweaks = @('start-akarios-pins', 'start-akarios-shortcuts') }
         @{ Page = 'Customize/Start'; Name = 'Recommended and suggestions'; Tweaks = @('start-hide-recommended', 'start-recommendations-policy', 'start-hide-recent-items', 'start-hide-recently-added', 'start-hide-most-used', 'start-hide-browsing-sites', 'start-hide-suggestions', 'start-hide-account-notifications', 'start-no-app-launch-tracking') }
 
         # Customize > Explorer
-        @{ Page = 'Customize/Explorer'; Name = 'Files and folders'; Tweaks = @('explorer-show-extensions', 'explorer-show-hidden-files', 'explorer-open-this-pc', 'explorer-no-new-tab', 'explorer-no-auto-folder-type', 'explorer-folder-options', 'explorer-hide-office-files', 'explorer-hide-frequent-folders') }
-        @{ Page = 'Customize/Explorer'; Name = 'Navigation pane'; Tweaks = @('explorer-hide-home', 'explorer-hide-gallery', 'explorer-hide-network', 'explorer-hide-3d-objects', 'explorer-hide-removable-drives', 'explorer-nav-expand-current') }
+        @{ Page = 'Customize/Explorer'; Name = 'Files and folders'; Tweaks = @('explorer-show-extensions', 'explorer-show-hidden-files', 'explorer-open-this-pc', 'explorer-drive-letters', 'explorer-no-new-tab', 'explorer-no-auto-folder-type', 'explorer-folder-options', 'explorer-hide-office-files', 'explorer-hide-frequent-folders') }
+        @{ Page = 'Customize/Explorer'; Name = 'Navigation pane'; Tweaks = @('explorer-hide-home', 'explorer-hide-gallery', 'explorer-hide-network', 'explorer-hide-music', 'explorer-hide-3d-objects', 'explorer-hide-removable-drives', 'explorer-nav-expand-current') }
         @{ Page = 'Customize/Explorer'; Name = 'Look and menus'; Tweaks = @('explorer-classic-context-menu', 'explorer-trim-context-menu', 'explorer-windows10-ribbon', 'explorer-prelaunch') }
-        @{ Page = 'Customize/Explorer'; Name = 'Views and selection'; Tweaks = @('explorer-compact-view', 'explorer-check-boxes', 'explorer-full-path-title', 'explorer-icons-only', 'explorer-no-type-overlay', 'explorer-keep-thumbnail-cache') }
-        @{ Page = 'Customize/Explorer'; Name = 'Behaviour'; Tweaks = @('explorer-separate-process', 'explorer-restore-folders', 'explorer-show-merge-conflicts', 'explorer-show-lnk-extension', 'explorer-show-protected-files') }
+        @{ Page = 'Customize/Explorer'; Name = 'Views and selection'; Tweaks = @('explorer-compact-view', 'explorer-check-boxes', 'explorer-full-path-title', 'explorer-no-type-overlay', 'explorer-keep-thumbnail-cache', 'explorer-downloads-no-grouping') }
+        @{ Page = 'Customize/Explorer'; Name = 'Behaviour'; Tweaks = @('explorer-separate-process', 'explorer-restore-folders', 'explorer-show-merge-conflicts', 'explorer-show-lnk-extension', 'explorer-show-protected-files', 'explorer-no-shortcut-suffix', 'explorer-detailed-transfer-dialog', 'explorer-no-store-open-with') }
         @{ Page = 'Customize/Explorer'; Name = 'Desktop and questions'; Tweaks = @('explorer-desktop-recycle-bin', 'explorer-recycle-bin-no-name', 'explorer-do-for-all-items', 'explorer-no-synced-delete-warning', 'explorer-no-uninstall-dialog') }
 
         # Customize > Theme
-        @{ Page = 'Customize/Theme'; Name = 'Colours'; Tweaks = @('theme-dark-mode', 'theme-black-accent', 'theme-no-transparency', 'theme-akarios-wallpaper', 'theme-no-desktop-spotlight', 'theme-no-desktop-icon-changes') }
+        @{ Page = 'Customize/Theme'; Name = 'Colours'; Tweaks = @('theme-dark-mode', 'theme-black-accent', 'theme-no-transparency', 'theme-akarios-wallpaper', 'theme-black-wallpaper', 'theme-no-desktop-spotlight', 'theme-no-desktop-icon-changes') }
         @{ Page = 'Customize/Theme'; Name = 'Lock and sign-in screens'; Tweaks = @('theme-no-lock-screen', 'theme-black-lock-screen', 'theme-no-lock-screen-widgets', 'theme-no-sign-in-image', 'theme-no-signin-blur', 'theme-black-account-pictures') }
 
         # Customize > System
-        @{ Page = 'Customize/System'; Name = 'Windows and menus'; Tweaks = @('system-alt-tab-windows-only', 'system-snap', 'system-snap-off', 'system-menu-show-delay', 'system-100-percent-scaling', 'system-open-display-scaling', 'system-no-dynamic-lighting', 'system-settings-hide-home') }
-        @{ Page = 'Customize/System'; Name = 'Start up and shut down'; Tweaks = @('system-fast-shutdown', 'system-no-boot-ui', 'system-verbose-logon', 'system-bsod-details', 'system-password-sign-in', 'system-msconfig-no-restart-prompt') }
+        @{ Page = 'Customize/System'; Name = 'Windows and menus'; Tweaks = @('system-alt-tab', 'system-snap', 'system-snap-off', 'system-menu-show-delay', 'system-100-percent-scaling', 'system-open-display-scaling', 'system-no-dynamic-lighting', 'system-settings-hide-home', 'system-aero-shake-off') }
+        @{ Page = 'Customize/System'; Name = 'Start up and shut down'; Tweaks = @('system-fast-shutdown', 'system-no-boot-ui', 'system-verbose-logon', 'system-bsod-details', 'system-password-sign-in', 'system-msconfig-no-restart-prompt', 'system-no-reopen-apps') }
         @{ Page = 'Customize/System'; Name = 'Consoles'; Tweaks = @('system-terminal-not-default', 'system-black-console', 'system-black-console-colors') }
         @{ Page = 'Customize/System'; Name = 'Clock and region'; Tweaks = @('system-time-server', 'system-utc-clock', 'system-open-date-time') }
-        @{ Page = 'Customize/System'; Name = 'Fewer questions and extras'; Tweaks = @('system-no-autoplay', 'system-no-low-disk-warning', 'system-no-troubleshooters', 'system-no-share-suggestions', 'system-no-cross-device', 'system-no-windows-backup', 'system-no-web-services', 'system-default-printer', 'system-long-paths', 'system-no-wpbt') }
+        @{ Page = 'Customize/System'; Name = 'Fewer questions and extras'; Tweaks = @('system-no-autoplay', 'system-no-low-disk-warning', 'system-no-troubleshooters', 'system-no-share-suggestions', 'system-no-cross-device', 'system-no-windows-backup', 'system-no-web-services', 'system-default-printer', 'system-long-paths', 'system-no-wpbt', 'system-control-panel-icons', 'system-no-f1-help') }
 
         # Customize > Input
         @{ Page = 'Customize/Input'; Name = 'Mouse'; Tweaks = @('input-pointer-precision-off', 'input-no-cursor-scheme', 'input-open-pointer-options') }
         @{ Page = 'Customize/Input'; Name = 'Keyboard and typing'; Tweaks = @('input-short-repeat-delay', 'input-numlock-on', 'input-typing', 'input-no-autocorrect', 'input-touch-keyboard', 'input-language-bar', 'input-clipboard-history', 'input-no-print-screen-snipping') }
 
         # Customize > Apps
-        @{ Page = 'Customize/Apps'; Name = 'Browsers'; Tweaks = @('apps-edge-debloat', 'apps-edge-settings', 'apps-edge-ai-off', 'apps-edge-sidebar-off', 'apps-brave-debloat') }
+        @{ Page = 'Customize/Apps'; Name = 'Browsers'; Tweaks = @('apps-edge-debloat', 'apps-edge-settings', 'apps-edge-ai-off', 'apps-edge-sidebar-off', 'apps-brave-debloat', 'apps-chrome-ai-off') }
         @{ Page = 'Customize/Apps'; Name = 'Built-in apps'; Tweaks = @('apps-store-settings', 'apps-store-no-search-ads', 'apps-notepad-settings', 'apps-notepad-no-new-badges', 'apps-photos-no-delete-warning', 'apps-terminal-no-close-tabs-warning', 'apps-classic-outlook', 'apps-app-actions-off') }
 
         # Hardware > Graphics

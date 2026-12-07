@@ -65,7 +65,9 @@ function Get-AkariRun {
         @{ Name = [string]$p.Name; Boot = [string]$p.Boot; Items = @($items) }
     }
     $outcomes = @($j.Outcomes | Where-Object { $_ } | ForEach-Object { New-AkariOutcome $_.Id $_.Mode $_.Outcome ([bool]$_.Reboot) ([string]$_.Message) ([double]$_.Seconds) })
-    @{ Name = [string]$j.Name; Sid = [string]$j.Sid; Next = [int]$j.Next; Phases = @($phases); Outcomes = $outcomes; History = [string]$j.History }
+    # RegSkip: One-click's reg.reg values of the Tweaks its picks left out (oneclick-registry reads it)
+    @{ Name = [string]$j.Name; Sid = [string]$j.Sid; Next = [int]$j.Next; Phases = @($phases); Outcomes = $outcomes; History = [string]$j.History
+       RegSkip = @($j.RegSkip | Where-Object { $_ } | ForEach-Object { [string]$_ }) }
 }
 
 function Clear-AkariRun {
@@ -169,6 +171,7 @@ function Start-AkariPhases($Run, $Tweaks, [string]$AkariPath = "$AkariRoot\Akari
             return 'Restarting'
         }
     }
+    Clear-AkariConsoleBar   # the run is over: take the progress bar down so the summary isn't drawn over it
     Clear-AkariRun
     if (Test-AkariSafeMode) { Set-AkariSafeBoot $false }
     if ($count -gt 1 -and @($lastOut | Where-Object { $_.Reboot }).Count) {
@@ -255,6 +258,7 @@ function Write-AkariRunSummary($Outcomes) {
     $line = 'Done: ' + ((@('Applied', 'Reverted', 'Already', 'Skipped', 'Failed') | ForEach-Object { $n = $_; $c = @($o | Where-Object { $_.Outcome -eq $n }).Count; if ($c) { "$c $($n.ToLower())" } }) -join ', ')
     Write-Log $line; Write-ErrLog $line
     foreach ($f in @($o | Where-Object { $_.Outcome -eq 'Failed' })) { Write-Log "  Failed: $($f.Id): $($f.Message)" }
+    # the slowest changes are a diagnostic: akari.log only, not the user's finish screen
     $slow = @(Get-AkariSlowest $o)
-    if ($slow.Count) { foreach ($l in @('Slowest steps:') + $slow) { Write-Log $l; Write-ErrLog $l } }
+    if ($slow.Count) { foreach ($l in @('Slowest steps:') + $slow) { Write-ErrLog $l } }
 }

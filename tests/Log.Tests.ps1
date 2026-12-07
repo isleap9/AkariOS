@@ -21,7 +21,7 @@ Describe 'Console banner (Assets\ascii.txt)' {
         Set-Content "$TestDrive\c.txt" @('..++', '..+=', '   .', '  ==')
         $want = @(Get-AkariBannerArt "$TestDrive\c.txt")
         (Get-AkariBannerArtCached "$TestDrive\c.txt" "$TestDrive\cache.txt") -join '|' | Should Be ($want -join '|')
-        (Get-Content "$TestDrive\cache.txt")[0] | Should Match '^akari-banner 1 '
+        (Get-Content "$TestDrive\cache.txt")[0] | Should Match '^akari-banner 2 '
         # read back from the cache: a changed cache file shows it was not made again
         $lines = @(Get-Content "$TestDrive\cache.txt"); $lines[1] = 'cached'; Set-Content "$TestDrive\cache.txt" $lines
         (Get-AkariBannerArtCached "$TestDrive\c.txt" "$TestDrive\cache.txt")[0] | Should Be 'cached'

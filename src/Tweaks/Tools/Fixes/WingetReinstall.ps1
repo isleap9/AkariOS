@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Reinstall'
     Risk        = 'Safe'
-    Description = 'Installs App Installer (winget) again from Microsoft''s winget-cli release, for a winget that is broken or won''t install apps.'
+    Description = 'Installs App Installer (winget) with its dependencies from Microsoft''s winget-cli release: for a winget that is broken or won''t install apps, or an edition that ships without it (Windows 11 LTSC, Enterprise LTSC).'
     Apply       = { Install-AkariWingetTool -Force }
 }
