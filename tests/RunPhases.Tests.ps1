@@ -12,7 +12,9 @@ Describe 'Runs in phases' {
     $LogQueue = [Collections.Concurrent.ConcurrentQueue[string]]::new()
     # not $k: a tweak block's own $k would shadow it inside the mock
     $AkariTestKey = "HKCU:\Software\AkariTest\$([guid]::NewGuid())"
-    Mock Resolve-AkariRegPath { if ($Path -match '^HKCU:\\(.*)$') { "$AkariTestKey\$($Matches[1])" } elseif ($Path -match '^HKLM:\\(.*)$') { "$AkariTestKey\HKLM\$($Matches[1])" } else { $Path } }
+    # the registry redirect as a plain function, not a Mock: Pester 3 appends every mocked call to an array (+=), so the
+    # thousands of reads a Choice over many services makes grew slower call by call (tens of minutes)
+    function Resolve-AkariRegPath([string]$Path) { if ($Path -match '^HKCU:\\(.*)$') { "$AkariTestKey\$($Matches[1])" } elseif ($Path -match '^HKLM:\\(.*)$') { "$AkariTestKey\HKLM\$($Matches[1])" } else { $Path } }
     Mock Invoke-AkariBcdEdit { 0 }
     Mock Restart-AkariPC { }
     Mock Restart-AkariExplorer { }

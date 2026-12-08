@@ -13,7 +13,9 @@ Describe 'Optimize: tweaks that run code' {
     $LogQueue = [Collections.Concurrent.ConcurrentQueue[string]]::new()
     $tk = "HKCU:\Software\AkariTest\$([guid]::NewGuid())"
     function Load($rel) { Import-AkariTweakFile (Join-Path $Tw $rel) $Tw }
-    Mock Resolve-AkariRegPath { if ($Path -match '^HKCU:\\(.*)$') { "$tk\$($Matches[1])" } elseif ($Path -match '^HKLM:\\(.*)$') { "$tk\HKLM\$($Matches[1])" } else { $Path } }
+    # the registry redirect as a plain function, not a Mock: Pester 3 appends every mocked call to an array (+=), so the
+    # thousands of reads a Choice over many services makes grew slower call by call (tens of minutes)
+    function Resolve-AkariRegPath([string]$Path) { if ($Path -match '^HKCU:\\(.*)$') { "$tk\$($Matches[1])" } elseif ($Path -match '^HKLM:\\(.*)$') { "$tk\HKLM\$($Matches[1])" } else { $Path } }
     Mock Run-Trusted { }
     Mock Invoke-AkariPowerCfg { }
     Mock Stop-Service { }

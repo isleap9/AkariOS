@@ -11,7 +11,9 @@ Describe 'Visual effects' {
     foreach ($f in 'Log', 'Registry', 'Loader', 'State', 'Runner', 'System') { . "$Core\$f.ps1" }
     $LogQueue = [Collections.Concurrent.ConcurrentQueue[string]]::new()
     $tk = "HKCU:\Software\AkariTest\$([guid]::NewGuid())"
-    Mock Resolve-AkariRegPath { if ($Path -match '^HKCU:\\(.*)$') { "$tk\$($Matches[1])" } else { throw "not redirected: $Path" } }
+    # the registry redirect as a plain function, not a Mock: Pester 3 appends every mocked call to an array (+=), so the
+    # thousands of reads a Choice over many services makes grew slower call by call (tens of minutes)
+    function Resolve-AkariRegPath([string]$Path) { if ($Path -match '^HKCU:\\(.*)$') { "$tk\$($Matches[1])" } else { throw "not redirected: $Path" } }
     Mock Restart-AkariExplorer { }
     . "$Dir\Files\VisualEffects.ps1"
     $effects = @(Get-VisualEffects)

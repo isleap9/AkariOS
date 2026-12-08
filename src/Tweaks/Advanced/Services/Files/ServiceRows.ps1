@@ -1,10 +1,22 @@
 # Steps advanced-services-off's blocks share, dot-sourced inside them: . "$AkariTweakDir\Files\ServiceRows.ps1"
 # Not a tweak (the Loader reads only <Section>\<Category>\*.ps1). The start types are in services.psd1.
 
+# read once per block run (each block dot-sources this file again, so nothing outlives it): services.psd1 and which
+# service keys this Windows has; a pick is read many times over (Get-ServicePick, Get-ServiceUndoRows)
+$ServiceRowsCache = @{ Data = $null; Keys = @{} }
+function Get-ServiceData {
+    if (-not $ServiceRowsCache.Data) { $ServiceRowsCache.Data = Import-PowerShellDataFile "$AkariTweakDir\Files\services.psd1" }
+    $ServiceRowsCache.Data
+}
+function Test-ServiceKey([string]$Path) {
+    if (-not $ServiceRowsCache.Keys.ContainsKey($Path)) { $ServiceRowsCache.Keys[$Path] = [bool](Get-AkariRegKey $Path) }
+    $ServiceRowsCache.Keys[$Path]
+}
+
 # the Start rows of a pick (Off, Light, Manual or Default) for the services this Windows has: Value = the pick's
 # start type, Default = Windows'
 function Get-ServiceRows([string]$Pick) {
-    $d = Import-PowerShellDataFile "$AkariTweakDir\Files\services.psd1"
+    $d = Get-ServiceData
     foreach ($s in $d.Services) {
         $v = switch ($Pick) {
             'Off' { if ($null -ne $s.Off) { $s.Off } else { $s.Default } }
@@ -13,15 +25,15 @@ function Get-ServiceRows([string]$Pick) {
             default { $s.Default }
         }
         $row = @{ Path = "HKLM:\SYSTEM\CurrentControlSet\Services\$($s.Name)"; Name = 'Start'; Type = 'DWord'; Value = $v; Default = $s.Default }
-        if (Get-AkariRegKey $row.Path) { $row }
+        if (Test-ServiceKey $row.Path) { $row }
     }
 }
 
 # the AkariOS pick's own rows: the few services it sets
 function Get-AkariOSServiceRows {
-    foreach ($a in (Import-PowerShellDataFile "$AkariTweakDir\Files\services.psd1").AkariOS) {
+    foreach ($a in (Get-ServiceData).AkariOS) {
         $row = @{ Path = "HKLM:\SYSTEM\CurrentControlSet\Services\$($a.Name)"; Name = 'Start'; Type = 'DWord'; Value = $a.Start; Default = $a.Default }
-        if (Get-AkariRegKey $row.Path) { $row }
+        if (Test-ServiceKey $row.Path) { $row }
     }
 }
 

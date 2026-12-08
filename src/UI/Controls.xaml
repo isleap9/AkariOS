@@ -125,7 +125,10 @@
                 <Ellipse.RenderTransform><TransformGroup><ScaleTransform ScaleX="0" ScaleY="0"/><ScaleTransform/></TransformGroup></Ellipse.RenderTransform>
               </Ellipse>
             </Grid>
-            <ContentPresenter Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+            <ContentPresenter Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center" RecognizesAccessKey="True">
+              <!-- a long option wraps under itself instead of being cut at its container's edge -->
+              <ContentPresenter.Resources><Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/></Style></ContentPresenter.Resources>
+            </ContentPresenter>
           </Grid>
           <ControlTemplate.Triggers>
             <Trigger Property="IsChecked" Value="True">

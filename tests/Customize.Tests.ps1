@@ -86,7 +86,9 @@ Describe 'Customize: tweaks with script blocks' {
     $AkariTestKey = "HKCU:\Software\AkariTest\$([guid]::NewGuid())"
     function Load($rel) { Import-AkariTweakFile (Join-Path $Tw $rel) $Tw }
     # every HKCU and HKLM path lands under the test key, never in the real hives
-    Mock Resolve-AkariRegPath { if ($Path -match '^HKCU:\\(.*)$') { "$AkariTestKey\$($Matches[1])" } elseif ($Path -match '^HKLM:\\(.*)$') { "$AkariTestKey\HKLM\$($Matches[1])" } else { $Path } }
+    # the registry redirect as a plain function, not a Mock: Pester 3 appends every mocked call to an array (+=), so the
+    # thousands of reads a Choice over many services makes grew slower call by call (tens of minutes)
+    function Resolve-AkariRegPath([string]$Path) { if ($Path -match '^HKCU:\\(.*)$') { "$AkariTestKey\$($Matches[1])" } elseif ($Path -match '^HKLM:\\(.*)$') { "$AkariTestKey\HKLM\$($Matches[1])" } else { $Path } }
     Mock Get-AkariUserFolder { "$TestDrive\User\$Name" }
     Mock Restart-AkariExplorer { }
     Mock Stop-Process { }
