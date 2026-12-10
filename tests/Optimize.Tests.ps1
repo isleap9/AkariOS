@@ -194,6 +194,25 @@ Describe 'Optimize: tweaks that run code' {
             }
         }
 
+        Context 'No Nagle' {
+            $root = "$tk\HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces"
+            New-Item "$root\{a1}" -Force | Out-Null
+            Set-ItemProperty "$root\{a1}" 'DhcpIPAddress' '192.168.1.5'
+            New-Item "$root\{a2}" -Force | Out-Null
+            $t = Load 'Optimize\Network\NoNagle.ps1'
+            It 'sets both values on the interfaces that carry an address, and Revert removes them' {
+                Get-AkariState $t | Should Be 'Default'
+                (Invoke-AkariTweak $t Apply).Outcome | Should Be 'Applied'
+                (Get-ItemProperty "$root\{a1}").TcpAckFrequency | Should Be 1
+                (Get-ItemProperty "$root\{a1}").TCPNoDelay | Should Be 1
+                (Get-ItemProperty "$root\{a2}" -ErrorAction SilentlyContinue).TcpAckFrequency | Should BeNullOrEmpty
+                Get-AkariState $t | Should Be 'Optimized'
+                (Invoke-AkariTweak $t Revert).Outcome | Should Be 'Reverted'
+                (Get-ItemProperty "$root\{a1}").TcpAckFrequency | Should BeNullOrEmpty
+                Get-AkariState $t | Should Be 'Default'
+            }
+        }
+
         Context 'Timer resolution service' {
             $env:SystemRoot = "$TestDrive\Windows"
             Mock Invoke-AkariCsc { }

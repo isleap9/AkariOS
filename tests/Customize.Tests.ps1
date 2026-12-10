@@ -1,4 +1,4 @@
-$Root = Join-Path (Split-Path $PSScriptRoot) 'src'
+﻿$Root = Join-Path (Split-Path $PSScriptRoot) 'src'
 $Core = Join-Path $Root 'Core'
 $Tw = Join-Path $Root 'Tweaks'
 
@@ -103,6 +103,24 @@ Describe 'Customize: tweaks with script blocks' {
             Resolve-AkariRegPath 'HKLM:\SOFTWARE\Classes\*\shell' | Should Be "$AkariTestKey\HKLM\SOFTWARE\Classes\*\shell"
             Get-AkariUserFolder 'Programs' | Should Be "$TestDrive\User\Programs"
             $env:ProgramData | Should Be "$TestDrive\ProgramData"
+        }
+
+        Context 'Region formats' {
+            # the locale says what the Windows default is: en-US keeps month first, so ISO is the change
+            $intl = "$AkariTestKey\Control Panel\International"
+            New-Item $intl -Force | Out-Null
+            Set-ItemProperty $intl 'LocaleName' 'en-US'
+            Set-ItemProperty $intl 'sShortDate' 'M/d/yyyy'
+            $t = Load 'Customize\Region\ShortDate.ps1'
+            It 'reads the locale''s own pattern as the default, applies ISO, and Revert puts the pattern back' {
+                Get-AkariState $t | Should Be 'Optimized'
+                (Invoke-AkariTweak $t Apply 'yyyy-MM-dd').Outcome | Should Be 'Applied'
+                (Get-ItemProperty $intl).sShortDate | Should Be 'yyyy-MM-dd'
+                Get-AkariState $t | Should Be 'Custom'
+                (Invoke-AkariTweak $t Revert).Outcome | Should Be 'Reverted'
+                (Get-ItemProperty $intl).sShortDate | Should Be 'M/d/yyyy'
+                Get-AkariState $t | Should Be 'Optimized'
+            }
         }
 
         Context 'Show all tray icons, Windows 11' {

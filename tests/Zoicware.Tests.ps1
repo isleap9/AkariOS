@@ -20,6 +20,10 @@ Describe 'ZOICWARE ports' {
     Mock Invoke-AkariRegistryTrusted { Invoke-AkariRegistry $Entries $Mode }
     # a print verb Windows has (context-remove-print only touches the ones that exist)
     New-Item -Path "$tk\HKLM\SOFTWARE\Classes\batfile\shell\print" -Force | Out-Null
+    # a network interface with an address (network-no-nagle walks the interfaces that have one)
+    $nic = "$tk\HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\{akari-test}"
+    New-Item -Path $nic -Force | Out-Null
+    Set-ItemProperty -Path $nic -Name 'DhcpIPAddress' -Value '192.168.1.5'
     Mock Get-AkariEdition { 'Professional' }
     Mock Get-AkariGpus { @{ Path = 'HKLM:\SYSTEM\AkariTestGpu'; Name = 'NVIDIA GeForce RTX 4070'; Vendor = 'NVIDIA' } }
     # the cleanup Actions run here: never a real delete, event log, Disk Cleanup, driver store or TrustedInstaller call

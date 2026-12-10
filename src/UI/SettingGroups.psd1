@@ -37,9 +37,9 @@
         @{ Page = 'Optimize/Privacy'; Name = 'Diagnostics and tracking'; Tweaks = @('privacy-telemetry', 'privacy-activity-history', 'privacy-device-usage-off', 'privacy-inking-typing', 'privacy-no-document-history', 'privacy-powershell-telemetry', 'privacy-find-my-device', 'privacy-remote-assistance', 'privacy-online-speech-off') }
         @{ Page = 'Optimize/Privacy'; Name = 'Ads and suggestions'; Tweaks = @('privacy-ads', 'privacy-advertising-id-off', 'privacy-all-suggested-content-off', 'privacy-consumer-features', 'privacy-no-account-state-content', 'privacy-onedrive-no-folder-backup', 'privacy-no-publishing-wizard') }
         @{ Page = 'Optimize/Privacy'; Name = 'Search'; Tweaks = @('privacy-web-search', 'privacy-web-search-policy', 'privacy-search-highlights', 'privacy-cortana-off') }
-        @{ Page = 'Optimize/Privacy'; Name = 'Copilot and AI'; Tweaks = @('privacy-copilot-ai', 'privacy-copilot-key-off', 'privacy-copilot-limits', 'privacy-settings-agent-off') }
+        @{ Page = 'Optimize/Privacy'; Name = 'Copilot and AI'; Tweaks = @('privacy-copilot-ai', 'privacy-copilot-key-off', 'privacy-copilot-limits', 'privacy-copilot-runtime-off', 'privacy-copilot-microphone-deny', 'privacy-settings-agent-off', 'privacy-ai-agents-off') }
         @{ Page = 'Optimize/Privacy'; Name = 'Microsoft 365 Apps'; Tweaks = @('privacy-office-optional-experiences-off', 'privacy-office-content-analysis-off') }
-        @{ Page = 'Optimize/Privacy'; Name = 'App permissions'; Tweaks = @('privacy-app-permissions', 'privacy-new-permissions-deny', 'privacy-camera-deny', 'privacy-location', 'privacy-voice-activation') }
+        @{ Page = 'Optimize/Privacy'; Name = 'App permissions'; Tweaks = @('privacy-app-permissions', 'privacy-new-permissions-deny', 'privacy-generative-ai-deny', 'privacy-camera-deny', 'privacy-location', 'privacy-voice-activation') }
 
         # Optimize > Update
         @{ Page = 'Optimize/Update'; Name = 'Windows Update'; Tweaks = @('update-mode', 'update-pause-one-year', 'update-defer-policy', 'update-block-windows-update', 'update-prevent-os-upgrade', 'update-latest-early', 'update-other-products', 'update-metered-downloads') }
@@ -77,7 +77,7 @@
         @{ Page = 'Customize/System'; Name = 'Fewer questions and extras'; Tweaks = @('system-no-autoplay', 'system-no-low-disk-warning', 'system-no-troubleshooters', 'system-no-share-suggestions', 'system-no-cross-device', 'system-no-windows-backup', 'system-no-web-services', 'system-default-printer', 'system-long-paths', 'system-no-wpbt', 'system-control-panel-icons', 'system-no-f1-help') }
 
         # Customize > Input
-        @{ Page = 'Customize/Input'; Name = 'Mouse'; Tweaks = @('input-pointer-precision-off', 'input-no-cursor-scheme', 'input-open-pointer-options') }
+        @{ Page = 'Customize/Input'; Name = 'Mouse'; Tweaks = @('input-pointer-precision-off', 'input-no-cursor-scheme', 'input-mouse-hover-time', 'input-open-pointer-options') }
         @{ Page = 'Customize/Input'; Name = 'Keyboard and typing'; Tweaks = @('input-short-repeat-delay', 'input-numlock-on', 'input-typing', 'input-no-autocorrect', 'input-touch-keyboard', 'input-language-bar', 'input-clipboard-history', 'input-no-print-screen-snipping') }
 
         # Customize > Apps

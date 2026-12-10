@@ -21,6 +21,7 @@
         @{ Section = 'Customize'; Category = 'Context menu'; Group = 'Desktop'; Line = 'Right-click entries to add or remove: Take Ownership, Run as administrator, Print, Cast' }
         @{ Section = 'Customize'; Category = 'Theme'; Group = 'Desktop'; Line = 'Dark mode, the AkariOS wallpaper, lock and sign-in screens, transparency' }
         @{ Section = 'Customize'; Category = 'System'; Group = 'Behaviour'; Line = 'Alt+Tab, consoles, snapping, shut down, display scaling, the clock' }
+        @{ Section = 'Customize'; Category = 'Region'; Group = 'Behaviour'; Line = 'The 24-hour clock, first day of the week, date format, decimal symbol, list separator' }
         @{ Section = 'Customize'; Category = 'Notifications'; Group = 'Behaviour'; Line = 'Do not disturb, the notification center, Windows'' own notifications' }
         @{ Section = 'Customize'; Category = 'Input'; Group = 'Behaviour'; Line = 'Mouse pointers and precision, key repeat, touch keyboard, autocorrect' }
         @{ Section = 'Customize'; Category = 'Sound'; Group = 'Behaviour'; Line = 'Call ducking, loudness equalization, Windows and startup sounds' }

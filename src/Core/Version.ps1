@@ -1,2 +1,2 @@
 # The AkariOS version. A release is tagged v<this> (the release Action checks they match).
-$AkariVersion = '2.0.2'
+$AkariVersion = '2.0.3'
