@@ -517,11 +517,11 @@ $r -join '|'
     It 'a debug run ($env:AKARI_UI_TIMING) logs page builds, the launch and UI-thread stalls; a normal run logs nothing' {
         $probe = "$TestDrive\timing.ps1"
         Set-Content $probe -Value @'
-param($Root, $Log, $Timing)
+param($Root, $Log)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName PresentationFramework
 $AkariLogFile = $Log; . "$Root\Core\Log.ps1"
-$env:AKARI_UI_TIMING = $Timing; . "$Root\UI\Motion.ps1"
+. "$Root\UI\Motion.ps1"
 function Wait-Ms($ms) { $fr = [Windows.Threading.DispatcherFrame]::new(); $t = [Windows.Threading.DispatcherTimer]::new(); $t.Interval = [TimeSpan]::FromMilliseconds($ms)
     $t.add_Tick({ $t.Stop(); $fr.Continue = $false }.GetNewClosure()); $t.Start(); [Windows.Threading.Dispatcher]::PushFrame($fr) }
 $tm = Start-AkariUiTimer 'page Test'; Stop-AkariUiTimer $tm
@@ -531,8 +531,10 @@ Start-Sleep -Milliseconds 450
 Wait-Ms 120
 '@
         foreach ($m in '1', '') {
-            $log = "$TestDrive\akari-$m.log"
-            & powershell -NoProfile -STA -ExecutionPolicy Bypass -File $probe -Root $Root -Log $log -Timing $m 2>&1 | Out-Null
+            $log = "$TestDrive\akari-$(if ($m) { 'on' } else { 'off' }).log"
+            # an empty -Timing argument is dropped by PowerShell: the child inherits the variable instead ('' removes it)
+            $env:AKARI_UI_TIMING = $m
+            & powershell -NoProfile -STA -ExecutionPolicy Bypass -File $probe -Root $Root -Log $log 2>&1 | Out-Null
             $text = if (Test-Path $log) { Get-Content $log -Raw } else { '' }
             if ($m) {
                 $text | Should Match 'UI timing: page Test \d+ ms'
@@ -540,6 +542,7 @@ Wait-Ms 120
                 $text | Should Match 'UI timing: stalled [\d.,]+ ms on Test page'
             } else { $text | Should BeNullOrEmpty }
         }
+        $env:AKARI_UI_TIMING = ''
     }
 
     It 'MainWindow.xaml''s styles: 32 px buttons, the accent one at least 120, a text box underline that turns Acc on focus' {

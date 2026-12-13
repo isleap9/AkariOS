@@ -86,6 +86,8 @@ Describe 'Individual scripts' {
 
         It 'refuses an output folder it did not make' {
             New-Item "$TestDrive\other\keep.txt" -ItemType File -Force | Out-Null
+            # Scripts.ps1's refusal is stderr: Pester's ErrorActionPreference Stop would make it a terminating error here
+            $ErrorActionPreference = 'Continue'
             & powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$Repo\build\Scripts.ps1" -Src $src -Out "$TestDrive\other" 2>&1 | Out-Null
             Test-Path "$TestDrive\other\keep.txt" | Should Be $true
         }

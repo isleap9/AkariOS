@@ -126,28 +126,29 @@ function Get-AkariGames {
     $all = [Collections.Generic.List[object]]::new()
     if ($src.Steam) {
         $libs = @($src.Steam)
-        $lf = Join-Path $src.Steam 'steamapps\libraryfolders.vdf'
+        # [IO.Path]::Combine, not Join-Path: a library on a drive that is not there (an unplugged disk) must not throw
+        $lf = [IO.Path]::Combine($src.Steam, 'steamapps\libraryfolders.vdf')
         if ([IO.File]::Exists($lf)) {
             $v = Read-AkariVdf ([IO.File]::ReadAllText($lf))
             $top = $v['libraryfolders']
             if ($top) { foreach ($k in @($top.Keys)) { if ($top[$k] -is [Collections.IDictionary] -and $top[$k]['path']) { $libs += $top[$k]['path'] } } }
         }
         foreach ($lib in @($libs | Select-Object -Unique)) {
-            $apps = Join-Path $lib 'steamapps'
+            $apps = [IO.Path]::Combine($lib, 'steamapps')
             if (-not [IO.Directory]::Exists($apps)) { continue }
             foreach ($m in [IO.Directory]::GetFiles($apps, 'appmanifest_*.acf')) {
                 $st = (Read-AkariVdf ([IO.File]::ReadAllText($m)))['AppState']
                 if (-not $st -or -not $st['installdir']) { continue }
-                $dir = Join-Path $apps "common\$($st['installdir'])"
+                $dir = [IO.Path]::Combine($apps, 'common', [string]$st['installdir'])
                 $exe = Select-AkariGameExe (Get-AkariFolderExes $dir)
-                if ($exe) { $all.Add(@{ Name = [string]$st['name']; Exe = (Join-Path $dir $exe); Source = 'Steam' }) }
+                if ($exe) { $all.Add(@{ Name = [string]$st['name']; Exe = [IO.Path]::Combine($dir, $exe); Source = 'Steam' }) }
             }
         }
     }
     if ($src.Epic -and [IO.Directory]::Exists($src.Epic)) {
         foreach ($m in [IO.Directory]::GetFiles($src.Epic, '*.item')) {
             try { $j = [IO.File]::ReadAllText($m) | ConvertFrom-Json } catch { continue }
-            if ($j.InstallLocation -and $j.LaunchExecutable) { $all.Add(@{ Name = [string]$j.DisplayName; Exe = (Join-Path $j.InstallLocation $j.LaunchExecutable); Source = 'Epic' }) }
+            if ($j.InstallLocation -and $j.LaunchExecutable) { $all.Add(@{ Name = [string]$j.DisplayName; Exe = [IO.Path]::Combine([string]$j.InstallLocation, [string]$j.LaunchExecutable); Source = 'Epic' }) }
         }
     }
     if ($src.Gog) {

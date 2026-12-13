@@ -2,6 +2,8 @@ $Akari = Join-Path (Join-Path (Split-Path $PSScriptRoot) 'src') 'Akari.ps1'
 
 # runs Akari.ps1 in a fresh, non-elevated powershell; returns exit code and output lines
 function Invoke-Akari([string[]]$CliArgs) {
+    # its own error lines are stderr: Pester sets ErrorActionPreference Stop, which would make them a terminating error here
+    $ErrorActionPreference = 'Continue'
     $out = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $Akari @CliArgs 2>&1 | ForEach-Object { "$_" }
     @{ Code = $LASTEXITCODE; Out = @($out) }
 }
