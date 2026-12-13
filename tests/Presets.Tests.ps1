@@ -263,6 +263,8 @@ Describe 'One-click''s picks (the native OneClickPicks)' {
 
 Describe 'Akari.ps1 -Preset' {
     It 'refuses an unknown preset before anything runs (exit 2)' {
+        # its refusal is stderr: Pester's ErrorActionPreference Stop would make it a terminating error here
+        $ErrorActionPreference = 'Continue'
         $out = & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $Root 'Akari.ps1') -Preset 'zz-no-such-preset' 2>&1 | ForEach-Object { "$_" }
         $LASTEXITCODE | Should Be 2
         ($out -join "`n") | Should Match "No preset 'zz-no-such-preset'|elevated"
