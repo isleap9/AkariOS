@@ -273,3 +273,24 @@ Describe 'Start-AkariJob' {
         }
     } finally { Remove-Item $k -Recurse -Force -ErrorAction SilentlyContinue }
 }
+
+Describe 'Get-AkariDryRunLines' {
+    $AkariStatePath = "$TestDrive\state.json"
+    foreach ($f in 'Log', 'Registry', 'Loader', 'State', 'Runner', 'System') { . "$Core\$f.ps1" }
+    $LogQueue = [Collections.Concurrent.ConcurrentQueue[string]]::new()
+    $k = "HKCU:\Software\AkariTest\$([guid]::NewGuid())"
+    $t = ConvertTo-AkariTweak @{ Id = 'dry'; Name = 'Dry'
+        Registry = @{ Path = $k; Name = 'A'; Type = 'DWord'; Value = 0; Default = 1 } } 'x' $false
+    try {
+        It 'says what Apply and Revert would change, and when nothing would' {
+            Set-Reg $k 'A' 1
+            @(Get-AkariDryRunLines @(@{ Id = 'dry'; Mode = 'Apply' }) @($t)) -join '|' | Should Be 'dry  Default -> Optimized'
+            Set-Reg $k 'A' 0
+            @(Get-AkariDryRunLines @(@{ Id = 'dry'; Mode = 'Apply' }) @($t)) -join '|' | Should Be 'dry  Optimized'
+            @(Get-AkariDryRunLines @(@{ Id = 'dry'; Mode = 'Revert' }) @($t)) -join '|' | Should Be 'dry  Optimized -> Default'
+        }
+        It 'says so for an id it does not know' {
+            @(Get-AkariDryRunLines @(@{ Id = 'nope'; Mode = 'Apply' }) @($t)) -join '|' | Should Be 'nope  unknown'
+        }
+    } finally { Remove-Item $k -Recurse -Force -ErrorAction SilentlyContinue }
+}

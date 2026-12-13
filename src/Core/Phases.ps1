@@ -41,10 +41,10 @@ function Test-AkariSafeMode { [bool]$env:SAFEBOOT_OPTION }
 
 # ---- Runs in phases
 # A Run: @{ Name; Sid; Next; Phases = @(@{ Name; Boot = 'Normal' | 'SafeMode'; Items = @(@{ Id; Mode; Value }) });
-# Outcomes = @(...) }. Saved to $AkariRunPath between restarts.
+# Outcomes = @(...); RegSkip = @(...) }. Saved to $AkariRunPath between restarts.
 
 function New-AkariRun([string]$Name, $Phases) {
-    @{ Name = $Name; Sid = (Get-AkariUserSid); Next = 0; Phases = @($Phases); Outcomes = @(); History = '' }
+    @{ Name = $Name; Sid = (Get-AkariUserSid); Next = 0; Phases = @($Phases); Outcomes = @(); History = ''; RegSkip = @() }
 }
 
 function Save-AkariRun($Run) {

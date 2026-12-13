@@ -2,7 +2,7 @@
 # MSI uninstalls and self-uninstalling Windows tools. No app-specific logic here. HKCU and user folders go to the real
 # user (rule 6).
 
-# files not on winget still come from the AkariOS-Files release (plan §11 step 6 moves them to this repo's Releases)
+# files not on winget still come from the AkariOS-Files release (plan section 11 step 6 moves them to this repo's Releases)
 $AkariFilesUrl = 'https://github.com/isleap9/AkariOS-Files/releases/download/Files'
 
 # downloads $Name from AkariOS-Files to $OutFile (its folder is created); returns $OutFile
@@ -243,6 +243,61 @@ function ConvertTo-AkariRegKeyText([string]$Key) {
         if ($k.StartsWith($p[0], [StringComparison]::OrdinalIgnoreCase)) { $k = $p[1] + $k.Substring($p[0].Length) }
     }
     $k.ToLowerInvariant() -replace '\\controlset001\\', '\currentcontrolset\'
+}
+
+# a .reg key as a Tweaks path (HKCU:, HKLM:; HKEY_CLASSES_ROOT as HKLM:\SOFTWARE\Classes). Pure.
+function ConvertTo-AkariRegPath([string]$Key) {
+    $k = $Key.Trim().TrimEnd('\')
+    if ($k.StartsWith('Registry::', [StringComparison]::OrdinalIgnoreCase)) { $k = $k.Substring(10) }
+    foreach ($p in @(@('HKEY_CURRENT_USER', 'HKCU:'), @('HKEY_LOCAL_MACHINE', 'HKLM:'), @('HKEY_CLASSES_ROOT', 'HKLM:\SOFTWARE\Classes'),
+            @('HKEY_USERS', 'HKU:'))) {
+        if ($k.StartsWith($p[0], [StringComparison]::OrdinalIgnoreCase)) { return $p[1] + '\' + $k.Substring($p[0].Length).TrimStart('\') }
+    }
+    $k
+}
+
+# one .reg value line as a Registry row (@{ Path; Name; Type; Value; Default }) for Set-Reg / Invoke-AkariRegistry, or
+# $null for a type AkariOS has no row for. A Binary is [byte[]], as the hex text has it. Pure.
+function ConvertTo-AkariRegRow([string]$Path, [string]$Name, [string]$Data) {
+    $type = ''; $value = $null
+    if ($Data -match '^"(.*)"$') { $type = 'String'; $value = $Matches[1] -replace '\\\\', '\' -replace '\\"', '"' }
+    elseif ($Data -match '^dword:([0-9a-fA-F]{1,8})$') { $type = 'DWord'; $value = [Convert]::ToUInt32($Matches[1], 16) }
+    elseif ($Data -match '^hex(?:\(([^)]+)\))?:(.*)$') {
+        $t = if ($Matches[1]) { $Matches[1].ToLowerInvariant() } else { '3' }
+        $b = ConvertFrom-AkariHex $Matches[2]
+        $s = [Text.Encoding]::Unicode.GetString($b).TrimEnd([char]0)
+        if ($t -eq '1') { $type = 'String'; $value = $s }
+        elseif ($t -eq '2') { $type = 'ExpandString'; $value = $s }
+        elseif ($t -eq '3') { $type = 'Binary'; $value = $b }
+        elseif ($t -eq '4' -and $b.Length -eq 4) { $type = 'DWord'; $value = [BitConverter]::ToUInt32($b, 0) }
+        elseif ($t -eq '7') { $type = 'MultiString'; $value = @($s.Split([char]0) | Where-Object { $_ }) }
+        elseif ($t -eq 'b' -and $b.Length -eq 8) { $type = 'QWord'; $value = [BitConverter]::ToInt64($b, 0) }
+    }
+    if (-not $type) { return $null }
+    @{ Path = $Path; Name = $Name; Type = $type; Value = $value; Default = $null }
+}
+
+# the sections of a .reg text in $Keys as Registry rows, for the keys Windows refuses an admin's import of them. A
+# value's continuation lines join first; a deleted key ([-Key]) and a type with no row give none. Pure.
+function ConvertTo-AkariRegRows([string]$Text, $Keys) {
+    $want = @{}
+    foreach ($k in @($Keys | Where-Object { $_ })) { $want[(ConvertTo-AkariRegKeyText $k)] = $true }
+    $rows = [System.Collections.Generic.List[hashtable]]::new()
+    if (-not $want.Count) { return }
+    $path = $null
+    foreach ($line in ($Text -replace "\\\r?\n\s*", '' -split "`r?`n")) {
+        $l = $line.Trim()
+        if ($l -match '^\[(-?)(.+)\]$') {
+            $path = if ($Matches[1] -or -not $want.ContainsKey((ConvertTo-AkariRegKeyText $Matches[2]))) { $null } else { ConvertTo-AkariRegPath $Matches[2] }
+            continue
+        }
+        if (-not $path -or -not $l -or $l.StartsWith(';')) { continue }
+        if ($l -notmatch '^(@|"((?:[^"\\]|\\.)*)")=(.*)$') { continue }
+        $name = if ($Matches[1] -eq '@') { '(default)' } else { $Matches[2] -replace '\\\\', '\' -replace '\\"', '"' }
+        $row = ConvertTo-AkariRegRow $path $name $Matches[3]
+        if ($row) { $rows.Add($row) }
+    }
+    $rows.ToArray()
 }
 
 # .reg text without the values in $Skip ('<path>|<name>', the Tweaks' paths; '<path>|' = that whole key section),

@@ -1,5 +1,7 @@
 ﻿# Logging. Write-Log goes to $LogQueue when it exists (GUI job: the GUI prints it to its console window) or straight to the console.
 if (-not $AkariLogFile) { $AkariLogFile = "$env:LOCALAPPDATA\Akari\akari.log" }
+# akari.log is rolled over to akari.log.1 (one older copy kept) at this size: the support file stays small
+if (-not $AkariLogMax) { $AkariLogMax = 2MB }
 
 # the console's palette, the segment writer, the banner's fetch and the progress bar (ZOICWARE's winfetch and download
 # bar, ideas only). Dot-sourced here so it is loaded wherever Log is.
@@ -81,7 +83,13 @@ function Write-AkariConsoleClose {
 
 # appends to akari.log; never throws
 function Write-ErrLog([string]$m) {
-    try { New-Item (Split-Path $AkariLogFile) -ItemType Directory -Force | Out-Null; Add-Content $AkariLogFile ("[{0}] {1}" -f (Get-Date -Format s), $m) } catch { }
+    try {
+        New-Item (Split-Path $AkariLogFile) -ItemType Directory -Force | Out-Null
+        if ((Get-Item -LiteralPath $AkariLogFile -ErrorAction SilentlyContinue).Length -ge $AkariLogMax) {
+            Move-Item -LiteralPath $AkariLogFile -Destination "$AkariLogFile.1" -Force
+        }
+        Add-Content $AkariLogFile ("[{0}] {1}" -f (Get-Date -Format s), $m)
+    } catch { }
 }
 
 # the loader's Problems: Warnings go to akari.log only, Errors through $Show too (stderr in the CLI, the GUI's log)

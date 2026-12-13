@@ -1,5 +1,5 @@
 # Loader: reads one-file tweaks (Tweaks\<Section>\<Category>\*.ps1, each returning a hashtable)
-# into normalized tweak objects, and reports files that break the rules in docs\PLAN.md §7.
+# into normalized tweak objects, and reports files that break the rules in docs\PLAN.md section 7.
 
 # the cache and the background load (Get-AkariTweaks, the GUI's launch)
 . "$PSScriptRoot\TweaksLoad.ps1"
@@ -35,7 +35,7 @@ function ConvertTo-AkariTweak([hashtable]$h, [string]$Source, [bool]$Legacy) {
     $o.Explorer = [bool]$o.Explorer
     $o.AkariOS = [bool]$o.AkariOS
     $o.Restarts = [bool]$o.Restarts
-    # shown in Guided too unless the file says Guided = $false (Optimize › Advanced only, ADR 0005)
+    # shown in Guided too unless the file says Guided = $false (Optimize > Advanced only, ADR 0005)
     $o.Guided = ($h['Guided'] -ne $false)
     if ($null -ne $o.Requires) { $o.Requires = [string[]]@($o.Requires) }
     $o.Source = $Source

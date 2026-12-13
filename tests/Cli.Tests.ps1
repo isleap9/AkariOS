@@ -38,6 +38,23 @@ Describe 'Akari.ps1 -Apply without elevation' {
     }
 }
 
+Describe 'Akari.ps1 -DryRun' {
+    It 'says what -Apply would do, needs no elevation and exits 0' {
+        $r = Invoke-Akari @('-DryRun', '-Apply', 'disable-game-dvr')
+        $r.Code | Should Be 0
+        $text = $r.Out -join "`n"
+        $text | Should Match 'Dry run'
+        $text | Should Match 'disable-game-dvr'
+        $text | Should Match '(Optimized|Default|Custom|Unknown)'
+    }
+
+    It 'needs a plan to say' {
+        $r = Invoke-Akari @('-DryRun')
+        $r.Code | Should Be 2
+        ($r.Out -join "`n") | Should Match 'dry run'
+    }
+}
+
 Describe 'Akari.ps1 parameters' {
     # PowerShell names ignore case: `$preset = ...` would turn a value into the [string] -Preset parameter
     It 'never assigns to one of its own parameter names' {

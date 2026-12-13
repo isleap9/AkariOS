@@ -6,6 +6,13 @@
 $AkariWingetMin = [version]'1.6.0'
 # exit codes that mean the app is there: 0, PACKAGE_ALREADY_INSTALLED, UPDATE_NOT_APPLICABLE
 $AkariWingetOk = 0, -1978335135, -1978335189
+# done, and Windows must restart to finish: Windows Installer's 3010 / 1641 and winget's own two
+$AkariWingetRestart = 3010, 1641, -1978334967, -1978334965
+# NO_APPLICATIONS_FOUND: nothing installed matches the id
+$AkariWingetMissing = -1978335212
+# ADMIN_CONTEXT_ACTION_PROHIBITED: a portable package, which winget installs for one user only and won't touch
+# from an administrator context (Akari runs elevated)
+$AkariWingetUserOnly = -1978335107
 
 # winget.exe: on PATH (the user's App Execution Alias), else the newest App Installer package folder
 function Get-AkariWingetPath {
@@ -113,6 +120,14 @@ function Install-AkariWingetPackage([string]$Id, [string]$Source = 'winget') {
     Write-Log "winget: installing $Id"
     $r = Invoke-AkariWinget @('install', '--id', $Id, '--exact', '--source', $Source, '--silent',
         '--accept-package-agreements', '--accept-source-agreements', '--disable-interactivity')
+    # a portable package (CPU-Z, OCCT, O&O ShutUp10...) is installed for one user only, and winget
+    # refuses that from an administrator context: install it for every user (Program Files\WinGet\Packages)
+    # instead, where an app running as administrator can open it
+    if ($r.Code -eq $AkariWingetUserOnly -and $Source -ne 'msstore') {
+        Write-Log "winget: $Id is installed for one user only: installing it for every user instead"
+        $r = Invoke-AkariWinget @('install', '--id', $Id, '--exact', '--source', $Source, '--scope', 'machine', '--silent',
+            '--accept-package-agreements', '--accept-source-agreements', '--disable-interactivity')
+    }
     if ($r.Code -notin $AkariWingetOk) {
         $last = @($r.Out | Where-Object { $_ -match '[A-Za-z]{3}' }) | Select-Object -Last 1
         throw ("winget could not install {0} (0x{1:X8}): {2}" -f $Id, $r.Code, "$last".Trim())
@@ -121,13 +136,6 @@ function Install-AkariWingetPackage([string]$Id, [string]$Source = 'winget') {
 
 # ---- uninstall, update all and the installed list (after Chris Titus Tech's winutil, MIT: Install-WinUtilProgramWinget,
 # Invoke-WinUtilCurrentSystem)
-
-# done, and Windows must restart to finish: Windows Installer's 3010 / 1641 and winget's own two
-$AkariWingetRestart = 3010, 1641, -1978334967, -1978334965
-# NO_APPLICATIONS_FOUND: nothing installed matches the id
-$AkariWingetMissing = -1978335212
-# ADMIN_CONTEXT_ACTION_PROHIBITED: installed for one user; winget run as administrator won't touch it
-$AkariWingetUserOnly = -1978335107
 
 # "(0x8A150014): winget's last line with words in it" (progress bars and spinners left out)
 function Get-AkariWingetFailure($Result) {

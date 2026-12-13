@@ -73,12 +73,10 @@ latest version.
 |---|---|---|
 | ⚡ **One-line install** *(recommended)* | The command above | Installs to `C:\AkariOS` with shortcuts, verified by SHA-256. Run again to update. |
 | 📦 **Portable zip** | `AkariOS-<version>.zip` | Unpack anywhere and run `AkariOS.exe`, a small launcher that starts `Akari.ps1` as administrator. |
-| 🖥️ **Native app** | `AkariOS-Native-Setup.exe` | A native WinUI 3 app on .NET (no PowerShell engine), installed to `C:\Program Files\AkariOS` with an uninstaller. |
 | 📜 **Individual scripts** | `AkariOS-Scripts-<version>.zip` | Every tweak as its own PowerShell script, made from the app's own tweak files. |
 
-All four are on [Releases](https://github.com/isleap9/AkariOS/releases/latest). The PowerShell app and the native app
-both update themselves from their About page, and they share presets. The native app's own source isn't in this
-repository.
+All three are on [Releases](https://github.com/isleap9/AkariOS/releases/latest). The PowerShell app updates
+itself from its About page.
 
 <details>
 <summary><b>Using the individual scripts</b></summary>
@@ -91,7 +89,7 @@ Installers menu; Store apps, Optional features and Windows features list what is
 </details>
 
 > [!NOTE]
-> `AkariOS.exe` and `AkariOS-Native-Setup.exe` aren't code-signed, so the first time Windows SmartScreen may say
+> `AkariOS.exe` isn't code-signed, so the first time Windows SmartScreen may say
 > "Windows protected your PC": click **More info**, then **Run anyway**. Some antivirus tools flag any tool that changes
 > Windows settings; the source of the PowerShell app is all in this repository.
 
@@ -174,7 +172,7 @@ When it's done, Home shows before and after numbers: RAM in use, processes, runn
 | | Security | Microsoft Defender, the firewall, SmartScreen, Spectre and Meltdown, core isolation |
 | | Features | .NET 3.5, Hyper-V, Sandbox, WSL, OpenSSH Server, F8 recovery |
 | **Tools** | Setup | A restore point, activation, Home to Pro, updating every app |
-| | Drivers | The latest NVIDIA, AMD and Intel drivers, a DDU clean, Snappy Driver Installer, controller overclock |
+| | Drivers | The latest NVIDIA, AMD and Intel drivers, a DDU clean, controller overclock |
 | | Startup | Every app that starts with Windows on or off, or all of them removed |
 | | Cleanup | Temporary files, Windows.old, logs, old drivers, disk space |
 | | Fixes | Windows Update reset, network reset, corruption scan, WinGet reinstall |
@@ -226,13 +224,6 @@ own values. Installs, cleanups and removed apps can't be undone, and AkariOS tel
 One-click is the full AkariOS setup for a fresh install; it restarts into Safe Mode and back on its own. Guided is for a
 PC you already use: you choose every app and tweak and review the list first. Optimize and Quick toggles change settings
 one at a time.
-</details>
-
-<details>
-<summary><b>PowerShell app or native app?</b></summary>
-<br>
-The PowerShell app runs from the open source in this repository and needs only Windows PowerShell 5.1. The native app
-is a WinUI 3 app on .NET with its own setup and uninstaller. They're separate apps that share presets.
 </details>
 
 <details>

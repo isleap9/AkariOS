@@ -5,11 +5,8 @@
 # the one-liner `iwr .../releases/latest/download/Akari.ps1 -useb | iex`), and AkariOS-Scripts-<version>.zip (one
 # script per Tweak, build/Scripts.ps1). The updater (Core/Update.ps1) reads the latest
 # release and checks the zip against the SHA-256 GitHub reports for it.
-# The release is made as a draft, which nobody sees (the one-liner and the updaters stay on the one before): the native
-# app's setup is built on the developer's PC (build/Native.ps1, git-ignored), added to it, then it is published by hand:
-#   gh release upload v<version> AkariOS-Native-Setup.exe
-#   gh release edit v<version> --draft=false --latest
-# Every release needs the setup: an installed native copy updates only to a release that has it.
+# The release is made as a draft, which nobody sees (the one-liner and the updaters stay on the one before).
+# It carries the PowerShell app and the scripts only: the native app stays in the developer's folder, never in a release.
 # Windows runner: files get CRLF line endings, like a Windows checkout (.cmd and .reg files need them).
 name: Release
 

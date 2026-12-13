@@ -484,7 +484,7 @@ footer{margin-top:100px;border-top:1px solid var(--line);padding:48px 0 56px;col
 <div class="hero">
   <div class="grid-bg"></div>
   <div class="wrap">
-    <a class="pill" href="https://github.com/isleap9/AkariOS/releases/latest" target="_blank" rel="noopener"><b id="ver">v2.0.3</b><span><span id="verText">Latest release</span><span class="hide-sm"> · Windows 10 22H2 &amp; Windows 11</span></span></a>
+    <a class="pill" href="https://github.com/isleap9/AkariOS/releases/latest" target="_blank" rel="noopener"><b id="ver">v2.1.0</b><span><span id="verText">Latest release</span><span class="hide-sm"> · Windows 10 22H2 &amp; Windows 11</span></span></a>
     <h1>Windows, <span class="g">tuned for games.</span></h1>
     <p class="lead">AkariOS debloats and optimizes Windows for gaming. It removes the apps you don't want, silences telemetry and background noise, and tunes Windows, your graphics driver and your input devices. You see every change before it happens, and almost every change can be put back.</p>
 
@@ -509,7 +509,7 @@ footer{margin-top:100px;border-top:1px solid var(--line);padding:48px 0 56px;col
         <div class="tb"><span class="ttl"><svg><use href="#logo"/></svg>AkariOS</span><i>&#x2013;</i><i>&#x25A1;</i><i>&#x2715;</i></div>
         <div class="app">
           <nav class="pane" id="pane">
-            <div class="phead"><span class="lg"><svg><use href="#logo"/></svg></span><div><b>AkariOS</b><small>Version <span class="vv">2.0.3</span></small></div></div>
+            <div class="phead"><span class="lg"><svg><use href="#logo"/></svg></span><div><b>AkariOS</b><small>Version <span class="vv">2.1.0</span></small></div></div>
             <button class="ni on" data-v="home"><svg style="color:#60a5fa"><use href="#i-home"/></svg><span>Home</span></button>
             <button class="ni" data-v="install"><svg style="color:#ff6b7d"><use href="#i-zap"/></svg><span>Install AkariOS</span></button>
             <button class="ni" data-v="optimize"><svg style="color:#a78bfa"><use href="#i-sliders"/></svg><span>Optimize</span></button>
@@ -645,7 +645,7 @@ footer{margin-top:100px;border-top:1px solid var(--line);padding:48px 0 56px;col
                 <div class="row"><svg class="ic"><use href="#i-sparkle"/></svg><div class="t"><b>Accent colour</b><span>Akari crimson, or follow Windows</span></div><span class="sw on"></span></div>
                 <div class="row"><svg class="ic"><use href="#i-swap"/></svg><div class="t"><b>Import / Export settings</b><span>Save this PC's settings to a file, load them on another PC</span></div><svg class="chev"><use href="#i-chev"/></svg></div>
                 <div class="row"><svg class="ic"><use href="#i-history"/></svg><div class="t"><b>Run history</b><span>The last 10 runs, each with Undo</span></div><svg class="chev"><use href="#i-chev"/></svg></div>
-                <div class="row"><svg class="ic"><use href="#i-refresh"/></svg><div class="t"><b>About</b><span>Version <span class="vv">2.0.3</span> · You're up to date</span></div><svg class="chev"><use href="#i-chev"/></svg></div>
+                <div class="row"><svg class="ic"><use href="#i-refresh"/></svg><div class="t"><b>About</b><span>Version <span class="vv">2.1.0</span> · You're up to date</span></div><svg class="chev"><use href="#i-chev"/></svg></div>
               </div>
             </div>
           </div>
@@ -771,19 +771,13 @@ footer{margin-top:100px;border-top:1px solid var(--line);padding:48px 0 56px;col
       <div class="gc rv">
         <h3><svg><use href="#i-box"/></svg>Portable zip</h3>
         <p>Download the release zip, unpack it anywhere and run <code>AkariOS.exe</code>, a small launcher that starts the PowerShell app as administrator.</p>
-        <div class="file">AkariOS-<span class="vv">2.0.3</span>.zip</div>
+        <div class="file">AkariOS-<span class="vv">2.1.0</span>.zip</div>
         <a class="lnk" href="https://github.com/isleap9/AkariOS/releases/latest" target="_blank" rel="noopener">Download from Releases<svg><use href="#i-arrow"/></svg></a>
-      </div>
-      <div class="gc rv">
-        <h3><svg><use href="#i-monitor"/></svg>Native app</h3>
-        <p>AkariOS as a native WinUI 3 app on .NET, with no PowerShell engine. Installs to <code>C:\Program Files\AkariOS</code> with a Start menu shortcut and an uninstaller. Presets are shared with the PowerShell app.</p>
-        <div class="file">AkariOS-Native-Setup.exe</div>
-        <a class="lnk" href="https://github.com/isleap9/AkariOS/releases/latest" target="_blank" rel="noopener">Download the setup<svg><use href="#i-arrow"/></svg></a>
       </div>
       <div class="gc rv">
         <h3><svg><use href="#i-file"/></svg>Individual scripts</h3>
         <p>Prefer one script per tweak? Every tweak as its own PowerShell script, made from the app's own tweak files. Right-click, Run with PowerShell, then Apply or Windows default. Or pass <code>-Mode Apply</code> / <code>-Mode Revert</code>.</p>
-        <div class="file">AkariOS-Scripts-<span class="vv">2.0.3</span>.zip</div>
+        <div class="file">AkariOS-Scripts-<span class="vv">2.1.0</span>.zip</div>
         <a class="lnk" href="https://github.com/isleap9/AkariOS/releases/latest" target="_blank" rel="noopener">Get the scripts<svg><use href="#i-arrow"/></svg></a>
       </div>
     </div>
@@ -883,12 +877,11 @@ footer{margin-top:100px;border-top:1px solid var(--line);padding:48px 0 56px;col
       <h2>Questions, answered.</h2>
     </div>
     <div class="faq rv">
-      <details><summary>Windows says "Windows protected your PC". Is that normal?</summary><p><code>AkariOS.exe</code> is a small launcher that starts <code>Akari.ps1</code> as administrator, and it isn't code-signed. The first time, SmartScreen may show that message: click <b>More info</b>, then <b>Run anyway</b>. <code>AkariOS-Native-Setup.exe</code> isn't signed either.</p></details>
+      <details><summary>Windows says "Windows protected your PC". Is that normal?</summary><p><code>AkariOS.exe</code> is a small launcher that starts <code>Akari.ps1</code> as administrator, and it isn't code-signed. The first time, SmartScreen may show that message: click <b>More info</b>, then <b>Run anyway</b>.</p></details>
       <details><summary>My antivirus flagged it. Why?</summary><p>Some antivirus tools flag any tool that changes Windows settings, especially security settings. The source of the PowerShell app is all in the repository, so you can read exactly what every tweak does before you run it.</p></details>
       <details><summary>Can I undo what AkariOS changed?</summary><p>Yes, for settings. A restore point is made before the first change of a session, every tweak has a Revert to the Windows default, and Run history can Undo a run back to your own previous values. Actions such as app installs, cleanups and removed apps can't be undone, and AkariOS tells you before they run.</p></details>
       <details><summary>Should I use One-click or Guided?</summary><p>One-click is the full AkariOS setup, best on a fresh install: it restarts into Safe Mode and back on its own. Guided is for a PC you already use: you choose every app and tweak and review the list before anything changes. You can also skip both and use Optimize or Quick toggles to change settings one by one.</p></details>
       <details><summary>Does it work on Windows 10?</summary><p>Yes, Windows 10 22H2 and Windows 11 are both supported. Tweaks that don't apply to your PC or version are left out.</p></details>
-      <details><summary>What's the difference between the PowerShell app and the native app?</summary><p>The PowerShell app runs from the open source in the repository and needs nothing but Windows PowerShell 5.1. The native app is a WinUI 3 app on .NET with no PowerShell engine, installed with its own setup and uninstaller. They're separate apps that share presets.</p></details>
       <details><summary>Where are my settings stored?</summary><p>Your settings, presets and run history live in <code>%LOCALAPPDATA%\Akari</code>, so they survive updates.</p></details>
       <details><summary>How do I update?</summary><p>From the About page in Settings, or by running the one-line install again. Both fetch the latest release from GitHub.</p></details>
     </div>
@@ -999,7 +992,7 @@ footer{margin-top:100px;border-top:1px solid var(--line);padding:48px 0 56px;col
     ['Advanced','Security','Security and features','Microsoft Defender, the firewall, SmartScreen, Spectre and Meltdown, core isolation',15],
     ['Advanced','Features','Security and features','.NET 3.5, Hyper-V, Sandbox, WSL, OpenSSH Server, F8 recovery',9],
     ['Tools','Setup','Keep it running','A restore point, activation, Home to Pro, updating every app',4],
-    ['Tools','Drivers','Keep it running','The latest NVIDIA, AMD and Intel drivers, a DDU clean, Snappy Driver Installer, controller overclock',10],
+    ['Tools','Drivers','Keep it running','The latest NVIDIA, AMD and Intel drivers, a DDU clean, controller overclock',9],
     ['Tools','Startup','Keep it running','Every app that starts with Windows on or off, or all of them removed',1],
     ['Tools','Cleanup','Keep it running','Temporary files, Windows.old, logs, old drivers, disk space',8],
     ['Tools','Fixes','Keep it running','Windows Update reset, network reset, corruption scan, WinGet reinstall',5],

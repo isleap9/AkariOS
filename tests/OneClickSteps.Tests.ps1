@@ -39,7 +39,7 @@ Describe 'One-click steps' {
 
         It 'loads the One-click steps (Section OneClick: the Tweaks step never shows it, Tests\Steps.Tests.ps1)' {
             $loaded = Get-AkariTweaks $Tw
-            # priority notifications and app actions moved to Customize (Optimize › Advanced batch 1), the startup
+            # priority notifications and app actions moved to Customize (Optimize > Advanced batch 1), the startup
             # cleanup and the restore point to Tools (batch 2c, ids kept)
             @($loaded.Tweaks | Where-Object { $_.Section -eq 'OneClick' }).Count | Should BeGreaterThan 4
             @($loaded.Tweaks | Where-Object { $_.Id -in 'oneclick-startup-cleanup', 'oneclick-restore-point' } | ForEach-Object { "$($_.Id):$($_.Section)" } | Sort-Object) -join ' ' |
@@ -97,6 +97,8 @@ Describe 'One-click steps' {
                 Assert-MockCalled Import-AkariRegText -Exactly 1 -Scope It -ParameterFilter { $Text -like 'Windows Registry Editor Version 5.00*' -and $Text.Length -gt 10000 -and $Text -match '"VisualFXSetting"=' }
             }
             It 'leaves out the values the saved Run''s RegSkip names (the Tweaks One-click''s picks left out)' {
+                $AkariRunPath = "$TestDrive\run.json"
+                Remove-Item $AkariRunPath -Force -ErrorAction SilentlyContinue
                 $run = New-AkariRun 'AkariOS' @(@{ Name = 'p'; Boot = 'Normal'; Items = @(@{ Id = 'oneclick-registry'; Mode = 'Apply' }) })
                 $run.RegSkip = @('HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\VisualEffects|VisualFXSetting', 'HKCU:\Control Panel\Desktop|UserPreferencesMask')
                 Save-AkariRun $run
@@ -105,6 +107,42 @@ Describe 'One-click steps' {
                 Assert-MockCalled Import-AkariRegText -Exactly 1 -Scope It -ParameterFilter {
                     $Text -notmatch '"VisualFXSetting"=' -and $Text -notmatch '"UserPreferencesMask"=' -and $Text -match '"MinAnimate"=' -and $Text.Length -gt 10000 }
                 Remove-Item $AkariRunPath
+            }
+        }
+
+        Context 'a key Windows refuses an admin''s import of reg.reg' {
+            $t = Load 'OneClick\Finish\Registry.ps1'
+            Mock Import-AkariRegText { 1 }
+            Mock Get-AkariRegRefused { $script:Refused }
+            Mock Get-AkariRegistryState { $script:Written }
+            $key = "$tk\Trusted"
+            Mock Run-Trusted { Invoke-Expression $command.Replace('HKLM:\', "$key\") | Out-Null }
+            It 'writes its values as TrustedInstaller, then reads them back' {
+                $AkariRunPath = "$TestDrive\run.json"
+                Remove-Item $AkariRunPath -Force -ErrorAction SilentlyContinue
+                $script:Refused = @('HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Dsh')
+                $script:Written = 'Optimized'
+                (Invoke-AkariTweak $t Apply).Outcome | Should Be 'Applied'
+                (Get-ItemProperty "$key\SOFTWARE\Policies\Microsoft\Dsh").AllowNewsAndInterests | Should Be 0
+                Remove-Item $key -Recurse -Force -ErrorAction SilentlyContinue
+            }
+            It 'fails, naming the key, when its value is not there afterwards' {
+                $AkariRunPath = "$TestDrive\run.json"
+                Remove-Item $AkariRunPath -Force -ErrorAction SilentlyContinue
+                $script:Refused = @('HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Windows Feeds')
+                $script:Written = 'Custom'
+                $o = Invoke-AkariTweak $t Apply
+                $o.Outcome | Should Be 'Failed'
+                $o.Message | Should Match '^reg\.exe could not import reg\.reg: Windows refused .*Windows Feeds$'
+            }
+            It 'keeps the plain message when reg.exe''s failure names no key' {
+                $AkariRunPath = "$TestDrive\run.json"
+                Remove-Item $AkariRunPath -Force -ErrorAction SilentlyContinue
+                $script:Refused = @()
+                $script:Written = 'Custom'
+                $o = Invoke-AkariTweak $t Apply
+                $o.Outcome | Should Be 'Failed'
+                $o.Message | Should Be 'reg.exe could not import reg.reg'
             }
         }
 
@@ -191,6 +229,29 @@ Describe 'Remove-AkariRegTextValues' {
         $r | Should Not Match '"W"='
         $r | Should Not Match 'Gone'
         Remove-AkariRegTextValues $text @() | Should Be $text
+    }
+}
+
+Describe 'ConvertTo-AkariRegRows' {
+    foreach ($f in 'Log', 'Registry', 'AppSetup') { . "$Core\$f.ps1" }
+    $text = "Windows Registry Editor Version 5.00`r`n`r`n[HKEY_CURRENT_USER\Software\A]`r`n`"Keep`"=dword:00000001`r`n`"Drop`"=hex:01,02,\`r`n  03,04`r`n`"After`"=`"x`"`r`n`r`n" +
+        "[HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Control\B]`r`n@=`"d`"`r`n`"V`"=dword:0`r`n`r`n[HKEY_CLASSES_ROOT\C]`r`n`"W`"=dword:1`r`n`r`n[-HKEY_CURRENT_USER\Software\Gone]`r`n"
+    It 'builds the rows of the keys it is given, each .reg type as its row' {
+        $r = @(ConvertTo-AkariRegRows $text @('HKEY_CURRENT_USER\Software\A'))
+        $r.Count | Should Be 3
+        @($r | ForEach-Object { $_.Path }) -join '|' | Should Be 'HKCU:\Software\A|HKCU:\Software\A|HKCU:\Software\A'
+        ($r | Where-Object Name -eq 'Keep').Value | Should Be 1
+        ($r | Where-Object Name -eq 'Drop').Type | Should Be 'Binary'
+        @(($r | Where-Object Name -eq 'Drop').Value | ForEach-Object { [int]$_ }) -join ',' | Should Be '1,2,3,4'
+        ($r | Where-Object Name -eq 'After').Type | Should Be 'String'
+        ($r | Where-Object Name -eq 'After').Value | Should Be 'x'
+    }
+    It 'matches ControlSet001 as CurrentControlSet, a default value as (default); a deleted key gives no row' {
+        $r = @(ConvertTo-AkariRegRows $text @('HKLM:\SYSTEM\CurrentControlSet\Control\B', 'HKEY_CURRENT_USER\Software\Gone'))
+        @($r | ForEach-Object { $_.Name }) -join ',' | Should Be '(default),V'
+        $r[0].Path | Should Be 'HKLM:\SYSTEM\ControlSet001\Control\B'
+        @(ConvertTo-AkariRegRows $text @()).Count | Should Be 0
+        @(ConvertTo-AkariRegRows $text @('HKEY_LOCAL_MACHINE\SOFTWARE\Classes\C')).Count | Should Be 1
     }
 }
 

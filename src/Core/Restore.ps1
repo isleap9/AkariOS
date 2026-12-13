@@ -1,4 +1,4 @@
-# Restore point: created before the first change of a Run (docs\PLAN.md §3).
+# Restore point: created before the first change of a Run (docs\PLAN.md section 3).
 # If Windows refuses (System Protection off, or one was made in the last 24 hours), turn protection on
 # for the system drive, lift the 24 hour throttle for one more try, then put the throttle back.
 

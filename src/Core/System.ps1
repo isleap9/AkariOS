@@ -10,6 +10,17 @@ function Get-AkariBuildRevision { $nt = Get-ItemProperty 'HKLM:\SOFTWARE\Microso
 # the Windows edition's EditionID (Core* = Home, Professional, Enterprise, ...). Read only; tests mock this.
 function Get-AkariEdition { "$((Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' -ErrorAction SilentlyContinue).EditionID)" }
 
+# one AkariOS at a time (Akari.ps1 calls this after elevation): the GUI, a CLI Run and a preset share run.json,
+# expected.json and the history. A named mutex the process keeps until it exits. $false = another AkariOS has it.
+function Test-AkariSingleInstance([string]$Name = 'AkariOS') {
+    if ($script:AkariInstanceMutex) { return $true }
+    foreach ($n in "Global\$Name", "Local\$Name") {
+        try { $script:AkariInstanceMutex = New-Object System.Threading.Mutex $false, $n; break } catch { }
+    }
+    if (-not $script:AkariInstanceMutex) { return $true }
+    try { return $script:AkariInstanceMutex.WaitOne(0) } catch [System.Threading.AbandonedMutexException] { return $true }
+}
+
 # a virtual machine's firmware names (pure): Hyper-V, VMware, VirtualBox, QEMU / KVM, Xen, Parallels
 function Test-AkariVirtualName([string]$Manufacturer, [string]$Product) {
     "$Manufacturer|$Product" -match 'Virtual Machine|VMware|VirtualBox|innotek|QEMU|\bKVM\b|\bXen\b|Parallels|Bochs'
@@ -131,7 +142,7 @@ function Get-AkariReservedStorage {
     try { "$((Get-WindowsReservedStorageState -ErrorAction Stop).ReservedStorageState)" } catch { $null }
 }
 
-# the physical network adapters (Get-NetAdapter -Physical, up or not) by interface index: @{ Index; Name; Guid ({…}) }.
+# the physical network adapters (Get-NetAdapter -Physical, up or not) by interface index: @{ Index; Name; Guid ({...}) }.
 # Read only: DNS servers change through Invoke-AkariNetsh.
 function Get-AkariDnsAdapters {
     foreach ($a in @(Get-NetAdapter -Physical -ErrorAction SilentlyContinue | Sort-Object ifIndex)) {

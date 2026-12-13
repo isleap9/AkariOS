@@ -30,7 +30,7 @@ Describe 'UI files' {
         }
     }
 
-    # PowerShell 5.1 reads a file without a BOM as ANSI: "›" in a string would show as "â€º"
+    # PowerShell 5.1 reads a file without a BOM as ANSI: U+203A (the breadcrumb arrow) in a string would show as three garbled characters
     It 'UI scripts without a UTF-8 BOM keep non-ASCII text out of their code' {
         $bad = foreach ($f in Get-ChildItem "$Root\UI\*.ps1") {
             $b = [IO.File]::ReadAllBytes($f.FullName)
@@ -1206,5 +1206,21 @@ Describe 'Console instead of a log panel' {
         $out = & powershell -NoProfile -Command $s 2>&1 | ForEach-Object { "$_" }
         ($out -join "`n") | Should Match '^\[\d\d:\d\d:\d\d\] Applied: Test$'
         Get-Content "$TestDrive\a.log" | Should Match 'Applied: Test'
+    }
+}
+
+# The rule above (UI scripts), for every script the app, the build and the tests run: PowerShell 5.1 reads a file
+# without a UTF-8 BOM as ANSI, so a ">" in a Tweak's Description read as three garbled characters (2026-12-12)
+Describe 'Script encoding' {
+    It 'files 5.1 reads as text are ASCII, or UTF-8 with a BOM' {
+        $repo = Split-Path $Root
+        $roots = $Root, (Join-Path $repo 'build'), (Join-Path $repo 'tests')
+        $bad = foreach ($f in Get-ChildItem $roots -Recurse -Include *.ps1, *.psd1, *.xaml -File) {
+            $b = [IO.File]::ReadAllBytes($f.FullName)
+            if ($b.Length -ge 3 -and $b[0] -eq 0xEF -and $b[1] -eq 0xBB -and $b[2] -eq 0xBF) { continue }
+            $n = 0
+            foreach ($l in [Text.Encoding]::UTF8.GetString($b) -split "`n") { $n++; if ($l -notmatch '^\s*(#|<!--)' -and $l -match '[^\x00-\x7F]') { "$($f.FullName.Substring($repo.Length + 1)):$n" } }
+        }
+        @($bad) -join ', ' | Should Be ''
     }
 }

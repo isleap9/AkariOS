@@ -7,7 +7,7 @@
 
 $script:UpdateStatus = $null
 $script:UpdateChecking = $false
-# Settings › About's data: links, credits, license (UI\About.psd1)
+# Settings > About's data: links, credits, license (UI\About.psd1)
 $script:AboutData = Import-PowerShellDataFile "$Root\UI\About.psd1"
 
 # Settings > Recovery: the support file (Core\Support.ps1), saved where the user picks; nothing is sent anywhere
@@ -168,7 +168,7 @@ function Show-AkariSettings {
     Update-AkariAboutUpdate
 }
 
-# Settings › About's update part, from the last check: "Checking..." with a ring, then the result
+# Settings > About's update part, from the last check: "Checking..." with a ring, then the result
 function Update-AkariAboutUpdate {
     $p = $script:AboutParts
     if (-not $p) { return }

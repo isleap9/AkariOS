@@ -540,7 +540,7 @@ function Show-AkariSectionBody {
     Start-AkariPageEntrance @($script:SectionBody.Children)
 }
 
-# the search results page: every match, grouped by Section › Category, each name with the match highlighted; no match =
+# the search results page: every match, grouped by Section > Category, each name with the match highlighted; no match =
 # an empty state with examples
 function Show-AkariSearchResults([string]$Query) {
     $script:CatShown = ''
@@ -570,7 +570,7 @@ function Show-AkariSearchResults([string]$Query) {
 
 # ---- States, read in the background
 
-# reads the States of $Tweaks (Toggles and Choices not busy) in a runspace; cards show "Reading…" until theirs arrives
+# reads the States of $Tweaks (Toggles and Choices not busy) in a runspace; cards show "Reading" until theirs arrives
 function Start-AkariCatalogueStates($Tweaks) {
     $list = @($Tweaks | Where-Object { $_.Kind -ne 'Action' -and -not (Get-AkariCatalogueCard $_).Busy })
     if (-not $list.Count) { return }

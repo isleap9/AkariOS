@@ -36,9 +36,9 @@ function Get-AkariSupportUsers {
     @($list | Where-Object { $_ } | Select-Object -Unique)
 }
 
-# the files that go in: the ones that exist are added by New-AkariSupportFile
+# the files that go in: the ones that exist are added by New-AkariSupportFile (akari.log.1: the older half after a rollover)
 function Get-AkariSupportFiles {
-    @($AkariLogFile, $AkariStatePath, $AkariActivityPath, $AkariSettingsPath, $AkariRunPath, $AkariLastUsedPath) | Where-Object { $_ }
+    @($AkariLogFile, "$AkariLogFile.1", $AkariStatePath, $AkariActivityPath, $AkariSettingsPath, $AkariRunPath, $AkariLastUsedPath) | Where-Object { $_ }
 }
 
 # system.txt's lines

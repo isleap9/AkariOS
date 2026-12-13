@@ -1,5 +1,5 @@
 # Steps: the Install AkariOS page (the prototype's PAGES.install). It opens on a chooser: One-click or Guided.
-# Guided = Apps -> Tweaks -> Review & Apply (docs\PLAN.md §4), with a step header and a footer that slides up.
+# Guided = Apps -> Tweaks -> Review & Apply (docs\PLAN.md section 4), with a step header and a footer that slides up.
 # Nothing changes while choosing: rows write into the Selection, Review lists it, Apply runs it once on the run page,
 # then the result (step 3). Also the Legacy page list, Downloads' uninstall and installed read.
 # Needs UI\Selection.ps1 and UI\Cards.ps1. Initialize-AkariSteps wires the window elements (called by UI\Shell.ps1).
@@ -51,7 +51,7 @@ $script:RestoreDone = $false
 function Get-AkariStepGroups($Tweaks, [hashtable]$Ported = @{}) {
     if (-not $Ported) { $Ported = @{} }
     # apps (Section Apps: removals and installs) have their own step; Section OneClick is One-click's own steps; Tools
-    # and a Tweak with Guided = $false are the Catalogue's only (Optimize › Advanced, ADR 0005)
+    # and a Tweak with Guided = $false are the Catalogue's only (Optimize > Advanced, ADR 0005)
     $list = @($Tweaks | Where-Object { $_.Section -notin 'Apps', 'OneClick', 'Tools' -and $_.Guided -ne $false -and -not $_.Group -and (($_.Legacy -and $_.Kind -eq 'Toggle' -and -not $Ported.ContainsKey($_.Id)) -or
         (-not $_.Legacy -and $_.Kind -in 'Toggle', 'Choice', 'Action' -and (-not $_.Requires -or -not (Test-AkariRequirement $_)))) })
     $sections = @($list | ForEach-Object { $_.Section } | Select-Object -Unique)
@@ -83,7 +83,7 @@ function Get-AkariFlowStep([string]$Mode, [int]$Step, [int]$Dir) {
     $f[$i]
 }
 
-# Optimize › Legacy: its pages, in order (Downloads is a page of its own: the Optimize page lists the others)
+# Optimize > Legacy: its pages, in order (Downloads is a page of its own: the Optimize page lists the others)
 $AkariLegacyPages = 'Check', 'Refresh', 'Setup', 'Downloads', 'Graphics', 'Windows', 'Hardware', 'Advanced'
 
 # the rows of a Legacy page: legacy tweaks only (ADR 0004), those of page $Page, or every match of $Query. Pure.
@@ -316,7 +316,7 @@ function Set-AkariQuickSelect($Preset) {
         $e = $script:TweakRows[$i.Id]
         if (-not $e) {
             if ($script:AppRows.Contains($i.Id)) { continue }
-            # a Toggle or Choice Guided doesn't show (Optimize › Advanced only): selected all the same, listed apart
+            # a Toggle or Choice Guided doesn't show (Optimize > Advanced only): selected all the same, listed apart
             # on Review (never an Action, nor One-click's own steps)
             $t = Find-AkariTweak $i.Id
             if ($t -and @(Get-AkariExportTweaks @($t)).Count) { Set-AkariHiddenPending $t $i } else { $missing++ }

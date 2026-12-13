@@ -102,6 +102,6 @@
 
         # Tools > Drivers
         @{ Page = 'Tools/Drivers'; Name = 'Graphics drivers'; Tweaks = @('tools-driver-nvidia', 'tools-driver-nvidia-debloat', 'tools-driver-amd', 'tools-driver-amd-debloat', 'tools-driver-intel', 'tools-driver-intel-debloat') }
-        @{ Page = 'Tools/Drivers'; Name = 'Clean and other drivers'; Tweaks = @('tools-ddu-clean', 'tools-ddu-manual', 'tools-snappy-driver-installer', 'tools-controller-overclock') }
+        @{ Page = 'Tools/Drivers'; Name = 'Clean and other drivers'; Tweaks = @('tools-ddu-clean', 'tools-ddu-manual', 'tools-controller-overclock') }
     )
 }

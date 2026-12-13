@@ -69,14 +69,14 @@
     'uac'                = @('security-uac-off')
     'defender'           = @('security-defender-settings', 'security-defender-tasks-off')
     'notepad'            = @('apps-notepad-settings')
-    # Optimize › Advanced batch 1 (2026-10-22): 6 Windows leftovers. The Open buttons became Actions (Advanced only).
+    # Optimize > Advanced batch 1 (2026-10-22): 6 Windows leftovers. The Open buttons became Actions (Advanced only).
     'gamemode'           = @('gaming-open-game-mode')
     'pointer-precision'  = @('input-open-pointer-options')
     'scaling'            = @('system-open-display-scaling')
     'sound'              = @('sound-open-classic-panel')
     'core-isolation'     = @('security-open-core-isolation')
     'copilot'            = @('privacy-copilot-ai', 'appx/Microsoft.Copilot')
-    # gamebar's Default reinstalls the Xbox apps (Downloads › Restore removed apps), WebView2 and Gaming Services
+    # gamebar's Default reinstalls the Xbox apps (Downloads > Restore removed apps), WebView2 and Gaming Services
     'gamebar'            = @('disable-game-dvr', 'gaming-capture-off', 'gaming-xbox-controller-no-game-bar', 'gaming-presence-writer-off',
                              'appx/Microsoft.GamingApp', 'appx/Microsoft.XboxGamingOverlay', 'appx/Microsoft.XboxGameOverlay',
                              'appx/Microsoft.XboxIdentityProvider', 'appx/Microsoft.XboxSpeechToTextOverlay', 'appx/Microsoft.Xbox.TCUI',
@@ -107,7 +107,7 @@
                              'taskbar-end-task', 'taskbar-far-corner-desktop', 'taskbar-hide-resume', 'taskbar-never-small-icons',
                              'taskbar-no-share-window', 'theme-akarios-wallpaper', 'update-delivery-optimization', 'update-maps-auto-update',
                              'update-no-app-archiving', 'update-no-driver-updates', 'update-store-auto-update', 'win32-priority-separation')
-    # Optimize › Advanced batch 2a (2026-10-27): the simple Legacy tools, now Section Tools (Check, Refresh, Setup) and
+    # Optimize > Advanced batch 2a (2026-10-27): the simple Legacy tools, now Section Tools (Check, Refresh, Setup) and
     # Open buttons in their Category. The runtimes and the HAGS / windowed page already had one-file owners.
     'bios-check'              = @('tools-bios-check')
     'storage-check'           = @('tools-storage-check')

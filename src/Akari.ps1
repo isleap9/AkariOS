@@ -1,10 +1,13 @@
 ﻿#requires -Version 5.1
-param([switch]$List, [string[]]$Apply, [string[]]$Revert, [string]$Preset, [string]$RevertPreset, [switch]$Resume, [switch]$FirstSignIn)
+param([switch]$List, [string[]]$Apply, [string[]]$Revert, [string]$Preset, [string]$RevertPreset, [switch]$Resume, [switch]$FirstSignIn, [switch]$DryRun)
 # Akari. GUI:  powershell -ExecutionPolicy Bypass -File Akari.ps1
 # A Run in phases, after a restart (RunOnce; Core\Phases.ps1):  Akari.ps1 -Resume
 # An AkariOS ISO's first sign-in (RunOnce; Core\Iso\Image.ps1):  Akari.ps1 -FirstSignIn
 # CLI:  Akari.ps1 -List  |  -Apply id,id  |  -Revert id,id  |  -Preset <name|file.json>  |  -RevertPreset <name|file.json>
 #       (all but -List need an elevated shell; -RevertPreset reverts in reverse order and skips Actions)
+# A dry run says what -Apply / -Revert / -Preset / -RevertPreset would do and changes nothing (no elevation needed):
+#       Akari.ps1 -DryRun -Preset AkariOS
+# One AkariOS at a time: a second launch says so and exits (Core\System.ps1's Test-AkariSingleInstance).
 
 # what each setting should be, for the drift check (Core\State.ps1); every branch records its changes
 $AkariExpectedPath = Join-Path $env:LOCALAPPDATA 'Akari\expected.json'
@@ -17,7 +20,7 @@ $AkariOriginalsPath = Join-Path $env:LOCALAPPDATA 'Akari\originals.json'
 $AkariTweaksCache = Join-Path $env:ProgramData 'Akari\tweaks-cache.ps1'
 
 # ---- CLI: no relaunch, no WPF
-if ($List -or $Apply -or $Revert -or $Preset -or $RevertPreset) {
+if ($List -or $Apply -or $Revert -or $Preset -or $RevertPreset -or $DryRun) {
     $CoreDir = Join-Path $PSScriptRoot 'Core'
     foreach ($f in 'Log', 'Trusted', 'Registry', 'Loader', 'State', 'Runner', 'Appx', 'Winget', 'AppSetup', 'System', 'Presets', 'Phases', 'Restore', 'History', 'Version') { . "$CoreDir\$f.ps1" }
     $loaded = Get-AkariTweaks (Join-Path $PSScriptRoot 'Tweaks')
@@ -28,8 +31,35 @@ if ($List -or $Apply -or $Revert -or $Preset -or $RevertPreset) {
         } | Format-Table -AutoSize | Out-String -Width 200 | Write-Output
         exit 0
     }
+    if ($DryRun) {
+        # read-only: the plan and each Tweak's State now, nothing changes (no elevation, no restore point, no history)
+        if (-not ($Apply -or $Revert -or $Preset -or $RevertPreset)) {
+            [Console]::Error.WriteLine('A dry run says what -Apply, -Revert, -Preset or -RevertPreset would do.')
+            exit 2
+        }
+        $LogQueue = [Collections.Concurrent.ConcurrentQueue[string]]::new()
+        if ($Preset -or $RevertPreset) {
+            $name = if ($Preset) { $Preset } else { $RevertPreset }
+            $p = Find-AkariPreset $name (Join-Path $PSScriptRoot 'Presets')
+            if (-not $p) { [Console]::Error.WriteLine("No preset '$name' (built-in, in $AkariPresetDir, or a .json file)."); exit 2 }
+            $r = New-AkariPresetRun $p $loaded -Revert:([bool]$RevertPreset)
+            foreach ($u in $r.Unknown) { [Console]::Error.WriteLine("Warning: preset $($p.Name): '$u' is not a Tweak here") }
+            $items = @($r.Run.Phases | ForEach-Object { $_.Items })
+            $what = "preset $($p.Name)"
+        } else {
+            $mode = if ($Apply) { 'Apply' } else { 'Revert' }
+            $ids = if ($Apply) { $Apply } else { $Revert }
+            $items = @($ids | ForEach-Object { @{ Id = $_; Mode = $mode } })
+            $what = "$($items.Count) $mode"
+        }
+        Write-Output "Dry run: $what, $($items.Count) change(s); nothing is changed."
+        foreach ($l in @(Get-AkariDryRunLines $items $loaded.Tweaks)) { Write-Output $l }
+        exit 0
+    }
     $admin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]'Administrator')
     if (-not $admin) { [Console]::Error.WriteLine('Run Akari from an elevated PowerShell to Apply or Revert.'); exit 2 }
+    # one AkariOS at a time: a CLI Run and the GUI share run.json, expected.json and the history
+    if (-not (Test-AkariSingleInstance)) { [Console]::Error.WriteLine('AkariOS is already running: close its window (or its console) and try again.'); exit 3 }
     # Outcome lines are the CLI's output; per-tweak log lines are not repeated
     $LogQueue = [Collections.Concurrent.ConcurrentQueue[string]]::new()
     if ($Preset -or $RevertPreset) {
@@ -124,6 +154,12 @@ foreach ($c in @($Root, (Split-Path -Parent $Root), "$Root\Tweaks")) {
 }
 # ---- Core: helpers, loader, state and runner (the background job loads the same files)
 foreach ($f in 'Log', 'Trusted', 'Registry', 'Loader', 'State', 'Runner', 'Legacy', 'Appx', 'Winget', 'AppSetup', 'Restore', 'System', 'Presets', 'Phases', 'Version', 'Update', 'Unattend', 'Iso', 'IsoDownload', 'Support', 'Startup', 'History', 'Games', 'Metrics', 'DiskUsage') { . "$Root\Core\$f.ps1" }
+# one AkariOS at a time (Core\System.ps1): a second window would share run.json and the history with this one
+if (-not (Test-AkariSingleInstance)) {
+    Write-AkariConsoleLine 'AkariOS is already running: close its window first.'
+    [void][System.Windows.MessageBox]::Show('AkariOS is already running. Close its window (or its console), then start it again.', 'AkariOS')
+    exit 3
+}
 # the Tweaks, Legacy and the Catalogue read in a runspace of their own while the window is made (Core\TweaksLoad.ps1;
 # received before the window shows); it also unblocks the files and compiles the window's Dwm calls
 $script:TweaksLoad = Start-AkariTweaksLoad $Root

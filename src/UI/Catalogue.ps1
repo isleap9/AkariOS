@@ -1,4 +1,4 @@
-# Catalogue (Optimize › Advanced, ADR 0005): every one-file Tweak on Section › Category pages, each change acting right
+# Catalogue (Optimize > Advanced, ADR 0005): every one-file Tweak on Section > Category pages, each change acting right
 # away. This file is the pure part (no WPF): what is listed, the pages, search, the Safe Mode waiting list and the
 # restart bar text. The page itself is UI\CataloguePage.ps1. Dot-sourced by Akari.ps1 before UI\Cards.ps1.
 

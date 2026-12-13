@@ -14,6 +14,12 @@ Describe 'Winget' {
                 switch ($Arguments[2]) {
                     'Akari.Test.Ok' { @{ Code = 0; Out = @('Successfully installed') } }
                     'Akari.Test.There' { @{ Code = -1978335135; Out = @('Found an existing package already installed.') } }
+                    # a portable package: one user's copy only, which winget refuses from an administrator
+                    'Akari.Test.Portable' {
+                        if ($Arguments -contains 'machine') { @{ Code = 0; Out = @('Successfully installed') } }
+                        else { @{ Code = -1978335107; Out = @('The requested operation is not permitted from an administrator context on packages installed within the user scope.') } }
+                    }
+                    '9Akari.Test.Portable' { @{ Code = -1978335107; Out = @('The requested operation is not permitted from an administrator context on packages installed within the user scope.') } }
                     default { @{ Code = -1978335212; Out = @('  -  ', 'No package found matching input criteria.') } }
                 }
             }
@@ -31,6 +37,24 @@ Describe 'Winget' {
     }
 
     It 'treats already installed as done' { { Install-AkariWingetPackage 'Akari.Test.There' } | Should Not Throw }
+
+    # 0x8A15007D: a portable package is installed for one user only, which winget won't do from an elevated console
+    Context 'a package winget refuses as administrator' {
+        Mock Install-AkariMicrosoftStore { }
+        It 'installs it for every user instead, where the elevated app can open it' {
+            $start = $state.Calls.Count
+            Install-AkariWingetPackage 'Akari.Test.Portable'
+            $installs = @($state.Calls[$start..($state.Calls.Count - 1)] | Where-Object { $_ -like 'install *' })
+            $installs.Count | Should Be 2
+            $installs[0] | Should Be 'install --id Akari.Test.Portable --exact --source winget --silent --accept-package-agreements --accept-source-agreements --disable-interactivity'
+            $installs[1] | Should Be 'install --id Akari.Test.Portable --exact --source winget --scope machine --silent --accept-package-agreements --accept-source-agreements --disable-interactivity'
+        }
+        It 'leaves a Store product to the Store' {
+            $start = $state.Calls.Count
+            { Install-AkariWingetPackage '9Akari.Test.Portable' 'msstore' } | Should Throw '0x8A15007D'
+            @($state.Calls[$start..($state.Calls.Count - 1)] | Where-Object { $_ -match '--scope machine' }).Count | Should Be 0
+        }
+    }
 
     Context 'Microsoft Store source' {
         Mock Install-AkariMicrosoftStore { }

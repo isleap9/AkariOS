@@ -193,6 +193,25 @@ function Get-AkariTweakIndex($Tweaks) {
     $index
 }
 
+# what a plan would do, without doing it (Akari.ps1 -DryRun): one line per item, 'id  State -> Target' (a Toggle already
+# there says its State alone), an Action 'runs', an unmet Requires, an unknown id and an Action Revert say so. Reads States.
+function Get-AkariDryRunLines($Items, $Tweaks) {
+    $index = Get-AkariTweakIndex $Tweaks
+    foreach ($i in @($Items)) {
+        $t = $index[[string]$i.Id]
+        if (-not $t) { "$($i.Id)  unknown"; continue }
+        $need = Test-AkariRequirement $t
+        if ($need) { "$($i.Id)  skipped: $need"; continue }
+        if ($t.Kind -eq 'Action') {
+            "$($i.Id)  $(if ($i.Mode -eq 'Revert') { 'skipped: Action has no Revert' } else { 'runs' })"
+            continue
+        }
+        $to = if ($i.Mode -eq 'Revert') { 'Default' } elseif ($i.Value) { [string]$i.Value } else { 'Optimized' }
+        $now = Get-AkariState $t
+        if ($now -eq $to) { "$($i.Id)  $now" } else { "$($i.Id)  $now -> $to" }
+    }
+}
+
 function Invoke-AkariPlan([object[]]$Items, $Tweaks) {
     $explorer = $false
     $now = [System.Collections.Generic.List[object]]::new()

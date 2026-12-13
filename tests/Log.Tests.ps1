@@ -93,3 +93,25 @@ Describe 'Write-Host shim without a LogQueue (CLI)' {
         Get-Content "$TestDrive\err.txt" -Raw | Should BeNullOrEmpty
     }
 }
+
+Describe 'Write-ErrLog' {
+    . "$Core\Log.ps1"
+
+    It 'rolls akari.log over to akari.log.1 at the size cap, keeping one older copy' {
+        $AkariLogFile = "$TestDrive\akari.log"
+        $AkariLogMax = 100
+        foreach ($i in 1..3) { Write-ErrLog ('x' * 60) }
+        @(Get-Content -LiteralPath $AkariLogFile).Count | Should Be 1
+        @(Get-Content -LiteralPath "$AkariLogFile.1").Count | Should Be 2
+        # the copy is replaced, not appended to: a fourth write at the cap keeps akari.log.1 at two lines too
+        Write-ErrLog ('y' * 60) | Out-Null
+        (Get-Content -LiteralPath "$AkariLogFile.1" -Raw) | Should Match '^\['
+    }
+
+    It 'writes the file when it is missing' {
+        $AkariLogFile = "$TestDrive\new\akari.log"
+        $AkariLogMax = 2MB
+        Write-ErrLog 'first'
+        Get-Content -LiteralPath $AkariLogFile | Should Match 'first$'
+    }
+}

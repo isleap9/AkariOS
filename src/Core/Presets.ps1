@@ -1,4 +1,4 @@
-# Presets (docs\PLAN.md §8): named lists of Tweak ids, built-in (Presets\*.json) or the user's own
+# Presets (docs\PLAN.md section 8): named lists of Tweak ids, built-in (Presets\*.json) or the user's own
 # (%LOCALAPPDATA%\Akari\presets\*.json), plus Last used (%LOCALAPPDATA%\Akari\lastused.json, saved after each Guided Run).
 # A file: { "Name": "...", "Description": "...", "Tweaks": [ ... ] }. Each entry:
 #   "id"                    Apply (a Choice gets its Recommended value)

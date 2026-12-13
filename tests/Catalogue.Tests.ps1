@@ -1,7 +1,7 @@
 $Root = Join-Path (Split-Path $PSScriptRoot) 'src'
 $Core = Join-Path $Root 'Core'
 
-# The Catalogue's pure part (UI\Catalogue.ps1): what Optimize › Advanced lists, its pages, search, the Safe Mode waiting
+# The Catalogue's pure part (UI\Catalogue.ps1): what Optimize > Advanced lists, its pages, search, the Safe Mode waiting
 # list and the restart bar. No WPF; fixture Tweaks only.
 
 Describe 'Catalogue (Optimize > Advanced)' {

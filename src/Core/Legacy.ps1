@@ -1,5 +1,5 @@
 # Adapter for the 8 legacy Tweaks\*.ps1 files (Add-Tweak calls) while they are ported to one-file tweaks.
-# Delete this file when the last category is ported (AkariOS-PLAN.md §11 step 3).
+# Delete this file when the last category is ported (AkariOS-PLAN.md section 11 step 3).
 # Needs Core/Loader.ps1 (ConvertTo-AkariTweak).
 
 $script:AkariLegacyTweaks = [System.Collections.Generic.List[object]]::new()
