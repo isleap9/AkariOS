@@ -198,7 +198,8 @@ function Complete-AkariTweakStates($Job) {
     foreach ($i in $Job.Shared.Items) { $m[$i.Id] = if ($Job.Shared.States.ContainsKey($i.Id)) { $Job.Shared.States[$i.Id] } else { @{ State = 'Unknown'; Current = $null } } }
     $script:TweakStates = $m
     Resume-AkariQuickSelect
-    if ($script:Mode -eq 'Guided' -and $script:Step -eq 1 -and $script:Cat -eq 'Install AkariOS') { Show-AkariSteps }
+    # Show-Page rebuilds the step (clearing the stepper and "Reading..." line it showed meanwhile); Show-AkariSteps alone would append to them
+    if ($script:Mode -eq 'Guided' -and $script:Step -eq 1 -and $script:Cat -eq 'Install AkariOS') { Show-Page }
 }
 
 # both reads a Quick select needs (the Tweaks' States, the Store packages): started, and true once both are in
