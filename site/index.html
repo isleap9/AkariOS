@@ -775,6 +775,12 @@ footer{margin-top:100px;border-top:1px solid var(--line);padding:48px 0 56px;col
         <a class="lnk" href="https://github.com/isleap9/AkariOS/releases/latest" target="_blank" rel="noopener">Download from Releases<svg><use href="#i-arrow"/></svg></a>
       </div>
       <div class="gc rv">
+        <h3><svg><use href="#i-monitor"/></svg>Native app</h3>
+        <p>AkariOS as a native WinUI 3 app on .NET, with no PowerShell engine. Installs to <code>C:\Program Files\AkariOS</code> with a Start menu shortcut and an uninstaller. Presets are shared with the PowerShell app.</p>
+        <div class="file">AkariOS-Native-Setup.exe</div>
+        <a class="lnk" href="https://github.com/isleap9/AkariOS/releases/latest/download/AkariOS-Native-Setup.exe" target="_blank" rel="noopener">Download the setup<svg><use href="#i-arrow"/></svg></a>
+      </div>
+      <div class="gc rv">
         <h3><svg><use href="#i-file"/></svg>Individual scripts</h3>
         <p>Prefer one script per tweak? Every tweak as its own PowerShell script, made from the app's own tweak files. Right-click, Run with PowerShell, then Apply or Windows default. Or pass <code>-Mode Apply</code> / <code>-Mode Revert</code>.</p>
         <div class="file">AkariOS-Scripts-<span class="vv">2.2.0</span>.zip</div>
@@ -877,11 +883,12 @@ footer{margin-top:100px;border-top:1px solid var(--line);padding:48px 0 56px;col
       <h2>Questions, answered.</h2>
     </div>
     <div class="faq rv">
-      <details><summary>Windows says "Windows protected your PC". Is that normal?</summary><p><code>AkariOS.exe</code> is a small launcher that starts <code>Akari.ps1</code> as administrator, and it isn't code-signed. The first time, SmartScreen may show that message: click <b>More info</b>, then <b>Run anyway</b>.</p></details>
+      <details><summary>Windows says "Windows protected your PC". Is that normal?</summary><p><code>AkariOS.exe</code> is a small launcher that starts <code>Akari.ps1</code> as administrator, and it isn't code-signed. The first time, SmartScreen may show that message: click <b>More info</b>, then <b>Run anyway</b>. <code>AkariOS-Native-Setup.exe</code> isn't signed either.</p></details>
       <details><summary>My antivirus flagged it. Why?</summary><p>Some antivirus tools flag any tool that changes Windows settings, especially security settings. The source of the PowerShell app is all in the repository, so you can read exactly what every tweak does before you run it.</p></details>
       <details><summary>Can I undo what AkariOS changed?</summary><p>Yes, for settings. A restore point is made before the first change of a session, every tweak has a Revert to the Windows default, and Run history can Undo a run back to your own previous values. Actions such as app installs, cleanups and removed apps can't be undone, and AkariOS tells you before they run.</p></details>
       <details><summary>Should I use One-click or Guided?</summary><p>One-click is the full AkariOS setup, best on a fresh install: it restarts into Safe Mode and back on its own. Guided is for a PC you already use: you choose every app and tweak and review the list before anything changes. You can also skip both and use Optimize or Quick toggles to change settings one by one.</p></details>
       <details><summary>Does it work on Windows 10?</summary><p>Yes, Windows 10 22H2 and Windows 11 are both supported. Tweaks that don't apply to your PC or version are left out.</p></details>
+      <details><summary>What's the difference between the PowerShell app and the native app?</summary><p>The PowerShell app runs from the open source in the repository and needs nothing but Windows PowerShell 5.1. The native app is a WinUI 3 app on .NET with no PowerShell engine, installed with its own setup and uninstaller. They're separate apps that share presets.</p></details>
       <details><summary>Where are my settings stored?</summary><p>Your settings, presets and run history live in <code>%LOCALAPPDATA%\Akari</code>, so they survive updates.</p></details>
       <details><summary>How do I update?</summary><p>From the About page in Settings, or by running the one-line install again. Both fetch the latest release from GitHub.</p></details>
     </div>
