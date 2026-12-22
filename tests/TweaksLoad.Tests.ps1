@@ -4,12 +4,8 @@ $Fixtures = Join-Path $PSScriptRoot 'Fixtures\Tweaks'
 
 # the Tweaks' text as the cache writes it: two loads giving the same text loaded the same Tweaks
 function Get-TestLoadText($Loaded) {
-    $sb = [Text.StringBuilder]::new()
-    ConvertTo-AkariCacheObjects $Loaded.Tweaks $AkariTweakFields $sb
-    ConvertTo-AkariCacheObjects $Loaded.Groups $AkariTweakFields $sb
-    ConvertTo-AkariLiteral $Loaded.Ported $sb
-    foreach ($p in $Loaded.Problems) { [void]$sb.Append("`n$($p.File)|$($p.Level)|$($p.Message)") }
-    $sb.ToString()
+    Add-AkariTweaksCacheWriter
+    [Akari.TweaksCacheWriter]::Build('test', $AkariTweaksCacheVersion, [string[]]$AkariTweakFields, $Loaded.Tweaks, $Loaded.Groups, $Loaded.Problems, $Loaded.Ported)
 }
 
 Describe 'The Tweaks cache (Get-AkariTweaks with $AkariTweaksCache)' {
@@ -35,14 +31,24 @@ Describe 'The Tweaks cache (Get-AkariTweaks with $AkariTweaksCache)' {
         $text.StartsWith("# $key") | Should Be $true
         # a mark only the cache has: seen in the result = read from the cache
         $id = @((Get-AkariTweaks $tree).Tweaks)[0].Id
-        [IO.File]::WriteAllText($AkariTweaksCache, $text.Replace("'Id'='$id'", "'Id'='$id-cached'"), [Text.UTF8Encoding]::new($true))
-        @((Get-AkariTweaks $tree).Tweaks | Where-Object Id -eq "$id-cached").Count | Should Be 1
+        try {
+            [IO.File]::WriteAllText($AkariTweaksCache, $text.Replace("'Id'='$id'", "'Id'='$id-cached'"), [Text.UTF8Encoding]::new($true))
+            @((Get-AkariTweaks $tree).Tweaks | Where-Object Id -eq "$id-cached").Count | Should Be 1
+        } finally { [IO.File]::WriteAllText($AkariTweaksCache, $text, [Text.UTF8Encoding]::new($true)) }
     }
 
-    It 'loads again when a file changes, is added or removed' {
+    It 'keys on content, not write times' {
         $f = @(Get-ChildItem $tree -Recurse -Filter *.ps1)[0].FullName
         $before = Get-AkariTweaksKey (Resolve-Path $tree).ProviderPath
         (Get-Item $f).LastWriteTimeUtc = [DateTime]::UtcNow.AddMinutes(5)
+        Get-AkariTweaksKey (Resolve-Path $tree).ProviderPath | Should Be $before
+        Read-AkariTweaksCache $AkariTweaksCache $before | Should Not BeNullOrEmpty
+    }
+
+    It 'loads again when a file changes, is added or removed' {
+        $f = @(Get-ChildItem $tree -Recurse -Filter *.ps1 | Where-Object { $_.Name -eq 'GoodAction.ps1' })[0].FullName
+        $before = Get-AkariTweaksKey (Resolve-Path $tree).ProviderPath
+        Add-Content $f '# changed'
         $changed = Get-AkariTweaksKey (Resolve-Path $tree).ProviderPath
         $changed | Should Not Be $before
         Set-Content "$tree\added.txt" 'x'
@@ -53,6 +59,7 @@ Describe 'The Tweaks cache (Get-AkariTweaks with $AkariTweaksCache)' {
         # the stale cache (the '-cached' mark) is not used, and is written again
         @((Get-AkariTweaks $tree).Tweaks | Where-Object { $_.Id -like '*-cached' }).Count | Should Be 0
         [IO.File]::ReadAllText($AkariTweaksCache).StartsWith("# $changed") | Should Be $true
+        (Read-AkariTweaksFileHashes $AkariTweaksCache $changed).Count | Should BeGreaterThan 0
     }
 
     It 'never runs a cache another key wrote' {
@@ -75,16 +82,70 @@ Describe 'The Tweaks cache (Get-AkariTweaks with $AkariTweaksCache)' {
     }
 
     It 'writes a value as source that makes it again' {
-        $sb = [Text.StringBuilder]::new()
-        ConvertTo-AkariLiteral @{ b = [string[]]@('x', "it's"); a = [byte[]](1, 2); c = { 'q' # note
-}; d = [string][char]0x2019; e = [uint32]4294967295 } $sb
-        $v = & ([scriptblock]::Create($sb.ToString()))
+        Add-AkariTweaksCacheWriter
+        $h = @{ b = [string[]]@('x', "it's"); a = [byte[]](1, 2); c = { 'q' # note
+}; d = [string][char]0x2019; e = [uint32]4294967295 }
+        $v = & ([scriptblock]::Create([Akari.TweaksCacheWriter]::Literal($h)))
         $v.b.GetType().Name | Should Be 'String[]'
         $v.b[1] | Should Be "it's"
         $v.a.GetType().Name | Should Be 'Byte[]'
         & $v.c | Should Be 'q'
         $v.d | Should Be ([string][char]0x2019)
         $v.e | Should Be ([uint32]4294967295)
+    }
+}
+
+Describe 'The incremental Tweaks cache' {
+    . "$Core\Loader.ps1"
+    $dir = "$TestDrive\Inc"
+    Copy-Item $Fixtures "$dir\Tweaks" -Recurse
+    $incTree = "$dir\Tweaks"
+    $AkariTweaksCache = "$dir\cache\tweaks-cache.ps1"
+    Mock Test-AkariElevated { $false }
+    $marker = "$dir\ran.txt"
+    $forceFile = "$dir\Tweaks\Optimize\Gaming\Counted.ps1"
+    $body = "Set-Content '$($marker.Replace("'", "''"))' 'ran'`n@{ Id = 'counted'; Name = 'Counted'; Description = 'A test.'; Section = 'Optimize'; Category = 'Gaming'; Risk = 'Safe'; Registry = @{ Path = 'HKCU:\Software\AkariTest\x'; Name = 'v'; Type = 'DWord'; Value = 1; Default = `$null } }"
+
+    It 'only reads the files whose content changed, reusing the rest' {
+        Set-Content $forceFile $body
+        Remove-Item $marker -ErrorAction SilentlyContinue
+        $r1 = Get-AkariTweaks $incTree
+        Test-Path $marker | Should Be $true
+        Test-Path "$AkariTweaksCache.hashes" | Should Be $true
+        ($r1.Tweaks | Where-Object Id -eq 'counted').Registry[0].Value | Should Be 1
+        # a full hit runs nothing
+        Remove-Item $marker
+        $r2 = Get-AkariTweaks $incTree
+        Test-Path $marker | Should Be $false
+        ($r2.Tweaks | Where-Object Id -eq 'counted').Registry[0].Value | Should Be 1
+        # another file changes: the counted file is reused, not run again, and the result equals a fresh load
+        Add-Content "$dir\Tweaks\Optimize\Gaming\GoodAction.ps1" '# changed'
+        $r3 = Get-AkariTweaks $incTree
+        Test-Path $marker | Should Be $false
+        ($r3.Tweaks | Where-Object Id -eq 'counted').Registry[0].Value | Should Be 1
+        $fresh = Import-AkariTweakTree (Resolve-Path $incTree).ProviderPath
+        (Get-TestLoadText $r3) | Should Be (Get-TestLoadText $fresh)
+        # the counted file itself changes: only it runs again
+        Set-Content $forceFile $body.Replace('Value = 1', 'Value = 2')
+        Remove-Item $marker -ErrorAction SilentlyContinue
+        $r4 = Get-AkariTweaks $incTree
+        Test-Path $marker | Should Be $true
+        ($r4.Tweaks | Where-Object Id -eq 'counted').Registry[0].Value | Should Be 2
+        (Read-AkariTweaksFileHashes $AkariTweaksCache (Get-AkariTweaksKey (Resolve-Path $incTree).ProviderPath)).Count | Should BeGreaterThan 0
+    }
+
+    It 'reads the tree again when the hashes file is missing or stale, and writes both again' {
+        Remove-Item "$AkariTweaksCache.hashes"
+        Add-Content $forceFile '# changed'
+        $r = Get-AkariTweaks $incTree
+        @($r.Tweaks).Count | Should BeGreaterThan 0
+        Test-Path "$AkariTweaksCache.hashes" | Should Be $true
+        $key = Get-AkariTweaksKey (Resolve-Path $incTree).ProviderPath
+        Set-Content "$AkariTweaksCache.hashes" "# another-key`n"
+        Add-Content $forceFile '# changed again'
+        $r = Get-AkariTweaks $incTree
+        @($r.Tweaks).Count | Should BeGreaterThan 0
+        (Read-AkariTweaksFileHashes $AkariTweaksCache (Get-AkariTweaksKey (Resolve-Path $incTree).ProviderPath)).Count | Should BeGreaterThan 0
     }
 }
 

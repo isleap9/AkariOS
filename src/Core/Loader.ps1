@@ -308,41 +308,52 @@ function Find-AkariRegistryOwner($Tweak, $Index) {
     $null
 }
 
-# @{ Tweaks; Groups; Problems; Ported } of a Tweaks folder: from the cache while it still matches the files
-# ($AkariTweaksCache, Core\TweaksLoad.ps1), else read (Import-AkariTweakTree) and cached again
+# @{ Tweaks; Groups; Problems; Ported } of a Tweaks folder: from the cache while it still matches the content of the
+# files, else from the older cache file by file and the changed files (Resolve-AkariTweaks, Core\TweaksLoad.ps1), and
+# cached again
 function Get-AkariTweaks([string]$TweaksRoot) {
     # the file system path (.NET lists it below; a PSDrive path such as TestDrive:\ means nothing to it)
     $TweaksRoot = (Resolve-Path $TweaksRoot).ProviderPath
     if (-not $AkariTweaksCache) { return Import-AkariTweakTree $TweaksRoot }
-    $key = Get-AkariTweaksKey $TweaksRoot
-    $c = Read-AkariTweaksCache $AkariTweaksCache $key
-    if ($c) { return $c }
-    $r = Import-AkariTweakTree $TweaksRoot
-    try { Save-AkariTweaksCache $AkariTweaksCache $key $r }
-    catch { if (Get-Command Write-ErrLog -ErrorAction SilentlyContinue) { Write-ErrLog "The Tweaks cache was not written: $($_.Exception.Message)" } }
-    $r
+    $r = Resolve-AkariTweaks $TweaksRoot $AkariTweaksCache
+    if ($r.Save) {
+        try {
+            Save-AkariTweaksCache $AkariTweaksCache $r.Key $r.Loaded
+            Save-AkariTweaksFileHashes $AkariTweaksCache $r.Key $r.Hashes
+        } catch { if (Get-Command Write-ErrLog -ErrorAction SilentlyContinue) { Write-ErrLog "The Tweaks cache was not written: $($_.Exception.Message)" } }
+    }
+    $r.Loaded
 }
 
-# reads every one-file Tweak of a Tweaks folder (a file system path)
-function Import-AkariTweakTree([string]$TweaksRoot) {
-    $tweaks = [System.Collections.Generic.List[object]]::new()
-    $groups = [System.Collections.Generic.List[object]]::new()
-    $problems = [System.Collections.Generic.List[object]]::new()
-    # exactly <Section>\<Category>\file.ps1: the legacy top-level files are not tweak files
-    # listed through .NET (Get-ChildItem took ~0.15 s), hidden items left out as Get-ChildItem does; sorted as text
+# the *.ps1 files Import-AkariTweakTree reads: exactly <Section>\<Category>\file.ps1 (the legacy top-level files are
+# not tweak files), hidden items left out as Get-ChildItem does, sorted as text
+function Get-AkariTweakFiles([string]$TweaksRoot) {
+    # listed through .NET (Get-ChildItem took ~0.15 s)
     $hidden = [IO.FileAttributes]::Hidden
-    $files = @(foreach ($sec in [IO.Directory]::GetDirectories($TweaksRoot)) {
+    @(foreach ($sec in [IO.Directory]::GetDirectories($TweaksRoot)) {
         if ([IO.File]::GetAttributes($sec) -band $hidden) { continue }
         foreach ($cat in [IO.Directory]::GetDirectories($sec)) {
             if ([IO.File]::GetAttributes($cat) -band $hidden) { continue }
             foreach ($file in [IO.Directory]::GetFiles($cat, '*.ps1')) { if (-not ([IO.File]::GetAttributes($file) -band $hidden)) { $file } }
         }
     }) | Sort-Object
+}
+
+# reads every one-file Tweak of a Tweaks folder (a file system path). $Reuse: full path -> an already-loaded Tweak
+# or Group from the cache (matched by content hash); $Files: the list Get-AkariTweakFiles returned
+function Import-AkariTweakTree([string]$TweaksRoot, [hashtable]$Reuse = $null, [string[]]$Files = $null) {
+    $tweaks = [System.Collections.Generic.List[object]]::new()
+    $groups = [System.Collections.Generic.List[object]]::new()
+    $problems = [System.Collections.Generic.List[object]]::new()
+    if (-not $PSBoundParameters.ContainsKey('Files')) { $Files = @(Get-AkariTweakFiles $TweaksRoot) }
     $seen = @{}
     $owners = New-AkariOwnerIndex
-    foreach ($f in $files) {
-        try { $t = Import-AkariTweakFile $f $TweaksRoot }
-        catch { $problems.Add([pscustomobject]@{ File = $f; Level = 'Error'; Message = $_.Exception.Message }); continue }
+    foreach ($f in $Files) {
+        if ($Reuse -and $Reuse.ContainsKey($f)) { $t = $Reuse[$f] }
+        else {
+            try { $t = Import-AkariTweakFile $f $TweaksRoot }
+            catch { $problems.Add([pscustomobject]@{ File = $f; Level = 'Error'; Message = $_.Exception.Message }); continue }
+        }
         if ($seen.ContainsKey($t.Id)) {
             $problems.Add([pscustomobject]@{ File = $f; Level = 'Error'; Message = "Id '$($t.Id)' is already used by $($seen[$t.Id])" })
             continue
