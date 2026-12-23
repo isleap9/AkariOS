@@ -16,13 +16,13 @@
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:calc(var(--top) + 24px)}
 body{
-  margin:0;background:var(--page);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.6;
+  margin:0;color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.6;
+  background:
+    radial-gradient(620px 360px at 50% 0%,rgba(229,38,45,.16),transparent 70%),
+    radial-gradient(960px 480px at 50% 0%,rgba(255,107,125,.07),transparent 70%),
+    var(--page);
+  background-repeat:no-repeat;
   -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden;
-}
-body::before{
-  content:"";position:fixed;inset:-240px 0 auto 0;height:760px;z-index:-1;pointer-events:none;
-  background:radial-gradient(620px 360px at 50% 0%,rgba(229,38,45,.15),transparent 70%),
-             radial-gradient(960px 480px at 50% 0%,rgba(255,107,125,.07),transparent 70%);
 }
 h1,h2,h3,p,ol,ul,dl,dd,figure{margin:0}
 ul,ol{padding:0;list-style:none}
