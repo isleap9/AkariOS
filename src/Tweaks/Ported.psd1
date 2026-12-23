@@ -63,7 +63,7 @@
     # reinstalled Edge); the Open / Run Actions stay Legacy.
     'bitlocker'          = @('performance-bitlocker-off')
     'store-settings'     = @('apps-store-settings', 'update-store-auto-update')
-    'updates-pause'      = @('update-pause-one-year')
+    'updates-pause'      = @('update-mode')
     # 6 Windows security parts and Notepad (M4: Safe Mode through Core\Phases.ps1). Not listed: core-isolation (an Open
     # button).
     'uac'                = @('security-uac-off')
@@ -142,7 +142,7 @@
     'driver-debloat'          = @('tools-driver-nvidia-debloat', 'tools-driver-amd-debloat', 'tools-driver-intel-debloat', 'graphics-nvidia-settings',
                                   'graphics-amd-settings', 'graphics-intel-settings', 'graphics-hdcp-off', 'graphics-p0-state')
     'controller-oc'           = @('tools-controller-overclock')
-    'updates-drivers-block'   = @('update-block-driver-updates-policy', 'update-block-windows-update')
+    'updates-drivers-block'   = @('update-no-driver-updates', 'update-mode')
     # batch 2c (2026-10-27): the Windows Actions and ReBar. Bloatware's Remove all = the Remove tab's appx, capability
     # and feature Groups (not listed: only one-file ids go here) and the legacy app removals ("Install all UWP apps"
     # dropped: Restore removed apps, one by one). Dropped, not listed here: scaling-no-accel (its curves do nothing

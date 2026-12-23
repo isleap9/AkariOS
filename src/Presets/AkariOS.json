@@ -6,7 +6,7 @@
                        "Name":  "Preparation: apps and tools",
                        "Boot":  "Normal",
                        "Tweaks":  [
-                                      "update-pause-one-year",
+                                      "update-mode",
                                       "update-store-auto-update",
                                       "update-delivery-optimization",
                                       "install-7-zip",

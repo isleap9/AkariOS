@@ -197,15 +197,15 @@ Describe 'One-click''s picks (the native OneClickPicks)' {
         @($loaded.Tweaks | Where-Object { $_.Id -in 'theme-black-wallpaper', 'security-vbs-off' }).Count | Should Be 2
     }
 
-    It 'Windows Update: SecurityOnly puts update-mode = SecurityOnly in the pause''s place, Windows leaves both out' {
-        $ui = [array]::IndexOf($all, 'update-pause-one-year')
+    It 'Windows Update: SecurityOnly sets update-mode = SecurityOnly in its place, Windows leaves both out' {
+        $ui = [array]::IndexOf($all, 'update-mode')
         $ui | Should BeGreaterThan -1
         $s = Get-AkariOneClickPreset $p (& $pick @{ Update = 'SecurityOnly' })
         $e = $s.Entries[$ui]
-        "$($e.Id)|$($e.HasValue)|$($e.Value)|$($e.Phase -eq $p.Entries[$ui].Phase)|$($p.Entries[$ui].Id)" | Should Be 'update-mode|True|SecurityOnly|True|update-pause-one-year'
+        "$($e.Id)|$($e.HasValue)|$($e.Value)|$($e.Phase -eq $p.Entries[$ui].Phase)|$($p.Entries[$ui].Id)" | Should Be 'update-mode|True|SecurityOnly|True|update-mode'
         (& $ids $s) -contains 'update-no-driver-updates' | Should Be $true
         $w = & $ids (Get-AkariOneClickPreset $p (& $pick @{ Update = 'Windows' }))
-        "$($w -contains 'update-pause-one-year')|$($w -contains 'update-no-driver-updates')|$($w -contains 'update-mode')" | Should Be 'False|False|False'
+        "$($w -contains 'update-mode')|$($w -contains 'update-no-driver-updates')" | Should Be 'False|False'
         $r = Resolve-AkariPreset $s $loaded.Tweaks
         @($r.Items | Where-Object { $_.Id -eq 'update-mode' })[0].Value | Should Be 'SecurityOnly'
     }

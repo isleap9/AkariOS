@@ -18,7 +18,7 @@
         $sys = "$env:SystemRoot\System32"
         $services = 'BITS', 'wuauserv', 'appidsvc', 'cryptsvc'
         Write-Log 'Windows Update reset: stopping its services'
-        foreach ($s in $services) { Stop-Service -Name $s -Force -ErrorAction SilentlyContinue }
+        foreach ($s in $services + 'UsoSvc', 'WaaSMedicSvc') { Stop-Service -Name $s -Force -ErrorAction SilentlyContinue }
 
         Write-Log 'Windows Update reset: clearing the BITS queue and the download cache'
         [void](Remove-AkariPaths @("$env:ProgramData\Microsoft\Network\Downloader\qmgr*.dat", "$env:SystemRoot\SoftwareDistribution\Download.bak", "$env:SystemRoot\WindowsUpdate.log"))
@@ -32,22 +32,46 @@
             'wuweb.dll', 'qmgr.dll', 'qmgrprxy.dll', 'wucltux.dll', 'muweb.dll', 'wuwebv.dll'
         foreach ($d in $dlls) { [void](Invoke-AkariExe "$sys\regsvr32.exe" @('/s', $d)) }
 
-        Write-Log 'Windows Update reset: clearing the WSUS ids and the update policies'
+        Write-Log 'Windows Update reset: clearing the WSUS ids, update mode values and policies'
         # '<key>|<value>'
         $values = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate|AccountDomainSid',
             'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate|PingID',
             'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate|SusClientId',
-            'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate|ExcludeWUDriversInQualityUpdate',
             'HKLM:\SOFTWARE\Policies\Microsoft\Windows\Device Metadata|PreventDeviceMetadataFromNetwork',
+            'HKLM:\SOFTWARE\Policies\Microsoft\Windows\DeviceInstall\Settings|DisableSendGenericDriverNotFoundToWER',
+            'HKLM:\SOFTWARE\Policies\Microsoft\Windows\DeviceInstall\Settings|DisableSendRequestAdditionalSoftwareToWER',
             'HKLM:\SOFTWARE\Policies\Microsoft\Windows\DriverSearching|DontPromptForWindowsUpdate',
             'HKLM:\SOFTWARE\Policies\Microsoft\Windows\DriverSearching|DontSearchWindowsUpdate',
             'HKLM:\SOFTWARE\Policies\Microsoft\Windows\DriverSearching|DriverUpdateWizardWuSearchEnabled',
-            'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU|NoAutoRebootWithLoggedOnUsers',
-            'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU|AUPowerManagement',
-            'HKLM:\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings|BranchReadinessLevel',
-            'HKLM:\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings|DeferFeatureUpdatesPeriodInDays',
-            'HKLM:\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings|DeferQualityUpdatesPeriodInDays'
+            'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsStore|AutoDownload',
+            'HKLM:\SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization|DODownloadMode',
+            'HKLM:\SOFTWARE\Policies\Microsoft\Windows\Appx|AllowAutomaticAppArchiving',
+            'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Device Metadata|PreventDeviceMetadataFromNetwork',
+            'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\DriverSearching|SearchOrderConfig',
+            'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsStore\WindowsUpdate|AutoDownload',
+            'Registry::HKEY_USERS\S-1-5-20\Software\Microsoft\Windows\CurrentVersion\DeliveryOptimization\Settings|DownloadMode',
+            'HKLM:\SYSTEM\Maps|AutoUpdateEnabled',
+            'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Device Installer|DisableCoInstallers'
         foreach ($v in $values) { $key, $name = $v.Split('|'); Remove-Reg $key $name }
+        $policyRoots = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate', 'HKCU:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate'
+        $wuValues = 'DoNotConnectToWindowsUpdateInternetLocations', 'UpdateServiceUrlAlternate', 'WUServer', 'WUStatusServer', 'SetDisableUXWUAccess',
+            'DeferFeatureUpdates', 'DeferFeatureUpdatesPeriodInDays', 'DeferQualityUpdates', 'DeferQualityUpdatesPeriodInDays', 'ExcludeUpdateClassifications',
+            'SetUpdateNotificationLevel', 'UpdateNotificationLevel', 'NoUpdateNotificationsDuringActiveHours', 'TargetReleaseVersion',
+            'TargetReleaseVersionInfo', 'ProductVersion'
+        $auValues = 'NoAutoUpdate', 'AUOptions', 'UseWUServer', 'NoAutoRebootWithLoggedOnUsers', 'AUPowerManagement', 'NoAUShutdownOption',
+            'AlwaysAutoRebootAtScheduledTime', 'AutoInstallMinorUpdates', 'IncludeRecommendedUpdates', 'EnableFeaturedSoftware'
+        foreach ($r in $policyRoots) {
+            foreach ($n in $wuValues) { Remove-Reg $r $n }
+            foreach ($n in $auValues) { Remove-Reg "$r\AU" $n }
+        }
+        $ux = 'HKLM:\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings'
+        foreach ($n in 'PauseFeatureUpdatesStartTime', 'PauseFeatureUpdatesEndTime', 'PauseQualityUpdatesStartTime', 'PauseQualityUpdatesEndTime',
+                'PauseUpdatesStartTime', 'PauseUpdatesExpiryTime', 'PausedQualityDate', 'PausedFeatureDate', 'PausedFeatureStatus', 'PausedQualityStatus',
+                'FlightSettingsMaxPauseDays', 'BranchReadinessLevel', 'DeferFeatureUpdates', 'DeferFeatureUpdatesPeriodInDays',
+                'DeferQualityUpdates', 'DeferQualityUpdatesPeriodInDays', 'IsContinuousInnovationOptedIn',
+                'AllowAutoWindowsUpdateDownloadOverMeteredNetwork', 'AllowMUUpdateService', 'IsExpedited', 'RestartNotificationsAllowed2') {
+            Remove-Reg $ux $n
+        }
 
         Write-Log 'Windows Update reset: resetting Winsock, the WinHTTP proxy and the IP stack'
         [void](Invoke-AkariExe "$sys\netsh.exe" @('winsock', 'reset'))
@@ -55,10 +79,22 @@
         [void](Invoke-AkariExe "$sys\netsh.exe" @('int', 'ip', 'reset'))
         [void](Invoke-AkariExe "$sys\bitsadmin.exe" @('/reset', '/allusers'))
 
-        Write-Log 'Windows Update reset: starting its services'
+        Write-Log 'Windows Update reset: starting its services and update tasks'
         foreach ($s in $services) {
             Set-Reg "HKLM:\SYSTEM\CurrentControlSet\Services\$s" 'Start' 3 'DWord'
             Start-Service -Name $s -ErrorAction SilentlyContinue
+        }
+        # update-mode Off disables these update services and tasks: restore the Windows defaults
+        foreach ($p in @(@('UsoSvc', 'Automatic'), @('WaaSMedicSvc', 'Manual'))) {
+            try { Set-AkariServiceStart $p[0] $p[1]; Start-Service -Name $p[0] -ErrorAction SilentlyContinue }
+            catch { Write-Log "Windows Update reset: $($p[0]) was not restored: $($_.Exception.Message)" }
+        }
+        foreach ($folder in '\Microsoft\Windows\InstallService\', '\Microsoft\Windows\UpdateOrchestrator\', '\Microsoft\Windows\UpdateAssistant\',
+                '\Microsoft\Windows\WaaSMedic\', '\Microsoft\Windows\WindowsUpdate\') {
+            $tasks = try { @(Get-AkariTasks $folder) } catch { @() }
+            foreach ($t in $tasks) {
+                if (-not $t.Enabled) { try { Set-AkariTaskEnabled $t.Path $t.Name $true } catch { Write-Log "Windows Update reset: $($t.Path)$($t.Name) was not restored: $($_.Exception.Message)" } }
+            }
         }
         [void](Invoke-AkariExe "$sys\wuauclt.exe" @('/resetauthorization', '/detectnow'))
         Write-Log 'Windows Update reset: done. Restart Windows to finish.'

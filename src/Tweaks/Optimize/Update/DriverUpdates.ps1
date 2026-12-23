@@ -1,4 +1,6 @@
-# Ported from AkariOS-Ultimate (FR33THY Ultimate) 6 Windows\22 Control Panel Settings.
+# No drivers from Windows Update: the non-policy Device Metadata and DriverSearching values (Home and Pro) plus the
+# WinMint-style policy rows (Pro also locks optional, featured and recommended updates). Merged from the two old
+# Optimize > Update driver cards.
 @{
     Id          = 'update-no-driver-updates'
     Name        = 'No drivers from Windows Update'
@@ -6,9 +8,8 @@
     Category    = 'Update'
     Risk        = 'Caution'
     AkariOS     = $true
-    Description = 'Windows Update stops replacing your drivers (keep the GPU driver you installed). Install drivers yourself.'
-    Registry    = @(
-        @{ Path = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Device Metadata'; Name = 'PreventDeviceMetadataFromNetwork'; Type = 'DWord'; Value = 1; Default = 0 }
-        @{ Path = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\DriverSearching'; Name = 'SearchOrderConfig'; Type = 'DWord'; Value = 0; Default = 1 }
-    )
+    Description = 'Windows Update stops replacing your drivers (keep the GPU driver you installed). The Device Metadata and DriverSearching values work on Home and Pro; the policy rows also hold back optional and featured updates on Pro. Install drivers yourself (Tools > Drivers).'
+    Detect      = { . "$AkariTweakDir\Files\UpdateSettings.ps1"; Get-UpdateDriverState }
+    Apply       = { . "$AkariTweakDir\Files\UpdateSettings.ps1"; Set-UpdateDrivers $true }
+    Revert      = { . "$AkariTweakDir\Files\UpdateSettings.ps1"; Set-UpdateDrivers $false }
 }

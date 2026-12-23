@@ -194,9 +194,9 @@ $AkariOneClickXbox = @('Microsoft.GamingApp', 'Microsoft.XboxIdentityProvider', 
     'Microsoft.XboxGameOverlay', 'Microsoft.XboxSpeechToTextOverlay')
 $AkariOneClickWallpaper = 'theme-akarios-wallpaper'
 $AkariOneClickBlackWallpaper = 'theme-black-wallpaper'
-# Windows Update: Paused = the preset's; SecurityOnly = update-mode's Security updates only (Pro) in the pause's place;
-# Windows = neither the pause nor the driver block
-$AkariOneClickUpdate = @('update-pause-one-year', 'update-no-driver-updates')
+# Windows Update: Paused = the preset's update-mode; SecurityOnly = update-mode's Security updates only in the same
+# place (works on Home too: WinMint-style UX deferral methods); Windows = update-mode and the driver block left out
+$AkariOneClickUpdate = @('update-mode', 'update-no-driver-updates')
 $AkariOneClickUpdateMode = 'update-mode'
 $AkariOneClickOneDrive = 'remove-onedrive'
 $AkariOneClickNotifications = 'notifications-off'
@@ -219,6 +219,10 @@ $AkariOneClickRegExtra = @{
     'performance-visual-effects'  = @('HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\VisualEffects|VisualFXSetting')
     'taskbar-never-small-icons'   = @('HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced|IconSizePreference')
     'taskbar-show-all-tray-icons' = @('HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer|EnableAutoTray')
+    'update-delivery-optimization' = @('HKU:\S-1-5-20\Software\Microsoft\Windows\CurrentVersion\DeliveryOptimization\Settings|DownloadMode')
+    'update-no-driver-updates'    = @('HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Device Metadata|PreventDeviceMetadataFromNetwork',
+                                      'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\DriverSearching|SearchOrderConfig')
+    'update-store-auto-update'    = @('HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsStore\WindowsUpdate|AutoDownload')
 }
 
 # the picks that leave the preset as it is (an AkariOS ISO's first sign-in: no one to ask), plus the chassis. Pure.

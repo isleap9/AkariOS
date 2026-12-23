@@ -42,10 +42,10 @@
         @{ Page = 'Optimize/Privacy'; Name = 'App permissions'; Tweaks = @('privacy-app-permissions', 'privacy-new-permissions-deny', 'privacy-generative-ai-deny', 'privacy-camera-deny', 'privacy-location', 'privacy-voice-activation') }
 
         # Optimize > Update
-        @{ Page = 'Optimize/Update'; Name = 'Windows Update'; Tweaks = @('update-mode', 'update-pause-one-year', 'update-defer-policy', 'update-block-windows-update', 'update-prevent-os-upgrade', 'update-latest-early', 'update-other-products', 'update-metered-downloads') }
-        @{ Page = 'Optimize/Update'; Name = 'Restarts'; Tweaks = @('update-no-restart-signed-in', 'update-hide-shutdown-option', 'update-restart-notification', 'update-restart-asap', 'update-notifications-off') }
-        @{ Page = 'Optimize/Update'; Name = 'Drivers'; Tweaks = @('update-no-driver-updates', 'update-block-driver-updates-policy', 'update-block-logitech-assistant') }
-        @{ Page = 'Optimize/Update'; Name = 'Store and other updates'; Tweaks = @('update-store-auto-update', 'update-store-auto-update-policy', 'update-no-app-archiving', 'update-maps-auto-update', 'update-delivery-optimization', 'update-delivery-optimization-policy') }
+        @{ Page = 'Optimize/Update'; Name = 'Windows Update'; Tweaks = @('update-mode', 'update-defer-policy', 'update-prevent-os-upgrade', 'update-latest-early', 'update-other-products', 'update-metered-downloads') }
+        @{ Page = 'Optimize/Update'; Name = 'Restarts'; Tweaks = @('update-no-restart-signed-in', 'update-hide-shutdown-option', 'update-restart-notification', 'update-restart-asap', 'update-notification-level') }
+        @{ Page = 'Optimize/Update'; Name = 'Drivers'; Tweaks = @('update-no-driver-updates', 'update-driver-coinstallers', 'update-block-logitech-assistant') }
+        @{ Page = 'Optimize/Update'; Name = 'Store and other updates'; Tweaks = @('update-store-auto-update', 'update-no-app-archiving', 'update-maps-auto-update', 'update-delivery-optimization') }
 
         # Customize > Taskbar
         @{ Page = 'Customize/Taskbar'; Name = 'Layout'; Tweaks = @('taskbar-align-left', 'taskbar-unpin-all', 'taskbar-never-small-icons', 'taskbar-far-corner-desktop', 'taskbar-last-active-click', 'taskbar-end-task', 'taskbar-no-jump-list-hover', 'taskbar-no-share-window', 'taskbar-combine-buttons', 'taskbar-combine-other-displays', 'taskbar-other-displays-apps') }
