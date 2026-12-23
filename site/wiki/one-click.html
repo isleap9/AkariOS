@@ -10,22 +10,35 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
 <link rel="stylesheet" href="wiki.css">
 </head>
 <body>
 
-<header class="top">
-  <div class="wrap bar">
-    <a class="brand" href="../index.html"><svg viewBox="0 0 344 336" aria-hidden="true"><polygon fill="#F5F5F5" points="22,312 172,22 254,190 222,208 172,108 74,312"/><polygon fill="#E5262D" points="122,312 266,204 324,312 282,312 250,252 170,312"/></svg>AkariOS <span class="sep">/</span> <span class="wikiword">Wiki</span></a>
-    <nav class="topnav">
-      <a href="../index.html">Website</a>
-      <a href="index.html">Wiki</a>
-      <a href="basics.html">Basics</a>
-      <a href="one-click.html" class="on" style="color:var(--tx)">One-click</a>
-      <a class="gh" href="https://github.com/isleap9/AkariOS" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>GitHub</a>
-    </nav>
+<header class="top" id="top">
+  <div class="wrap nav">
+    <a class="brand" href="../index.html"><svg viewBox="0 0 344 336" aria-hidden="true"><polygon fill="#F5F5F5" points="22,312 172,22 254,190 222,208 172,108 74,312"/><polygon fill="#E5262D" points="122,312 266,204 324,312 282,312 250,252 170,312"/></svg>AkariOS</a>
+    <ul id="menu">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="basics.html">Basics</a></li>
+      <li><a href="one-click.html" class="on">One-click</a></li>
+      <li><a href="coming-soon.html">Coming soon</a></li>
+      <li><a href="../index.html">Website</a></li>
+    </ul>
+    <a class="gh" href="https://github.com/isleap9/AkariOS" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>GitHub</a>
+    <button class="menu-btn" id="menuBtn" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
   </div>
 </header>
+
+<!-- ================= HERO ================= -->
+<div class="hero wiki-hero">
+  <div class="grid-bg"></div>
+  <div class="wrap">
+    <div class="eyebrow">Wiki · One-click</div>
+    <h1>One-click</h1>
+    <p class="lead"><strong>One-click</strong> is the full AkariOS setup in one go, recommended for a fresh Windows install. It removes bloat, tunes Windows, cleans and reinstalls graphics drivers, handles the trip through Safe Mode and takes roughly 20 minutes. Your PC restarts several times; AkariOS resumes by itself each time until the setup is finished.</p>
+  </div>
+</div>
 
 <div class="wrap layout">
   <aside class="side">
@@ -46,10 +59,6 @@
   </aside>
 
   <main class="doc">
-    <div class="eyebrow">Wiki · One-click</div>
-    <h1>One-click</h1>
-    <p class="lead"><strong>One-click</strong> is the full AkariOS setup in one go, recommended for a fresh Windows install. It removes bloat, tunes Windows, cleans and reinstalls graphics drivers, handles the trip through Safe Mode and takes roughly 20 minutes. Your PC restarts several times; AkariOS resumes by itself each time until the setup is finished.</p>
-
     <div class="callout warn">
       <div><b>Warning</b><p>One-click changes a lot of Windows, restarts several times, and can lower security on purpose (Defender settings, UAC, memory integrity). Use it on a fresh install or a PC you can reinstall. Save your work and don't interrupt it.</p></div>
     </div>
@@ -173,11 +182,29 @@
   </main>
 </div>
 
-<footer>
-  <div class="wrap foot">
-    <span>AkariOS Wiki · <a href="../index.html">Back to the website</a></span>
-    <span>MIT License · © 2026 isleap9</span>
+<footer class="wiki-foot">
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <a class="brand" href="../index.html"><svg viewBox="0 0 344 336" aria-hidden="true"><polygon fill="#F5F5F5" points="22,312 172,22 254,190 222,208 172,108 74,312"/><polygon fill="#E5262D" points="122,312 266,204 324,312 282,312 250,252 170,312"/></svg>AkariOS</a>
+        <div>Windows, tuned for games.<br>MIT License · © 2026 isleap9</div>
+      </div>
+      <nav>
+        <div><b>Wiki</b><a href="index.html">Home</a><a href="basics.html">Basics</a><a href="one-click.html">One-click</a><a href="coming-soon.html">Coming soon</a></div>
+        <div><b>Project</b><a href="../index.html">Website</a><a href="https://github.com/isleap9/AkariOS">GitHub</a><a href="https://github.com/isleap9/AkariOS/releases">Releases</a><a href="https://discord.gg/px2W4VyQK4">Discord</a></div>
+      </nav>
+    </div>
   </div>
 </footer>
+<script>
+(() => {
+  const hdr = document.getElementById('top');
+  const onScroll = () => hdr.classList.toggle('scrolled', scrollY > 10);
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  const btn = document.getElementById('menuBtn'), menu = document.getElementById('menu');
+  btn.onclick = () => menu.classList.toggle('open');
+  menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => menu.classList.remove('open')));
+})();
+</script>
 </body>
 </html>
