@@ -1,50 +1,40 @@
-/* Wiki additions layered on top of assets/site.css (the main website's styles). */
+/* Wiki pages reuse the main website's stylesheet (assets/site.css).
+   These are only the additions the wiki needs. */
 
-/* header: the website's header, with the current page marked */
 .nav ul a.on{color:var(--tx);background:rgba(255,255,255,.05)}
 
-/* hero: same glow, grid and type as the website, sized for a wiki page */
-.wiki-hero{padding:132px 0 8px;text-align:left}
-.wiki-hero .wrap{position:relative}
-.wiki-hero h1{font-size:clamp(40px,5.8vw,68px);margin:0}
-.wiki-hero.wiki-hero-home h1{font-size:clamp(44px,7.4vw,84px)}
-.wiki-hero p.lead{margin:18px 0 0;max-width:700px}
-.wiki-hero .eyebrow{margin-bottom:14px}
+a.card,a.gc{color:inherit}
+a.card:hover,a.gc:hover{text-decoration:none}
+.card-link{display:block}
+.card .more{display:inline-flex;align-items:center;gap:6px;margin-top:18px;color:var(--acc2);font-weight:600;font-size:14.5px}
 
-/* layout */
-.layout{display:grid;grid-template-columns:224px minmax(0,1fr);gap:52px;padding-top:34px;padding-bottom:80px;align-items:start}
-.side{position:sticky;top:92px;display:grid;gap:14px;font-size:14px}
-.side .group{display:grid;gap:2px;padding:14px;border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
-.side b{font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--ter);font-weight:700;padding:2px 10px 8px}
-.side a{color:var(--mu);padding:7px 10px;border-radius:8px;transition:color .18s,background .18s}
-.side a:hover{color:var(--tx);background:rgba(255,255,255,.05);text-decoration:none}
-.side a.on{color:var(--acc2);background:var(--accsoft);font-weight:600}
-.side .out a{color:var(--ter);padding:5px 10px}
-.side .out a:hover{color:var(--tx)}
+section.wiki-section{padding-top:92px}
+.wiki-section .head{margin-bottom:40px}
 
-/* article */
-.doc{min-width:0;max-width:840px}
-.doc > h2:first-child{margin-top:0;padding-top:0;border-top:0}
-.doc h2{font-size:clamp(24px,2.6vw,30px);line-height:1.2;letter-spacing:-.03em;font-weight:800;max-width:none;margin:44px 0 14px;padding-top:28px;border-top:1px solid var(--line)}
-.doc h3{font-size:18px;letter-spacing:-.015em;font-weight:700;margin:28px 0 10px}
-.doc p{color:#d4d4d8;margin:12px 0}
-.doc a{color:var(--acc2)}
-.doc a:hover{text-decoration:underline;text-underline-offset:3px}
-.doc ul,.doc ol{margin:12px 0 12px 22px;color:#d4d4d8;display:grid;gap:7px}
-.doc li strong{color:var(--tx)}
-.doc hr{border:0;border-top:1px solid var(--line);margin:36px 0}
-
-.tablewrap{overflow-x:auto;margin:16px 0 20px;border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
-.doc table{width:100%;border-collapse:collapse;font-size:14.5px;min-width:520px}
-.doc th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--ter);font-weight:700;padding:12px 16px;background:rgba(255,255,255,.025);border-bottom:1px solid var(--line)}
-.doc td{padding:12px 16px;border-bottom:1px solid var(--line);color:#d4d4d8;vertical-align:top}
-.doc tr:last-child td{border-bottom:0}
-.doc td strong{color:var(--tx)}
-.doc th code,.doc td code{white-space:nowrap}
+/* long-form text inside the website's sections */
+.wikicontent{max-width:900px}
+.wikicontent > :first-child{margin-top:0}
+.wikicontent > :last-child{margin-bottom:0}
+.wikicontent h3{font-size:20px;font-weight:700;letter-spacing:-.015em;margin:30px 0 10px}
+.wikicontent p{color:#d4d4d8;font-size:15.5px;margin:12px 0}
+.wikicontent ul,.wikicontent ol{margin:12px 0 12px 22px;color:#d4d4d8;font-size:15.5px;display:grid;gap:8px}
+.wikicontent li strong{color:var(--tx)}
+.wikicontent hr{border:0;border-top:1px solid var(--line);margin:36px 0}
+.wikicontent a{color:var(--acc2)}
+.wikicontent a:hover{text-decoration:underline;text-underline-offset:3px}
 
 code{font-family:var(--mono);font-size:.88em;background:rgba(255,255,255,.06);border:1px solid var(--line);padding:2px 6px;border-radius:5px;color:#e4e4e7}
+.cmd code{background:none;border:0;border-radius:0;padding:10px 0}
 pre{margin:14px 0 18px;padding:18px 20px;overflow-x:auto;border-radius:var(--r2);border:1px solid var(--line2);background:#0c0c0e;font-family:var(--mono);font-size:13px;line-height:1.75;color:#d4d4d8}
 pre code{background:none;border:0;padding:0;font-size:inherit;color:inherit}
+
+.tablewrap{overflow-x:auto;margin:16px 0 20px;border:1px solid var(--line);border-radius:var(--r2);background:var(--card)}
+table.doc-table{width:100%;border-collapse:collapse;font-size:14.5px;min-width:540px}
+table.doc-table th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--ter);font-weight:700;padding:13px 18px;background:rgba(255,255,255,.025);border-bottom:1px solid var(--line)}
+table.doc-table td{padding:13px 18px;border-bottom:1px solid var(--line);color:#d4d4d8;vertical-align:top}
+table.doc-table tr:last-child td{border-bottom:0}
+table.doc-table td strong{color:var(--tx)}
+table.doc-table th code,table.doc-table td code{white-space:nowrap}
 
 .callout{display:flex;gap:12px;margin:18px 0;padding:16px 18px;border-radius:var(--r);border:1px solid var(--line2);background:var(--card);font-size:14.5px;color:#d4d4d8}
 .callout b{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:3px;color:var(--acc2)}
@@ -56,27 +46,21 @@ pre code{background:none;border:0;padding:0;font-size:inherit;color:inherit}
 .callout.tip{border-color:rgba(74,222,128,.24);background:rgba(74,222,128,.05)}
 .callout.tip b{color:var(--safe)}
 
-/* home cards, like the website's cards */
-.pages{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:22px 0 8px}
-.page-card{display:block;padding:22px;border:1px solid var(--line);border-radius:var(--r2);background:var(--card);transition:border-color .2s,background .2s,transform .2s}
-.page-card:hover{text-decoration:none;border-color:var(--line2);background:var(--card2);transform:translateY(-1px)}
-.page-card b{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--tx);margin-bottom:5px}
-.page-card span{display:block;font-size:13.5px;color:var(--mu);line-height:1.55}
-.badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;padding:2px 8px;border-radius:999px;background:var(--accsoft);color:var(--acc2);vertical-align:middle;margin-left:6px}
-.badge.soon{background:rgba(252,225,0,.1);color:var(--warn)}
+/* command box inside a Download-style card */
+.gc .cmd{margin:14px 0 0;max-width:none;padding:4px 4px 4px 12px}
+.gc .cmd .ps{font-size:12.5px}
 
-footer.wiki-foot{margin-top:0}
+/* "On this page" links, using the website's pill look */
+.jump{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:26px}
+.jump a{display:inline-flex;align-items:center;padding:6px 13px;border-radius:999px;border:1px solid var(--line2);background:rgba(255,255,255,.03);font-size:13px;color:var(--mu);transition:border-color .2s,color .2s,background .2s}
+.jump a:hover{color:var(--tx);border-color:rgba(255,107,125,.4);background:rgba(255,255,255,.05);text-decoration:none}
 
-@media (max-width:920px){
-  .layout{grid-template-columns:minmax(0,1fr);gap:22px;padding-top:22px}
-  .side{position:static;display:flex;gap:8px;overflow-x:auto}
-  .side .group{display:flex;align-items:center;gap:4px;padding:6px;flex:none}
-  .side b{display:none}
-  .side a{white-space:nowrap}
-  .side .out{display:none}
-  .pages{grid-template-columns:1fr}
-}
+/* final CTA-style box for inner pages */
+.wiki-next{margin-top:84px;border-radius:var(--r2);border:1px solid var(--line2);padding:44px 40px;text-align:center;position:relative;overflow:hidden;isolation:isolate;background:var(--card)}
+.wiki-next::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(460px 260px at 50% 120%,rgba(229,38,45,.3),transparent 70%)}
+.wiki-next h2{margin:0 auto;font-size:clamp(28px,3.5vw,40px)}
+.wiki-next p{color:var(--mu);font-size:16px;margin:12px auto 0;max-width:520px}
+
 @media (max-width:680px){
-  .wiki-hero{padding-top:112px}
-  .doc h2{margin-top:34px}
+  .wikicontent ul,.wikicontent ol{margin-left:18px}
 }
