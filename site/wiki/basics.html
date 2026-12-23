@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Basics · AkariOS Wiki</title>
+<meta name="description" content="What AkariOS is, what you need, how to install it, how it keeps your PC safe and what each part of the app does.">
+<meta name="theme-color" content="#0b0b0d">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="wiki.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="../index.html"><svg viewBox="0 0 344 336" aria-hidden="true"><polygon fill="#F5F5F5" points="22,312 172,22 254,190 222,208 172,108 74,312"/><polygon fill="#E5262D" points="122,312 266,204 324,312 282,312 250,252 170,312"/></svg>AkariOS <span class="sep">/</span> <span class="wikiword">Wiki</span></a>
+    <nav class="topnav">
+      <a href="../index.html">Website</a>
+      <a href="index.html">Wiki</a>
+      <a href="basics.html" class="on" style="color:var(--tx)">Basics</a>
+      <a href="one-click.html">One-click</a>
+      <a class="gh" href="https://github.com/isleap9/AkariOS" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap layout">
+  <aside class="side">
+    <div class="group">
+      <b>Wiki</b>
+      <a href="index.html">Home</a>
+      <a href="basics.html" class="on">Basics</a>
+      <a href="one-click.html">One-click</a>
+      <a href="coming-soon.html">Coming soon</a>
+    </div>
+    <div class="group out">
+      <b>Links</b>
+      <a href="../index.html">Website</a>
+      <a href="https://github.com/isleap9/AkariOS">GitHub</a>
+      <a href="https://github.com/isleap9/AkariOS/releases">Releases</a>
+      <a href="https://discord.gg/px2W4VyQK4">Discord</a>
+    </div>
+  </aside>
+
+  <main class="doc">
+    <div class="eyebrow">Wiki · Basics</div>
+    <h1>Basics</h1>
+    <p class="lead">Welcome to AkariOS. This page covers what the app is, how to get it running, how it keeps your PC recoverable, and what each part of the app does.</p>
+
+    <h2>What is AkariOS?</h2>
+    <p>AkariOS is a Windows debloat and optimization tool built for gaming. It:</p>
+    <ul>
+      <li>removes preinstalled Store apps, optional features, Windows features and legacy apps you don't want</li>
+      <li>turns off telemetry, suggestions, ads and other background noise</li>
+      <li>tunes Windows power, privacy, the taskbar, Explorer, input and graphics settings</li>
+      <li>installs the apps, runtimes and drivers you need</li>
+      <li>can build a Windows 11 ISO or a Windows install USB with AkariOS baked in</li>
+    </ul>
+    <p>It is <strong>open source (MIT)</strong> and built on PowerShell 5.1 and WPF. Every tweak lives in its own small file in the repository. There is also a native WinUI 3 app with its own installer that shares presets with the PowerShell app.</p>
+
+    <h2>Requirements</h2>
+    <div class="tablewrap">
+      <table>
+        <tbody>
+          <tr><td><strong>Windows</strong></td><td>Windows 10 22H2 or Windows 11 (Home, Pro, LTSC, IoT)</td></tr>
+          <tr><td><strong>PowerShell</strong></td><td>Windows PowerShell 5.1 (built into Windows)</td></tr>
+          <tr><td><strong>Account</strong></td><td>An administrator account — elevation is requested for you</td></tr>
+          <tr><td><strong>Internet</strong></td><td>Needed for apps, drivers and updates</td></tr>
+          <tr><td><strong>First run</strong></td><td>Best on a fresh install, or a PC you can safely reinstall</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout warn">
+      <div><b>Warning</b><p>AkariOS changes a lot of Windows and can lower security on purpose (Defender settings, UAC, memory integrity, virtualization-based security). Tweaks that do this say so and ask first. Use it at your own risk, and keep anything you can't afford to lose backed up.</p></div>
+    </div>
+
+    <h2>Installing AkariOS</h2>
+
+    <h3>One-line install (recommended)</h3>
+    <p>Open <strong>PowerShell</strong> and paste:</p>
+<pre><code>iwr 'https://github.com/isleap9/AkariOS/releases/latest/download/Akari.ps1' -useb | iex</code></pre>
+    <p>It asks for administrator rights, downloads the latest release, verifies its SHA-256, installs it to <code>C:\AkariOS</code>, adds a Start menu and desktop shortcut, and starts the app. Run the same line again any time to update.</p>
+
+    <h3>Portable zip</h3>
+    <p>Download <code>AkariOS-&lt;version&gt;.zip</code> from <a href="https://github.com/isleap9/AkariOS/releases/latest" target="_blank" rel="noopener">Releases</a>, unpack it anywhere, and run <code>AkariOS.exe</code>. It is a small launcher that starts <code>Akari.ps1</code> as administrator.</p>
+
+    <h3>Individual scripts</h3>
+    <p>Every tweak is also available as its own PowerShell script in <code>AkariOS-Scripts-&lt;version&gt;.zip</code>. Right-click a script and choose <strong>Run with PowerShell</strong> to get a small menu (Apply or Windows default, or pick a Choice value), or call it with <code>-Mode Apply</code> / <code>-Mode Revert</code> to skip the menu. The app installs are in one Installers menu.</p>
+
+    <h3>Native app</h3>
+    <p>The native WinUI 3 app has its own installer (<code>AkariOS-Native-Setup.exe</code>) on the <a href="https://github.com/isleap9/AkariOS/releases/latest" target="_blank" rel="noopener">Releases</a> page. It shares presets with the PowerShell app.</p>
+
+    <h3>A note on SmartScreen and antivirus</h3>
+    <p><code>AkariOS.exe</code> and the native installer are not code-signed. The first time, Windows SmartScreen may say <strong>"Windows protected your PC"</strong> — click <strong>More info</strong>, then <strong>Run anyway</strong>. Some antivirus tools flag any tool that changes Windows settings; the source of the PowerShell app is entirely in the repository, so you can read exactly what every tweak does before running it.</p>
+
+    <h2>Tweak vocabulary</h2>
+    <p>AkariOS uses a small, consistent set of words throughout the app and this wiki:</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Term</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Tweak</strong></td><td>One change to Windows, defined in its own file and addressed by a unique id.</td></tr>
+          <tr><td><strong>Toggle</strong></td><td>A Tweak that can be both applied and reverted, and whose current state can be read.</td></tr>
+          <tr><td><strong>Choice</strong></td><td>A Tweak with more than two valid values (for example, a service's startup type). It has a Recommended value and a Windows Default.</td></tr>
+          <tr><td><strong>Action</strong></td><td>A one-shot Tweak with no revert, such as an installer, cleanup or check. It says so before it runs.</td></tr>
+          <tr><td><strong>Group / Entry</strong></td><td>A bundle of related Tweaks (for example, the Store apps to remove) where each Entry can be targeted on its own.</td></tr>
+          <tr><td><strong>Apply</strong></td><td>Perform a Tweak's change.</td></tr>
+          <tr><td><strong>Revert</strong></td><td>Put a setting back to its stock Windows <strong>Default</strong>.</td></tr>
+          <tr><td><strong>State</strong></td><td>What a Toggle's setting currently is on this PC: <strong>Optimized</strong> (matches Apply), <strong>Default</strong> (matches stock Windows), <strong>Custom</strong> (readable but neither) or <strong>Unknown</strong>.</td></tr>
+          <tr><td><strong>Risk</strong></td><td><strong>Safe</strong> (no trade-offs for most PCs), <strong>Caution</strong> (read first) or <strong>Advanced</strong> (lowers security or stability on purpose; asks first).</td></tr>
+          <tr><td><strong>Preset</strong></td><td>A named list of Tweak ids, optionally split into <strong>Phases</strong> that run with a reboot between them.</td></tr>
+          <tr><td><strong>Run</strong></td><td>One call to the engine that applies a list of changes.</td></tr>
+          <tr><td><strong>Outcome</strong></td><td>What happened to one Tweak in a Run: <strong>Applied</strong>, <strong>Reverted</strong>, <strong>Already</strong>, <strong>Skipped</strong> or <strong>Failed</strong>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The full glossary lives in <a href="https://github.com/isleap9/AkariOS/blob/main/docs/GLOSSARY.md" target="_blank" rel="noopener"><code>docs/GLOSSARY.md</code></a> in the repository.</p>
+
+    <h2>Safety first</h2>
+    <p>AkariOS is built so you can see, undo and repeat every change:</p>
+    <ul>
+      <li><strong>Restore point first.</strong> A Windows restore point is made before the first change of a session in Install AkariOS (Guided or One-click), Optimize or Remove apps. If System Protection is off, AkariOS turns it on for the system drive. If a restore point from an earlier session exists, you're asked whether to make another.</li>
+      <li><strong>Revert to default.</strong> Every Toggle and Choice has a way back to the stock Windows default. The loader rejects a tweak without one.</li>
+      <li><strong>Undo your own values.</strong> Before a run, AkariOS saves each registry value as it was. <strong>Settings → Recovery → Undo the last run</strong> writes <em>your</em> previous values back, not just Windows' defaults. The last 10 runs are kept.</li>
+      <li><strong>Honest actions.</strong> Installs, cleanups, removed apps and driver removals can't be undone — and they tell you before they run.</li>
+      <li><strong>Risk badges.</strong> Every row is marked Safe, Caution or Advanced, so you know what you're changing before you click.</li>
+    </ul>
+
+    <div class="callout important">
+      <div><b>Important</b><p>Undo covers <strong>settings</strong> only. Removed Store apps can be put back from Downloads, but removed apps, cleanups and removed drivers stay removed. A clean graphics driver removal means you install a fresh driver afterwards.</p></div>
+    </div>
+
+    <h2>What's in the app</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Page</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Home</strong></td><td>Start One-click or Guided, see "Since AkariOS" before/after metrics, quick settings and recent activity.</td></tr>
+          <tr><td><strong>Install AkariOS</strong></td><td>One-click (the full AkariOS setup) or Guided (pick apps and tweaks yourself). See <a href="one-click.html">One-click</a>.</td></tr>
+          <tr><td><strong>Optimize</strong></td><td>Every tweak by category, applied right away, plus Quick toggles, Services, Scheduled tasks, Startup, per-game settings, Disk space and Tools.</td></tr>
+          <tr><td><strong>Downloads</strong></td><td>Install apps through winget, update all apps, or reinstall Store apps the debloat removed.</td></tr>
+          <tr><td><strong>Install USB</strong></td><td>Generate an <code>autounattend.xml</code> for a Windows install USB: local account, language, edition, disk and bloatware removal.</td></tr>
+          <tr><td><strong>ISO Builder</strong></td><td>Build your own Windows 11 ISO with apps, features and Windows AI removed, updates and Defender your way, this PC's drivers, an answer file and AkariOS baked in.</td></tr>
+          <tr><td><strong>Settings</strong></td><td>Appearance, import/export settings, run history and recovery, setup check, support file, about and updates.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Settings and logs</h2>
+    <p>Your settings, presets, logs and run history stay in <code>%LOCALAPPDATA%\Akari</code>, so they survive updates:</p>
+    <ul>
+      <li><code>akari.log</code> — the app's log (the previous log is kept as <code>akari.log.1</code>)</li>
+      <li><code>state.json</code> — remembered tweak states</li>
+      <li><code>expected.json</code> — the settings AkariOS last changed (for the setup check)</li>
+      <li><code>history\</code> — the last 10 runs and Undo records</li>
+      <li><code>settings.json</code>, <code>games.json</code> — app settings and per-game settings</li>
+    </ul>
+    <p>Shared machine data lives in <code>%ProgramData%\Akari</code>. The app updates itself from <strong>Settings → About</strong>.</p>
+
+    <h2>Command line (preview)</h2>
+    <p>The GUI and the command line share the same engine. From an elevated PowerShell in the app folder:</p>
+<pre><code>.\Akari.ps1 -List                          # every tweak id
+.\Akari.ps1 -Apply id1,id2                 # apply tweaks
+.\Akari.ps1 -Revert id1,id2                # put them back to the Windows default
+.\Akari.ps1 -Preset AkariOS                # run a preset by name, or a .json file
+.\Akari.ps1 -RevertPreset my-settings.json # revert a whole preset</code></pre>
+    <p>A full command-line reference is <a href="coming-soon.html">coming soon</a>.</p>
+
+    <h2>Next steps</h2>
+    <ul>
+      <li>Ready to set up a fresh PC? Read <a href="one-click.html">One-click</a>.</li>
+      <li>Looking for a specific feature page? Check <a href="coming-soon.html">Coming soon</a>.</li>
+    </ul>
+  </main>
+</div>
+
+<footer>
+  <div class="wrap foot">
+    <span>AkariOS Wiki · <a href="../index.html">Back to the website</a></span>
+    <span>MIT License · © 2026 isleap9</span>
+  </div>
+</footer>
+</body>
+</html>

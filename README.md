@@ -20,7 +20,7 @@ and almost every change can be put back to the Windows default.
 [![License](https://img.shields.io/github/license/isleap9/AkariOS?style=flat-square&color=27272a)](LICENSE)
 [![Discord](https://img.shields.io/badge/Discord-join-5865F2?style=flat-square&logo=discord&logoColor=white)](https://discord.gg/px2W4VyQK4)
 
-[**Website**](https://isleap9.github.io/AkariOS/) · [**Download**](https://github.com/isleap9/AkariOS/releases/latest) · [**Features**](#features) · [**Safety**](#safety) · [**Command line**](#command-line) · [**FAQ**](#faq)
+[**Website**](https://isleap9.github.io/AkariOS/) · [**Wiki**](https://isleap9.github.io/AkariOS/wiki/) · [**Download**](https://github.com/isleap9/AkariOS/releases/latest) · [**Features**](#features) · [**Safety**](#safety) · [**Command line**](#command-line) · [**FAQ**](#faq)
 
 </div>
 
@@ -239,7 +239,8 @@ src/            what AkariOS runs from: Akari.ps1, Core/, UI/, Tweaks/, Presets/
 tests/          Pester 3.4 suites (they never change this PC: test registry keys, TestDrive and mocks)
 build/          Bootstrap.ps1 (the one-liner), Launcher.cs (AkariOS.exe), Scripts.ps1 (the individual scripts)
 docs/           the plan, the glossary, decisions (ADRs) and milestone plans
-site/           the website, published to GitHub Pages
+site/           the website, published to GitHub Pages (its wiki at site/wiki/)
+wiki/           source for the GitHub Wiki (github.com/isleap9/AkariOS/wiki)
 ```
 
 **Tweaks are data, one per file.** Each tweak in `src/Tweaks/` is a small `.ps1` that returns a hashtable; the GUI, the
