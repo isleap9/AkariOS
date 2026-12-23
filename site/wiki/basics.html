@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Basics · AkariOS Wiki</title>
 <meta name="description" content="What AkariOS is, what you need, how to install it, how it keeps your PC safe and what each part of the app does.">
-<meta name="theme-color" content="#0b0b0d">
+<meta name="theme-color" content="#0a0a0c">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Basics · AkariOS Wiki">
 <meta property="og:description" content="What AkariOS is, what you need, how to install it, how it keeps your PC safe and what each part of the app does.">
@@ -13,63 +13,90 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/site.css">
 <link rel="stylesheet" href="wiki.css">
 </head>
 <body>
 
-<header class="top" id="top">
-  <div class="wrap nav">
-    <a class="brand" href="../index.html"><svg viewBox="0 0 344 336" aria-hidden="true"><polygon fill="#F5F5F5" points="22,312 172,22 254,190 222,208 172,108 74,312"/><polygon fill="#E5262D" points="122,312 266,204 324,312 282,312 250,252 170,312"/></svg>AkariOS</a>
-    <ul id="menu">
-      <li><a href="../index.html#features">Features</a></li>
-      <li><a href="../index.html#catalogue">Tweaks</a></li>
-      <li><a href="../index.html#safety">Safety</a></li>
-      <li><a href="../index.html#download">Download</a></li>
-      <li><a href="../index.html#cli">Command line</a></li>
-      <li><a href="index.html" class="on">Wiki</a></li>
-      <li><a href="../index.html#faq">FAQ</a></li>
-    </ul>
-    <a class="gh" href="https://github.com/isleap9/AkariOS" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>GitHub<span class="stars" id="stars"></span></a>
-    <button class="menu-btn" id="menuBtn" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+<header class="topbar">
+  <div class="wrap topbar-row">
+    <button type="button" class="icon-btn docs-menu" id="docsMenu" aria-label="Show or hide the wiki menu" aria-controls="docsNav" aria-expanded="false">
+      <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+    <a class="brand" href="../index.html" aria-label="AkariOS home">
+      <svg viewBox="0 0 344 336" aria-hidden="true"><polygon fill="#F5F5F5" points="22,312 172,22 254,190 222,208 172,108 74,312"/><polygon fill="#E5262D" points="122,312 266,204 324,312 282,312 250,252 170,312"/></svg>
+      <span>AkariOS</span>
+    </a>
+    <nav class="site-tabs" aria-label="Site">
+      <a href="../index.html">Home</a>
+      <a href="index.html" aria-current="true">Wiki</a>
+    </nav>
+    <div class="search-container" role="search">
+      <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="search" id="docsSearch" placeholder="Search the wiki" autocomplete="off" aria-label="Search the wiki">
+      <kbd class="search-key" aria-hidden="true">/</kbd>
+      <div class="search-results" id="searchResults" role="listbox"></div>
+    </div>
+    <div class="topbar-actions">
+      <a class="gh" href="https://github.com/isleap9/AkariOS" target="_blank" rel="noopener" aria-label="AkariOS on GitHub">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+        <span class="gh-label">GitHub</span><span class="stars" id="stars"></span>
+      </a>
+      <a class="btn-dl" href="https://github.com/isleap9/AkariOS/releases/latest" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+        <span>Download</span>
+      </a>
+    </div>
   </div>
 </header>
 
-<main>
-<!-- ================= HERO ================= -->
-<div class="hero">
-  <div class="grid-bg"></div>
-  <div class="wrap">
-    <a class="pill" href="index.html"><b>Wiki</b><span>Basics</span></a>
-    <h1>Start with <span class="g">the basics.</span></h1>
-    <p class="lead">Welcome to AkariOS. This page covers what the app is, how to get it running, how it keeps your PC recoverable, and what each part of the app does.</p>
-    <div class="cta">
-      <a class="btn btn-p" href="one-click.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg>Read One-click</a>
-      <a class="btn btn-s" href="../index.html#download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Download AkariOS</a>
-    </div>
-    <div class="jump">
-      <a href="#what">What is AkariOS?</a>
-      <a href="#requirements">Requirements</a>
-      <a href="#install">Installing</a>
-      <a href="#vocabulary">Vocabulary</a>
-      <a href="#safety">Safety</a>
-      <a href="#pages">What's in the app</a>
-      <a href="#logs">Settings and logs</a>
-      <a href="#cli">Command line</a>
-    </div>
-  </div>
-</div>
+<div class="nav-scrim" id="navScrim"></div>
 
-<!-- ================= WHAT IS AKARIOS ================= -->
-<section class="wiki-section" id="what">
-  <div class="wrap">
-    <div class="head rv">
-      <div class="eyebrow">The app</div>
-      <h2>What is AkariOS?</h2>
-      <p class="sub">AkariOS is a Windows debloat and optimization tool built for gaming.</p>
-    </div>
-    <div class="wikicontent rv">
-      <p>It:</p>
+<div class="wrap docs-layout">
+  <aside class="docs-sidebar" id="docsNav" aria-label="Documentation">
+    <a class="nav-home" href="../index.html"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Back to AkariOS home</a>
+    <nav>
+      <div class="nav-group">
+        <p class="nav-title">Get started</p>
+        <a class="nav-item" href="index.html">Overview</a>
+        <a class="nav-item" href="basics.html" aria-current="page">Basics</a>
+        <a class="nav-item" href="one-click.html">One-click</a>
+      </div>
+      <div class="nav-group">
+        <p class="nav-title">Features</p>
+        <a class="nav-item" href="coming-soon.html">Guided setup <span class="nav-tag">Soon</span></a>
+        <a class="nav-item" href="coming-soon.html">Optimize &amp; tweaks <span class="nav-tag">Soon</span></a>
+        <a class="nav-item nav-sub" href="coming-soon.html">Gaming &amp; performance</a>
+        <a class="nav-item nav-sub" href="coming-soon.html">Privacy &amp; updates</a>
+        <a class="nav-item nav-sub" href="coming-soon.html">Power &amp; visual effects</a>
+        <a class="nav-item nav-sub" href="coming-soon.html">Customize</a>
+        <a class="nav-item" href="coming-soon.html">Quick toggles <span class="nav-tag">Soon</span></a>
+        <a class="nav-item" href="coming-soon.html">Downloads <span class="nav-tag">Soon</span></a>
+        <a class="nav-item" href="coming-soon.html">Remove apps <span class="nav-tag">Soon</span></a>
+        <a class="nav-item" href="coming-soon.html">Per-game settings <span class="nav-tag">Soon</span></a>
+        <a class="nav-item" href="coming-soon.html">Startup, services &amp; tasks <span class="nav-tag">Soon</span></a>
+        <a class="nav-item" href="coming-soon.html">Disk space <span class="nav-tag">Soon</span></a>
+        <a class="nav-item" href="coming-soon.html">Install USB <span class="nav-tag">Soon</span></a>
+        <a class="nav-item" href="coming-soon.html">ISO Builder <span class="nav-tag">Soon</span></a>
+        <a class="nav-item" href="coming-soon.html">Import / Export <span class="nav-tag">Soon</span></a>
+      </div>
+      <div class="nav-group">
+        <p class="nav-title">Reference</p>
+        <a class="nav-item" href="coming-soon.html">Settings, recovery &amp; undo <span class="nav-tag">Soon</span></a>
+        <a class="nav-item" href="coming-soon.html">Command line <span class="nav-tag">Soon</span></a>
+        <a class="nav-item" href="coming-soon.html">Troubleshooting <span class="nav-tag">Soon</span></a>
+        <a class="nav-item" href="coming-soon.html">Contributing <span class="nav-tag">Soon</span></a>
+      </div>
+    </nav>
+  </aside>
+
+  <main class="docs-main" id="content">
+    <article class="docs-content">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Wiki</a><span class="sep">/</span><span>Basics</span></nav>
+      <h1>Start with <span class="g">the basics.</span></h1>
+      <p class="lead">Welcome to AkariOS. This page covers what the app is, how to get it running, how it keeps your PC recoverable, and what each part of the app does.</p>
+
+      <h2 id="what">What is AkariOS?</h2>
+      <p>AkariOS is a Windows debloat and optimization tool built for gaming. It:</p>
       <ul>
         <li>removes preinstalled Store apps, optional features, Windows features and legacy apps you don't want</li>
         <li>turns off telemetry, suggestions, ads and other background noise</li>
@@ -78,166 +105,103 @@
         <li>can build a Windows 11 ISO or a Windows install USB with AkariOS baked in</li>
       </ul>
       <p>It is <strong>open source (MIT)</strong> and built on PowerShell 5.1 and WPF. Every tweak lives in its own small file in the repository. There is also a native WinUI 3 app with its own installer that shares presets with the PowerShell app.</p>
-      <div class="callout warn">
-        <div><b>Warning</b><p>AkariOS changes a lot of Windows and can lower security on purpose (Defender settings, UAC, memory integrity, virtualization-based security). Tweaks that do this say so and ask first. Use it at your own risk, and keep anything you can't afford to lose backed up.</p></div>
-      </div>
-    </div>
-  </div>
-</section>
 
-<!-- ================= REQUIREMENTS ================= -->
-<section class="wiki-section" id="requirements">
-  <div class="wrap">
-    <div class="head rv">
-      <div class="eyebrow">Before you run it</div>
-      <h2>What you need.</h2>
-      <p class="sub">AkariOS uses what Windows already ships with, plus an internet connection for apps, drivers and updates.</p>
-    </div>
-    <div class="safety">
-      <div class="sv rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div><h3>Windows 10 22H2 or 11</h3><p>Home, Pro, LTSC and IoT are supported. Tweaks that don't apply to your version are left out.</p></div>
-      <div class="sv rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 17 6-6-6-6M12 19h8"/></svg></div><h3>Windows PowerShell 5.1</h3><p>Built into Windows. Nothing else to install.</p></div>
-      <div class="sv rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg></div><h3>An administrator account</h3><p>Elevation is requested for you when the app starts.</p></div>
-      <div class="sv rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h.01M2 8.82a15 15 0 0 1 20 0M5 12.86a10 10 0 0 1 14 0M8.5 16.43a5 5 0 0 1 7 0"/></svg></div><h3>An internet connection</h3><p>Needed for apps, drivers and updates.</p></div>
-      <div class="sv rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></svg></div><h3>First run: a fresh install</h3><p>Best on a fresh install, or a PC you can safely reinstall.</p></div>
-    </div>
-  </div>
-</section>
+      <div class="callout callout-warning">
+        <p class="callout-title">Warning</p>
+        <p>AkariOS changes a lot of Windows and can lower security on purpose (Defender settings, UAC, memory integrity, virtualization-based security). Tweaks that do this say so and ask first. Use it at your own risk, and keep anything you can't afford to lose backed up.</p>
+      </div>
 
-<!-- ================= INSTALL ================= -->
-<section class="wiki-section" id="install">
-  <div class="wrap">
-    <div class="head rv">
-      <div class="eyebrow">Get AkariOS</div>
-      <h2>Four ways in. Pick yours.</h2>
-      <p class="sub">All of them come from the same open-source tweak files on <a href="https://github.com/isleap9/AkariOS/releases" target="_blank" rel="noopener" style="color:var(--acc2)">GitHub Releases</a>.</p>
-    </div>
-    <div class="get">
-      <div class="gc rec rv">
-        <span class="rb">Recommended</span>
-        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 17 6-6-6-6M12 19h8"/></svg>One-line install</h3>
-        <p>Asks for administrator rights, downloads the latest release, checks its SHA-256, installs it to <code>C:\AkariOS</code>, adds Start menu and desktop shortcuts and starts it. Run it again any time to update.</p>
-        <div class="cmd">
-          <span class="ps">PS&gt;</span>
-          <code id="cmd1">iwr <span class="s">'https://github.com/isleap9/AkariOS/releases/latest/download/Akari.ps1'</span> -useb | iex</code>
-          <button class="copy" data-copy="cmd1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy</span></button>
-        </div>
+      <h2 id="requirements">Requirements</h2>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Requirement</th><th>What you need</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Windows</strong></td><td>Windows 10 22H2 or Windows 11 (Home, Pro, LTSC, IoT)</td></tr>
+            <tr><td><strong>PowerShell</strong></td><td>Windows PowerShell 5.1 (built into Windows)</td></tr>
+            <tr><td><strong>Account</strong></td><td>An administrator account — elevation is requested for you</td></tr>
+            <tr><td><strong>Internet</strong></td><td>Needed for apps, drivers and updates</td></tr>
+            <tr><td><strong>First run</strong></td><td>Best on a fresh install, or a PC you can safely reinstall</td></tr>
+          </tbody>
+        </table>
       </div>
-      <div class="gc rv">
-        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73zM12 22V12M3.3 7l8.7 5 8.7-5"/></svg>Portable zip</h3>
-        <p>Download the release zip, unpack it anywhere and run <code>AkariOS.exe</code>, a small launcher that starts the PowerShell app as administrator.</p>
-        <div class="file">AkariOS-&lt;version&gt;.zip</div>
-        <a class="lnk" href="https://github.com/isleap9/AkariOS/releases/latest" target="_blank" rel="noopener">Download from Releases<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
-      </div>
-      <div class="gc rv">
-        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M10 9H8M16 13H8M16 17H8"/></svg>Individual scripts</h3>
-        <p>Every tweak as its own PowerShell script. Right-click, <strong>Run with PowerShell</strong>, then Apply or Windows default, or pass <code>-Mode Apply</code> / <code>-Mode Revert</code>.</p>
-        <div class="file">AkariOS-Scripts-&lt;version&gt;.zip</div>
-        <a class="lnk" href="https://github.com/isleap9/AkariOS/releases/latest" target="_blank" rel="noopener">Get the scripts<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
-      </div>
-      <div class="gc rv">
-        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Native app</h3>
-        <p>The native WinUI 3 app has its own installer and shares presets with the PowerShell app.</p>
-        <div class="file">AkariOS-Native-Setup.exe</div>
-        <a class="lnk" href="https://github.com/isleap9/AkariOS/releases/latest/download/AkariOS-Native-Setup.exe" target="_blank" rel="noopener">Download the setup<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
-      </div>
-    </div>
-    <div class="note rv" style="margin-top:24px">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3M12 9v4M12 17h.01"/></svg>
-      <div><b>SmartScreen and antivirus.</b> <code>AkariOS.exe</code> and the native installer are not code-signed. The first time, Windows SmartScreen may say "Windows protected your PC" — click <strong>More info</strong>, then <strong>Run anyway</strong>. Some antivirus tools flag any tool that changes Windows settings; the source is entirely in the repository, so you can read exactly what every tweak does before running it.</div>
-    </div>
-  </div>
-</section>
 
-<!-- ================= VOCABULARY ================= -->
-<section class="wiki-section" id="vocabulary">
-  <div class="wrap">
-    <div class="head rv">
-      <div class="eyebrow">The words we use</div>
-      <h2>Tweak vocabulary.</h2>
-      <p class="sub">AkariOS uses a small, consistent set of words throughout the app and this wiki.</p>
-    </div>
-    <div class="tablewrap rv">
-      <table class="doc-table">
-        <thead><tr><th>Term</th><th>Meaning</th></tr></thead>
-        <tbody>
-          <tr><td><strong>Tweak</strong></td><td>One change to Windows, defined in its own file and addressed by a unique id.</td></tr>
-          <tr><td><strong>Toggle</strong></td><td>A Tweak that can be both applied and reverted, and whose current state can be read.</td></tr>
-          <tr><td><strong>Choice</strong></td><td>A Tweak with more than two valid values (for example, a service's startup type). It has a Recommended value and a Windows Default.</td></tr>
-          <tr><td><strong>Action</strong></td><td>A one-shot Tweak with no revert, such as an installer, cleanup or check. It says so before it runs.</td></tr>
-          <tr><td><strong>Group / Entry</strong></td><td>A bundle of related Tweaks (for example, the Store apps to remove) where each Entry can be targeted on its own.</td></tr>
-          <tr><td><strong>Apply</strong></td><td>Perform a Tweak's change.</td></tr>
-          <tr><td><strong>Revert</strong></td><td>Put a setting back to its stock Windows <strong>Default</strong>.</td></tr>
-          <tr><td><strong>State</strong></td><td>What a Toggle's setting currently is on this PC: <strong>Optimized</strong> (matches Apply), <strong>Default</strong> (matches stock Windows), <strong>Custom</strong> (readable but neither) or <strong>Unknown</strong>.</td></tr>
-          <tr><td><strong>Risk</strong></td><td><strong>Safe</strong> (no trade-offs for most PCs), <strong>Caution</strong> (read first) or <strong>Advanced</strong> (lowers security or stability on purpose; asks first).</td></tr>
-          <tr><td><strong>Preset</strong></td><td>A named list of Tweak ids, optionally split into <strong>Phases</strong> that run with a reboot between them.</td></tr>
-          <tr><td><strong>Run</strong></td><td>One call to the engine that applies a list of changes.</td></tr>
-          <tr><td><strong>Outcome</strong></td><td>What happened to one Tweak in a Run: <strong>Applied</strong>, <strong>Reverted</strong>, <strong>Already</strong>, <strong>Skipped</strong> or <strong>Failed</strong>.</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="wikicontent rv">
+      <h2 id="install">Installing AkariOS</h2>
+      <h3>One-line install (recommended)</h3>
+      <p>Open <strong>PowerShell</strong> and paste:</p>
+      <pre><code>iwr 'https://github.com/isleap9/AkariOS/releases/latest/download/Akari.ps1' -useb | iex</code></pre>
+      <p>It asks for administrator rights, downloads the latest release, verifies its SHA-256, installs it to <code>C:\AkariOS</code>, adds a Start menu and desktop shortcut, and starts the app. Run the same line again any time to update.</p>
+
+      <h3>Portable zip</h3>
+      <p>Download <code>AkariOS-&lt;version&gt;.zip</code> from <a href="https://github.com/isleap9/AkariOS/releases/latest" target="_blank" rel="noopener">Releases</a>, unpack it anywhere, and run <code>AkariOS.exe</code>. It is a small launcher that starts <code>Akari.ps1</code> as administrator.</p>
+
+      <h3>Individual scripts</h3>
+      <p>Every tweak is also available as its own PowerShell script in <code>AkariOS-Scripts-&lt;version&gt;.zip</code>. Right-click a script and choose <strong>Run with PowerShell</strong> to get a small menu (Apply or Windows default, or pick a Choice value), or call it with <code>-Mode Apply</code> / <code>-Mode Revert</code> to skip the menu. The app installs are in one Installers menu.</p>
+
+      <h3>Native app</h3>
+      <p>The native WinUI 3 app has its own installer (<code>AkariOS-Native-Setup.exe</code>) on the <a href="https://github.com/isleap9/AkariOS/releases/latest" target="_blank" rel="noopener">Releases</a> page. It shares presets with the PowerShell app.</p>
+
+      <div class="callout callout-warning">
+        <p class="callout-title">SmartScreen and antivirus</p>
+        <p><code>AkariOS.exe</code> and the native installer are not code-signed. The first time, Windows SmartScreen may say <strong>"Windows protected your PC"</strong> — click <strong>More info</strong>, then <strong>Run anyway</strong>. Some antivirus tools flag any tool that changes Windows settings; the source of the PowerShell app is entirely in the repository, so you can read exactly what every tweak does before running it.</p>
+      </div>
+
+      <h2 id="vocabulary">Tweak vocabulary</h2>
+      <p>AkariOS uses a small, consistent set of words throughout the app and this wiki:</p>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Term</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Tweak</strong></td><td>One change to Windows, defined in its own file and addressed by a unique id.</td></tr>
+            <tr><td><strong>Toggle</strong></td><td>A Tweak that can be both applied and reverted, and whose current state can be read.</td></tr>
+            <tr><td><strong>Choice</strong></td><td>A Tweak with more than two valid values (for example, a service's startup type). It has a Recommended value and a Windows Default.</td></tr>
+            <tr><td><strong>Action</strong></td><td>A one-shot Tweak with no revert, such as an installer, cleanup or check. It says so before it runs.</td></tr>
+            <tr><td><strong>Group / Entry</strong></td><td>A bundle of related Tweaks (for example, the Store apps to remove) where each Entry can be targeted on its own.</td></tr>
+            <tr><td><strong>Apply</strong></td><td>Perform a Tweak's change.</td></tr>
+            <tr><td><strong>Revert</strong></td><td>Put a setting back to its stock Windows <strong>Default</strong>.</td></tr>
+            <tr><td><strong>State</strong></td><td>What a Toggle's setting currently is on this PC: <strong>Optimized</strong> (matches Apply), <strong>Default</strong> (matches stock Windows), <strong>Custom</strong> (readable but neither) or <strong>Unknown</strong>.</td></tr>
+            <tr><td><strong>Risk</strong></td><td><strong>Safe</strong> (no trade-offs for most PCs), <strong>Caution</strong> (read first) or <strong>Advanced</strong> (lowers security or stability on purpose; asks first).</td></tr>
+            <tr><td><strong>Preset</strong></td><td>A named list of Tweak ids, optionally split into <strong>Phases</strong> that run with a reboot between them.</td></tr>
+            <tr><td><strong>Run</strong></td><td>One call to the engine that applies a list of changes.</td></tr>
+            <tr><td><strong>Outcome</strong></td><td>What happened to one Tweak in a Run: <strong>Applied</strong>, <strong>Reverted</strong>, <strong>Already</strong>, <strong>Skipped</strong> or <strong>Failed</strong>.</td></tr>
+          </tbody>
+        </table>
+      </div>
       <p>The full glossary lives in <a href="https://github.com/isleap9/AkariOS/blob/main/docs/GLOSSARY.md" target="_blank" rel="noopener"><code>docs/GLOSSARY.md</code></a> in the repository.</p>
-    </div>
-  </div>
-</section>
 
-<!-- ================= SAFETY ================= -->
-<section class="wiki-section" id="safety">
-  <div class="wrap">
-    <div class="head rv">
-      <div class="eyebrow">Safety first</div>
-      <h2>Aggressive where it counts. Reversible everywhere else.</h2>
-      <p class="sub">AkariOS is built so you can see, undo and repeat every change.</p>
-    </div>
-    <div class="safety">
-      <div class="sv rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></svg></div><h3>Restore point first</h3><p>A Windows restore point is made before the first change of a session in Guided, One-click, Optimize or Remove apps. If System Protection is off, AkariOS turns it on for the system drive. An existing one from an earlier session is offered again first.</p></div>
-      <div class="sv rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg></div><h3>Revert to default</h3><p>Every Toggle and Choice has a way back to the stock Windows default. The loader rejects a tweak without one.</p></div>
-      <div class="sv rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M10 9H8M16 13H8M16 17H8"/></svg></div><h3>Undo your own values</h3><p>Before a run, each registry value is saved as it was. <strong>Settings → Recovery → Undo the last run</strong> writes <em>your</em> previous values back, not just Windows' defaults. The last 10 runs are kept.</p></div>
-      <div class="sv rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/></svg></div><h3>Honest actions</h3><p>Installs, cleanups, removed apps and driver removals can't be undone — and they tell you before they run.</p></div>
-      <div class="sv rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3M12 9v4M12 17h.01"/></svg></div><h3>Risk badges</h3><p>Every row is marked Safe, Caution or Advanced, so you know what you're changing before you click.</p></div>
-      <div class="sv rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v7.53a2 2 0 0 1-.21.9L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.07-10.12a2 2 0 0 1-.21-.9V2M8.5 2h7M7 16h10"/></svg></div><h3>See it first</h3><p>Guided shows every change before it happens, and each row shows the setting's live state on this PC.</p></div>
-    </div>
-    <div class="note rv" style="margin-top:24px">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3M12 9v4M12 17h.01"/></svg>
-      <div><b>Undo covers settings only.</b> Removed Store apps can be put back from Downloads, but removed apps, cleanups and removed drivers stay removed. A clean graphics driver removal means you install a fresh driver afterwards.</div>
-    </div>
-  </div>
-</section>
+      <h2 id="safety">Safety first</h2>
+      <p>AkariOS is built so you can see, undo and repeat every change:</p>
+      <ul>
+        <li><strong>Restore point first.</strong> A Windows restore point is made before the first change of a session in Guided, One-click, Optimize or Remove apps. If System Protection is off, AkariOS turns it on for the system drive. An existing one from an earlier session is offered again first.</li>
+        <li><strong>Revert to default.</strong> Every Toggle and Choice has a way back to the stock Windows default. The loader rejects a tweak without one.</li>
+        <li><strong>Undo your own values.</strong> Before a run, AkariOS saves each registry value as it was. <strong>Settings → Recovery → Undo the last run</strong> writes <em>your</em> previous values back, not just Windows' defaults. The last 10 runs are kept.</li>
+        <li><strong>Honest actions.</strong> Installs, cleanups, removed apps and driver removals can't be undone — and they tell you before they run.</li>
+        <li><strong>Risk badges.</strong> Every row is marked Safe, Caution or Advanced, so you know what you're changing before you click.</li>
+        <li><strong>See it first.</strong> Guided shows every change before it happens, and each row shows the setting's live state on this PC.</li>
+      </ul>
 
-<!-- ================= WHAT'S IN THE APP ================= -->
-<section class="wiki-section" id="pages">
-  <div class="wrap">
-    <div class="head rv">
-      <div class="eyebrow">A tour of the app</div>
-      <h2>What's in the app.</h2>
-      <p class="sub">AkariOS is laid out in Windows 11 Settings style. Each page does one job.</p>
-    </div>
-    <div class="tablewrap rv">
-      <table class="doc-table">
-        <thead><tr><th>Page</th><th>What it does</th></tr></thead>
-        <tbody>
-          <tr><td><strong>Home</strong></td><td>Start One-click or Guided, see "Since AkariOS" before/after metrics, quick settings and recent activity.</td></tr>
-          <tr><td><strong>Install AkariOS</strong></td><td>One-click (the full AkariOS setup) or Guided (pick apps and tweaks yourself). See <a href="one-click.html">One-click</a>.</td></tr>
-          <tr><td><strong>Optimize</strong></td><td>Every tweak by category, applied right away, plus Quick toggles, Services, Scheduled tasks, Startup, per-game settings, Disk space and Tools.</td></tr>
-          <tr><td><strong>Downloads</strong></td><td>Install apps through winget, update all apps, or reinstall Store apps the debloat removed.</td></tr>
-          <tr><td><strong>Install USB</strong></td><td>Generate an <code>autounattend.xml</code> for a Windows install USB: local account, language, edition, disk and bloatware removal.</td></tr>
-          <tr><td><strong>ISO Builder</strong></td><td>Build your own Windows 11 ISO with apps, features and Windows AI removed, updates and Defender your way, this PC's drivers, an answer file and AkariOS baked in.</td></tr>
-          <tr><td><strong>Settings</strong></td><td>Appearance, import/export settings, run history and recovery, setup check, support file, about and updates.</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-</section>
+      <div class="callout callout-warning">
+        <p class="callout-title">Undo covers settings only</p>
+        <p>Removed Store apps can be put back from Downloads, but removed apps, cleanups and removed drivers stay removed. A clean graphics driver removal means you install a fresh driver afterwards.</p>
+      </div>
 
-<!-- ================= LOGS ================= -->
-<section class="wiki-section" id="logs">
-  <div class="wrap">
-    <div class="head rv">
-      <div class="eyebrow">Your files</div>
-      <h2>Settings and logs.</h2>
-      <p class="sub">Your settings, presets, logs and run history stay in <code>%LOCALAPPDATA%\Akari</code>, so they survive updates.</p>
-    </div>
-    <div class="wikicontent rv">
+      <h2 id="pages">What's in the app</h2>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Page</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Home</strong></td><td>Start One-click or Guided, see "Since AkariOS" before/after metrics, quick settings and recent activity.</td></tr>
+            <tr><td><strong>Install AkariOS</strong></td><td>One-click (the full AkariOS setup) or Guided (pick apps and tweaks yourself). See <a href="one-click.html">One-click</a>.</td></tr>
+            <tr><td><strong>Optimize</strong></td><td>Every tweak by category, applied right away, plus Quick toggles, Services, Scheduled tasks, Startup, per-game settings, Disk space and Tools.</td></tr>
+            <tr><td><strong>Downloads</strong></td><td>Install apps through winget, update all apps, or reinstall Store apps the debloat removed.</td></tr>
+            <tr><td><strong>Install USB</strong></td><td>Generate an <code>autounattend.xml</code> for a Windows install USB: local account, language, edition, disk and bloatware removal.</td></tr>
+            <tr><td><strong>ISO Builder</strong></td><td>Build your own Windows 11 ISO with apps, features and Windows AI removed, updates and Defender your way, this PC's drivers, an answer file and AkariOS baked in.</td></tr>
+            <tr><td><strong>Settings</strong></td><td>Appearance, import/export settings, run history and recovery, setup check, support file, about and updates.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="logs">Settings and logs</h2>
+      <p>Your settings, presets, logs and run history stay in <code>%LOCALAPPDATA%\Akari</code>, so they survive updates:</p>
       <ul>
         <li><code>akari.log</code> — the app's log (the previous log is kept as <code>akari.log.1</code>)</li>
         <li><code>state.json</code> — remembered tweak states</li>
@@ -246,97 +210,49 @@
         <li><code>settings.json</code>, <code>games.json</code> — app settings and per-game settings</li>
       </ul>
       <p>Shared machine data lives in <code>%ProgramData%\Akari</code>. The app updates itself from <strong>Settings → About</strong>.</p>
-    </div>
-  </div>
-</section>
 
-<!-- ================= CLI ================= -->
-<section class="wiki-section" id="cli">
-  <div class="wrap">
-    <div class="term-wrap">
-      <div class="rv">
-        <div class="eyebrow">Command line</div>
-        <h2>Scriptable from end to end.</h2>
-        <p class="sub">The GUI and the command line share the same engine, so anything you can click you can automate: list tweaks, apply or revert them by id, or run a whole preset.</p>
-        <ul class="checks">
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span><b>Presets as JSON.</b> A preset is a list of tweak ids, with optional phases and boot modes.</span></li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span><b>Exported settings work too.</b> A file from Export runs as a preset on another PC.</span></li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span><b>A full CLI reference is <a href="coming-soon.html">coming soon</a>.</b></span></li>
-        </ul>
-      </div>
-      <div class="term rv">
-        <div class="bar2"><i></i><i></i><i></i><span>Administrator: Windows PowerShell</span></div>
-<pre><span class="c"># every tweak id</span>
-<span class="p">PS C:\AkariOS&gt;</span> .\Akari.ps1 <span class="k">-List</span>
+      <h2 id="cli">Command line</h2>
+      <p>The GUI and the command line share the same engine. From an elevated PowerShell in the app folder:</p>
+      <pre><code>.\Akari.ps1 -List                          # every tweak id
+.\Akari.ps1 -Apply id1,id2                 # apply tweaks
+.\Akari.ps1 -Revert id1,id2                # put them back to the Windows default
+.\Akari.ps1 -Preset AkariOS                # run a preset by name, or a .json file
+.\Akari.ps1 -RevertPreset my-settings.json # revert a whole preset</code></pre>
+      <p>A full command-line reference is <a href="coming-soon.html">coming soon</a>.</p>
 
-<span class="c"># apply tweaks, or put them back to the Windows default</span>
-<span class="p">PS C:\AkariOS&gt;</span> .\Akari.ps1 <span class="k">-Apply</span> gaming-game-mode,gaming-hags
-<span class="o">✓ Applied</span>  gaming-game-mode
-<span class="o">✓ Applied</span>  gaming-hags  <span class="c">(restart needed)</span>
-<span class="p">PS C:\AkariOS&gt;</span> .\Akari.ps1 <span class="k">-Revert</span> security-vbs-off
-
-<span class="c"># a preset by name, or a .json file</span>
-<span class="p">PS C:\AkariOS&gt;</span> .\Akari.ps1 <span class="k">-Preset</span> AkariOS
-<span class="p">PS C:\AkariOS&gt;</span> .\Akari.ps1 <span class="k">-RevertPreset</span> my-settings.json</pre>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ================= NEXT ================= -->
-<div class="wrap">
-  <div class="final rv">
-    <svg class="big" viewBox="0 0 344 336" aria-hidden="true"><polygon fill="#F5F5F5" points="22,312 172,22 254,190 222,208 172,108 74,312"/><polygon fill="#E5262D" points="122,312 266,204 324,312 282,312 250,252 170,312"/></svg>
-    <h2>Ready to set up a fresh PC?</h2>
-    <p>Read exactly what One-click asks and does, phase by phase.</p>
-    <div class="cta">
-      <a class="btn btn-p" href="one-click.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg>Read One-click</a>
-      <a class="btn btn-s" href="coming-soon.html">See what's coming next</a>
-    </div>
-  </div>
-</div>
-</main>
-
-<footer>
-  <div class="wrap">
-    <div class="foot">
-      <div>
-        <a class="brand" href="../index.html"><svg viewBox="0 0 344 336" aria-hidden="true"><polygon fill="#F5F5F5" points="22,312 172,22 254,190 222,208 172,108 74,312"/><polygon fill="#E5262D" points="122,312 266,204 324,312 282,312 250,252 170,312"/></svg>AkariOS</a>
-        <div>Debloat and optimize Windows for gaming.<br>MIT License · © 2026 isleap9</div>
-      </div>
-      <nav>
-        <div><b>Wiki</b><a href="index.html">Home</a><a href="basics.html">Basics</a><a href="one-click.html">One-click</a><a href="coming-soon.html">Coming soon</a></div>
-        <div><b>Project</b><a href="../index.html">Website</a><a href="https://github.com/isleap9/AkariOS">GitHub</a><a href="https://github.com/isleap9/AkariOS/releases">Releases</a><a href="https://github.com/isleap9/AkariOS/blob/main/CREDITS.md">Credits</a><a href="https://github.com/isleap9/AkariOS/blob/main/LICENSE">License</a></div>
-        <div><b>Community</b><a href="https://discord.gg/px2W4VyQK4">Discord</a><a href="https://github.com/isleap9/AkariOS/issues">Issues</a></div>
+      <nav class="pager" aria-label="More pages">
+        <a class="pager-prev" href="index.html"><span>Previous</span>Overview</a>
+        <a class="pager-next" href="one-click.html"><span>Next</span>One-click</a>
       </nav>
+    </article>
+  </main>
+
+  <aside class="docs-toc" aria-label="On this page">
+    <p class="toc-title">On this page</p>
+    <ul id="tocList"></ul>
+  </aside>
+</div>
+
+<footer class="footer">
+  <div class="wrap footer-grid">
+    <div>
+      <a class="brand" href="../index.html">
+        <svg viewBox="0 0 344 336" aria-hidden="true"><polygon fill="#F5F5F5" points="22,312 172,22 254,190 222,208 172,108 74,312"/><polygon fill="#E5262D" points="122,312 266,204 324,312 282,312 250,252 170,312"/></svg>
+        <span>AkariOS</span>
+      </a>
+      <p class="footer-version">These docs describe AkariOS <span class="ver">v2.2.0</span></p>
     </div>
-    <p class="disc">AkariOS changes system settings, removes software and can lower security on purpose. Use it at your own risk, on a PC you can reinstall. AkariOS is an independent project and is not affiliated with or endorsed by Microsoft. Windows is a trademark of Microsoft Corporation; other names belong to their owners.</p>
+    <ul class="footer-links">
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="index.html">Wiki</a></li>
+      <li><a href="https://github.com/isleap9/AkariOS/releases" target="_blank" rel="noopener">Releases</a></li>
+      <li><a href="https://github.com/isleap9/AkariOS" target="_blank" rel="noopener">GitHub</a></li>
+      <li><a href="https://discord.gg/px2W4VyQK4" target="_blank" rel="noopener">Discord</a></li>
+    </ul>
+    <p class="footer-made">MIT License · © 2026 isleap9. AkariOS is an independent project and is not affiliated with or endorsed by Microsoft. Windows is a trademark of Microsoft Corporation.</p>
   </div>
 </footer>
 
-<script>
-(() => {
-  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const hdr = $('#top');
-  const onScroll = () => hdr.classList.toggle('scrolled', scrollY > 10);
-  addEventListener('scroll', onScroll, { passive: true }); onScroll();
-  $('#menuBtn').onclick = () => $('#menu').classList.toggle('open');
-  $$('#menu a').forEach(a => a.onclick = () => $('#menu').classList.remove('open'));
-  $$('.copy').forEach(b => b.addEventListener('click', async () => {
-    const txt = document.getElementById(b.dataset.copy).textContent.trim();
-    try { await navigator.clipboard.writeText(txt); } catch { const t = document.createElement('textarea'); t.value = txt; document.body.append(t); t.select(); document.execCommand('copy'); t.remove(); }
-    const l = b.querySelector('span'), old = l.textContent;
-    b.classList.add('ok'); l.textContent = 'Copied';
-    setTimeout(() => { b.classList.remove('ok'); l.textContent = old; }, 1800);
-  }));
-  $$('.card').forEach(c => c.addEventListener('pointermove', e => { const r = c.getBoundingClientRect(); c.style.setProperty('--mx', (e.clientX - r.left) + 'px'); c.style.setProperty('--my', (e.clientY - r.top) + 'px'); }));
-  const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; e.target.classList.add('in'); io.unobserve(e.target); }), { threshold: .08 });
-  $$('.rv').forEach((el, i) => { el.style.transitionDelay = (i % 3) * 70 + 'ms'; io.observe(el); });
-  fetch('https://api.github.com/repos/isleap9/AkariOS').then(r => r.ok ? r.json() : null).then(r => {
-    if (!r || !r.stargazers_count) return;
-    const s = $('#stars'); s.textContent = '★ ' + r.stargazers_count.toLocaleString(); s.style.display = 'inline';
-  }).catch(() => {});
-})();
-</script>
+<script src="wiki.js"></script>
 </body>
 </html>

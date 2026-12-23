@@ -3,176 +3,246 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Wiki · AkariOS</title>
-<meta name="description" content="The AkariOS wiki: what the app is, how to install it, how it keeps your PC safe, and how One-click works.">
-<meta name="theme-color" content="#0b0b0d">
+<title>Overview · AkariOS Wiki</title>
+<meta name="description" content="How to install AkariOS, find your way around the app, and use it to debloat, optimize and set up Windows for gaming.">
+<meta name="theme-color" content="#0a0a0c">
 <meta property="og:type" content="website">
-<meta property="og:title" content="AkariOS Wiki · Windows, tuned for games">
+<meta property="og:title" content="AkariOS Wiki · Overview">
 <meta property="og:description" content="Everything about AkariOS, explained. Start with the Basics and One-click.">
 <meta property="og:image" content="https://raw.githubusercontent.com/isleap9/AkariOS/main/src/Assets/AkariLogo.png">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/site.css">
 <link rel="stylesheet" href="wiki.css">
 </head>
 <body>
 
-<header class="top" id="top">
-  <div class="wrap nav">
-    <a class="brand" href="../index.html"><svg viewBox="0 0 344 336" aria-hidden="true"><polygon fill="#F5F5F5" points="22,312 172,22 254,190 222,208 172,108 74,312"/><polygon fill="#E5262D" points="122,312 266,204 324,312 282,312 250,252 170,312"/></svg>AkariOS</a>
-    <ul id="menu">
-      <li><a href="../index.html#features">Features</a></li>
-      <li><a href="../index.html#catalogue">Tweaks</a></li>
-      <li><a href="../index.html#safety">Safety</a></li>
-      <li><a href="../index.html#download">Download</a></li>
-      <li><a href="../index.html#cli">Command line</a></li>
-      <li><a href="index.html" class="on">Wiki</a></li>
-      <li><a href="../index.html#faq">FAQ</a></li>
-    </ul>
-    <a class="gh" href="https://github.com/isleap9/AkariOS" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>GitHub<span class="stars" id="stars"></span></a>
-    <button class="menu-btn" id="menuBtn" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+<header class="topbar">
+  <div class="wrap topbar-row">
+    <button type="button" class="icon-btn docs-menu" id="docsMenu" aria-label="Show or hide the wiki menu" aria-controls="docsNav" aria-expanded="false">
+      <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+    <a class="brand" href="../index.html" aria-label="AkariOS home">
+      <svg viewBox="0 0 344 336" aria-hidden="true"><polygon fill="#F5F5F5" points="22,312 172,22 254,190 222,208 172,108 74,312"/><polygon fill="#E5262D" points="122,312 266,204 324,312 282,312 250,252 170,312"/></svg>
+      <span>AkariOS</span>
+    </a>
+    <nav class="site-tabs" aria-label="Site">
+      <a href="../index.html">Home</a>
+      <a href="index.html" aria-current="true">Wiki</a>
+    </nav>
+    <div class="search-container" role="search">
+      <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="search" id="docsSearch" placeholder="Search the wiki" autocomplete="off" aria-label="Search the wiki">
+      <kbd class="search-key" aria-hidden="true">/</kbd>
+      <div class="search-results" id="searchResults" role="listbox"></div>
+    </div>
+    <div class="topbar-actions">
+      <a class="gh" href="https://github.com/isleap9/AkariOS" target="_blank" rel="noopener" aria-label="AkariOS on GitHub">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+        <span class="gh-label">GitHub</span><span class="stars" id="stars"></span>
+      </a>
+      <a class="btn-dl" href="https://github.com/isleap9/AkariOS/releases/latest" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+        <span>Download</span>
+      </a>
+    </div>
   </div>
 </header>
 
-<!-- ================= HERO ================= -->
-<div class="hero">
-  <div class="grid-bg"></div>
-  <div class="wrap">
-    <a class="pill" href="basics.html"><b>Wiki</b><span>Everything about AkariOS, explained</span></a>
-    <h1>Windows, <span class="g">tuned for games.</span></h1>
-    <p class="lead">AkariOS debloats and optimizes Windows 10 22H2 and Windows 11 for gaming. It removes the apps you don't want, silences telemetry and background noise, and tunes Windows, your graphics driver and your input devices. You see every change before it happens, and almost every change can be put back.</p>
+<div class="nav-scrim" id="navScrim"></div>
 
-    <div class="cta">
-      <a class="btn btn-p" href="basics.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Start with the Basics</a>
-      <a class="btn btn-s" href="one-click.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg>One-click guide</a>
-    </div>
-    <div class="trust">
-      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Free and open source (MIT)</span>
-      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Restore point before the first change</span>
-      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Revert to the Windows default</span>
-    </div>
-  </div>
-</div>
-
-<!-- ================= START HERE ================= -->
-<section class="wiki-section">
-  <div class="wrap">
-    <div class="head c rv">
-      <div class="eyebrow">Start here</div>
-      <h2>Everything in the wiki, one page at a time.</h2>
-      <p class="sub">We're documenting AkariOS from the ground up. The basics and One-click are here now; the rest of the guide is on the way.</p>
-    </div>
-    <div class="bento">
-      <a class="card s2 rv card-link" href="basics.html">
-        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></svg></div>
-        <h3>Basics</h3>
-        <p>What AkariOS is, what you need, how to install it, how it keeps you safe and what the app's pages do.</p>
-        <span class="more">Read Basics <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
-      </a>
-      <a class="card s2 rv card-link" href="one-click.html">
-        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg></div>
-        <h3>One-click</h3>
-        <p>Every question One-click asks, the five phases it runs and what happens on your PC.</p>
-        <span class="more">Read One-click <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
-      </a>
-      <a class="card s2 rv card-link" href="coming-soon.html">
-        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
-        <h3>Coming soon</h3>
-        <p>The rest of the guide. We're reworking the tweak catalogue, so detailed pages will follow.</p>
-        <span class="more">See what's planned <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
-      </a>
-    </div>
-  </div>
-</section>
-
-<div class="wrap" style="padding-top:28px">
-  <div class="note rv">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3M12 9v4M12 17h.01"/></svg>
-    <div><b>Wiki in progress.</b> This wiki is updated alongside each release. Because the built-in tweak catalogue is changing, only Basics and One-click are documented in full for now.</div>
-  </div>
-</div>
-
-<!-- ================= QUICK LINKS ================= -->
-<section class="wiki-section">
-  <div class="wrap">
-    <div class="head c rv">
-      <div class="eyebrow">Quick links</div>
-      <h2>GitHub, releases and the community.</h2>
-      <p class="sub">Everything else around AkariOS lives on GitHub and Discord.</p>
-    </div>
-    <div class="get">
-      <div class="gc rv">
-        <h3><svg viewBox="0 0 344 336" aria-hidden="true"><polygon fill="#F5F5F5" points="22,312 172,22 254,190 222,208 172,108 74,312"/><polygon fill="#E5262D" points="122,312 266,204 324,312 282,312 250,252 170,312"/></svg>Website</h3>
-        <p>The full feature tour, the tweak catalogue explorer, safety details and downloads.</p>
-        <a class="lnk" href="../index.html">Open the website<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+<div class="wrap docs-layout">
+  <aside class="docs-sidebar" id="docsNav" aria-label="Documentation">
+    <a class="nav-home" href="../index.html"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Back to AkariOS home</a>
+    <nav>
+      <div class="nav-group">
+        <p class="nav-title">Get started</p>
+        <a class="nav-item" href="index.html" aria-current="page">Overview</a>
+        <a class="nav-item" href="basics.html">Basics</a>
+        <a class="nav-item" href="one-click.html">One-click</a>
       </div>
-      <div class="gc rv">
-        <h3><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>Source code</h3>
-        <p>Every tweak lives in its own file. Read exactly what a change does before you run it. Issues and credit live here too.</p>
-        <a class="lnk" href="https://github.com/isleap9/AkariOS" target="_blank" rel="noopener">Open GitHub<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+      <div class="nav-group">
+        <p class="nav-title">Features</p>
+        <a class="nav-item" href="coming-soon.html">Guided setup <span class="nav-tag">Soon</span></a>
+        <a class="nav-item" href="coming-soon.html">Optimize &amp; tweaks <span class="nav-tag">Soon</span></a>
+        <a class="nav-item nav-sub" href="coming-soon.html">Gaming &amp; performance</a>
+        <a class="nav-item nav-sub" href="coming-soon.html">Privacy &amp; updates</a>
+        <a class="nav-item nav-sub" href="coming-soon.html">Power &amp; visual effects</a>
+        <a class="nav-item nav-sub" href="coming-soon.html">Customize</a>
+        <a class="nav-item" href="coming-soon.html">Quick toggles <span class="nav-tag">Soon</span></a>
+        <a class="nav-item" href="coming-soon.html">Downloads <span class="nav-tag">Soon</span></a>
+        <a class="nav-item" href="coming-soon.html">Remove apps <span class="nav-tag">Soon</span></a>
+        <a class="nav-item" href="coming-soon.html">Per-game settings <span class="nav-tag">Soon</span></a>
+        <a class="nav-item" href="coming-soon.html">Startup, services &amp; tasks <span class="nav-tag">Soon</span></a>
+        <a class="nav-item" href="coming-soon.html">Disk space <span class="nav-tag">Soon</span></a>
+        <a class="nav-item" href="coming-soon.html">Install USB <span class="nav-tag">Soon</span></a>
+        <a class="nav-item" href="coming-soon.html">ISO Builder <span class="nav-tag">Soon</span></a>
+        <a class="nav-item" href="coming-soon.html">Import / Export <span class="nav-tag">Soon</span></a>
       </div>
-      <div class="gc rv">
-        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Releases</h3>
-        <p>Every version: the one-line install, the portable zip, the native app installer and the individual scripts.</p>
-        <a class="lnk" href="https://github.com/isleap9/AkariOS/releases" target="_blank" rel="noopener">View releases<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+      <div class="nav-group">
+        <p class="nav-title">Reference</p>
+        <a class="nav-item" href="coming-soon.html">Settings, recovery &amp; undo <span class="nav-tag">Soon</span></a>
+        <a class="nav-item" href="coming-soon.html">Command line <span class="nav-tag">Soon</span></a>
+        <a class="nav-item" href="coming-soon.html">Troubleshooting <span class="nav-tag">Soon</span></a>
+        <a class="nav-item" href="coming-soon.html">Contributing <span class="nav-tag">Soon</span></a>
       </div>
-      <div class="gc rv">
-        <h3><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.32 4.37A19.8 19.8 0 0 0 15.38 2.8a13.8 13.8 0 0 0-.63 1.3 18.4 18.4 0 0 0-5.5 0 12.6 12.6 0 0 0-.64-1.3 19.7 19.7 0 0 0-4.94 1.54C.53 9.05-.32 13.58.1 18.06a19.9 19.9 0 0 0 6.07 3.06 14.7 14.7 0 0 0 1.3-2.1 12.9 12.9 0 0 1-2.04-.98l.5-.39a14.2 14.2 0 0 0 12.14 0l.5.39c-.65.39-1.33.71-2.04.98.37.74.81 1.44 1.3 2.1a19.8 19.8 0 0 0 6.07-3.06c.5-5.18-.84-9.67-3.58-13.69M8.02 15.33c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.96 2.42-2.16 2.42m7.97 0c-1.19 0-2.16-1.08-2.16-2.42 0-1.33.95-2.42 2.16-2.42 1.2 0 2.18 1.1 2.16 2.42 0 1.34-.96 2.42-2.16 2.42"/></svg>Discord</h3>
-        <p>Ask questions, share your setup and get help from the community.</p>
-        <a class="lnk" href="https://discord.gg/px2W4VyQK4" target="_blank" rel="noopener">Join the Discord<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
-      </div>
-    </div>
-  </div>
-</section>
+    </nav>
+  </aside>
 
-<!-- ================= FINAL CTA ================= -->
-<div class="wrap">
-  <div class="final rv">
-    <svg class="big" viewBox="0 0 344 336" aria-hidden="true"><polygon fill="#F5F5F5" points="22,312 172,22 254,190 222,208 172,108 74,312"/><polygon fill="#E5262D" points="122,312 266,204 324,312 282,312 250,252 170,312"/></svg>
-    <h2>Ready when you are.</h2>
-    <p>Start with the Basics, or read exactly what One-click does before you run it.</p>
-    <div class="cta">
-      <a class="btn btn-p" href="basics.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Read Basics</a>
-      <a class="btn btn-s" href="one-click.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg>Read One-click</a>
-    </div>
-  </div>
-</div>
+  <main class="docs-main" id="content">
+    <article class="docs-content">
+      <h1>AkariOS <span class="g">documentation</span></h1>
+      <p class="lead">How to install AkariOS, find your way around the app, and use it to debloat, optimize and set up Windows for gaming.</p>
 
-<footer>
-  <div class="wrap">
-    <div class="foot">
-      <div>
-        <a class="brand" href="../index.html"><svg viewBox="0 0 344 336" aria-hidden="true"><polygon fill="#F5F5F5" points="22,312 172,22 254,190 222,208 172,108 74,312"/><polygon fill="#E5262D" points="122,312 266,204 324,312 282,312 250,252 170,312"/></svg>AkariOS</a>
-        <div>Debloat and optimize Windows for gaming.<br>MIT License · © 2026 isleap9</div>
+      <p>AkariOS is a free, open-source Windows 10 and Windows 11 app that removes the apps you don't want, silences telemetry and background noise, and tunes Windows, your graphics driver and your input devices. You see every change before it happens, and almost every change can be put back.</p>
+      <p>This wiki is growing alongside the app. The basics and the full One-click guide are ready now; the rest of the pages are on their way while the tweak catalogue is being reworked.</p>
+
+      <div class="callout callout-tip">
+        <p class="callout-title">New to AkariOS?</p>
+        <p>Start with <a href="basics.html">Basics</a> to install the app and learn the vocabulary, then read <a href="one-click.html">One-click</a> before you run the full setup.</p>
       </div>
-      <nav>
-        <div><b>Wiki</b><a href="index.html">Home</a><a href="basics.html">Basics</a><a href="one-click.html">One-click</a><a href="coming-soon.html">Coming soon</a></div>
-        <div><b>Project</b><a href="../index.html">Website</a><a href="https://github.com/isleap9/AkariOS">GitHub</a><a href="https://github.com/isleap9/AkariOS/releases">Releases</a><a href="https://github.com/isleap9/AkariOS/blob/main/CREDITS.md">Credits</a><a href="https://github.com/isleap9/AkariOS/blob/main/LICENSE">License</a></div>
-        <div><b>Community</b><a href="https://discord.gg/px2W4VyQK4">Discord</a><a href="https://github.com/isleap9/AkariOS/issues">Issues</a></div>
+
+      <h2 id="get-started">Get started</h2>
+      <div class="link-grid">
+        <a class="link-card" href="basics.html">
+          <span class="link-card-title">Basics</span>
+          <span>What AkariOS is, what you need, how to install it, how it keeps your PC safe, and what each page of the app does.</span>
+          <span class="link-card-mode">Available now</span>
+        </a>
+        <a class="link-card" href="one-click.html">
+          <span class="link-card-title">One-click</span>
+          <span>Every question it asks, the five phases it runs, what your answers change, and what to expect on your PC.</span>
+          <span class="link-card-mode">Available now</span>
+        </a>
+        <a class="link-card" href="coming-soon.html">
+          <span class="link-card-title">Coming soon</span>
+          <span>The rest of the guide: Optimize, Downloads, ISO Builder, Install USB, per-game settings and more.</span>
+          <span class="link-card-mode">Roadmap</span>
+        </a>
+      </div>
+
+      <h2 id="app-pages">The app, page by page</h2>
+      <div class="link-grid">
+        <a class="link-card" href="one-click.html">
+          <span class="link-card-title">Install AkariOS</span>
+          <span>One-click is documented now: the full AkariOS setup in one go. Guided setup is on its way.</span>
+          <span class="link-card-mode">One-click available now</span>
+        </a>
+        <a class="link-card" href="coming-soon.html">
+          <span class="link-card-title">Optimize <span class="badge-soon">Soon</span></span>
+          <span>Every tweak by category, laid out like Windows 11 Settings, with its live state, risk and Default.</span>
+          <span class="link-card-mode">Page coming soon</span>
+        </a>
+        <a class="link-card" href="coming-soon.html">
+          <span class="link-card-title">Quick toggles <span class="badge-soon">Soon</span></span>
+          <span>The switches gamers reach for: Game Mode, Game DVR, GPU scheduling, VBS, Defender and services.</span>
+          <span class="link-card-mode">Page coming soon</span>
+        </a>
+        <a class="link-card" href="coming-soon.html">
+          <span class="link-card-title">Downloads <span class="badge-soon">Soon</span></span>
+          <span>Install apps through winget, update them all, and put back Store apps the debloat removed.</span>
+          <span class="link-card-mode">Page coming soon</span>
+        </a>
+        <a class="link-card" href="coming-soon.html">
+          <span class="link-card-title">Remove apps <span class="badge-soon">Soon</span></span>
+          <span>Store apps, optional features, Windows features, Edge, WebView2 and OneDrive.</span>
+          <span class="link-card-mode">Page coming soon</span>
+        </a>
+        <a class="link-card" href="coming-soon.html">
+          <span class="link-card-title">Per-game settings <span class="badge-soon">Soon</span></span>
+          <span>High-performance GPU, fullscreen optimizations off and high CPU priority for each game.</span>
+          <span class="link-card-mode">Page coming soon</span>
+        </a>
+        <a class="link-card" href="coming-soon.html">
+          <span class="link-card-title">Startup, services &amp; tasks <span class="badge-soon">Soon</span></span>
+          <span>Every startup app, service startup type and scheduled task, or the AkariOS pick in one go.</span>
+          <span class="link-card-mode">Page coming soon</span>
+        </a>
+        <a class="link-card" href="coming-soon.html">
+          <span class="link-card-title">Disk space <span class="badge-soon">Soon</span></span>
+          <span>See what fills a drive: its biggest folders and files, scanned in the background.</span>
+          <span class="link-card-mode">Page coming soon</span>
+        </a>
+        <a class="link-card" href="coming-soon.html">
+          <span class="link-card-title">Install USB <span class="badge-soon">Soon</span></span>
+          <span>Build an <code>autounattend.xml</code> for a Windows install USB: account, language, edition, disk and bloatware.</span>
+          <span class="link-card-mode">Page coming soon</span>
+        </a>
+        <a class="link-card" href="coming-soon.html">
+          <span class="link-card-title">ISO Builder <span class="badge-soon">Soon</span></span>
+          <span>Your own Windows 11 ISO with apps, features and Windows AI removed, drivers and AkariOS baked in.</span>
+          <span class="link-card-mode">Page coming soon</span>
+        </a>
+        <a class="link-card" href="coming-soon.html">
+          <span class="link-card-title">Import / Export <span class="badge-soon">Soon</span></span>
+          <span>Save this PC's settings to a file and load them on another PC, reviewed before anything changes.</span>
+          <span class="link-card-mode">Page coming soon</span>
+        </a>
+      </div>
+
+      <h2 id="reference">Reference</h2>
+      <div class="link-grid">
+        <a class="link-card" href="coming-soon.html">
+          <span class="link-card-title">Command line &amp; presets <span class="badge-soon">Soon</span></span>
+          <span>Every switch, how presets and phases work, and how to share them.</span>
+          <span class="link-card-mode">Page coming soon</span>
+        </a>
+        <a class="link-card" href="coming-soon.html">
+          <span class="link-card-title">Settings, recovery &amp; undo <span class="badge-soon">Soon</span></span>
+          <span>Run history, undo back to your own values, setup checks, support files and themes.</span>
+          <span class="link-card-mode">Page coming soon</span>
+        </a>
+        <a class="link-card" href="coming-soon.html">
+          <span class="link-card-title">Troubleshooting <span class="badge-soon">Soon</span></span>
+          <span>Common questions, where the logs live and how to get help.</span>
+          <span class="link-card-mode">Page coming soon</span>
+        </a>
+        <a class="link-card" href="coming-soon.html">
+          <span class="link-card-title">Contributing <span class="badge-soon">Soon</span></span>
+          <span>The test suite, repository layout, tweak files and how to add a change.</span>
+          <span class="link-card-mode">Page coming soon</span>
+        </a>
+      </div>
+
+      <div class="callout callout-warning">
+        <p class="callout-title">Wiki in progress</p>
+        <p>The built-in tweak catalogue is changing, so detailed pages wait until things settle. Until then, the app's <strong>What it changes</strong> dialog shows every registry row a Tweak reads and writes.</p>
+      </div>
+
+      <nav class="pager" aria-label="More pages">
+        <span></span>
+        <a class="pager-next" href="basics.html"><span>Next</span>Basics</a>
       </nav>
+    </article>
+  </main>
+
+  <aside class="docs-toc" aria-label="On this page">
+    <p class="toc-title">On this page</p>
+    <ul id="tocList"></ul>
+  </aside>
+</div>
+
+<footer class="footer">
+  <div class="wrap footer-grid">
+    <div>
+      <a class="brand" href="../index.html">
+        <svg viewBox="0 0 344 336" aria-hidden="true"><polygon fill="#F5F5F5" points="22,312 172,22 254,190 222,208 172,108 74,312"/><polygon fill="#E5262D" points="122,312 266,204 324,312 282,312 250,252 170,312"/></svg>
+        <span>AkariOS</span>
+      </a>
+      <p class="footer-version">These docs describe AkariOS <span class="ver">v2.2.0</span></p>
     </div>
-    <p class="disc">AkariOS changes system settings, removes software and can lower security on purpose. Use it at your own risk, on a PC you can reinstall. AkariOS is an independent project and is not affiliated with or endorsed by Microsoft. Windows is a trademark of Microsoft Corporation; other names belong to their owners.</p>
+    <ul class="footer-links">
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="index.html">Wiki</a></li>
+      <li><a href="https://github.com/isleap9/AkariOS/releases" target="_blank" rel="noopener">Releases</a></li>
+      <li><a href="https://github.com/isleap9/AkariOS" target="_blank" rel="noopener">GitHub</a></li>
+      <li><a href="https://discord.gg/px2W4VyQK4" target="_blank" rel="noopener">Discord</a></li>
+    </ul>
+    <p class="footer-made">MIT License · © 2026 isleap9. AkariOS is an independent project and is not affiliated with or endorsed by Microsoft. Windows is a trademark of Microsoft Corporation.</p>
   </div>
 </footer>
 
-<script>
-(() => {
-  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const hdr = $('#top');
-  const onScroll = () => hdr.classList.toggle('scrolled', scrollY > 10);
-  addEventListener('scroll', onScroll, { passive: true }); onScroll();
-  $('#menuBtn').onclick = () => $('#menu').classList.toggle('open');
-  $$('#menu a').forEach(a => a.onclick = () => $('#menu').classList.remove('open'));
-  $$('.card').forEach(c => c.addEventListener('pointermove', e => { const r = c.getBoundingClientRect(); c.style.setProperty('--mx', (e.clientX - r.left) + 'px'); c.style.setProperty('--my', (e.clientY - r.top) + 'px'); }));
-  const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; e.target.classList.add('in'); io.unobserve(e.target); }), { threshold: .08 });
-  $$('.rv').forEach((el, i) => { el.style.transitionDelay = (i % 3) * 70 + 'ms'; io.observe(el); });
-  fetch('https://api.github.com/repos/isleap9/AkariOS').then(r => r.ok ? r.json() : null).then(r => {
-    if (!r || !r.stargazers_count) return;
-    const s = $('#stars'); s.textContent = '★ ' + r.stargazers_count.toLocaleString(); s.style.display = 'inline';
-  }).catch(() => {});
-})();
-</script>
+<script src="wiki.js"></script>
 </body>
 </html>
