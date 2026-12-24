@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'AI code editor.'
+    Description = 'AI-assisted code editor built on Visual Studio Code.'
     Winget      = 'Anysphere.Cursor'
 }

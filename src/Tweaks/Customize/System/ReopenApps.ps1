@@ -7,7 +7,7 @@
     Category    = 'System'
     Risk        = 'Safe'
     Guided      = $false
-    Description = 'Windows won''t automatically reopen the apps that were running before you signed out or restarted.'
+    Description = 'Prevents Windows from reopening the apps that were running when you signed out or restarted.'
     Registry    = @(
         @{ Path = 'HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Winlogon'; Name = 'RestartApps'; Type = 'DWord'; Value = 0; Default = 1 }
     )

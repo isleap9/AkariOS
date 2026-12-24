@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Drive health (S.M.A.R.T.).'
+    Description = 'Reads S.M.A.R.T. health, temperature and usage data from drives.'
     Winget      = 'CrystalDewWorld.CrystalDiskInfo'
 }

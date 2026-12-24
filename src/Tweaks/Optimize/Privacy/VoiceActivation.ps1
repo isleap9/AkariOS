@@ -6,7 +6,7 @@
     Category    = 'Privacy'
     Risk        = 'Safe'
     AkariOS     = $true
-    Description = 'Apps can''t listen for a wake word.'
+    Description = 'Disables voice activation so apps and Windows can''t listen for a wake word in the background. Apps still use the microphone when you start them.'
     Registry    = @(
         @{ Path = 'HKCU:\Software\Microsoft\Speech_OneCore\Settings\VoiceActivation\UserPreferenceForAllApps'; Name = 'AgentActivationEnabled'; Type = 'DWord'; Value = 0; Default = $null }
         @{ Path = 'HKCU:\SOFTWARE\Microsoft\Speech_OneCore\Settings\VoiceActivation\UserPreferenceForAllApps'; Name = 'AgentActivationLastUsed'; Type = 'DWord'; Value = 0; Default = $null }

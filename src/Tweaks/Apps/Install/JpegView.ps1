@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Lean image viewer.'
+    Description = 'Fast, lightweight JPEG and image viewer.'
     Winget      = 'sylikc.JPEGView'
 }

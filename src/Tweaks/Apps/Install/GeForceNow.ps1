@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'NVIDIA''s cloud gaming.'
+    Description = 'NVIDIA''s cloud gaming client for streaming games you own or subscribe to.'
     Winget      = 'Nvidia.GeForceNow'
 }

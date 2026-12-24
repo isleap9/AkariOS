@@ -8,6 +8,6 @@
     Kind        = 'Action'
     Button      = 'Open'
     Risk        = 'Safe'
-    Description = 'Opens the classic Control Panel.'
+    Description = 'Opens the classic Control Panel window with all Control Panel applets.'
     Apply       = { Start-Process 'control.exe' }
 }

@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Minecraft mod launcher.'
+    Description = 'Modrinth''s launcher for installing Minecraft mods, modpacks and resource packs.'
     Winget      = 'Modrinth.ModrinthApp'
 }

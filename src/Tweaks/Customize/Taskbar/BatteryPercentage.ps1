@@ -7,7 +7,7 @@
     Risk        = 'Safe'
     Requires    = 'Win11', 'Laptop'
     Explorer    = $true
-    Description = 'The battery icon shows the charge left as a percentage.'
+    Description = 'Shows the remaining battery charge as a percentage on the taskbar battery icon.'
     Registry    = @(
         @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'IsBatteryPercentageEnabled'; Type = 'DWord'; Value = 1; Default = $null }
     )

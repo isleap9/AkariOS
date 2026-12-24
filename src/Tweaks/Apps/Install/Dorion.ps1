@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Lightweight Discord client.'
+    Description = 'Lightweight third-party Discord client with plugin and theme support.'
     Winget      = 'SpikeHD.Dorion'
 }

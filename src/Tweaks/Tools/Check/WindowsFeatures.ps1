@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Open'
     Risk        = 'Safe'
-    Description = 'Opens "Turn Windows features on or off", to check or bring back a feature the debloat turned off.'
+    Description = 'Opens the classic Turn Windows features on or off dialog so you can check, enable or remove optional Windows components.'
     Apply       = { Start-Process 'optionalfeatures.exe' }
 }

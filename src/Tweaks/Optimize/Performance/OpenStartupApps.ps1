@@ -9,6 +9,6 @@
     Button      = 'Open'
     Risk        = 'Safe'
     Guided      = $false
-    Description = 'Opens Settings > Apps > Startup: turn off the apps you don''t need at sign-in.'
+    Description = 'Opens Settings > Apps > Startup so you can turn off apps that start automatically when you sign in.'
     Apply       = { Start-Process 'ms-settings:startupapps' }
 }

@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = '3D modelling and animation.'
+    Description = '3D modelling, animation, sculpting and rendering suite.'
     Winget      = 'BlenderFoundation.Blender'
 }

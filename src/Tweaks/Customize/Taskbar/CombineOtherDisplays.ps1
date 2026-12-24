@@ -10,7 +10,7 @@
     Risk        = 'Safe'
     Guided      = $false
     Explorer    = $true
-    Description = 'The same, for the taskbars on your other displays. Only matters with more than one display.'
+    Description = 'Chooses whether taskbar buttons on your other displays are always combined, combined only when the taskbar is full, or never combined. Only matters with more than one display.'
     Registry    = @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'MMTaskbarGlomLevel'; Type = 'DWord' }
     Choices     = @(
         @{ Value = 0; Label = 'Always, hide labels' }

@@ -6,7 +6,7 @@
     Category    = 'Privacy'
     Risk        = 'Safe'
     AkariOS     = $true
-    Description = 'No location for apps and Windows, no prompts about it.'
+    Description = 'Turns off location access and location services for Windows and apps, and stops location permission prompts. Existing history is not erased.'
     Registry    = @(
         @{ Path = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\location'; Name = 'Value'; Type = 'String'; Value = 'Deny'; Default = 'Allow' }
         @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\CPSS\Store\UserLocationOverridePrivacySetting'; Name = 'Value'; Type = 'DWord'; Value = 0; Default = 1 }

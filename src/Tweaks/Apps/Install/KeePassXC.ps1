@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Offline password manager.'
+    Description = 'Offline KeePass-compatible password manager with browser and TOTP add-ons.'
     Winget      = 'KeePassXCTeam.KeePassXC'
 }

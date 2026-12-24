@@ -8,6 +8,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Password manager.'
+    Description = 'Open-source password manager with sync across devices.'
     Winget      = 'Bitwarden.Bitwarden'
 }

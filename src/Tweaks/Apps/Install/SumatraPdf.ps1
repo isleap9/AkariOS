@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Small, fast PDF reader.'
+    Description = 'Lightweight PDF reader with tabs and keyboard navigation.'
     Winget      = 'SumatraPDF.SumatraPDF'
 }

@@ -12,7 +12,7 @@ $v = "$k\TopViews\{00000000-0000-0000-0000-000000000000}"
     Risk        = 'Safe'
     Guided      = $false
     Explorer    = $true
-    Description = 'The Downloads folder lists its files by name instead of in "Today", "Last week"... groups.'
+    Description = 'The Downloads folder lists files by name and date as plain rows instead of grouping them under Today, Yesterday, Last week and other headings.'
     Registry    = @(
         @{ Path = $v; Name = 'ColumnList'; Type = 'String'; Value = 'System.Null'; Default = $null }
         @{ Path = $v; Name = 'GroupBy'; Type = 'String'; Value = 'System.Null'; Default = $null }

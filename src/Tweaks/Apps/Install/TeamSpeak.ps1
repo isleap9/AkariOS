@@ -8,6 +8,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Voice chat for gaming.'
+    Description = 'Voice chat client for TeamSpeak servers, popular in gaming.'
     Winget      = 'TeamSpeakSystems.TeamSpeakClient'
 }

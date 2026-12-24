@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'C and C++ build system.'
+    Description = 'Cross-platform build system that generates project files for C and C++.'
     Winget      = 'Kitware.CMake'
 }

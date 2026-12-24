@@ -6,7 +6,7 @@
     Category    = 'System'
     Risk        = 'Safe'
     Guided      = $false
-    Description = 'Dragging a window to an edge or corner no longer resizes it, and Win+arrow keys no longer snap it.'
+    Description = 'Turns off window snapping: dragging a window to an edge or corner no longer resizes it, and Win+arrow keys leave windows where they are.'
     Registry    = @(
         @{ Path = 'HKCU:\Control Panel\Desktop'; Name = 'WindowArrangementActive'; Type = 'String'; Value = '0'; Default = '1' }
     )

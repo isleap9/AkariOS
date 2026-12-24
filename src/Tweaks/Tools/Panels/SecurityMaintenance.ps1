@@ -8,6 +8,6 @@
     Kind        = 'Action'
     Button      = 'Open'
     Risk        = 'Safe'
-    Description = 'Opens Security and Maintenance: Windows'' messages, the reliability history, automatic maintenance.'
+    Description = 'Opens Security and Maintenance, showing Windows'' security and maintenance messages, reliability history and automatic maintenance settings.'
     Apply       = { Start-Process 'wscui.cpl' }
 }

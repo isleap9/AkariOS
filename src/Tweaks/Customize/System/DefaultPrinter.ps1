@@ -6,7 +6,7 @@
     Category    = 'System'
     Risk        = 'Safe'
     AkariOS     = $true
-    Description = 'The default printer stays the one you chose, not the last one used.'
+    Description = 'Windows keeps the printer you chose as the default instead of changing it to whichever printer was used most recently.'
     Registry    = @(
         @{ Path = 'HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Windows'; Name = 'LegacyDefaultPrinterMode'; Type = 'DWord'; Value = 1; Default = 4294967295 }
     )

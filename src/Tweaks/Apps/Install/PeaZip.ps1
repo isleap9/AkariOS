@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'File archiver.'
+    Description = 'Open-source file archiver supporting many archive formats.'
     Winget      = 'Giorgiotani.Peazip'
 }

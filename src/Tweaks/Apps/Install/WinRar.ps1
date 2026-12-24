@@ -8,6 +8,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'File archiver (RAR and ZIP).'
+    Description = 'Archive manager for RAR, ZIP and other archive formats.'
     Winget      = 'RARLab.WinRAR'
 }

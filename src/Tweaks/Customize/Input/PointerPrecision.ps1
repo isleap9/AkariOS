@@ -6,7 +6,7 @@
     Category    = 'Input'
     Risk        = 'Safe'
     AkariOS     = $true
-    Description = 'No mouse acceleration: the pointer moves exactly as far as the mouse (also on the sign-in screen).'
+    Description = 'Turns off Enhance pointer precision (mouse acceleration), so the pointer moves exactly as far as the mouse moves, also on the sign-in screen.'
     Registry    = @(
         @{ Path = 'HKCU:\Control Panel\Mouse'; Name = 'MouseSpeed'; Type = 'String'; Value = '0'; Default = '1' }
         @{ Path = 'HKCU:\Control Panel\Mouse'; Name = 'MouseThreshold1'; Type = 'String'; Value = '0'; Default = '6' }

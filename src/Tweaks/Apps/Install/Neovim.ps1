@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Terminal text editor.'
+    Description = 'Vim-based text editor for the terminal and GUI.'
     Winget      = 'Neovim.Neovim'
 }

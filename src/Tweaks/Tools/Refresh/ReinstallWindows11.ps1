@@ -9,7 +9,7 @@
     Kind        = 'Action'
     Button      = 'Download'
     Risk        = 'Safe'
-    Description = 'Downloads and starts Microsoft''s Media Creation Tool for Windows 11: make an install USB or an ISO.'
+    Description = 'Downloads and runs Microsoft''s Media Creation Tool for Windows 11, for making a Windows 11 install USB drive or ISO file.'
     Apply       = {
         $exe = "$env:SystemRoot\Temp\MediaCreationTool_Win11.exe"
         Invoke-WebRequest -Uri 'https://go.microsoft.com/fwlink/?linkid=2156295' -OutFile $exe -UseBasicParsing

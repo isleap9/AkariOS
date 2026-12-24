@@ -6,7 +6,7 @@
     Category    = 'Apps'
     Risk        = 'Safe'
     Guided      = $false
-    Description = 'For a kept Edge, group policy: the sidebar on the right of the window is never shown.'
+    Description = 'For a kept Microsoft Edge, a group policy removes the sidebar on the right of the window, including its search, shopping and tools pane.'
     Registry    = @(
         @{ Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Edge'; Name = 'HubsSidebarEnabled'; Type = 'DWord'; Value = 0; Default = $null }
     )

@@ -6,7 +6,7 @@
     Category    = 'Privacy'
     Risk        = 'Safe'
     Guided      = $false
-    Description = 'Removes the old wizards that upload files and photos to online services from Explorer.'
+    Description = 'Turns off the old web publishing wizards (Online Pictures, Publish to the Web and similar) that uploaded files and photos from File Explorer.'
     Registry    = @(
         @{ Path = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer'; Name = 'NoPublishingWizard'; Type = 'DWord'; Value = 1; Default = $null }
     )

@@ -6,6 +6,6 @@
     Category    = 'Explorer'
     Risk        = 'Safe'
     AkariOS     = $true
-    Description = 'Shows hidden files, folders and drives (dimmed). Protected system files stay hidden.'
+    Description = 'Shows hidden files, folders and drives (dimmed). Protected operating-system files stay hidden.'
     Registry    = @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'Hidden'; Type = 'DWord'; Value = 1; Default = 2 }
 }

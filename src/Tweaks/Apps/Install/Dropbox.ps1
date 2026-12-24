@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Cloud storage.'
+    Description = 'Dropbox cloud file sync and share client for Windows.'
     Winget      = 'Dropbox.Dropbox'
 }

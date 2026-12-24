@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Plays from a Plex server.'
+    Description = 'Plex app for watching films and shows from your Plex Media Server.'
     Winget      = 'Plex.Plex'
 }

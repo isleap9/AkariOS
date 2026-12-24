@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Privacy-minded Firefox fork.'
+    Description = 'Firefox-based browser focused on privacy and customisation.'
     Winget      = 'Waterfox.Waterfox'
 }

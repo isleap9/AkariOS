@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'PDF reader.'
+    Description = 'Foxit PDF reader for viewing, commenting and signing PDFs.'
     Winget      = 'Foxit.FoxitReader'
 }

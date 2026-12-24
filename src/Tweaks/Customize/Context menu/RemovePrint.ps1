@@ -8,7 +8,7 @@
     Category    = 'Context menu'
     Risk        = 'Safe'
     Guided      = $false
-    Description = 'Right-clicking a picture, document, font or script no longer shows Print (apps can still print it).'
+    Description = 'Removes Print from the right-click menu of pictures, documents, fonts and scripts; apps still have their own Print command.'
     Detect      = {
         . "$AkariTweakDir\Files\PrintVerbs.ps1"
         $rows = @(Get-AkariPrintVerbRows)

@@ -8,7 +8,7 @@
     Risk        = 'Safe'
     Guided      = $false
     AkariOS     = $true
-    Description = 'Menus appear at once instead of fading or sliding in. Takes effect after you sign out and back in.'
+    Description = 'Turns off menu fade and slide animations, so menus appear at once. Takes effect after you sign out and back in.'
     Registry    = @(
         @{ Path = 'HKCU:\Control Panel\Desktop'; Name = 'UserPreferencesMask'; Type = 'Binary'; Mask = '02'; Value = '00'; Default = '9e,3e,07,80,12,00,00,00' }
     )

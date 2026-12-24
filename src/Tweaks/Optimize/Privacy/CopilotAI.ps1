@@ -6,7 +6,7 @@
     Category    = 'Privacy'
     Risk        = 'Safe'
     AkariOS     = $true
-    Description = 'Turns off Copilot, Recall, Click to Do, and the AI features of Paint and Notepad (policies).'
+    Description = 'Turns off Copilot, Recall, Click to Do and the AI features in Paint and Notepad using Windows policies; Copilot can no longer be brought back until the policies are reverted.'
     Registry    = @(
         @{ Path = 'HKCU:\Software\Policies\Microsoft\Windows\WindowsCopilot'; Name = 'TurnOffWindowsCopilot'; Type = 'DWord'; Value = 1; Default = $null }
         @{ Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsCopilot'; Name = 'TurnOffWindowsCopilot'; Type = 'DWord'; Value = 1; Default = $null }

@@ -6,7 +6,7 @@
     Category    = 'Privacy'
     Risk        = 'Safe'
     AkariOS     = $true
-    Description = 'Windows stops learning from what you type and write, and doesn''t collect your contacts for it.'
+    Description = 'Stops Windows from learning your typing and handwriting, keeps an ink/typing personalization dictionary from being built and doesn''t collect your contacts for it.'
     Registry    = @(
         @{ Path = 'HKCU:\Software\Microsoft\InputPersonalization'; Name = 'RestrictImplicitInkCollection'; Type = 'DWord'; Value = 1; Default = 0 }
         @{ Path = 'HKCU:\Software\Microsoft\InputPersonalization'; Name = 'RestrictImplicitTextCollection'; Type = 'DWord'; Value = 1; Default = 0 }

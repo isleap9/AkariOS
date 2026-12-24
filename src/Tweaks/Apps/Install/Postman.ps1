@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'API client.'
+    Description = 'API development client for sending requests and testing endpoints.'
     Winget      = 'Postman.Postman'
 }

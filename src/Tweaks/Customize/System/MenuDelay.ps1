@@ -6,7 +6,7 @@
     Category    = 'System'
     Risk        = 'Safe'
     AkariOS     = $true
-    Description = 'No 0.4 second delay before submenus open.'
+    Description = 'Removes the 0.4-second hover delay before menus and submenus open, so they appear immediately.'
     Registry    = @(
         @{ Path = 'HKCU:\Control Panel\Desktop'; Name = 'MenuShowDelay'; Type = 'String'; Value = '0'; Default = '400' }
     )

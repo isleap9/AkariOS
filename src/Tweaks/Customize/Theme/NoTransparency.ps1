@@ -7,6 +7,6 @@
     Risk        = 'Safe'
     AkariOS     = $true
     Explorer    = $true
-    Description = 'Solid taskbar, Start and windows instead of see-through ones.'
+    Description = 'Turns off transparency effects on the taskbar, Start menu, windows and other surfaces so they are solid instead of see-through.'
     Registry    = @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'; Name = 'EnableTransparency'; Type = 'DWord'; Value = 0; Default = 1 }
 }

@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Messaging and calls.'
+    Description = 'Viber desktop app for messaging, voice and video calls.'
     Winget      = 'Rakuten.Viber'
 }

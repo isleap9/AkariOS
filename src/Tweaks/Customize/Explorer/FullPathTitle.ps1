@@ -6,7 +6,7 @@
     Category    = 'Explorer'
     Risk        = 'Safe'
     Explorer    = $true
-    Description = 'File Explorer''s tab and window title show the whole path of the open folder, not only its name.'
+    Description = 'Shows the complete path of the open folder in File Explorer''s title bar and tab instead of just the folder name.'
     Registry    = @(
         @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\CabinetState'; Name = 'FullPath'; Type = 'DWord'; Value = 1; Default = 0 }
     )

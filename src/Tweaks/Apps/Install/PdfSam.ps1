@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Splits and merges PDFs.'
+    Description = 'Splits, merges, rotates and rearranges PDF pages.'
     Winget      = 'PDFsam.PDFsam'
 }

@@ -7,7 +7,7 @@
     Risk        = 'Caution'
     AkariOS     = $true
     Reboot      = $true
-    Description = 'Text and apps at 100% (96 DPI) on every screen. Things look small on high-DPI screens.'
+    Description = 'Sets display scaling to 100% (96 DPI) on every screen. Text and apps look small on high-resolution displays.'
     Registry    = @(
         @{ Path = 'HKCU:\Control Panel\Desktop'; Name = 'LogPixels'; Type = 'DWord'; Value = 96; Default = $null }
         @{ Path = 'HKCU:\Control Panel\Desktop'; Name = 'Win8DpiScaling'; Type = 'DWord'; Value = 1; Default = 0 }

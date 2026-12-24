@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Plays from a Jellyfin server.'
+    Description = 'Desktop client that plays music and films from your Jellyfin server.'
     Winget      = 'Jellyfin.JellyfinMediaPlayer'
 }

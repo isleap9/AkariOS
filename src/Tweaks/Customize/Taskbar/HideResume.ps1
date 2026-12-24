@@ -9,6 +9,6 @@
     AkariOS     = $true
     Requires    = 'Win11'
     Explorer    = $true
-    Description = 'The taskbar no longer offers to resume on this PC what you were doing on your phone.'
+    Description = 'Stops the taskbar from offering to resume on this PC the app, file or web page you were using on your phone (Cross Device Resume).'
     Registry    = @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'IsEnabled'; Type = 'DWord'; Value = 0; Default = $null }
 }

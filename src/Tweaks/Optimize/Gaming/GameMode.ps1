@@ -6,7 +6,7 @@
     Category    = 'Gaming'
     Risk        = 'Safe'
     AkariOS     = $true
-    Description = 'Windows gives the game you play priority and pauses updates while it runs.'
+    Description = 'Turns on Windows Game Mode, which gives the running game priority and pauses Windows Update and other background work while you play.'
     Registry    = @(
         @{ Path = 'HKCU:\Software\Microsoft\GameBar'; Name = 'AutoGameModeEnabled'; Type = 'DWord'; Value = 1; Default = $null }
     )

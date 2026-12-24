@@ -8,6 +8,6 @@
     AkariOS     = $true
     Requires    = 'Win11'
     Explorer    = $true
-    Description = 'No "back up your PC" or "sign in with a Microsoft account" badges on your picture in Start.'
+    Description = 'Stops Start from showing badge bubbles on your account picture for backing up your PC, signing in with a Microsoft account and similar prompts.'
     Registry    = @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'Start_AccountNotifications'; Type = 'DWord'; Value = 0; Default = $null }
 }

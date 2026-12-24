@@ -34,12 +34,12 @@
         @{ Page = 'Optimize/Power plan'; Name = 'Battery'; Tweaks = @('power-low-battery-level', 'power-low-battery-action', 'power-low-battery-notification', 'power-critical-battery-level', 'power-critical-battery-action', 'power-critical-battery-notification', 'power-reserve-battery-level') }
 
         # Optimize > Privacy
-        @{ Page = 'Optimize/Privacy'; Name = 'Diagnostics and tracking'; Tweaks = @('privacy-telemetry', 'privacy-activity-history', 'privacy-device-usage-off', 'privacy-inking-typing', 'privacy-no-document-history', 'privacy-powershell-telemetry', 'privacy-find-my-device', 'privacy-remote-assistance', 'privacy-online-speech-off') }
-        @{ Page = 'Optimize/Privacy'; Name = 'Ads and suggestions'; Tweaks = @('privacy-ads', 'privacy-advertising-id-off', 'privacy-all-suggested-content-off', 'privacy-consumer-features', 'privacy-no-account-state-content', 'privacy-onedrive-no-folder-backup', 'privacy-no-publishing-wizard') }
-        @{ Page = 'Optimize/Privacy'; Name = 'Search'; Tweaks = @('privacy-web-search', 'privacy-web-search-policy', 'privacy-search-highlights', 'privacy-cortana-off') }
+        @{ Page = 'Optimize/Privacy'; Name = 'Diagnostics and tracking'; Tweaks = @('privacy-telemetry', 'privacy-device-usage-off', 'privacy-inking-typing', 'privacy-no-document-history', 'privacy-powershell-telemetry', 'privacy-find-my-device', 'privacy-remote-assistance', 'privacy-online-speech-off') }
+        @{ Page = 'Optimize/Privacy'; Name = 'Ads and suggestions'; Tweaks = @('privacy-ads', 'privacy-advertising-id-off', 'privacy-no-publishing-wizard') }
+        @{ Page = 'Optimize/Privacy'; Name = 'Search'; Tweaks = @('privacy-web-search', 'privacy-search-highlights', 'privacy-cortana-off') }
         @{ Page = 'Optimize/Privacy'; Name = 'Copilot and AI'; Tweaks = @('privacy-copilot-ai', 'privacy-copilot-key-off', 'privacy-copilot-limits', 'privacy-copilot-runtime-off', 'privacy-copilot-microphone-deny', 'privacy-settings-agent-off', 'privacy-ai-agents-off') }
-        @{ Page = 'Optimize/Privacy'; Name = 'Microsoft 365 Apps'; Tweaks = @('privacy-office-optional-experiences-off', 'privacy-office-content-analysis-off') }
-        @{ Page = 'Optimize/Privacy'; Name = 'App permissions'; Tweaks = @('privacy-app-permissions', 'privacy-new-permissions-deny', 'privacy-generative-ai-deny', 'privacy-camera-deny', 'privacy-location', 'privacy-voice-activation') }
+        @{ Page = 'Optimize/Privacy'; Name = 'Microsoft 365 Apps'; Tweaks = @('privacy-office-optional-experiences-off') }
+        @{ Page = 'Optimize/Privacy'; Name = 'App permissions'; Tweaks = @('privacy-app-permissions', 'privacy-camera-deny', 'privacy-location', 'privacy-voice-activation', 'privacy-onedrive-no-folder-backup') }
 
         # Optimize > Update
         @{ Page = 'Optimize/Update'; Name = 'Windows Update'; Tweaks = @('update-mode', 'update-defer-policy', 'update-prevent-os-upgrade', 'update-latest-early', 'update-other-products', 'update-metered-downloads') }
@@ -48,22 +48,24 @@
         @{ Page = 'Optimize/Update'; Name = 'Store and other updates'; Tweaks = @('update-store-auto-update', 'update-no-app-archiving', 'update-maps-auto-update', 'update-delivery-optimization') }
 
         # Customize > Taskbar
-        @{ Page = 'Customize/Taskbar'; Name = 'Layout'; Tweaks = @('taskbar-align-left', 'taskbar-unpin-all', 'taskbar-never-small-icons', 'taskbar-far-corner-desktop', 'taskbar-last-active-click', 'taskbar-end-task', 'taskbar-no-jump-list-hover', 'taskbar-no-share-window', 'taskbar-combine-buttons', 'taskbar-combine-other-displays', 'taskbar-other-displays-apps') }
-        @{ Page = 'Customize/Taskbar'; Name = 'Buttons'; Tweaks = @('taskbar-hide-search', 'taskbar-hide-task-view', 'taskbar-disable-widgets', 'taskbar-disable-news-interests', 'taskbar-hide-chat', 'taskbar-hide-copilot', 'taskbar-hide-meet-now', 'taskbar-hide-resume') }
+        @{ Page = 'Customize/Taskbar'; Name = 'Layout'; Tweaks = @('taskbar-align-left', 'taskbar-position', 'taskbar-size', 'taskbar-lock-position-size', 'taskbar-multi-display', 'taskbar-unpin-all', 'taskbar-never-small-icons', 'taskbar-far-corner-desktop', 'taskbar-last-active-click', 'taskbar-end-task', 'taskbar-no-jump-list-hover', 'taskbar-no-share-window', 'taskbar-combine-buttons', 'taskbar-combine-other-displays', 'taskbar-other-displays-apps') }
+        @{ Page = 'Customize/Taskbar'; Name = 'Buttons'; Tweaks = @('taskbar-hide-search', 'taskbar-hide-task-view', 'taskbar-disable-widgets', 'taskbar-disable-news-interests', 'taskbar-hide-chat', 'taskbar-hide-copilot', 'taskbar-hide-meet-now', 'taskbar-hide-resume', 'taskbar-no-recall-pin', 'taskbar-no-copilot-pwa-pin') }
         @{ Page = 'Customize/Taskbar'; Name = 'System tray'; Tweaks = @('taskbar-show-all-tray-icons', 'taskbar-hide-tray-arrow', 'taskbar-hide-security-icon', 'taskbar-battery-percentage', 'taskbar-simple-quick-settings', 'taskbar-quick-settings-unpin', 'taskbar-clock-seconds') }
+        @{ Page = 'Customize/Taskbar'; Name = 'Behaviour'; Tweaks = @('taskbar-extended-hover-time', 'taskbar-no-badges', 'taskbar-no-flashing') }
 
         # Customize > Start
-        @{ Page = 'Customize/Start'; Name = 'Layout'; Tweaks = @('start-new-menu', 'start-compact-layout', 'start-all-apps-view', 'start-more-pins', 'start-hide-pinned-section', 'start-hide-user-tile', 'start-hide-accessibility-folders') }
+        @{ Page = 'Customize/Start'; Name = 'Layout'; Tweaks = @('start-new-menu', 'start-menu-size', 'start-all-apps-view', 'start-hide-pinned-section', 'start-hide-recent-section', 'start-hide-all-apps-section', 'start-hide-account-info', 'start-more-pins', 'start-hide-accessibility-folders') }
         @{ Page = 'Customize/Start'; Name = 'AkariOS'; Tweaks = @('start-akarios-pins', 'start-akarios-shortcuts') }
-        @{ Page = 'Customize/Start'; Name = 'Recommended and suggestions'; Tweaks = @('start-hide-recommended', 'start-recommendations-policy', 'start-hide-recent-items', 'start-hide-recently-added', 'start-hide-most-used', 'start-hide-browsing-sites', 'start-hide-suggestions', 'start-hide-account-notifications', 'start-no-app-launch-tracking') }
+        @{ Page = 'Customize/Start'; Name = 'Recommended and suggestions'; Tweaks = @('start-hide-recommended', 'start-recommendations-policy', 'start-hide-recent-items', 'start-hide-recently-added', 'start-hide-most-used', 'start-hide-browsing-sites', 'start-hide-suggestions', 'start-hide-account-notifications', 'start-no-app-launch-tracking', 'start-shut-down-dialog-default') }
 
         # Customize > Explorer
-        @{ Page = 'Customize/Explorer'; Name = 'Files and folders'; Tweaks = @('explorer-show-extensions', 'explorer-show-hidden-files', 'explorer-open-this-pc', 'explorer-drive-letters', 'explorer-no-new-tab', 'explorer-no-auto-folder-type', 'explorer-folder-options', 'explorer-hide-office-files', 'explorer-hide-frequent-folders') }
-        @{ Page = 'Customize/Explorer'; Name = 'Navigation pane'; Tweaks = @('explorer-hide-home', 'explorer-hide-gallery', 'explorer-hide-network', 'explorer-hide-music', 'explorer-hide-3d-objects', 'explorer-hide-removable-drives', 'explorer-nav-expand-current') }
-        @{ Page = 'Customize/Explorer'; Name = 'Look and menus'; Tweaks = @('explorer-classic-context-menu', 'explorer-trim-context-menu', 'explorer-windows10-ribbon', 'explorer-prelaunch') }
+        @{ Page = 'Customize/Explorer'; Name = 'Files and folders'; Tweaks = @('explorer-show-extensions', 'explorer-show-hidden-files', 'explorer-open-this-pc', 'explorer-drive-letters', 'explorer-no-new-tab', 'explorer-no-auto-folder-type', 'explorer-folder-options', 'explorer-hide-office-files', 'explorer-hide-frequent-folders', 'explorer-encrypted-compressed-color', 'explorer-typing-behavior', 'explorer-no-8dot3-names') }
+        @{ Page = 'Customize/Explorer'; Name = 'Navigation pane'; Tweaks = @('explorer-hide-home', 'explorer-hide-gallery', 'explorer-hide-network', 'explorer-hide-music', 'explorer-hide-3d-objects', 'explorer-hide-removable-drives', 'explorer-nav-expand-current', 'explorer-nav-show-all-folders', 'explorer-nav-show-libraries', 'explorer-nav-recycle-bin') }
+        @{ Page = 'Customize/Explorer'; Name = 'Look and menus'; Tweaks = @('explorer-windows10-ribbon', 'explorer-prelaunch') }
         @{ Page = 'Customize/Explorer'; Name = 'Views and selection'; Tweaks = @('explorer-compact-view', 'explorer-check-boxes', 'explorer-full-path-title', 'explorer-no-type-overlay', 'explorer-keep-thumbnail-cache', 'explorer-downloads-no-grouping') }
         @{ Page = 'Customize/Explorer'; Name = 'Behaviour'; Tweaks = @('explorer-separate-process', 'explorer-restore-folders', 'explorer-show-merge-conflicts', 'explorer-show-lnk-extension', 'explorer-show-protected-files', 'explorer-no-shortcut-suffix', 'explorer-detailed-transfer-dialog', 'explorer-no-store-open-with') }
-        @{ Page = 'Customize/Explorer'; Name = 'Desktop and questions'; Tweaks = @('explorer-desktop-recycle-bin', 'explorer-recycle-bin-no-name', 'explorer-do-for-all-items', 'explorer-no-synced-delete-warning', 'explorer-no-uninstall-dialog') }
+        @{ Page = 'Customize/Explorer'; Name = 'Desktop and questions'; Tweaks = @('explorer-desktop-recycle-bin', 'explorer-desktop-this-pc', 'explorer-desktop-user-files', 'explorer-desktop-control-panel', 'explorer-desktop-network', 'explorer-recycle-bin-no-name', 'explorer-do-for-all-items', 'explorer-no-synced-delete-warning', 'explorer-no-uninstall-dialog') }
+        @{ Page = 'Customize/Explorer'; Name = 'Windows and desktops'; Tweaks = @('explorer-open-apps-maximized', 'explorer-taskbar-all-desktops', 'explorer-alt-tab-all-desktops') }
 
         # Customize > Theme
         @{ Page = 'Customize/Theme'; Name = 'Colours'; Tweaks = @('theme-dark-mode', 'theme-black-accent', 'theme-no-transparency', 'theme-akarios-wallpaper', 'theme-black-wallpaper', 'theme-no-desktop-spotlight', 'theme-no-desktop-icon-changes') }

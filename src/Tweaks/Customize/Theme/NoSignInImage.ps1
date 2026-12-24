@@ -7,7 +7,7 @@
     Category    = 'Theme'
     Risk        = 'Safe'
     Guided      = $false
-    Description = 'The sign-in screen shows the accent colour instead of the lock screen picture.'
+    Description = 'Turns off the lock screen picture on the sign-in screen, so the sign-in screen uses the accent colour background instead.'
     Registry    = @(
         @{ Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\System'; Name = 'DisableLogonBackgroundImage'; Type = 'DWord'; Value = 1; Default = $null }
     )

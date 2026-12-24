@@ -6,7 +6,7 @@
     Category    = 'System'
     Risk        = 'Safe'
     AkariOS     = $true
-    Description = 'Windows PowerShell opens black instead of blue.'
+    Description = 'Makes Windows PowerShell open with a black background and light text instead of the stock blue console background.'
     Registry    = @(
         @{ Path = 'HKCU:\Console\%SystemRoot%_System32_WindowsPowerShell_v1.0_powershell.exe'; Name = 'ScreenColors'; Type = 'DWord'; Value = 15; Default = 86 }
     )

@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Modern file manager.'
+    Description = 'Modern tabbed file manager for Windows.'
     Winget      = 'FilesCommunity.Files'
 }

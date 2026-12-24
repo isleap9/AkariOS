@@ -7,7 +7,7 @@
     Risk        = 'Safe'
     AkariOS     = $true
     Requires    = 'Laptop'
-    Description = 'Videos play at full quality on battery too.'
+    Description = 'Lets videos play at full quality on battery instead of switching to the lower-quality power-saving mode.'
     Registry    = @(
         @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\VideoSettings'; Name = 'VideoQualityOnBattery'; Type = 'DWord'; Value = 1; Default = $null }
     )

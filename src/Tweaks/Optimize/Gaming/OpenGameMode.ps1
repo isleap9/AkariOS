@@ -10,6 +10,6 @@
     Button      = 'Open'
     Risk        = 'Safe'
     Guided      = $false
-    Description = 'Opens Settings > Gaming > Game Mode.'
+    Description = 'Opens Settings > Gaming > Game Mode so you can turn Game Mode on or off in Windows.'
     Apply       = { Start-Process 'ms-settings:gaming-gamemode' }
 }

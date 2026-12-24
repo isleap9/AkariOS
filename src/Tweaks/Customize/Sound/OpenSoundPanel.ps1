@@ -9,6 +9,6 @@
     Button      = 'Open'
     Risk        = 'Safe'
     Guided      = $false
-    Description = 'Opens the classic Sound control panel (devices, formats, exclusive mode, communications).'
+    Description = 'Opens the classic Sound control panel, with playback and recording devices, audio formats, exclusive mode and the Communications tab.'
     Apply       = { Start-Process 'mmsys.cpl' }
 }

@@ -7,7 +7,7 @@
     Risk        = 'Safe'
     AkariOS     = $true
     Reboot      = $true
-    Description = 'Short, variable quanta with a 3:1 foreground boost (0x26).'
+    Description = 'Sets Win32PrioritySeparation to 0x26: short variable CPU quanta with a 3:1 priority boost for the foreground program, which can help responsiveness while gaming.'
     Registry    = @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\PriorityControl'; Name = 'Win32PrioritySeparation'; Type = 'DWord' }
     Choices     = @(
         @{ Value = 0x26; Label = '0x26 short, variable, 3:1' }

@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Markdown notes.'
+    Description = 'Local-first Markdown note-taking app with plugins and optional sync.'
     Winget      = 'Obsidian.Obsidian'
 }

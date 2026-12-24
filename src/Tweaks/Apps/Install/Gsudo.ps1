@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'sudo for Windows terminals.'
+    Description = 'Run commands elevated from a terminal like sudo, including the sudo alias.'
     Winget      = 'gerardog.gsudo'
 }

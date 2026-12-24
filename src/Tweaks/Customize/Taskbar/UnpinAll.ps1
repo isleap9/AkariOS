@@ -10,7 +10,7 @@
     Risk        = 'Caution'
     AkariOS     = $true
     Explorer    = $true
-    Description = 'Removes every pinned app from the taskbar (Edge, Store, Explorer...). Pin your own afterwards.'
+    Description = 'Removes every pinned shortcut from the taskbar, including Edge, Store and File Explorer. Pin your own apps again afterwards.'
     Apply       = {
         $band = Resolve-AkariRegPath 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Taskband'
         if (Test-Path $band) { Remove-Item $band -Recurse -Force }

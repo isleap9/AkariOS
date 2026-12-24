@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Static site generator.'
+    Description = 'Static site generator written in Go that turns Markdown and templates into fast websites.'
     Winget      = 'Hugo.Hugo.Extended'
 }

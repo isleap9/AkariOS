@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Collects and cites research.'
+    Description = 'Reference manager for collecting, citing and building bibliographies in research.'
     Winget      = 'DigitalScholar.Zotero'
 }

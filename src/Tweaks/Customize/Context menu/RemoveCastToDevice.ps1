@@ -8,7 +8,7 @@
     Risk        = 'Safe'
     Guided      = $false
     Explorer    = $true
-    Description = 'Right-clicking a picture, video or song no longer shows Cast to Device.'
+    Description = 'Removes Cast to Device from the right-click menu of pictures, videos and music; other sharing commands stay.'
     Registry    = @(
         @{ Path = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Shell Extensions\Blocked'; Name = '{7AD84985-87B4-4a16-BE58-8B72A5B390F7}'; Type = 'String'; Value = ' '; Default = $null }
     )

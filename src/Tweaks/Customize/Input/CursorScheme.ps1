@@ -6,7 +6,7 @@
     Category    = 'Input'
     Risk        = 'Safe'
     AkariOS     = $true
-    Description = 'The "None" pointer scheme (Windows'' basic pointers), no touch and pen feedback.'
+    Description = 'Applies the "None" mouse pointer scheme: the basic Windows arrows and text cursor, with no extra touch or pen feedback.'
     Registry    = @(
         @{ Path = 'HKCU:\Control Panel\Cursors'; Name = 'AppStarting'; Type = 'ExpandString'; Value = ''; Default = 'C:\Windows\cursors\aero_working.ani' }
         @{ Path = 'HKCU:\Control Panel\Cursors'; Name = 'Arrow'; Type = 'ExpandString'; Value = ''; Default = 'C:\Windows\cursors\aero_arrow.cur' }

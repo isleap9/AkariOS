@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Per-app volume from the tray.'
+    Description = 'Adjusts volume separately for each app from the notification area.'
     Winget      = 'File-New-Project.EarTrumpet'
 }

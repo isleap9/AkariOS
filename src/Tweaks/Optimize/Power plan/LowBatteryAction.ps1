@@ -10,7 +10,7 @@
     Risk        = 'Safe'
     Requires    = 'Laptop'
     Guided      = $false
-    Description = 'What the laptop does when the battery gets low. Current power plan, plugged in and on battery.'
+    Description = 'Sets what the PC does when the battery reaches its low level: do nothing, sleep, hibernate or shut down. Current power plan, plugged in and on battery.'
     Choices     = @(
         @{ Value = '0'; Label = 'Do nothing' }
         @{ Value = '1'; Label = 'Sleep' }

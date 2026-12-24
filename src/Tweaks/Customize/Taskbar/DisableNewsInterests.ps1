@@ -8,6 +8,6 @@
     AkariOS     = $true
     Requires    = 'Win10'
     Explorer    = $true
-    Description = 'Removes the weather and news panel from the taskbar.'
+    Description = 'Removes the weather and news panel from the taskbar and turns off its feed policy where needed.'
     Registry    = @{ Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\Windows Feeds'; Name = 'EnableFeeds'; Type = 'DWord'; Value = 0; Default = $null }
 }

@@ -8,6 +8,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Video converter.'
+    Description = 'Open-source video transcoder with presets for common devices.'
     Winget      = 'HandBrake.HandBrake'
 }

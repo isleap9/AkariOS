@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Drive speed test.'
+    Description = 'Benchmarks drive sequential and random read/write speeds.'
     Winget      = 'CrystalDewWorld.CrystalDiskMark'
 }

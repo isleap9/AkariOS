@@ -8,6 +8,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Audio recording and editing.'
+    Description = 'Multi-track audio editor and recorder for trimming, effects and exports.'
     Winget      = 'Audacity.Audacity'
 }

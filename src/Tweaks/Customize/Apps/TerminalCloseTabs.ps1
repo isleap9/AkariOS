@@ -9,7 +9,7 @@
     Category    = 'Apps'
     Risk        = 'Safe'
     Guided      = $false
-    Description = 'Closing a Windows Terminal window with several tabs open no longer asks first.'
+    Description = 'Closing a Windows Terminal window that has several tabs open no longer asks for confirmation first. Changes are still saved by Terminal.'
     Detect      = {
         . "$AkariTweakDir\Files\TerminalSettings.ps1"
         $text = Get-AkariTerminalSettings

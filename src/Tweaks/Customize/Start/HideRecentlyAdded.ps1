@@ -7,7 +7,7 @@
     Risk        = 'Safe'
     AkariOS     = $true
     Explorer    = $true
-    Description = 'Start no longer lists apps you just installed.'
+    Description = 'Stops Start from putting recently installed apps at the top of the All apps list.'
     Registry    = @(
         @{ Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\Explorer'; Name = 'HideRecentlyAddedApps'; Type = 'DWord'; Value = 1; Default = $null }
         @{ Path = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer'; Name = 'HideRecentlyAddedApps'; Type = 'DWord'; Value = 1; Default = $null }

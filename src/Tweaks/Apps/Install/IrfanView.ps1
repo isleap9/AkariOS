@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Small, fast image viewer.'
+    Description = 'Small, fast image viewer with basic editing and batch tools.'
     Winget      = 'IrfanSkiljan.IrfanView'
 }

@@ -8,6 +8,6 @@
     AkariOS     = $true
     Requires    = 'Win11'
     Explorer    = $true
-    Description = 'Removes the Teams Chat button (early Windows 11 builds).'
+    Description = 'Removes the Teams Chat button from the taskbar. It mainly appears on early Windows 11 builds where Chat was a taskbar icon.'
     Registry    = @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'TaskbarMn'; Type = 'DWord'; Value = 0; Default = $null }
 }

@@ -7,6 +7,6 @@
     Risk        = 'Safe'
     AkariOS     = $true
     Explorer    = $true
-    Description = 'Removes the Task view button. Win+Tab still opens it.'
+    Description = 'Removes the Task View button from the taskbar. Win+Tab and the taskbar''s desktop view still work.'
     Registry    = @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'ShowTaskViewButton'; Type = 'DWord'; Value = 0; Default = $null }
 }

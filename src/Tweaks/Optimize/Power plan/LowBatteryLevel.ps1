@@ -10,7 +10,7 @@
     Risk        = 'Safe'
     Requires    = 'Laptop'
     Guided      = $false
-    Description = 'The charge at which Windows calls the battery low. Current power plan, plugged in and on battery.'
+    Description = 'Sets the battery percentage at which Windows calls the battery low. Current power plan, plugged in and on battery.'
     Choices     = @(
         @{ Value = '0'; Label = '0%' }
         @{ Value = '5'; Label = '5%' }

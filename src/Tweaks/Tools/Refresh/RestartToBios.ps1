@@ -10,7 +10,7 @@
     Risk        = 'Caution'
     Restarts    = $true
     Confirm     = 'The PC restarts straight into its BIOS (UEFI) settings. Save your work first. Restart now?'
-    Description = 'Restarts the PC straight into its BIOS (UEFI) settings. Needs a UEFI PC.'
+    Description = 'Makes the PC restart directly into its BIOS/UEFI setup screen on UEFI hardware; on older BIOS PCs it simply restarts.'
     Apply       = {
         $code = Restart-AkariFirmware
         if ($code -ne 0) { throw "this PC can't restart into its firmware settings (shutdown /fw: exit code $code; not a UEFI PC?)" }

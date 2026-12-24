@@ -7,7 +7,7 @@
     Category    = 'System'
     Risk        = 'Safe'
     Guided      = $false
-    Description = 'Closing System Configuration (msconfig) after a change no longer asks to restart now.'
+    Description = 'Stops System Configuration (msconfig) from asking to restart when closed after a change; restart yourself when ready.'
     Registry    = @(
         @{ Path = 'HKCU:\Software\Microsoft\Shared Tools\MsConfig'; Name = 'NoRebootUI'; Type = 'DWord'; Value = 1; Default = $null }
     )

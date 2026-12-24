@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Image editor.'
+    Description = 'Free Paint.NET image editor for layers and effects.'
     Winget      = 'dotPDN.PaintDotNet'
 }

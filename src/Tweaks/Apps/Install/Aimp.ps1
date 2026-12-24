@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Music player.'
+    Description = 'Music player and library with skins, EQ and wide format support.'
     Winget      = 'AIMP.AIMP'
 }

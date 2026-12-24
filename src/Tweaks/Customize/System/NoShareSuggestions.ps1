@@ -6,7 +6,7 @@
     Category    = 'System'
     Risk        = 'Safe'
     Guided      = $false
-    Description = 'The share window lists only the apps you have, without Store apps suggested to share with.'
+    Description = 'The Windows share window lists only apps and devices you already have, without suggesting Store apps to share to.'
     Registry    = @(
         @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\CDP'; Name = 'EnablePromotionalAppsForShare'; Type = 'DWord'; Value = 0; Default = $null }
     )

@@ -11,7 +11,7 @@
     Category    = 'Finish'
     Kind        = 'Action'
     Risk        = 'Caution'
-    Description = 'Imports AkariOS''s reg.reg; its HKEY_CURRENT_USER keys go to the signed-in user.'
+    Description = 'Imports AkariOS''s OneClick reg.reg settings and maps its HKEY_CURRENT_USER keys to the signed-in user''s hive.'
     Apply       = {
         $file = Join-Path $AkariRoot 'OneClick\reg.reg'
         $text = Get-Content -LiteralPath $file -Raw

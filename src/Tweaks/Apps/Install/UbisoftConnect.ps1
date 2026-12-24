@@ -8,6 +8,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Ubisoft''s game launcher.'
+    Description = 'Ubisoft''s game launcher and store client.'
     Winget      = 'Ubisoft.Connect'
 }

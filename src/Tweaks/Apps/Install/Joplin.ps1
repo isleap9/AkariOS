@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Notes and to-dos with sync.'
+    Description = 'Open-source note-taking and to-do app with optional cloud sync.'
     Winget      = 'Joplin.Joplin'
 }

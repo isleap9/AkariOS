@@ -9,6 +9,6 @@
     Button      = 'Open'
     Risk        = 'Safe'
     Guided      = $false
-    Description = 'Opens Settings > Time & language > Date & time.'
+    Description = 'Opens Settings > Time & language > Date & time, where the clock, automatic time and time zone are set.'
     Apply       = { Start-Process 'ms-settings:dateandtime' }
 }

@@ -8,6 +8,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Video and audio player.'
+    Description = 'PotPlayer media player for video and audio files with codecs included.'
     Winget      = 'Daum.PotPlayer'
 }

@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'The Rust toolchain (MSVC).'
+    Description = 'Rust compiler, Cargo and standard tools using the MSVC toolchain.'
     Winget      = 'Rustlang.Rust.MSVC'
 }

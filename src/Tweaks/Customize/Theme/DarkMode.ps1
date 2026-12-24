@@ -8,7 +8,7 @@
     Risk        = 'Safe'
     AkariOS     = $true
     Explorer    = $true
-    Description = 'Dark Windows and dark apps.'
+    Description = 'Turns on dark mode for Windows and apps together: both AppsUseLightTheme and SystemUsesLightTheme are set to dark.'
     Registry    = @(
         @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'; Name = 'AppsUseLightTheme'; Type = 'DWord'; Value = 0; Default = 1 }
         @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'; Name = 'SystemUsesLightTheme'; Type = 'DWord'; Value = 0; Default = @{ Win10 = 0; Win11 = 1 } }

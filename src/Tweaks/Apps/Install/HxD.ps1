@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Hex editor.'
+    Description = 'Hex editor for editing binary files and raw disk data.'
     Winget      = 'MHNexus.HxD'
 }

@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'The Go language.'
+    Description = 'Go programming language toolchain with compiler, gofmt and standard library.'
     Winget      = 'GoLang.Go'
 }

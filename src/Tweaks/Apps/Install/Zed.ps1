@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Fast code editor.'
+    Description = 'Fast collaborative code editor built with GPU rendering.'
     Winget      = 'ZedIndustries.Zed'
 }

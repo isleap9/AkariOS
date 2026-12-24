@@ -8,6 +8,6 @@
     Kind        = 'Action'
     Button      = 'Open'
     Risk        = 'Safe'
-    Description = 'Opens the classic Power Options: the power plans and their advanced settings.'
+    Description = 'Opens the classic Power Options control panel, with power plans, sleep settings and advanced power settings.'
     Apply       = { Start-Process 'powercfg.cpl' }
 }

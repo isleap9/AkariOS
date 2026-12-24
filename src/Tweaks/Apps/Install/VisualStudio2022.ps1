@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Microsoft''s IDE, 2022.'
+    Description = 'Microsoft Visual Studio 2022, the full IDE for .NET and C++ development.'
     Winget      = 'Microsoft.VisualStudio.2022.Community'
 }

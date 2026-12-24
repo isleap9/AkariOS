@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Anthropic''s desktop app.'
+    Description = 'Anthropic''s Claude desktop app for chatting with Claude.'
     Winget      = 'Anthropic.Claude'
 }

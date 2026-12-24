@@ -9,7 +9,7 @@ $k = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\CLSID\{645FF040-5
     Risk        = 'Safe'
     Guided      = $false
     Explorer    = $true
-    Description = 'The Recycle Bin on the desktop shows only its icon, no "Recycle Bin" text under it.'
+    Description = 'Shows only the Recycle Bin icon on the desktop without the "Recycle Bin" label underneath; a blank label keeps the icon width.'
     Registry    = @(
         @{ Path = $k; Name = '(default)'; Type = 'String'; Value = ' '; Default = $null }
         @{ Path = $k; Value = 'Key'; Default = $null }

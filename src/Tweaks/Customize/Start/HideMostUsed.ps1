@@ -7,7 +7,7 @@
     Risk        = 'Safe'
     AkariOS     = $true
     Explorer    = $true
-    Description = 'Start no longer lists the apps you open most.'
+    Description = 'Hides the most-used apps list in Start with the ShowOrHideMostUsedApps policy and turns off the ShowFrequentList setting for this user.'
     Registry    = @(
         @{ Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\Explorer'; Name = 'ShowOrHideMostUsedApps'; Type = 'DWord'; Value = 2; Default = $null }
         @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Start'; Name = 'ShowFrequentList'; Type = 'DWord'; Value = 0; Default = $null }

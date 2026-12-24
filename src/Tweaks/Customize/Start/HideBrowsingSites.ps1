@@ -8,6 +8,6 @@
     AkariOS     = $true
     Requires    = 'Win11'
     Explorer    = $true
-    Description = 'Start no longer recommends sites you visited in Edge.'
+    Description = 'Stops Start''s Recommended section from suggesting websites you recently visited in Edge.'
     Registry    = @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'Start_RecoPersonalizedSites'; Type = 'DWord'; Value = 0; Default = $null }
 }

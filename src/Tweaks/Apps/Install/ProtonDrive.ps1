@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Encrypted cloud storage.'
+    Description = 'Proton Drive desktop client for end-to-end encrypted cloud storage.'
     Winget      = 'Proton.ProtonDrive'
 }

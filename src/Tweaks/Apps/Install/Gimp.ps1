@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Image editor.'
+    Description = 'Open-source image editor for retouching, layers and graphic work.'
     Winget      = 'GIMP.GIMP.3'
 }

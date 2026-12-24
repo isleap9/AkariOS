@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Simple synced notes.'
+    Description = 'Minimal note-taking app that syncs across devices.'
     Winget      = 'Automattic.Simplenote'
 }

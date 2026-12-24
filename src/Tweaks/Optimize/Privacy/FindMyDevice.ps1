@@ -6,7 +6,7 @@
     Category    = 'Privacy'
     Risk        = 'Safe'
     AkariOS     = $true
-    Description = 'This PC no longer reports its location to your Microsoft account.'
+    Description = 'Turns off Find My Device, so this PC no longer reports its location to your Microsoft account and can''t be located from account.microsoft.com.'
     Registry    = @(
         @{ Path = 'HKLM:\Software\Microsoft\MdmCommon\SettingValues'; Name = 'LocationSyncEnabled'; Type = 'DWord'; Value = 0; Default = 1 }
         @{ Path = 'HKLM:\SOFTWARE\Policies\Microsoft\FindMyDevice'; Name = 'AllowFindMyDevice'; Type = 'DWord'; Value = 0; Default = $null }

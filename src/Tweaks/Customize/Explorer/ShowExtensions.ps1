@@ -6,6 +6,6 @@
     Category    = 'Explorer'
     Risk        = 'Safe'
     AkariOS     = $true
-    Description = 'Shows .exe, .txt and the rest after file names, so you can see what a file really is.'
+    Description = 'Shows file extensions such as .exe, .txt and .jpg after file names so you can tell what a file really is.'
     Registry    = @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'HideFileExt'; Type = 'DWord'; Value = 0; Default = 1 }
 }

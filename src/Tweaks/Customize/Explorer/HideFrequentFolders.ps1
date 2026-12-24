@@ -6,6 +6,6 @@
     Category    = 'Explorer'
     Risk        = 'Safe'
     AkariOS     = $true
-    Description = 'Home / Quick access stops listing the folders you open most.'
+    Description = 'Stops Home / Quick access from listing the folders you open most often. Recent files and pinned folders are unaffected.'
     Registry    = @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer'; Name = 'ShowFrequent'; Type = 'DWord'; Value = 0; Default = $null }
 }

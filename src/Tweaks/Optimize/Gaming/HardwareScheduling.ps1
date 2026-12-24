@@ -7,7 +7,7 @@
     Risk        = 'Safe'
     AkariOS     = $true
     Reboot      = $true
-    Description = 'The graphics card schedules its own work (lower latency on recent GPUs and drivers).'
+    Description = 'Enables Hardware-Accelerated GPU Scheduling (HAGS), letting the graphics card manage its own scheduling for lower latency on supported GPUs and drivers.'
     Registry    = @(
         @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\GraphicsDrivers'; Name = 'HwSchMode'; Type = 'DWord'; Value = 2; Default = $null }
     )

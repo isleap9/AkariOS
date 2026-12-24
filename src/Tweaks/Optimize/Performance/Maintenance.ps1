@@ -6,7 +6,7 @@
     Category    = 'Performance'
     Risk        = 'Safe'
     AkariOS     = $true
-    Description = 'No nightly maintenance (scans, defrag, diagnostics) waking the PC or running while you play.'
+    Description = 'Turns off automatic maintenance (defrag, diagnostics, disk scans and other idle tasks) so it no longer wakes the PC or runs while you play.'
     Registry    = @(
         @{ Path = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\Maintenance'; Name = 'MaintenanceDisabled'; Type = 'DWord'; Value = 1; Default = $null }
     )

@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Scans documents to PDF.'
+    Description = 'Scans paper documents to PDF, with page editing and OCR support.'
     Winget      = 'Cyanfish.NAPS2'
 }

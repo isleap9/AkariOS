@@ -8,6 +8,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'JavaScript runtime and npm.'
+    Description = 'Node.js JavaScript runtime and npm package manager.'
     Winget      = 'OpenJS.NodeJS.LTS'
 }

@@ -9,7 +9,7 @@ $b = 'Microsoft\Windows\CurrentVersion\Shell Extensions\Blocked'
     Risk        = 'Safe'
     Guided      = $false
     Explorer    = $true
-    Description = 'Right-clicking a .zip (or another archive Windows opens) no longer shows Extract All.'
+    Description = 'Removes Extract All from the right-click menu of .zip archives and other archives Windows opens; opening with an archive app still works.'
     Registry    = @(
         foreach ($p in "HKLM:\SOFTWARE\$b", "HKLM:\SOFTWARE\WOW6432Node\$b") {
             foreach ($g in '{b8cdcb65-b1bf-4b42-9428-1dfdb7ee92af}', '{EE07CEF5-3441-4CFB-870A-4002C724783A}') {

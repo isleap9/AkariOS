@@ -6,7 +6,7 @@
     Category    = 'System'
     Risk        = 'Safe'
     AkariOS     = $true
-    Description = 'Apps that support it can use paths longer than 260 characters.'
+    Description = 'Enables Win32 long paths, so apps and tools that support it can use paths longer than the old 260-character limit.'
     Registry    = @(
         @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem'; Name = 'LongPathsEnabled'; Type = 'DWord'; Value = 1; Default = $null }
     )

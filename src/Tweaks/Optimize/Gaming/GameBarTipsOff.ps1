@@ -5,7 +5,7 @@
     Section     = 'Optimize'
     Category    = 'Gaming'
     Risk        = 'Safe'
-    Description = 'Game Bar stops showing its tips panel when a game starts.'
+    Description = 'Stops the Xbox Game Bar from showing its tips and welcome panel when a game starts.'
     Registry    = @(
         @{ Path = 'HKCU:\Software\Microsoft\GameBar'; Name = 'ShowStartupPanel'; Type = 'DWord'; Value = 0; Default = $null }
     )

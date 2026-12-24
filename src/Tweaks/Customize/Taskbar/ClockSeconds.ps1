@@ -7,7 +7,7 @@
     Risk        = 'Safe'
     Requires    = 'Win11'
     Explorer    = $true
-    Description = 'The clock on the taskbar shows seconds too. Uses a little more power.'
+    Description = 'Shows seconds in the taskbar clock and in the date and time flyout. Uses slightly more power.'
     Registry    = @(
         @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'ShowSecondsInSystemClock'; Type = 'DWord'; Value = 1; Default = $null }
     )

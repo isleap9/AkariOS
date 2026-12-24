@@ -27,7 +27,6 @@ Describe 'winutil W3 tweaks' {
 
     # id, file, Risk, Guided, Requires, Reboot, Explorer (the grilled spec)
     $spec = @(
-        @('privacy-consumer-features', 'Optimize\Privacy\ConsumerFeatures.ps1', 'Safe', $false, '', $false, $false),
         @('apps-edge-debloat', 'Customize\Apps\EdgeDebloat.ps1', 'Safe', $false, '', $false, $false),
         @('apps-brave-debloat', 'Customize\Apps\BraveDebloat.ps1', 'Safe', $false, '', $false, $false),
         @('security-rdp-unsigned-warning', 'Advanced\Security\RdpUnsignedWarning.ps1', 'Caution', $false, '', $false, $false),

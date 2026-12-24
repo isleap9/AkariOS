@@ -6,7 +6,7 @@
     Category    = 'Explorer'
     Risk        = 'Safe'
     Explorer    = $true
-    Description = 'The navigation pane on the left opens up to the folder you are in, so you always see where it is.'
+    Description = 'Expands the File Explorer navigation pane down to the current folder, so its path is always visible on the left.'
     Registry    = @(
         @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'NavPaneExpandToCurrentFolder'; Type = 'DWord'; Value = 1; Default = $null }
     )

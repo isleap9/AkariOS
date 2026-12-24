@@ -10,7 +10,7 @@
     Risk        = 'Safe'
     Guided      = $false
     Explorer    = $true
-    Description = 'With more than one display: which taskbars show an app''s button. Windows shows it on all of them.'
+    Description = 'Chooses which taskbars show an app''s button when you have more than one display: all taskbars, the main one plus the app''s display, or only the app''s display.'
     Registry    = @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'MMTaskbarMode'; Type = 'DWord' }
     Choices     = @(
         @{ Value = 0; Label = 'All taskbars' }

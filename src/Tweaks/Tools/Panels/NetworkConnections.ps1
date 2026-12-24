@@ -8,6 +8,6 @@
     Kind        = 'Action'
     Button      = 'Open'
     Risk        = 'Safe'
-    Description = 'Opens Network Connections: every adapter, its properties, IP and DNS settings.'
+    Description = 'Opens Network Connections, listing every network adapter with its properties, IP address and DNS settings.'
     Apply       = { Start-Process 'ncpa.cpl' }
 }

@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Document viewer.'
+    Description = 'KDE document viewer for PDF, EPUB, images and other formats.'
     Winget      = 'KDE.Okular'
 }

@@ -8,7 +8,7 @@
     Category    = 'Apps'
     Risk        = 'Safe'
     AkariOS     = $true
-    Description = 'Store settings: video autoplay off, app install notifications off, personalized experiences off.'
+    Description = 'Microsoft Store settings: turns off video autoplay, app install notifications and personalized recommendations in the Store.'
     Detect      = {
         Get-AkariAppSettingState 'Microsoft.WindowsStore_8wekyb3d8bbwe' @(
             @{ Name = 'LocalState\VideoAutoplay'; Value = 0; Default = 1 }

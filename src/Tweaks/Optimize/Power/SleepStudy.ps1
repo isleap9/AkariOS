@@ -7,7 +7,7 @@
     Risk        = 'Safe'
     Guided      = $false
     Reboot      = $true
-    Description = 'Windows stops recording what keeps the PC awake during modern standby (the sleep study report).'
+    Description = 'Turns off the sleep study diagnostic provider''s recording of what keeps the PC awake during Modern Standby. The sleep study report then has no new data.'
     Registry    = @(
         @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Power'; Name = 'SleepStudyDisabled'; Type = 'DWord'; Value = 1; Default = $null }
     )

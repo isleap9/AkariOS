@@ -8,7 +8,7 @@
     Risk        = 'Safe'
     AkariOS     = $true
     Explorer    = $true
-    Description = 'Keeps the Recycle Bin icon on the desktop.'
+    Description = 'Keeps the Recycle Bin icon visible on the desktop by resetting its HideDesktopIcons entries for classic and modern Start layouts.'
     Registry    = @(
         @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\HideDesktopIcons\ClassicStartMenu'; Name = '{645FF040-5081-101B-9F08-00AA002F954E}'; Type = 'DWord'; Value = 0; Default = $null }
         @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\HideDesktopIcons\NewStartPanel'; Name = '{645FF040-5081-101B-9F08-00AA002F954E}'; Type = 'DWord'; Value = 0; Default = $null }

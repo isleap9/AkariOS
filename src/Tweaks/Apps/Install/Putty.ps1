@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'SSH and serial terminal.'
+    Description = 'SSH, Telnet and serial terminal client, with PuTTYgen and Pageant.'
     Winget      = 'PuTTY.PuTTY'
 }

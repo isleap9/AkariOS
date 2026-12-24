@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Java 8 JDK (LTS).'
+    Description = 'Amazon Corretto 8, an OpenJDK 8 long-term-support Java runtime and JDK.'
     Winget      = 'Amazon.Corretto.8.JDK'
 }

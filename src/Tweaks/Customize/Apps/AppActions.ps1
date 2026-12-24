@@ -10,7 +10,7 @@
     Risk        = 'Safe'
     AkariOS     = $true
     Requires    = 'Win11'
-    Description = 'Settings > Apps > Actions: Paint, Photos and Windows stop offering their actions on files.'
+    Description = 'Turns off the Actions feature under Settings > Apps: Paint, Photos and other apps stop offering "Actions" suggestions for files in context menus and share dialogs.'
     Detect      = {
         Get-AkariAppSettingState 'MicrosoftWindows.Client.CBS_cw5n1h2txyewy' @(
             foreach ($a in 'Microsoft.Paint_8wekyb3d8bbwe', 'Microsoft.Windows.Photos_8wekyb3d8bbwe', 'MicrosoftWindows.Client.CBS_cw5n1h2txyewy') {

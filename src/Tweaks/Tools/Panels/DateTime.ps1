@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Open'
     Risk        = 'Safe'
-    Description = 'Opens the classic Date and Time dialog: the time zone, extra clocks, Internet time.'
+    Description = 'Opens the classic Date and Time dialog for the time zone, additional clocks and Internet time settings.'
     Apply       = { Start-Process 'timedate.cpl' }
 }

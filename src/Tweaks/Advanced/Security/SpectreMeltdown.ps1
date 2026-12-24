@@ -6,7 +6,7 @@
     Category    = 'Security'
     Risk        = 'Advanced'
     Reboot      = $true
-    Description = 'Turns off the CPU side-channel mitigations. Faster on older CPUs, but less safe.'
+    Description = 'Turns off the CPU mitigations for Meltdown, Spectre and similar side-channel attacks. Can speed up older CPUs noticeably, but leaves the PC less protected against malicious code.'
     Registry    = @(
         @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management'; Name = 'FeatureSettingsOverrideMask'; Type = 'DWord'; Value = 3; Default = $null }
         @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management'; Name = 'FeatureSettingsOverride'; Type = 'DWord'; Value = 3; Default = $null }

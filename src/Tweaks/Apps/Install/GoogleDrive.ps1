@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Cloud storage.'
+    Description = 'Google Drive desktop client for syncing and opening Drive files from Explorer.'
     Winget      = 'Google.GoogleDrive'
 }

@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Image viewer.'
+    Description = 'Fast, lightweight image viewer with wide format support.'
     Winget      = 'DuongDieuPhap.ImageGlass'
 }

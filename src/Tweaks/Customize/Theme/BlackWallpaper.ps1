@@ -8,7 +8,7 @@
     Section     = 'Customize'
     Category    = 'Theme'
     Risk        = 'Safe'
-    Description = 'A plain black desktop wallpaper.'
+    Description = 'Sets a plain black picture, sized to the primary display, as the desktop wallpaper and refreshes the desktop.'
     Detect      = {
         $w = Get-AkariRegValue 'HKCU:\Control Panel\Desktop' 'Wallpaper'
         $file = "$env:SystemRoot\Web\AkariBlack\black.jpg"

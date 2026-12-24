@@ -7,7 +7,7 @@
     Risk        = 'Safe'
     Guided      = $false
     Explorer    = $true
-    Description = 'Picture and video thumbnails in File Explorer lose the small icon of the app that opens them.'
+    Description = 'Removes the small app icon overlay from picture and video thumbnails in File Explorer. Double-click still opens the file in its app.'
     Registry    = @(
         @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'ShowTypeOverlay'; Type = 'DWord'; Value = 0; Default = 1 }
     )

@@ -226,22 +226,6 @@ Describe 'Tools > Drivers' {
     }
 }
 
-Describe 'Update blocks (group policy)' {
-    foreach ($f in 'Log', 'Registry', 'Loader') { . "$Core\$f.ps1" }
-    $u = Join-Path $Tw 'Optimize\Update'
-    It 'are Advanced-only Toggles for Pro and up that delete their policies on Revert' {
-        foreach ($p in @(@('BlockDriverUpdatesPolicy.ps1', 9), @('BlockWindowsUpdate.ps1', 7))) {
-            $t = Import-AkariTweakFile (Join-Path $u $p[0]) $Tw
-            "$($p[0]) $($t.Kind) $($t.Requires) $($t.Guided) $($t.Risk) $(@($t.Registry).Count)" | Should Be "$($p[0]) Toggle Pro False Advanced $($p[1])"
-            @($t.Registry | Where-Object { $null -ne $_.Default -or $_.Path -notlike 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\*' }).Count | Should Be 0
-        }
-    }
-    It 'points Windows Update at a dead local server' {
-        $t = Import-AkariTweakFile (Join-Path $u 'BlockWindowsUpdate.ps1') $Tw
-        @($t.Registry | Where-Object { $_.Name -in 'WUServer', 'WUStatusServer', 'UpdateServiceUrlAlternate' } | ForEach-Object { $_.Value } | Sort-Object -Unique) -join ',' | Should Be 'http://127.0.0.1'
-    }
-}
-
 Describe 'Batch 2c' {
     $AkariStatePath = "$TestDrive\state.json"
     foreach ($f in 'Log', 'Registry', 'Loader', 'State', 'Runner', 'System', 'Winget', 'AppSetup') { . "$Core\$f.ps1" }

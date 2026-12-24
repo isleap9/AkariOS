@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'PDF tools and a PDF printer.'
+    Description = 'PDF toolbox with merge, split, convert, compress and a virtual PDF printer.'
     Winget      = 'geeksoftwareGmbH.PDF24Creator'
 }

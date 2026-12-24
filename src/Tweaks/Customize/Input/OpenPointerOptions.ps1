@@ -10,6 +10,6 @@
     Button      = 'Open'
     Risk        = 'Safe'
     Guided      = $false
-    Description = 'Opens the classic Mouse Properties on Pointer Options (pointer speed, Enhance pointer precision).'
+    Description = 'Opens the classic Mouse Properties dialog on the Pointer Options tab, with pointer speed, Enhance pointer precision and pointer trails.'
     Apply       = { Start-Process 'control.exe' -ArgumentList 'main.cpl ,2' }
 }

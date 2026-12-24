@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Front end for emulators.'
+    Description = 'Front end that launches RetroArch and other emulator cores.'
     Winget      = 'ES-DE.EmulationStation-DE'
 }

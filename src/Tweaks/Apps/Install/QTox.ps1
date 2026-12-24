@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Peer-to-peer encrypted chat.'
+    Description = 'Tox-based encrypted peer-to-peer chat and calling client.'
     Winget      = 'Tox.qTox'
 }

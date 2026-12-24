@@ -8,6 +8,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Messaging app.'
+    Description = 'Telegram Desktop messaging app with chats, channels and file sharing.'
     Winget      = 'Telegram.TelegramDesktop'
 }

@@ -6,7 +6,7 @@
     Category    = 'Sound'
     Risk        = 'Safe'
     AkariOS     = $true
-    Description = 'Game and music volume stay the same during calls.'
+    Description = 'Windows normally lowers other sounds by 80% when a call or voice chat is active. This keeps music and game volume at full level during calls.'
     Registry    = @(
         @{ Path = 'HKCU:\Software\Microsoft\Multimedia\Audio'; Name = 'UserDuckingPreference'; Type = 'DWord'; Value = 3; Default = $null }
     )

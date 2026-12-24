@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Shell prompt themes.'
+    Description = 'Customisable shell prompt themes for PowerShell and other shells.'
     Winget      = 'JanDeDobbeleer.OhMyPosh'
 }

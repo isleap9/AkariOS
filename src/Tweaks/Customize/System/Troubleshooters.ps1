@@ -6,7 +6,7 @@
     Category    = 'System'
     Risk        = 'Safe'
     AkariOS     = $true
-    Description = 'Windows doesn''t run recommended troubleshooters on its own.'
+    Description = 'Stops Windows from running automatic troubleshooters and showing suggested fixes when something goes wrong.'
     Registry    = @(
         @{ Path = 'HKLM:\SOFTWARE\Microsoft\WindowsMitigation'; Name = 'UserPreference'; Type = 'DWord'; Value = 1; Default = $null }
     )

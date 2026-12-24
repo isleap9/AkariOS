@@ -9,7 +9,7 @@
     Guided      = $false
     AkariOS     = $true
     Explorer    = $true
-    Description = 'Desktop icon names are drawn without a shadow behind them.'
+    Description = 'Turns off the drop shadow behind desktop icon names, so labels are drawn flat without a shadow.'
     Registry    = @(
         @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'ListviewShadow'; Type = 'DWord'; Value = 0; Default = 1 }
     )

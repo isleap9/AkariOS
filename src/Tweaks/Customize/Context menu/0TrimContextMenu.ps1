@@ -11,7 +11,7 @@ $handler = { param($path, $clsid) @{ Path = $path; Name = '(default)'; Type = 'S
     Id          = 'explorer-trim-context-menu'
     Name        = 'Trim the right-click menu'
     Section     = 'Customize'
-    Category    = 'Explorer'
+    Category    = 'Context menu'
     Risk        = 'Safe'
     AkariOS     = $true
     Explorer    = $true

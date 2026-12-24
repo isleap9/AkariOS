@@ -9,6 +9,6 @@
     AkariOS     = $true
     Requires    = 'Win11'
     Explorer    = $true
-    Description = 'Removes the Copilot button from the taskbar.'
+    Description = 'Removes the Copilot button from the taskbar. Copilot can still be opened from its app if installed.'
     Registry    = @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'ShowCopilotButton'; Type = 'DWord'; Value = 0; Default = $null }
 }

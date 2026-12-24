@@ -6,7 +6,7 @@
     Category    = 'Performance'
     Risk        = 'Safe'
     AkariOS     = $true
-    Description = 'Drives are optimized only when you run it yourself.'
+    Description = 'Turns off Windows'' automatic scheduled drive optimization, so you optimize drives yourself from Optimize Drives.'
     Registry    = @(
         @{ Path = 'HKLM:\SOFTWARE\Microsoft\Dfrg\TaskSettings'; Name = 'fAllVolumes'; Type = 'DWord'; Value = 1; Default = $null }
         @{ Path = 'HKLM:\SOFTWARE\Microsoft\Dfrg\TaskSettings'; Name = 'fDeadlineEnabled'; Type = 'DWord'; Value = 0; Default = $null }

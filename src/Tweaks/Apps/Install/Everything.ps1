@@ -8,6 +8,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Instant file name search.'
+    Description = 'Instant search for files and folders by name across drives.'
     Winget      = 'voidtools.Everything'
 }

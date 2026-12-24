@@ -9,6 +9,6 @@
     Button      = 'Open'
     Risk        = 'Safe'
     Guided      = $false
-    Description = 'Opens Task Manager on its Startup apps tab, which also lists startup impact.'
+    Description = 'Opens Task Manager on its Startup apps tab, which also shows what each startup entry does and its startup impact.'
     Apply       = { Start-Process -FilePath 'taskmgr.exe' -ArgumentList '/0', '/startup' }
 }

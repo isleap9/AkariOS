@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'E-book library and converter.'
+    Description = 'E-book library, manager, converter and reader.'
     Winget      = 'calibre.calibre'
 }

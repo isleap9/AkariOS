@@ -7,7 +7,7 @@
     Risk        = 'Safe'
     AkariOS     = $true
     Requires    = 'Win11'
-    Description = 'Settings opens on System instead of the Home page with its suggestions.'
+    Description = 'Hides the Home page in Settings and opens Settings on its System page instead.'
     Registry    = @(
         @{ Path = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer'; Name = 'SettingsPageVisibility'; Type = 'String'; Value = 'hide:home;'; Default = $null }
     )

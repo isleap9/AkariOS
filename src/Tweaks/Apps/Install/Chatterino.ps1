@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Twitch chat client.'
+    Description = 'Third-party chat client for Twitch channels.'
     Winget      = 'ChatterinoTeam.Chatterino'
 }

@@ -8,6 +8,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Rockstar Games'' launcher.'
+    Description = 'Rockstar Games launcher for installing and updating Rockstar titles.'
     Winget      = 'RockstarGames.Launcher'
 }

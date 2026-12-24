@@ -7,6 +7,6 @@
     Risk        = 'Safe'
     AkariOS     = $true
     Reboot      = $true
-    Description = 'Windows doesn''t slow down background programs to save power.'
+    Description = 'Turns off Power Throttling, so Windows does not slow down background programs to save battery or power.'
     Registry    = @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Power\PowerThrottling'; Name = 'PowerThrottlingOff'; Type = 'DWord'; Value = 1; Default = $null }
 }

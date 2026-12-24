@@ -8,7 +8,7 @@
     Category    = 'Prepare'
     Kind        = 'Action'
     Risk        = 'Caution'
-    Description = 'A .ps1 file opens in PowerShell when double-clicked, and the execution policy is Unrestricted.'
+    Description = 'Associates .ps1 files with Windows PowerShell and sets the execution policy to Unrestricted so scripts run when double-clicked.'
     Apply       = {
         Set-Reg 'HKLM:\SOFTWARE\Classes\Applications\powershell.exe\shell\open\command' '(default)' "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe -NoLogo -ExecutionPolicy unrestricted -File `"%1`"" 'String'
         Set-Reg 'HKCU:\SOFTWARE\Microsoft\PowerShell\1\ShellIds\Microsoft.PowerShell' 'ExecutionPolicy' 'Unrestricted' 'String'

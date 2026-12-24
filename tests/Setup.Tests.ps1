@@ -200,24 +200,6 @@ Describe 'Setup tweaks' {
             }
         }
 
-        Context 'Pause updates' {
-            $t = Load 'Optimize\Update\PauseUpdates.ps1'
-            It 'pauses until a year from now; Revert resumes' {
-                Get-AkariState $t | Should Be 'Default'
-                (Invoke-AkariTweak $t Apply).Outcome | Should Be 'Applied'
-                $end = [datetime]::Parse((Get-AkariRegValue 'HKLM:\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings' 'PauseQualityUpdatesEndTime'))
-                ($end - (Get-Date)).TotalDays | Should BeGreaterThan 364
-                Get-AkariState $t | Should Be 'Optimized'
-                (Invoke-AkariTweak $t Revert).Outcome | Should Be 'Reverted'
-                Get-AkariRegValue 'HKLM:\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings' 'PauseUpdatesStartTime' | Should Be $null
-                Get-AkariState $t | Should Be 'Default'
-            }
-            It 'an expired pause is the Default' {
-                Set-Reg 'HKLM:\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings' 'PauseUpdatesExpiryTime' '2020-01-01T00:00:00Z' 'String'
-                Get-AkariState $t | Should Be 'Default'
-            }
-        }
-
         Context 'BitLocker: an encrypted drive' {
             Mock Get-BitLockerVolume { [pscustomobject]@{ MountPoint = 'C:'; ProtectionStatus = 'On'; VolumeStatus = 'FullyEncrypted' }; [pscustomobject]@{ MountPoint = 'D:'; ProtectionStatus = 'Off'; VolumeStatus = 'FullyDecrypted' } }
             Mock Disable-BitLocker { }

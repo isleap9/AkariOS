@@ -8,7 +8,7 @@
     AkariOS     = $true
     Requires    = 'Win11'
     Explorer    = $true
-    Description = 'Removes the Widgets button and board (news, weather) and stops them running in the background.'
+    Description = 'Removes the Widgets button and board (weather, news, finance) and stops the widgets experience running in the background.'
     Registry    = @(
         @{ Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Dsh'; Name = 'AllowNewsAndInterests'; Type = 'DWord'; Value = 0; Default = $null }
         @{ Path = 'HKLM:\SOFTWARE\Microsoft\PolicyManager\default\NewsAndInterests\AllowNewsAndInterests'; Name = 'value'; Type = 'DWord'; Value = 0; Default = 1 }

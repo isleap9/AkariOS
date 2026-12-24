@@ -8,6 +8,6 @@
     AkariOS     = $true
     Requires    = 'Win11'
     Explorer    = $true
-    Description = 'Click the far right corner of the taskbar to show the desktop.'
+    Description = 'Lets a click on the far right edge of the taskbar show the desktop and minimize open windows, as older Windows versions did.'
     Registry    = @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'TaskbarSd'; Type = 'DWord'; Value = 1; Default = $null }
 }

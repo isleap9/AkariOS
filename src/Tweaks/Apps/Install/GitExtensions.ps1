@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Git in a window.'
+    Description = 'Graphical Git client with commit, branch, merge and diff tools.'
     Winget      = 'GitExtensionsTeam.GitExtensions'
 }

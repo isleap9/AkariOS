@@ -9,7 +9,7 @@
     Kind        = 'Choice'
     Risk        = 'Safe'
     Guided      = $false
-    Description = 'How eagerly the processor goes above its base speed. Current power plan, plugged in and on battery.'
+    Description = 'Sets how the processor boosts above its base speed: disabled, enabled or aggressive. Applies to the current power plan, plugged in and on battery.'
     Choices     = @(
         @{ Value = '0'; Label = 'Disabled' }
         @{ Value = '1'; Label = 'Enabled' }

@@ -8,7 +8,7 @@
     Category    = 'System'
     Risk        = 'Safe'
     Guided      = $false
-    Description = 'The clock syncs with the four pool.ntp.org servers instead of time.windows.com.'
+    Description = 'Configures Windows Time to sync with pool.ntp.org servers instead of time.windows.com.'
     Registry    = @(
         @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Services\W32Time\Parameters'; Name = 'NtpServer'; Type = 'String'; Value = '0.pool.ntp.org 1.pool.ntp.org 2.pool.ntp.org 3.pool.ntp.org'; Default = 'time.windows.com,0x9' }
     )

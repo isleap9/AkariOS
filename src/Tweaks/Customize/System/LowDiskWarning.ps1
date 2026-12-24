@@ -6,7 +6,7 @@
     Category    = 'System'
     Risk        = 'Safe'
     Guided      = $false
-    Description = 'Explorer stops checking free space and popping up "low disk space" warnings.'
+    Description = 'Stops Explorer from checking free space and showing "low disk space" warnings. Low-space bars still appear in the drives list.'
     Registry    = @(
         @{ Path = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer'; Name = 'NoLowDiskSpaceChecks'; Type = 'DWord'; Value = 1; Default = $null }
     )

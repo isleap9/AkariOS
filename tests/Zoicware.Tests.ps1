@@ -68,10 +68,11 @@ Describe 'ZOICWARE ports' {
     New-Item -ItemType Directory -Path (Split-Path $terminal) -Force | Out-Null
     $terminalText = "{`r`n    `"`$help`": `"https://aka.ms/terminal-documentation`",`r`n    `"actions`": [],`r`n    `"profiles`": { `"list`": [] }`r`n}`r`n"
     [IO.File]::WriteAllText($terminal, $terminalText)
-    $files = @(Get-ChildItem $Tw -Recurse -Filter *.ps1 | Where-Object { $_.DirectoryName -notmatch '\\Files$' -and (Get-Content $_.FullName -TotalCount 3) -match 'ZOICWARE' })
+    # ported ZOICWARE-only Toggles (merged AkariOS cards that also credit ZOICWARE are not part of the guard)
+    $files = @(Get-ChildItem $Tw -Recurse -Filter *.ps1 | Where-Object { $_.DirectoryName -notmatch '\\Files$' -and (Get-Content $_.FullName -TotalCount 3) -match 'ZOICWARE' -and (Get-Content $_.FullName -Raw) -notmatch '(?m)^\s*AkariOS\s*=\s*\$true' })
 
     try {
-        It 'finds the ports (guard)' { $files.Count -ge 92 | Should Be $true }
+        It 'finds the ports (guard)' { $files.Count -ge 86 | Should Be $true }
         It 'redirects both hives (guard)' { Resolve-AkariRegPath 'HKLM:\SOFTWARE\X' | Should Be "$tk\HKLM\SOFTWARE\X" }
         foreach ($f in $files) {
             $t = Import-AkariTweakFile $f.FullName $Tw

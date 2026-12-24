@@ -6,7 +6,7 @@
     Category    = 'Update'
     Risk        = 'Safe'
     AkariOS     = $true
-    Description = 'Offline maps don''t update in the background.'
+    Description = 'Stops offline maps from updating automatically in the background; update them yourself from Maps when needed.'
     Registry    = @(
         @{ Path = 'HKLM:\SYSTEM\Maps'; Name = 'AutoUpdateEnabled'; Type = 'DWord'; Value = 0; Default = $null }
     )

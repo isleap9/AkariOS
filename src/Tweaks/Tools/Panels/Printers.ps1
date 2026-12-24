@@ -8,6 +8,6 @@
     Kind        = 'Action'
     Button      = 'Open'
     Risk        = 'Safe'
-    Description = 'Opens the classic Printers folder (Devices and Printers'' printer list).'
+    Description = 'Opens the classic Printers folder, which shows installed printers, the default printer and print jobs.'
     Apply       = { Start-Process 'explorer.exe' -ArgumentList 'shell:::{A8A91A66-3A7D-4424-8D24-04E180695C7A}' }
 }

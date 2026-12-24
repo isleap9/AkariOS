@@ -7,7 +7,7 @@
     Risk        = 'Safe'
     Guided      = $false
     Explorer    = $true
-    Description = 'A check box beside each file and folder in File Explorer, to pick several without holding Ctrl.'
+    Description = 'Shows a check box beside every file and folder in File Explorer so several items can be selected without holding Ctrl or Shift.'
     Registry    = @(
         @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'AutoCheckSelect'; Type = 'DWord'; Value = 1; Default = 0 }
     )

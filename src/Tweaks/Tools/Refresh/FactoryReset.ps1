@@ -8,6 +8,6 @@
     Kind        = 'Action'
     Button      = 'Open'
     Risk        = 'Safe'
-    Description = 'Opens Settings > System > Recovery, where "Reset this PC" reinstalls Windows.'
+    Description = 'Opens Settings > System > Recovery, where Reset this PC lets you reinstall Windows and choose whether to keep files.'
     Apply       = { Start-Process 'ms-settings:recovery' }
 }

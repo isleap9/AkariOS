@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Java 25 JDK (LTS).'
+    Description = 'Amazon Corretto 25, an OpenJDK 25 long-term-support Java runtime and JDK.'
     Winget      = 'Amazon.Corretto.25.JDK'
 }

@@ -8,7 +8,7 @@
     Category    = 'System'
     Risk        = 'Safe'
     Guided      = $false
-    Description = 'The Control Panel opens showing all items as large icons instead of the Category view.'
+    Description = 'Opens Control Panel with all items shown as large icons instead of the default Category view.'
     Registry    = @(
         @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\ControlPanel'; Name = 'StartupPage'; Type = 'DWord'; Value = 1; Default = $null }
         @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\ControlPanel'; Name = 'AllItemsIconView'; Type = 'DWord'; Value = 0; Default = $null }

@@ -6,7 +6,7 @@
     Category    = 'Update'
     Risk        = 'Safe'
     AkariOS     = $true
-    Description = 'Windows doesn''t archive apps you rarely use.'
+    Description = 'Turns off automatic app archiving, so Windows does not archive rarely used Store apps to save space; they stay installed as they are.'
     Registry    = @(
         @{ Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\Appx'; Name = 'AllowAutomaticAppArchiving'; Type = 'DWord'; Value = 0; Default = $null }
     )

@@ -6,12 +6,12 @@
     Id          = 'explorer-classic-context-menu'
     Name        = 'Classic right-click menu'
     Section     = 'Customize'
-    Category    = 'Explorer'
+    Category    = 'Context menu'
     Risk        = 'Safe'
     AkariOS     = $true
     Requires    = 'Win11'
     Explorer    = $true
-    Description = 'Right-click shows the full Windows 10 menu at once, without "Show more options".'
+    Description = 'Right-click shows the complete Windows context menu at once instead of hiding most commands behind "Show more options".'
     Registry    = @(
         @{ Path = 'HKCU:\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32'; Name = '(default)'; Type = 'String'; Value = ''; Default = $null }
         @{ Path = 'HKCU:\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}'; Value = 'Key'; Default = $null }

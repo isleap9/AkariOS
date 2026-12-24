@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Video meetings.'
+    Description = 'Zoom desktop client for video meetings, webinars and screen sharing.'
     Winget      = 'Zoom.Zoom'
 }

@@ -8,6 +8,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Encrypted messaging app.'
+    Description = 'Signal Desktop for end-to-end encrypted messaging and calls.'
     Winget      = 'OpenWhisperSystems.Signal'
 }

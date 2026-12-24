@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Open'
     Risk        = 'Safe'
-    Description = 'Opens OCCT (installed first if missing) to stress-test and benchmark the CPU, RAM and storage.'
+    Description = 'Opens OCCT (installed first from winget if missing) for CPU, memory, GPU and power-supply stress tests and stability checks with temperature graphs.'
     Apply       = { Open-AkariWingetTool 'OCBase.OCCT.Personal' 'OCCT*.exe' }
 }

@@ -8,7 +8,7 @@ $k = 'HKLM:\SOFTWARE\Classes\DesktopBackground\Shell\EmptyRecycleBin'
     Category    = 'Context menu'
     Risk        = 'Safe'
     Guided      = $false
-    Description = 'Right-clicking the desktop shows Empty Recycle Bin (greyed out while it is empty).'
+    Description = 'Adds Empty Recycle Bin to the desktop right-click menu; it is greyed out while the Recycle Bin is already empty.'
     Registry    = @(
         @{ Path = $k; Name = 'MUIVerb'; Type = 'String'; Value = '@shell32.dll,-10564'; Default = $null }
         @{ Path = $k; Name = 'Icon'; Type = 'String'; Value = 'imageres.dll,-54'; Default = $null }

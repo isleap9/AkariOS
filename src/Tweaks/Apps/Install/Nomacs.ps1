@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Image viewer.'
+    Description = 'Lightweight image viewer with basic editing and folder browsing.'
     Winget      = 'nomacs.nomacs'
 }

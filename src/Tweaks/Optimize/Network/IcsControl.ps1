@@ -6,7 +6,7 @@
     Category    = 'Network'
     Risk        = 'Safe'
     AkariOS     = $true
-    Description = 'Other network users can''t turn off or change an Internet connection you share.'
+    Description = 'Turns off Internet Connection Sharing''s ability for other network users to change or stop a connection you are sharing.'
     Registry    = @(
         @{ Path = 'HKLM:\System\ControlSet001\Control\Network\SharedAccessConnection'; Name = 'EnableControl'; Type = 'DWord'; Value = 0; Default = 1 }
     )

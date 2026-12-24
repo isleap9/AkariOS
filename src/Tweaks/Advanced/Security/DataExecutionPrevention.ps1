@@ -7,7 +7,7 @@
     Category    = 'Security'
     Risk        = 'Advanced'
     Reboot      = $true
-    Description = 'Sets DEP to AlwaysOff for every program. Some old games need it; Windows is less safe without it.'
+    Description = 'Disables Data Execution Prevention for every program (AlwaysOff). A few very old games need this to run, but Windows is more open to memory-based attacks without it.'
     Detect      = {
         $nx = @(Read-AkariBcd | ForEach-Object { if ($_ -match '^nx\s+(\S+)') { $Matches[1] } })
         if (-not $nx.Count) { 'Default' } elseif ($nx[0] -eq 'AlwaysOff') { 'Optimized' } elseif ($nx[0] -eq 'OptIn') { 'Default' } else { 'Custom' }

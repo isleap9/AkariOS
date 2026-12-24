@@ -9,6 +9,6 @@
     Button      = 'Open'
     Risk        = 'Safe'
     Guided      = $false
-    Description = 'Opens Settings > Display: run your monitor at its native resolution and highest refresh rate.'
+    Description = 'Opens Settings > Display so you can set each monitor to its native resolution and highest refresh rate.'
     Apply       = { Start-Process 'ms-settings:display' }
 }

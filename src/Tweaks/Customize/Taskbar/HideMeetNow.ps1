@@ -8,6 +8,6 @@
     AkariOS     = $true
     Requires    = 'Win10'
     Explorer    = $true
-    Description = 'Removes the Skype Meet Now icon from the notification area.'
+    Description = 'Removes the Skype Meet Now icon from the notification area on the Windows 11 builds that still show it.'
     Registry    = @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer'; Name = 'HideSCAMeetNow'; Type = 'DWord'; Value = 1; Default = $null }
 }

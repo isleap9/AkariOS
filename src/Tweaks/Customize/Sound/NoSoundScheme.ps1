@@ -6,7 +6,7 @@
     Category    = 'Sound'
     Risk        = 'Safe'
     AkariOS     = $true
-    Description = 'The "No Sounds" scheme: no beeps and chimes for errors, notifications, devices or UAC.'
+    Description = 'Applies the "No Sounds" sound scheme: no beeps and chimes for errors, notifications, devices, startup or User Account Control.'
     Registry    = @(
         @{ Path = 'HKCU:\AppEvents\Schemes'; Name = '(default)'; Type = 'String'; Value = '.None'; Default = '.Default' }
         @{ Path = 'HKCU:\AppEvents\Schemes\Apps\.Default\.Default\.Current'; Name = '(default)'; Type = 'String'; Value = ''; Default = 'C:\Windows\media\Windows Background.wav' }

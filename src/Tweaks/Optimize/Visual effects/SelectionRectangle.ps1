@@ -9,7 +9,7 @@
     Guided      = $false
     AkariOS     = $true
     Explorer    = $true
-    Description = 'Dragging to select files draws a dotted outline instead of a see-through blue box.'
+    Description = 'Makes the mouse selection rectangle in File Explorer a dotted outline instead of the translucent blue box.'
     Registry    = @(
         @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'ListviewAlphaSelect'; Type = 'DWord'; Value = 0; Default = 1 }
     )

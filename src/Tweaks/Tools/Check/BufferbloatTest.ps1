@@ -8,6 +8,6 @@
     Kind        = 'Action'
     Button      = 'Open'
     Risk        = 'Safe'
-    Description = 'Opens Waveform''s bufferbloat test: how much your ping rises while the connection is busy.'
+    Description = 'Opens Waveform''s Bufferbloat test in the browser to measure how much ping rises while your connection is busy and whether Smart Queue helps.'
     Apply       = { Start-Process 'https://www.waveform.com/tools/bufferbloat' }
 }

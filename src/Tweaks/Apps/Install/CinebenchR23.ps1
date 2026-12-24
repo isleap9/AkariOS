@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'CPU render benchmark.'
+    Description = 'CPU render benchmark based on Cinema 4D, measuring single and multi-core performance.'
     Winget      = 'Maxon.CinebenchR23'
 }

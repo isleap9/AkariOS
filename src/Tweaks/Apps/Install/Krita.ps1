@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Digital painting and drawing.'
+    Description = 'Digital painting and 2D animation program for artists.'
     Winget      = 'KDE.Krita'
 }

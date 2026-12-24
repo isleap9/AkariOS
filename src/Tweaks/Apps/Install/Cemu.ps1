@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Wii U emulator.'
+    Description = 'Wii U emulator for playing Wii U games on a PC.'
     Winget      = 'Cemu.Cemu'
 }

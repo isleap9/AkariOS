@@ -8,7 +8,7 @@
     Category    = 'Context menu'
     Risk        = 'Safe'
     Guided      = $false
-    Description = 'Right-clicking the desktop no longer shows Personalize (Settings > Personalization still opens it).'
+    Description = 'Removes Personalize from the desktop right-click menu. Settings > Personalization still opens the same page.'
     Detect      = { Get-AkariRegistryState @(@{ Path = 'HKLM:\SOFTWARE\Classes\DesktopBackground\Shell\Personalize'; Name = 'ProgrammaticAccessOnly'; Type = 'String'; Value = ''; Default = $null }) }
     Apply       = { Invoke-AkariRegistryTrusted @(@{ Path = 'HKLM:\SOFTWARE\Classes\DesktopBackground\Shell\Personalize'; Name = 'ProgrammaticAccessOnly'; Type = 'String'; Value = ''; Default = $null }) Apply }
     Revert      = { Invoke-AkariRegistryTrusted @(@{ Path = 'HKLM:\SOFTWARE\Classes\DesktopBackground\Shell\Personalize'; Name = 'ProgrammaticAccessOnly'; Type = 'String'; Value = ''; Default = $null }) Revert }

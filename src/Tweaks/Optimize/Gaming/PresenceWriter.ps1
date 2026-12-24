@@ -7,7 +7,7 @@
     Category    = 'Gaming'
     Risk        = 'Safe'
     AkariOS     = $true
-    Description = 'GameBarPresenceWriter.exe no longer starts with every game to tell Xbox what you play.'
+    Description = 'Stops GameBarPresenceWriter.exe from starting with every game to report which game you are playing to Xbox services.'
     Detect      = {
         $v = Get-AkariRegValue 'HKLM:\SOFTWARE\Microsoft\WindowsRuntime\ActivatableClassId\Windows.Gaming.GameBar.PresenceServer.Internal.PresenceWriter' 'ActivationType'
         if ($v -eq 0) { 'Optimized' } elseif ($v -eq 1) { 'Default' } elseif ($null -eq $v) { 'Unknown' } else { 'Custom' }

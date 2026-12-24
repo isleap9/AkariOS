@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Encrypted mail desktop app.'
+    Description = 'Proton Mail desktop app for encrypted email and calendar.'
     Winget      = 'Proton.ProtonMail'
 }

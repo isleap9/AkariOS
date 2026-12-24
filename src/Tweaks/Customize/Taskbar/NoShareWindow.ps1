@@ -8,6 +8,6 @@
     AkariOS     = $true
     Requires    = 'Win11'
     Explorer    = $true
-    Description = 'Hides the Teams "Share this window" button when you hover a taskbar app.'
+    Description = 'Hides the Teams "Share this window" button that appears when you hover a taskbar app during a call.'
     Registry    = @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'TaskbarSn'; Type = 'DWord'; Value = 0; Default = $null }
 }

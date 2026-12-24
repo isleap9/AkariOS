@@ -7,7 +7,7 @@
     Risk        = 'Safe'
     Guided      = $false
     Explorer    = $true
-    Description = 'File Explorer windows left open when you signed out or restarted open again at the next sign-in.'
+    Description = 'Reopens the File Explorer windows that were left open when you signed out or restarted at the next sign-in.'
     Registry    = @(
         @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'PersistBrowsers'; Type = 'DWord'; Value = 1; Default = $null }
     )

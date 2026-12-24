@@ -10,7 +10,7 @@
     Button      = 'Run'
     Risk        = 'Safe'
     Guided      = $false
-    Description = 'Empties the Windows Temp folder and yours. Files open in a program stay.'
+    Description = 'Empties the Windows Temp folder and the current user''s Temp folder. Files still open in a program are skipped so running apps keep working.'
     Confirm     = 'Delete everything in the Windows and user Temp folders? Close running installers first.'
     Apply       = {
         $n = Remove-AkariPaths @("$env:SystemRoot\Temp\*", "$(Get-AkariUserFolder 'Local AppData')\Temp\*")

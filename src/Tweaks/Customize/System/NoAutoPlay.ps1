@@ -6,7 +6,7 @@
     Category    = 'System'
     Risk        = 'Safe'
     AkariOS     = $true
-    Description = 'Nothing opens on its own when you plug in a drive, phone or disc.'
+    Description = 'Stops AutoPlay and AutoRun from opening or running anything when you plug in a drive, phone, disc or other media.'
     Registry    = @(
         @{ Path = 'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\AutoplayHandlers'; Name = 'DisableAutoplay'; Type = 'DWord'; Value = 1; Default = 0 }
     )

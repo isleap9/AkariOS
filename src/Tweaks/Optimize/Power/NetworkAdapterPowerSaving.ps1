@@ -8,7 +8,7 @@
     Risk        = 'Safe'
     AkariOS     = $true
     Reboot      = $true
-    Description = 'Network adapters never power down, no Energy-Efficient Ethernet or green modes, no Wake-on-LAN.'
+    Description = 'Disables power saving on network adapters: no Energy-Efficient Ethernet, green Ethernet, ARP/NS offload or Wake-on-LAN power management, which can reduce latency and dropouts.'
     Detect      = {
         $keys = @(Get-ChildItem -LiteralPath (Resolve-AkariRegPath 'HKLM:\SYSTEM\ControlSet001\Control\Class\{4d36e972-e325-11ce-bfc1-08002be10318}') -ErrorAction SilentlyContinue | Where-Object { $_.PSChildName -match '^\d{4}$' })
         if (-not $keys.Count) { return 'Unknown' }

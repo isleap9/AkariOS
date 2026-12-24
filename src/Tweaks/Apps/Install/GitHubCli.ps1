@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'gh, GitHub from the terminal.'
+    Description = 'GitHub''s official command-line tool, gh, for repositories, issues and pull requests.'
     Winget      = 'GitHub.cli'
 }

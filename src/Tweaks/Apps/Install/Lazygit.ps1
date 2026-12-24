@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Git in the terminal.'
+    Description = 'Terminal user interface for common Git actions.'
     Winget      = 'JesseDuffield.lazygit'
 }

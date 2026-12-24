@@ -14,7 +14,7 @@ $verb = { param($k, $command)
     Category    = 'Context menu'
     Risk        = 'Safe'
     Guided      = $false
-    Description = 'Right-clicking a PowerShell script, an installer package or a VBScript shows Run as administrator.'
+    Description = 'Adds Run as administrator to the right-click menu of PowerShell scripts, installer packages (.msi) and VBScript files.'
     Registry    = @(
         & $verb "$c\Microsoft.PowerShellScript.1\Shell\runas" 'powershell.exe "-Command" "if((Get-ExecutionPolicy ) -ne ''AllSigned'') { Set-ExecutionPolicy -Scope Process Bypass }; & ''%1''"'
         & $verb "$c\Msi.Package\shell\runas" '"%SystemRoot%\System32\msiexec.exe" /i "%1" %*'

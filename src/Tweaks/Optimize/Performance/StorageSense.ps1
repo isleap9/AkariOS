@@ -6,7 +6,7 @@
     Category    = 'Performance'
     Risk        = 'Safe'
     AkariOS     = $true
-    Description = 'Windows doesn''t delete files on its own to free space.'
+    Description = 'Turns off Storage Sense and its policies, so Windows does not delete temp files and old downloads automatically to free space.'
     Registry    = @(
         @{ Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\StorageSense'; Name = 'AllowStorageSenseGlobal'; Type = 'DWord'; Value = 0; Default = $null }
         @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\StorageSense\Parameters\StoragePolicy'; Name = '04'; Type = 'DWord'; Value = 0; Default = $null }

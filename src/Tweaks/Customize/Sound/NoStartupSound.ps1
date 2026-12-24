@@ -6,7 +6,7 @@
     Category    = 'Sound'
     Risk        = 'Safe'
     AkariOS     = $true
-    Description = 'Windows starts silently.'
+    Description = 'Turns off the Windows startup sound, so the PC signs in silently.'
     Registry    = @(
         @{ Path = 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Authentication\LogonUI\BootAnimation'; Name = 'DisableStartupSound'; Type = 'DWord'; Value = 1; Default = 0 }
         @{ Path = 'HKLM:\Software\Microsoft\Windows\CurrentVersion\EditionOverrides'; Name = 'UserSetting_DisableStartupSound'; Type = 'DWord'; Value = 1; Default = 0 }

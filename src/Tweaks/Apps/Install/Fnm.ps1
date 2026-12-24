@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Node.js version manager.'
+    Description = 'Fast Node.js version manager for switching Node versions per project.'
     Winget      = 'Schniz.fnm'
 }

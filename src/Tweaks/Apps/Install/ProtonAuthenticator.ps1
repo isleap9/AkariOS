@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Two-factor codes.'
+    Description = 'Proton''s authenticator app for two-factor authentication codes.'
     Winget      = 'Proton.ProtonAuthenticator'
 }

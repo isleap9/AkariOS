@@ -9,6 +9,6 @@
     Button      = 'Open'
     Risk        = 'Safe'
     Guided      = $false
-    Description = 'Opens Settings > Display > Advanced display (custom scaling, refresh rate).'
+    Description = 'Opens Settings > Display > Advanced display, with custom scaling, refresh rate and colour settings.'
     Apply       = { Start-Process 'ms-settings:display-advanced' }
 }

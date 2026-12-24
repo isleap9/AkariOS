@@ -6,6 +6,6 @@
     Category    = 'Explorer'
     Risk        = 'Safe'
     AkariOS     = $true
-    Description = 'File Explorer opens on your drives instead of Home / Quick access.'
+    Description = 'File Explorer opens directly to This PC instead of the Home / Quick access page with recent files and pinned folders.'
     Registry    = @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'LaunchTo'; Type = 'DWord'; Value = 1; Default = $null }
 }

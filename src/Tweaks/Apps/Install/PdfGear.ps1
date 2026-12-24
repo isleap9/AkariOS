@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'PDF reader and editor.'
+    Description = 'PDF reader and editor with annotation and form support.'
     Winget      = 'PDFgear.PDFgear'
 }

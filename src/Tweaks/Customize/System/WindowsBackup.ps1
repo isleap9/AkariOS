@@ -7,7 +7,7 @@
     Risk        = 'Safe'
     AkariOS     = $true
     Reboot      = $true
-    Description = 'Windows doesn''t back up or sync your settings, apps and passwords to your Microsoft account.'
+    Description = 'Turns off Windows Backup, sync of Windows settings and Microsoft Store app data, and the account sign-in backup prompts.'
     Registry    = @(
         @{ Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\SettingSync'; Name = 'DisableAccessibilitySettingSync'; Type = 'DWord'; Value = 2; Default = $null }
         @{ Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\SettingSync'; Name = 'DisableAccessibilitySettingSyncUserOverride'; Type = 'DWord'; Value = 1; Default = $null }

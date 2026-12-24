@@ -8,7 +8,7 @@
     Risk        = 'Safe'
     AkariOS     = $true
     Explorer    = $true
-    Description = 'A near-black accent on Start, the taskbar and title bars instead of blue.'
+    Description = 'Sets a near-black Windows accent palette for Start, the taskbar, title bars and window borders with matching DWM colourization values instead of Windows'' default blue.'
     Registry    = @(
         @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'; Name = 'ColorPrevalence'; Type = 'DWord'; Value = 1; Default = 0 }
         @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Accent'; Name = 'AccentPalette'; Type = 'Binary'

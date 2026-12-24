@@ -7,7 +7,7 @@
     Category    = 'Accessibility'
     Risk        = 'Safe'
     Guided      = $false
-    Description = 'Narrator stops looking online for new scripts when it starts.'
+    Description = 'Stops Narrator from checking online for new scripts when it starts. Narrator still reads the screen; it just doesn''t download script updates automatically.'
     Registry    = @(
         @{ Path = 'HKCU:\Software\Microsoft\Narrator\NoRoam'; Name = 'CheckForScriptsEnabled'; Type = 'DWord'; Value = 0; Default = $null }
     )

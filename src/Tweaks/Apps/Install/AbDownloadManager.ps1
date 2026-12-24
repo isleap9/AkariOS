@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Download manager.'
+    Description = 'Download manager that splits files into parts and resumes interrupted downloads.'
     Winget      = 'amir1376.ABDownloadManager'
 }

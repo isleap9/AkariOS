@@ -8,6 +8,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Python 3.14.'
+    Description = 'Python 3.14 interpreter, pip and standard library for Windows.'
     Winget      = 'Python.Python.3.14'
 }

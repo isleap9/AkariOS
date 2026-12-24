@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Fast shell prompt.'
+    Description = 'Fast, customisable prompt for any shell.'
     Winget      = 'Starship.Starship'
 }

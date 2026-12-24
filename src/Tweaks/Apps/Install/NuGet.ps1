@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = '.NET package manager.'
+    Description = 'NuGet command-line package manager for .NET projects.'
     Winget      = 'Microsoft.NuGet'
 }

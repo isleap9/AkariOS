@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Video editor.'
+    Description = 'Open-source multi-track video editor.'
     Winget      = 'Meltytech.Shotcut'
 }

@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'The Ruby language.'
+    Description = 'Ruby programming language interpreter and development tools for Windows.'
     Winget      = 'RubyInstallerTeam.Ruby.4.0'
 }

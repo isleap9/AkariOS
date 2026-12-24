@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Vector graphics editor (SVG).'
+    Description = 'Open-source vector graphics editor for SVG illustration and design.'
     Winget      = 'Inkscape.Inkscape'
 }

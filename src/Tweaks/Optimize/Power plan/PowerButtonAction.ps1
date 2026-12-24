@@ -8,7 +8,7 @@
     Category    = 'Power plan'
     Kind        = 'Choice'
     Risk        = 'Safe'
-    Description = 'What pressing the PCs power button does. Current power plan, plugged in and on battery.'
+    Description = 'Sets what pressing the PC''s physical power button does: sleep, shut down, hibernate or do nothing. Current power plan, plugged in and on battery.'
     Choices     = @(
         @{ Value = '0'; Label = 'Do nothing' }
         @{ Value = '1'; Label = 'Sleep' }

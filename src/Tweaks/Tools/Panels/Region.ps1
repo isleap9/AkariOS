@@ -8,6 +8,6 @@
     Kind        = 'Action'
     Button      = 'Open'
     Risk        = 'Safe'
-    Description = 'Opens the classic Region dialog: formats, location, the system locale for non-Unicode programs.'
+    Description = 'Opens the classic Region dialog, with regional formats, Home location, administrative language settings and the non-Unicode program locale.'
     Apply       = { Start-Process 'intl.cpl' }
 }

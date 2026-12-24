@@ -8,7 +8,7 @@
     Risk        = 'Safe'
     Guided      = $false
     Explorer    = $true
-    Description = 'Dragging a window and shaking it no longer minimizes every other window (Aero Shake).'
+    Description = 'Turns off Aero Shake: dragging a window by its title bar and shaking it no longer minimizes every other open window.'
     Registry    = @(
         @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'DisallowShaking'; Type = 'DWord'; Value = 1; Default = 0 }
     )

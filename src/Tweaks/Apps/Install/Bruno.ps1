@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'API client.'
+    Description = 'Offline API client for testing HTTP, GraphQL and REST requests.'
     Winget      = 'Bruno.Bruno'
 }

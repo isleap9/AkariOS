@@ -67,6 +67,8 @@ function Test-AkariRequirement($Tweak) {
         $met = switch ($r) {
             'Win10' { (Get-AkariOSBuild) -lt 22000 }
             'Win11' { (Get-AkariOSBuild) -ge 22000 }
+            'Win11-24H2' { (Get-AkariOSBuild) -ge 26100 }
+            'Win11-26H2' { (Get-AkariOSBuild) -ge 26300 }
             'Laptop' { (Get-AkariChassis) -eq 'Laptop' }
             'Desktop' { (Get-AkariChassis) -eq 'Desktop' }
             'Home' { (Get-AkariEdition) -like 'Core*' }

@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Adobe''s PDF reader.'
+    Description = 'Adobe''s PDF reader for viewing, printing and signing PDF documents.'
     Winget      = 'Adobe.Acrobat.Reader.64-bit'
 }

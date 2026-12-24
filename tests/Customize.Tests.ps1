@@ -211,7 +211,7 @@ Describe 'Customize: tweaks with script blocks' {
         }
         Context 'Trim the right-click menu, Windows 11' {
             Mock Get-AkariOSBuild { 26100 }
-            $t = Load 'Customize\Explorer\TrimContextMenu.ps1'
+            $t = Load 'Customize\Context menu\0TrimContextMenu.ps1'
             $fav = "$AkariTestKey\HKLM\SOFTWARE\Classes\*\shell\pintohomefile"
             # siblings of the '*' key that a wildcard would also hit
             New-Item "$AkariTestKey\HKLM\SOFTWARE\Classes\txtfile\shell\pintohomefile" -Force | Out-Null
@@ -234,7 +234,7 @@ Describe 'Customize: tweaks with script blocks' {
         Context 'Trim the right-click menu, Windows 10' {
             Mock Get-AkariOSBuild { 19045 }
             Mock Resolve-AkariDefault { if ($Default -is [hashtable] -and $Default.ContainsKey('Win10')) { $Default['Win10'] } else { $Default } }
-            $t = Load 'Customize\Explorer\TrimContextMenu.ps1'
+            $t = Load 'Customize\Context menu\0TrimContextMenu.ps1'
             It 'Revert does not create Add to Favorites (Windows 11 only)' {
                 Remove-Item "$AkariTestKey\HKLM\SOFTWARE\Classes\*" -Recurse -Force -ErrorAction SilentlyContinue
                 Invoke-AkariRegistry $t.Registry Revert
@@ -245,7 +245,7 @@ Describe 'Customize: tweaks with script blocks' {
 
         Context 'Classic right-click menu' {
             Mock Get-AkariBuildRevision { '22631.5000' }
-            $t = Load 'Customize\Explorer\ClassicContextMenu.ps1'
+            $t = Load 'Customize\Context menu\0ClassicContextMenu.ps1'
             $clsid = "$AkariTestKey\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}"
             It 'writes an empty (default) under InprocServer32, and Revert deletes the whole key' {
                 Get-AkariState $t | Should Be 'Default'
@@ -273,7 +273,7 @@ Describe 'Customize: tweaks with script blocks' {
                 Test-Path -LiteralPath $clsid | Should Be $false
             }
             It 'knows which builds can have the new menu (pure)' {
-                . "$Tw\Customize\Explorer\Files\ClassicMenu.ps1"
+                . "$Tw\Customize\Context menu\Files\ClassicMenu.ps1"
                 (@('22631.5000', '26100.9817', '26100.9818', '26300.9974', '28000.3620') | ForEach-Object { Test-ClassicMenuNew $_ }) -join ',' | Should Be 'False,False,True,True,True'
             }
         }

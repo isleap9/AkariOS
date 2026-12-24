@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Office suite.'
+    Description = 'Open-source office suite: Writer, Calc, Impress and more.'
     Winget      = 'TheDocumentFoundation.LibreOffice'
 }

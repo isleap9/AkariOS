@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Password manager.'
+    Description = 'Proton Pass password manager with end-to-end encryption.'
     Winget      = 'Proton.ProtonPass'
 }

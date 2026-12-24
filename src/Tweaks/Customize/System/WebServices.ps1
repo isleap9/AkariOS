@@ -6,7 +6,7 @@
     Category    = 'System'
     Risk        = 'Safe'
     AkariOS     = $true
-    Description = 'File Explorer doesn''t look up unknown file types online or offer web publishing.'
+    Description = 'Stops File Explorer from looking up unknown file types online and turns off the old web publishing and online-storage wizards.'
     Registry    = @(
         @{ Path = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer'; Name = 'NoWebServices'; Type = 'DWord'; Value = 1; Default = $null }
     )

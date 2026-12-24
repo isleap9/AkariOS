@@ -8,6 +8,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Torrent client without ads.'
+    Description = 'Open-source BitTorrent client without ads.'
     Winget      = 'qBittorrent.qBittorrent'
 }

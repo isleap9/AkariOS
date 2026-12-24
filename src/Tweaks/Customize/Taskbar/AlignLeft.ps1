@@ -8,6 +8,6 @@
     AkariOS     = $true
     Requires    = 'Win11'
     Explorer    = $true
-    Description = 'Start and the taskbar apps sit on the left, as in Windows 10.'
+    Description = 'Aligns the Start button and taskbar icons to the left, as in Windows 10, instead of centring them.'
     Registry    = @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'TaskbarAl'; Type = 'DWord'; Value = 0; Default = $null }
 }

@@ -8,7 +8,7 @@
     Risk        = 'Safe'
     Guided      = $false
     AkariOS     = $true
-    Description = 'The mouse pointer is drawn without a shadow under it. Takes effect after you sign out and back in.'
+    Description = 'Turns off the mouse pointer drop shadow. The pointer is drawn flatter without a shadow; takes effect after you sign out and back in.'
     Registry    = @(
         @{ Path = 'HKCU:\Control Panel\Desktop'; Name = 'UserPreferencesMask'; Type = 'Binary'; Mask = '00,20'; Value = '00,00'; Default = '9e,3e,07,80,12,00,00,00' }
     )

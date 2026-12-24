@@ -7,7 +7,7 @@
     Category    = 'Theme'
     Risk        = 'Safe'
     AkariOS     = $true
-    Description = 'A plain black lock screen and sign-in background instead of Windows Spotlight pictures.'
+    Description = 'Replaces the lock screen and sign-in background with a plain black image through the lock screen policy, so Spotlight pictures no longer show there.'
     Detect      = {
         $p = Get-AkariRegValue 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\PersonalizationCSP' 'LockScreenImagePath'
         if ($null -eq $p) { 'Default' }

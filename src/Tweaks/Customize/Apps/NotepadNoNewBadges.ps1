@@ -9,7 +9,7 @@
     Risk        = 'Safe'
     Requires    = 'Win11'
     Guided      = $false
-    Description = 'Notepad stops marking its new features with "New" badges. Close Notepad before changing this.'
+    Description = 'Notepad stops placing "New" badges on features it wants you to try. Close all Notepad windows before applying so the change can show.'
     Detect      = {
         Get-AkariAppSettingState 'Microsoft.WindowsNotepad_8wekyb3d8bbwe' @(@{ Name = 'LocalState\GenerateNewBadgeLifetime'; Value = 0; Default = 1 })
     }

@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'What takes up disk space.'
+    Description = 'Shows which folders and files use the most disk space.'
     Winget      = 'JAMSoftware.TreeSize.Free'
 }

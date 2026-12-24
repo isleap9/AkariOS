@@ -7,6 +7,6 @@
     Risk        = 'Safe'
     AkariOS     = $true
     Explorer    = $true
-    Description = 'Removes the search box or icon. Search still opens when you type in Start.'
+    Description = 'Hides the search box or search icon from the taskbar. Pressing Windows and typing still opens Start search.'
     Registry    = @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Search'; Name = 'SearchboxTaskbarMode'; Type = 'DWord'; Value = 0; Default = $null }
 }

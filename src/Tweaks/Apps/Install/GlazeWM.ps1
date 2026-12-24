@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Tiling window manager.'
+    Description = 'Tiling window manager for Windows with keyboard-driven layouts.'
     Winget      = 'glzr-io.glazewm'
 }

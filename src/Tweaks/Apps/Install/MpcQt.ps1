@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'MPC-like player built on mpv.'
+    Description = 'Media Player Classic-style desktop video player built on mpv.'
     Winget      = 'mpc-qt.mpc-qt'
 }

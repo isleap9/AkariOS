@@ -9,7 +9,7 @@
     Risk        = 'Safe'
     Guided      = $false
     Requires    = 'Win11'
-    Description = 'The lock screen stops showing weather, stocks and other widgets.'
+    Description = 'Stops the lock screen from showing weather, stocks, sports and other widgets, while keeping the lock screen itself.'
     Registry    = @(
         @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Lock Screen'; Name = 'AutoSelectWidgetsOnLockScreen'; Type = 'DWord'; Value = 0; Default = $null }
         @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Lock Screen'; Name = 'LockScreenWidgetsEnabled'; Type = 'DWord'; Value = 0; Default = $null }

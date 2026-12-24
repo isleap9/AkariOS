@@ -8,7 +8,7 @@
     AkariOS     = $true
     Requires    = 'Win11'
     Explorer    = $true
-    Description = 'Start stops recommending tips, shortcuts and new apps.'
+    Description = 'Stops Start from showing tips, shortcuts and suggestions for new Store apps. Existing recent items are unaffected.'
     Registry    = @(
         @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'Start_IrisRecommendations'; Type = 'DWord'; Value = 0; Default = $null }
         @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Start'; Name = 'ShowRecentList'; Type = 'DWord'; Value = 0; Default = $null }

@@ -7,7 +7,7 @@
     Risk        = 'Safe'
     AkariOS     = $true
     Requires    = 'Win11'
-    Description = 'Windows leaves RGB lighting to your own apps.'
+    Description = 'Turns off Windows Dynamic Lighting, so Windows leaves RGB lighting control to each device''s own app.'
     Registry    = @(
         @{ Path = 'HKCU:\Software\Microsoft\Lighting'; Name = 'AmbientLightingEnabled'; Type = 'DWord'; Value = 0; Default = 1 }
         @{ Path = 'HKCU:\Software\Microsoft\Lighting'; Name = 'ControlledByForegroundApp'; Type = 'DWord'; Value = 0; Default = $null }

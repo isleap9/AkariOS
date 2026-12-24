@@ -10,7 +10,7 @@
     Risk        = 'Safe'
     Requires    = 'Laptop'
     Guided      = $false
-    Description = 'Whether Windows tells you when the battery gets low. Current power plan, plugged in and on battery.'
+    Description = 'Turns the low-battery warning notification on or off. Current power plan, plugged in and on battery.'
     Choices     = @(
         @{ Value = '0'; Label = 'Off' }
         @{ Value = '1'; Label = 'On' }

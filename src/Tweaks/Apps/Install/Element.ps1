@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Matrix chat client.'
+    Description = 'Matrix messaging client for encrypted chat and rooms.'
     Winget      = 'Element.Element'
 }

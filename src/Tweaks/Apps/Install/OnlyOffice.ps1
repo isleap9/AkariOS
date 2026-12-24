@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Office suite.'
+    Description = 'Microsoft-compatible desktop editors for documents, spreadsheets and slides.'
     Winget      = 'ONLYOFFICE.DesktopEditors'
 }

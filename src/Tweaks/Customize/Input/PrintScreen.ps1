@@ -6,7 +6,7 @@
     Category    = 'Input'
     Risk        = 'Safe'
     AkariOS     = $true
-    Description = 'Print Screen copies the whole screen again instead of opening the Snipping Tool.'
+    Description = 'Makes the Print Screen key copy the whole screen to the clipboard again instead of opening the Snipping Tool. Win+Shift+S still takes a snip.'
     Registry    = @(
         @{ Path = 'HKCU:\Control Panel\Keyboard'; Name = 'PrintScreenKeyForSnippingEnabled'; Type = 'DWord'; Value = 0; Default = $null }
     )

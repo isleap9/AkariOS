@@ -8,7 +8,7 @@
     Risk        = 'Safe'
     Requires    = 'Win10'
     Explorer    = $true
-    Description = 'Removes the Music folder from This PC. The folder on disk stays.'
+    Description = 'Removes the Music folder from This PC. The folder remains on disk and can still be opened by its path.'
     Registry    = @(
         @{ Path = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\MyComputer\NameSpace\{3dfdf296-dbec-4fb4-81d1-6a3438bcf4de}'; Value = $null; Default = 'Key' }
         @{ Path = 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Explorer\MyComputer\NameSpace\{3dfdf296-dbec-4fb4-81d1-6a3438bcf4de}'; Value = $null; Default = 'Key' }

@@ -9,7 +9,7 @@
     Guided      = $false
     Requires    = 'Win11'
     Explorer    = $true
-    Description = 'The desktop stops cycling Bing pictures and drops the "Learn about this picture" icon.'
+    Description = 'Stops Windows Spotlight from cycling Bing pictures on the desktop and removes the "Learn about this picture" spotlight icon.'
     Registry    = @(
         @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\DesktopSpotlight\Settings'; Name = 'EnabledState'; Type = 'DWord'; Value = 0; Default = $null }
     )

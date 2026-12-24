@@ -14,7 +14,7 @@ $new = { param($ext, $name)
     Category    = 'Context menu'
     Risk        = 'Safe'
     Guided      = $false
-    Description = 'The New menu (right-click a folder''s background) can make an empty .bat, .ps1 or .reg file.'
+    Description = 'Adds empty .bat, .ps1 and .reg file templates to the New submenu when you right-click a folder''s background.'
     Registry    = @(
         & $new '.bat' '@C:\Windows\System32\acppage.dll,-6002'
         & $new '.ps1' '@"C:\Windows\system32\windowspowershell\v1.0\powershell.exe",-103'

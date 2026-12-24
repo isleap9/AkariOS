@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Advanced task manager.'
+    Description = 'Detailed system monitoring, process list and hardware sensors.'
     Winget      = 'WinsiderSS.SystemInformer'
 }

@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Sysinternals'' task manager.'
+    Description = 'Sysinternals'' task manager with deep details on processes, handles and network use.'
     Winget      = 'Microsoft.Sysinternals.ProcessExplorer'
 }

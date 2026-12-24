@@ -8,6 +8,6 @@
     AkariOS     = $true
     Requires    = 'Win11'
     Explorer    = $true
-    Description = 'Right-click an app on the taskbar to close it, even when it hangs.'
+    Description = 'Adds End task to the taskbar right-click menu, so a pinned or running app can be closed even when its window hangs.'
     Registry    = @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\TaskbarDeveloperSettings'; Name = 'TaskbarEndTask'; Type = 'DWord'; Value = 1; Default = 0 }
 }

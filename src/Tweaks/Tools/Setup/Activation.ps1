@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Open'
     Risk        = 'Safe'
-    Description = 'Opens Settings > System > Activation: check that Windows is activated, or enter your product key.'
+    Description = 'Opens Settings > System > Activation, where you can check whether Windows is activated or enter a product key.'
     Apply       = { Start-Process 'ms-settings:activation' }
 }

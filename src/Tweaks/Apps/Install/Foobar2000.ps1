@@ -8,6 +8,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Lightweight music player.'
+    Description = 'Lightweight, customisable audio player for local music libraries.'
     Winget      = 'PeterPawlowski.foobar2000'
 }

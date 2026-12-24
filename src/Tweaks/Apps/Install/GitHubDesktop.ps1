@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'GitHub''s Git app.'
+    Description = 'GitHub''s desktop app for cloning, committing and syncing repositories.'
     Winget      = 'GitHub.GitHubDesktop'
 }

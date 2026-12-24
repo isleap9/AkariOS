@@ -8,6 +8,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Code editor.'
+    Description = 'Visual Studio Code, Microsoft''s lightweight source code editor.'
     Winget      = 'Microsoft.VisualStudioCode'
 }

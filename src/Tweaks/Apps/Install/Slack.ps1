@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Team chat.'
+    Description = 'Team messaging and collaboration app with channels, DMs and huddles.'
     Winget      = 'SlackTechnologies.Slack'
 }

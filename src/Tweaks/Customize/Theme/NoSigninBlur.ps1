@@ -6,6 +6,6 @@
     Category    = 'Theme'
     Risk        = 'Safe'
     AkariOS     = $true
-    Description = 'The sign-in screen shows its background sharp instead of blurred.'
+    Description = 'Disables the acrylic blur behind the sign-in screen background, so the picture shows sharp instead of blurred.'
     Registry    = @{ Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\System'; Name = 'DisableAcrylicBackgroundOnLogon'; Type = 'DWord'; Value = 1; Default = $null }
 }

@@ -9,6 +9,6 @@
     Kind        = 'Action'
     Button      = 'Install'
     Risk        = 'Safe'
-    Description = 'Microsoft''s IDE.'
+    Description = 'Microsoft Visual Studio 2026, the current full IDE for Windows development.'
     Winget      = 'Microsoft.VisualStudio.Community'
 }

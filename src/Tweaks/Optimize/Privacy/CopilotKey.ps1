@@ -7,7 +7,7 @@
     Category    = 'Privacy'
     Risk        = 'Safe'
     Guided      = $false
-    Description = 'The Copilot key on newer keyboards opens nothing, and the taskbar''s AI companion stays hidden.'
+    Description = 'Disables the Copilot key on newer keyboards and hides the taskbar AI companion launchers so pressing it does nothing.'
     Registry    = @(
         @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'TaskbarCompanion'; Type = 'DWord'; Value = 0; Default = $null }
         @{ Path = 'HKCU:\Software\Policies\Microsoft\Windows\CopilotKey'; Name = 'SetCopilotHardwareKey'; Type = 'String'; Value = ''; Default = $null }

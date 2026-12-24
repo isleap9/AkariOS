@@ -8,7 +8,7 @@
     Risk        = 'Caution'
     Requires    = 'NVIDIA'
     Reboot      = $true
-    Description = 'The GPU never drops to power-saving clocks: steadier frame times, more power and heat at idle.'
+    Description = 'Forces the GPU to stay in its maximum performance state (P0), so clocks never drop at idle. Gives steadier frame times at the cost of more idle power and heat.'
     Detect      = {
         $v = @(Get-AkariGpus | Where-Object Vendor -eq 'NVIDIA' | ForEach-Object { Get-AkariRegValue $_.Path 'DisableDynamicPstate' })
         if (-not $v.Count) { 'Unknown' } elseif (@($v | Where-Object { $_ -ne 1 }).Count -eq 0) { 'Optimized' } elseif (@($v | Where-Object { $_ -and $_ -ne 0 }).Count -eq 0) { 'Default' } else { 'Custom' }
