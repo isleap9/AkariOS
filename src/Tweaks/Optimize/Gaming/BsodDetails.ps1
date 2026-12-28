@@ -2,8 +2,8 @@
 @{
     Id          = 'system-bsod-details'
     Name        = 'Details on blue screens'
-    Section     = 'Customize'
-    Category    = 'System'
+    Section     = 'Optimize'
+    Category    = 'Gaming'
     Risk        = 'Safe'
     AkariOS     = $true
     Description = 'Blue screens show the technical stop code and faulting driver details instead of only the sad face and a short message.'

@@ -2,8 +2,8 @@
 @{
     Id          = 'accessibility-scrollbars-visible'
     Name        = 'Scroll bars always visible'
-    Section     = 'Customize'
-    Category    = 'Accessibility'
+    Section     = 'Optimize'
+    Category    = 'Gaming'
     Risk        = 'Safe'
     Description = 'Scroll bars in Settings, the Store and other modern apps stay full size instead of shrinking to a thin line.'
     Registry    = @(

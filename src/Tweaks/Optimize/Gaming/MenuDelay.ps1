@@ -2,8 +2,8 @@
 @{
     Id          = 'system-menu-show-delay'
     Name        = 'Menus open at once'
-    Section     = 'Customize'
-    Category    = 'System'
+    Section     = 'Optimize'
+    Category    = 'Gaming'
     Risk        = 'Safe'
     AkariOS     = $true
     Description = 'Removes the 0.4-second hover delay before menus and submenus open, so they appear immediately.'

@@ -2,8 +2,8 @@
 @{
     Id          = 'system-verbose-logon'
     Name        = 'Detailed status at sign-in and shutdown'
-    Section     = 'Customize'
-    Category    = 'System'
+    Section     = 'Optimize'
+    Category    = 'Gaming'
     Risk        = 'Safe'
     Guided      = $false
     Description = 'Signing in, out and shutting down say what Windows is doing (services, group policy) instead of "Please wait".'

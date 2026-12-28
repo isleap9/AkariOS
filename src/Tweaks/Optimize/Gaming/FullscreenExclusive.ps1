@@ -3,8 +3,8 @@
 @{
     Id          = 'display-fullscreen-exclusive'
     Name        = 'Fullscreen exclusive (hardware legacy flip)'
-    Section     = 'Advanced'
-    Category    = 'Display'
+    Section     = 'Optimize'
+    Category    = 'Gaming'
     Risk        = 'Caution'
     Description = 'Fullscreen games run in real exclusive mode instead of fullscreen optimizations. Alt-Tab gets slower.'
     Registry    = @(

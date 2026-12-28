@@ -5,8 +5,8 @@
 @{
     Id          = 'system-alt-tab'
     Name        = 'Alt+Tab shows'
-    Section     = 'Customize'
-    Category    = 'System'
+    Section     = 'Optimize'
+    Category    = 'Gaming'
     Kind        = 'Choice'
     Risk        = 'Safe'
     AkariOS     = $true

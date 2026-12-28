@@ -33,9 +33,9 @@ Describe 'winutil W3 tweaks' {
         @('system-utc-clock', 'Customize\System\UtcClock.ps1', 'Advanced', $false, '', $true, $false),
         @('notifications-no-center', 'Customize\Notifications\NoNotificationCenter.ps1', 'Caution', $false, '', $false, $true),
         @('taskbar-battery-percentage', 'Customize\Taskbar\BatteryPercentage.ps1', 'Safe', $true, 'Win11,Laptop', $false, $true),
-        @('system-verbose-logon', 'Customize\System\VerboseLogon.ps1', 'Safe', $false, '', $false, $false),
+        @('system-verbose-logon', 'Optimize\Gaming\VerboseLogon.ps1', 'Safe', $false, '', $false, $false),
         @('apps-classic-outlook', 'Customize\Apps\ClassicOutlook.ps1', 'Safe', $false, '', $false, $false),
-        @('accessibility-scrollbars-visible', 'Customize\Accessibility\ScrollbarsVisible.ps1', 'Safe', $true, '', $false, $false),
+        @('accessibility-scrollbars-visible', 'Optimize\Gaming\ScrollbarsVisible.ps1', 'Safe', $true, '', $false, $false),
         @('input-numlock-on', 'Customize\Input\NumLockOn.ps1', 'Safe', $true, '', $false, $false),
         @('system-snap-off', 'Customize\System\SnapOff.ps1', 'Safe', $false, '', $false, $false),
         @('power-standby-no-network', 'Optimize\Power\StandbyNoNetwork.ps1', 'Caution', $false, '', $false, $false),
@@ -90,7 +90,7 @@ Describe 'winutil W3 tweaks' {
                 [void](Invoke-AkariTweak $t Revert)
             }
             It 'scroll bars and snapping go back to Windows'' own values, not to nothing' {
-                foreach ($p in @(@('Customize\Accessibility\ScrollbarsVisible.ps1', 'Control Panel\Accessibility', 'DynamicScrollbars', '1'),
+                foreach ($p in @(@('Optimize\Gaming\ScrollbarsVisible.ps1', 'Control Panel\Accessibility', 'DynamicScrollbars', '1'),
                                  @('Customize\System\SnapOff.ps1', 'Control Panel\Desktop', 'WindowArrangementActive', '1'))) {
                     $t = Load $p[0]
                     [void](Invoke-AkariTweak $t Apply); [void](Invoke-AkariTweak $t Revert)

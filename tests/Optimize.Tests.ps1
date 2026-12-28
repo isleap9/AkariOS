@@ -1,4 +1,4 @@
-﻿$Root = Join-Path (Split-Path $PSScriptRoot) 'src'
+$Root = Join-Path (Split-Path $PSScriptRoot) 'src'
 $Core = Join-Path $Root 'Core'
 $Tw = Join-Path $Root 'Tweaks'
 
@@ -68,27 +68,26 @@ Describe 'Optimize: tweaks that run code' {
             }
         }
 
-        Context 'Ultimate Performance power plan' {
-            Mock Invoke-AkariPowerCfg { if ($Arguments[0] -eq '/list') { 'Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)'; 'Power Scheme GUID: 99999999-9999-9999-9999-999999999999  (Ultimate Performance) *' } elseif ($Arguments[0] -eq '/getactivescheme') { 'Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)' } }
+        Context 'AkariOS Power Plan' {
+            Mock Invoke-AkariPowerCfg { if ($Arguments[0] -eq '/list') { 'Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)'; 'Power Scheme GUID: 12345678-1234-1234-1234-123456789abc  (Ultimate Performance) *' } elseif ($Arguments[0] -eq '/duplicatescheme') { 'Power Scheme GUID: aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee  (Ultimate Performance)' } elseif ($Arguments[0] -eq '/getactivescheme') { 'Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)' } }
             $t = Load 'Optimize\Power\UltimatePlan.ps1'
-            It 'imports and activates the plan, deletes the other plans only, sets 36 settings AC and DC' {
+            It 'creates an untouched copy named AkariOS Power Plan and does not delete or tune other plans' {
                 (Invoke-AkariTweak $t Apply).Outcome | Should Be 'Applied'
-                Assert-MockCalled Invoke-AkariPowerCfg -Exactly 1 -Scope It -ParameterFilter { $Arguments[0] -eq '/duplicatescheme' -and $Arguments[2] -eq '99999999-9999-9999-9999-999999999999' }
-                Assert-MockCalled Invoke-AkariPowerCfg -Exactly 1 -Scope It -ParameterFilter { $Arguments[0] -eq '/delete' }
-                Assert-MockCalled Invoke-AkariPowerCfg -Exactly 0 -Scope It -ParameterFilter { $Arguments[0] -eq '/delete' -and $Arguments[1] -like '9999*' }
-                Assert-MockCalled Invoke-AkariPowerCfg -Exactly 36 -Scope It -ParameterFilter { $Arguments[0] -eq '/setacvalueindex' }
-                Assert-MockCalled Invoke-AkariPowerCfg -Exactly 36 -Scope It -ParameterFilter { $Arguments[0] -eq '/setdcvalueindex' }
-                (Get-ItemProperty "$tk\HKLM\SYSTEM\ControlSet001\Control\Power\PowerSettings\54533251-82be-4824-96c1-47b60b740d00\0cc5b647-c1df-4637-891a-dec35c318583").Attributes | Should Be 0
+                Assert-MockCalled Invoke-AkariPowerCfg -Exactly 1 -Scope It -ParameterFilter { $Arguments[0] -eq '/duplicatescheme' -and $Arguments[1] -eq 'e9a42b02-d5df-448d-aa00-03f14749eb61' }
+                Assert-MockCalled Invoke-AkariPowerCfg -Exactly 1 -Scope It -ParameterFilter { $Arguments[0] -eq '/changename' -and $Arguments[2] -eq 'AkariOS Power Plan' }
+                Assert-MockCalled Invoke-AkariPowerCfg -Exactly 0 -Scope It -ParameterFilter { $Arguments[0] -eq '/delete' }
+                Assert-MockCalled Invoke-AkariPowerCfg -Exactly 0 -Scope It -ParameterFilter { $Arguments[0] -eq '/setacvalueindex' }
             }
         }
 
-        Context 'Ultimate Performance power plan, active' {
-            Mock Invoke-AkariPowerCfg { if ($Arguments[0] -eq '/getactivescheme') { 'Power Scheme GUID: 99999999-9999-9999-9999-999999999999  (Ultimate Performance)' } }
+        Context 'AkariOS Power Plan, active' {
+            Mock Invoke-AkariPowerCfg { if ($Arguments[0] -eq '/list') { 'Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)'; 'Power Scheme GUID: 12345678-1234-1234-1234-123456789abc  (AkariOS Power Plan) *' } elseif ($Arguments[0] -eq '/getactivescheme') { 'Power Scheme GUID: 12345678-1234-1234-1234-123456789abc  (AkariOS Power Plan)' } }
             $t = Load 'Optimize\Power\UltimatePlan.ps1'
-            It 'reads the active plan, and Revert restores Windows'' plans' {
+            It 'reads the active plan, and Revert removes only AkariOS Power Plan' {
                 Get-AkariState $t | Should Be 'Optimized'
                 (Invoke-AkariTweak $t Revert).Outcome | Should Be 'Reverted'
-                Assert-MockCalled Invoke-AkariPowerCfg -Exactly 1 -Scope It -ParameterFilter { $Arguments[0] -eq '/restoredefaultschemes' }
+                Assert-MockCalled Invoke-AkariPowerCfg -Exactly 1 -Scope It -ParameterFilter { $Arguments[0] -eq '/delete' -and $Arguments[1] -eq '12345678-1234-1234-1234-123456789abc' }
+                Assert-MockCalled Invoke-AkariPowerCfg -Exactly 0 -Scope It -ParameterFilter { $Arguments[0] -eq '/restoredefaultschemes' }
             }
         }
 

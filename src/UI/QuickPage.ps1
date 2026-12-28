@@ -47,7 +47,7 @@ function Get-AkariQuickRow($t) {
     $sw.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'CatSwitch')
     $sw.Tag = $t.Id; $sw.VerticalAlignment = 'Center'
     [Windows.Automation.AutomationProperties]::SetName($sw, $t.Name)
-    $sw.Add_Click({ param($s, $a) Invoke-AkariCatalogueChange ([string]$s.Tag) $(if ($s.IsChecked -eq $true) { 'Apply' } else { 'Revert' }) $null })
+    $sw.Add_Click({ param($s, $a) $x = $script:CatCards[[string]$s.Tag]; if ($x) { Invoke-AkariCatalogueChange ([string]$s.Tag) (Get-AkariToggleMode $x.Tweak ($s.IsChecked -eq $true)) $null } })
     [void]$end.Children.Add($sw)
     [Windows.Controls.DockPanel]::SetDock($end, 'Right'); [void]$dp.Children.Add($end)
     $tx = [Windows.Controls.StackPanel]::new(); $tx.VerticalAlignment = 'Center'
@@ -83,7 +83,9 @@ function Set-AkariQuickRow($e) {
 }
 
 function Set-AkariQuickCount($Panel) {
-    $Panel.Count.Text = Get-AkariQuickCount @($Panel.Ids | ForEach-Object { $script:CatCards[$_].State })
+    $on = 0
+    foreach ($id in $Panel.Ids) { $c = $script:CatCards[$id]; if ($c -and (Get-AkariToggleOn $c.Tweak $c.State)) { $on++ } }
+    $Panel.Count.Text = "$on of $(@($Panel.Ids).Count) on"
 }
 
 # a Tweak's row into a list panel, taken out of the page it was on first

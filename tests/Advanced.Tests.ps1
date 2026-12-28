@@ -158,39 +158,57 @@ Describe 'Advanced tweaks' {
             }
         }
 
-        Context 'Defender scheduled tasks and SmartScreen' {
-            $t = Load 'Advanced\Security\DefenderTasks.ps1'
-            It 'disables the five tasks on Apply and enables them on Revert, with the SmartScreen values' {
-                (Invoke-AkariTweak $t Apply).Outcome | Should Be 'Applied'
-                Assert-MockCalled Set-AkariScheduledTask -Exactly 5 -Scope It -ParameterFilter { -not $Enabled }
-                Assert-MockCalled Set-AkariScheduledTask -Exactly 1 -Scope It -ParameterFilter { $TaskName -eq 'Windows Defender Scheduled Scan' -and $TaskPath -eq '\Microsoft\Windows\Windows Defender\' }
-                Get-AkariRegValue 'HKCU:\SOFTWARE\Microsoft\Edge\SmartScreenEnabled' '(default)' | Should Be 0
-                Get-AkariState $t | Should Be 'Optimized'
-                (Invoke-AkariTweak $t Revert).Outcome | Should Be 'Reverted'
-                Assert-MockCalled Set-AkariScheduledTask -Exactly 5 -Scope It -ParameterFilter { $Enabled }
-                Get-AkariState $t | Should Be 'Default'
-            }
-        }
 
         Context 'Windows Security settings (in Safe Mode)' {
             $t = Load 'Advanced\Security\DefenderSettings.ps1'
             It 'is a SafeMode Tweak' { $t.SafeMode | Should Be $true }
             It 'writes the values as TrustedInstaller and as admin, clears VBS; Revert puts the Defaults back' {
                 Get-AkariState $t | Should Not Be 'Optimized'
+                # the scheduled tasks change in normal mode first (Safe Mode has no Task Scheduler)
+                Invoke-AkariPrepare $t @{ Id = $t.Id; Mode = 'Apply' } | Should Be $null
+                Assert-MockCalled Set-AkariScheduledTask -Exactly 5 -Scope It -ParameterFilter { -not $Enabled }
+                Assert-MockCalled Set-AkariScheduledTask -Exactly 1 -Scope It -ParameterFilter { $TaskName -eq 'Windows Defender Scheduled Scan' -and $TaskPath -eq '\Microsoft\Windows\Windows Defender\' }
                 (Invoke-AkariTweak $t Apply).Outcome | Should Be 'Applied'
+                Assert-MockCalled Set-AkariScheduledTask -Exactly 5 -Scope It
                 Assert-MockCalled Run-Trusted -Scope It -ParameterFilter { $command.Contains("Windows Defender\Features' -Name 'TamperProtection' -Value 4 -PropertyType DWord") }
                 Assert-MockCalled Run-Trusted -Scope It -ParameterFilter { $command.Contains("-Name 'MitigationOptions' -Value ([byte[]](34,34,34,0,0,2,0,0,0,2,") }
                 Assert-MockCalled Run-Trusted -Exactly 0 -Scope It -ParameterFilter { $command.Contains('Account protection') }
                 Assert-MockCalled Invoke-AkariBcdEdit -Scope It -ParameterFilter { $Arguments -eq '/deletevalue hypervisorlaunchtype' }
                 Get-AkariRegValue 'HKCU:\SOFTWARE\Microsoft\Windows Defender Security Center\Account protection' 'DisableNotifications' | Should Be 1
+                Get-AkariRegValue 'HKCU:\SOFTWARE\Microsoft\Edge\SmartScreenEnabled' '(default)' | Should Be 0
+                Assert-MockCalled Run-Trusted -Exactly 0 -Scope It -ParameterFilter { $command.Contains('HypervisorEnforcedCodeIntegrity') }
                 Get-AkariState $t | Should Be 'Optimized'
+                # Windows increments the firewall notification Epoch itself: not part of the State check
+                Set-Reg 'HKLM:\SYSTEM\CurrentControlSet\Services\SharedAccess\Epoch' 'Epoch' 1233
+                Get-AkariState $t | Should Be 'Optimized'
+                Invoke-AkariPrepare $t @{ Id = $t.Id; Mode = 'Revert' } | Should Be $null
+                Assert-MockCalled Set-AkariScheduledTask -Exactly 5 -Scope It -ParameterFilter { $Enabled }
+                Assert-MockCalled Set-AkariScheduledTask -Exactly 10 -Scope It
                 (Invoke-AkariTweak $t Revert).Outcome | Should Be 'Reverted'
+                Assert-MockCalled Set-AkariScheduledTask -Exactly 10 -Scope It
                 Assert-MockCalled Run-Trusted -Scope It -ParameterFilter { $command.Contains("-Name 'SmartScreenEnabled' -Value 'Warn' -PropertyType String") }
-                Assert-MockCalled Run-Trusted -Scope It -ParameterFilter { $command.Contains("-Name 'WasEnabledBy' -ErrorAction") } -Exactly 1
+                Get-AkariRegValue 'HKCU:\SOFTWARE\Microsoft\Edge\SmartScreenEnabled' '(default)' | Should Be 1
+                # Smart App Control goes back to Evaluation (2), not Enforce
+                Get-AkariRegValue 'HKLM:\SYSTEM\CurrentControlSet\Control\CI\Policy' 'VerifiedAndReputablePolicyState' | Should Be 2
                 Get-AkariState $t | Should Be 'Default'
             }
         }
 
+        Context 'Memory integrity (HVCI)' {
+            $t = Load 'Optimize\Gaming\MemoryIntegrity.ps1'
+            It 'is a standalone Toggle: off = 0/0/0, Windows default = 1, absent Locked, WasEnabledBy 2' {
+                (Invoke-AkariTweak $t Apply).Outcome | Should Be 'Applied'
+                Get-AkariRegValue 'HKLM:\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity' 'Enabled' | Should Be 0
+                Get-AkariRegValue 'HKLM:\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity' 'Locked' | Should Be 0
+                Get-AkariRegValue 'HKLM:\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity' 'WasEnabledBy' | Should Be 0
+                Get-AkariState $t | Should Be 'Optimized'
+                (Invoke-AkariTweak $t Revert).Outcome | Should Be 'Reverted'
+                Get-AkariRegValue 'HKLM:\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity' 'Enabled' | Should Be 1
+                Get-AkariRegValue 'HKLM:\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity' 'Locked' | Should Be $null
+                Get-AkariRegValue 'HKLM:\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity' 'WasEnabledBy' | Should Be 2
+                Get-AkariState $t | Should Be 'Default'
+            }
+        }
         Context 'Defender off completely (in Safe Mode)' {
             $t = Load 'Advanced\Security\DefenderOff.ps1'
             # the services this test's "Windows" has (MDCoreSvc and the web threat ones are missing, like on Windows 10)

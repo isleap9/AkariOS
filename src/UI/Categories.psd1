@@ -5,12 +5,9 @@
 @{
     Categories = @(
         # Optimize
-        @{ Section = 'Optimize'; Category = 'Gaming'; Group = 'Speed'; Line = 'Game Mode, Game DVR and Game Bar, GPU scheduling, windowed games' }
-        @{ Section = 'Optimize'; Category = 'Performance'; Group = 'Speed'; Line = 'Background apps, timer resolution, memory compression, temporary files' }
+        @{ Section = 'Optimize'; Category = 'Gaming'; Group = 'Speed'; Line = 'Game Mode, Game DVR, GPU scheduling, performance, network, input and tuning tweaks' }
         @{ Section = 'Optimize'; Category = 'Visual effects'; Group = 'Speed'; Line = 'Performance Options in one place: animations, shadows, Peek, font smoothing' }
-        @{ Section = 'Optimize'; Category = 'Power'; Group = 'Speed'; Line = 'Ultimate Performance plan, power mode, hibernate and fast startup, device power saving' }
-        @{ Section = 'Optimize'; Category = 'Power plan'; Group = 'Speed'; Line = 'Presets, screen and sleep timeouts, processor states, buttons and lid, battery' }
-        @{ Section = 'Optimize'; Category = 'Network'; Group = 'Speed'; Line = 'DNS server, IPv6, network throttling, vendor download servers' }
+        @{ Section = 'Optimize'; Category = 'Power'; Group = 'Speed'; Line = 'Power plan presets, the active plan builder, sleep, devices and battery' }
         @{ Section = 'Optimize'; Category = 'Privacy'; Group = 'Windows'; Line = 'Ads and suggestions, Copilot and AI, activity history, app permissions, location' }
         @{ Section = 'Optimize'; Category = 'Update'; Group = 'Windows'; Line = 'Pause or defer updates, no driver updates, Store app updates, stay on this version' }
 
@@ -36,7 +33,6 @@
         @{ Section = 'Advanced'; Category = 'System'; Group = 'System'; Line = 'Prefetch, reserved storage, the NVMe driver, the Start and Search hosts' }
         @{ Section = 'Advanced'; Category = 'Services'; Group = 'System'; Line = 'Every Windows service''s startup type, or most of them off at once' }
         @{ Section = 'Advanced'; Category = 'Scheduled tasks'; Group = 'System'; Line = 'Every scheduled task on or off, or all of them removed' }
-        @{ Section = 'Advanced'; Category = 'Tuning'; Group = 'System'; Line = 'Processor scheduling and the service host split' }
         @{ Section = 'Advanced'; Category = 'Display'; Group = 'System'; Line = 'Flip models and multiplane overlay' }
         @{ Section = 'Advanced'; Category = 'Security'; Group = 'Security and features'; Line = 'Microsoft Defender, the firewall, SmartScreen, Spectre and Meltdown, core isolation' }
         @{ Section = 'Advanced'; Category = 'Features'; Group = 'Security and features'; Line = '.NET 3.5, Hyper-V, Sandbox, WSL, OpenSSH Server, F8 recovery' }

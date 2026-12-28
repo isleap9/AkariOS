@@ -4,15 +4,15 @@
 # Shell/SettingGroups. ASCII only.
 @{
     Groups = @(
-        # Optimize > Gaming
-        @{ Page = 'Optimize/Gaming'; Name = 'Game Mode and scheduling'; Tweaks = @('gaming-game-mode', 'gaming-open-game-mode', 'gaming-hags', 'gaming-games-priority') }
+        # Optimize > Gaming performance
+        @{ Page = 'Optimize/Gaming'; Name = 'Game Mode and scheduling'; Tweaks = @('gaming-game-mode', 'gaming-open-game-mode', 'gaming-hags', 'gaming-games-priority', 'gaming-gpu-priority', 'performance-system-responsiveness', 'win32-priority-separation', 'svchost-split-threshold') }
         @{ Page = 'Optimize/Gaming'; Name = 'Game Bar and recording'; Tweaks = @('disable-game-dvr', 'gaming-dvr-policy-off', 'gaming-capture-off', 'gaming-presence-writer-off', 'gaming-xbox-controller-no-game-bar', 'gaming-no-xbox-full-screen', 'gaming-game-bar-tips-off') }
-        @{ Page = 'Optimize/Gaming'; Name = 'Display'; Tweaks = @('gaming-windowed-optimizations', 'gaming-vrr-optimizations-off', 'gaming-auto-hdr', 'gaming-auto-color-management') }
-
-        # Optimize > Performance
-        @{ Page = 'Optimize/Performance'; Name = 'Processor and memory'; Tweaks = @('performance-system-responsiveness', 'performance-timer-resolution', 'disable-memory-compression') }
-        @{ Page = 'Optimize/Performance'; Name = 'Startup and background'; Tweaks = @('performance-background-apps-off', 'performance-startup-delay-off', 'performance-open-startup-apps', 'performance-open-startup-taskmgr', 'performance-maintenance-off', 'performance-no-first-logon-animation') }
-        @{ Page = 'Optimize/Performance'; Name = 'Storage'; Tweaks = @('performance-last-access-off', 'performance-write-cache-flushing-off', 'performance-defrag-schedule-off', 'performance-storage-sense-off', 'performance-bitlocker-off', 'performance-icon-cache', 'performance-clean-temp') }
+        @{ Page = 'Optimize/Gaming'; Name = 'Display and graphics'; Tweaks = @('gaming-windowed-optimizations', 'gaming-vrr-optimizations-off', 'gaming-auto-hdr', 'gaming-auto-color-management', 'display-mpo-off', 'display-overlay-min-fps-off', 'display-fullscreen-exclusive', 'display-overlays-off', 'gaming-desktop-composition', 'gaming-wallpaper-compression', 'nvidia-legacy-sharpen') }
+        @{ Page = 'Optimize/Gaming'; Name = 'Startup, background and storage'; Tweaks = @('performance-background-apps-off', 'performance-startup-delay-off', 'performance-open-startup-apps', 'performance-open-startup-taskmgr', 'performance-maintenance-off', 'performance-no-first-logon-animation', 'performance-timer-resolution', 'disable-memory-compression', 'performance-last-access-off', 'performance-write-cache-flushing-off', 'performance-defrag-schedule-off', 'performance-storage-sense-off', 'gaming-storage-sense-temporary-files', 'gaming-storage-sense-frequency', 'gaming-storage-sense-recycle-bin', 'gaming-storage-sense-downloads', 'gaming-search-whole-file-system', 'gaming-search-webview2', 'gaming-system-restore', 'performance-bitlocker-off', 'performance-icon-cache', 'performance-clean-temp') }
+        @{ Page = 'Optimize/Gaming'; Name = 'Network'; Tweaks = @('network-dns', 'network-ipv6-preference', 'network-ipv4-only', 'network-no-throttling', 'network-no-nagle', 'network-block-razer-asus', 'network-no-ics-control') }
+        @{ Page = 'Optimize/Gaming'; Name = 'Input and accessibility'; Tweaks = @('input-pointer-precision-off', 'input-mouse-hover-time', 'accessibility-shortcuts-off', 'accessibility-scrollbars-visible') }
+        @{ Page = 'Optimize/Gaming'; Name = 'System and Explorer'; Tweaks = @('system-menu-show-delay', 'system-alt-tab', 'system-bsod-details', 'system-verbose-logon', 'update-no-app-archiving') }
+        @{ Page = 'Optimize/Gaming'; Name = 'Security'; Tweaks = @('security-vbs-off', 'gaming-memory-integrity') }
 
         # Optimize > Visual effects: Performance Options' Visual Effects tab, the dropdown then one Toggle per checkbox
         @{ Page = 'Optimize/Visual effects'; Name = 'All at once'; Tweaks = @('performance-visual-effects') }
@@ -22,16 +22,16 @@
 
         # Optimize > Power
         # Optimize > Power: AkariOS's own plan and switches
+        # Optimize > Power: the plan tiles and the builder for the active plan
         @{ Page = 'Optimize/Power'; Name = 'Plan and mode'; Tweaks = @('power-ultimate-plan', 'power-mode-best-performance', 'power-throttling-off', 'power-video-on-battery') }
-        @{ Page = 'Optimize/Power'; Name = 'Sleep and startup'; Tweaks = @('power-fast-startup-off', 'power-hibernate-off', 'power-s3-sleep', 'power-standby-no-network', 'power-no-sign-in-after-sleep', 'power-sleep-study-off', 'power-hide-lock-sleep') }
-        @{ Page = 'Optimize/Power'; Name = 'Devices'; Tweaks = @('power-device-power-saving-off', 'power-network-adapter-power-saving-off') }
-
-        # Optimize > Power plan: the active plan's own settings, built one by one or from a preset (UI\PowerPresets.psd1)
-        @{ Page = 'Optimize/Power plan'; Name = 'Screen and sleep'; Tweaks = @('power-display-timeout', 'power-sleep-timeout', 'power-hibernate-timeout', 'power-disk-timeout', 'power-hybrid-sleep', 'power-wake-timers') }
-        @{ Page = 'Optimize/Power plan'; Name = 'Processor'; Tweaks = @('power-processor-min', 'power-processor-max', 'power-boost-mode', 'power-processor-epp', 'power-increase-policy', 'power-decrease-policy', 'power-increase-threshold', 'power-decrease-threshold') }
-        @{ Page = 'Optimize/Power plan'; Name = 'Devices'; Tweaks = @('power-usb-selective-suspend', 'power-pcie-link-state') }
-        @{ Page = 'Optimize/Power plan'; Name = 'Buttons and lid'; Tweaks = @('power-button-action', 'power-sleep-button-action', 'power-lid-action') }
-        @{ Page = 'Optimize/Power plan'; Name = 'Battery'; Tweaks = @('power-low-battery-level', 'power-low-battery-action', 'power-low-battery-notification', 'power-critical-battery-level', 'power-critical-battery-action', 'power-critical-battery-notification', 'power-reserve-battery-level') }
+        @{ Page = 'Optimize/Power'; Name = 'Sleep and startup'; Tweaks = @('power-fast-startup-off', 'power-hibernate-off', 'power-s3-sleep', 'power-standby-no-network', 'power-no-sign-in-after-sleep', 'power-sleep-study-off', 'power-hide-lock-sleep', 'power-start-hibernate-menu') }
+        @{ Page = 'Optimize/Power'; Name = 'Device power saving'; Tweaks = @('power-device-power-saving-off', 'power-network-adapter-power-saving-off') }
+        @{ Page = 'Optimize/Power'; Name = 'Screen and sleep'; Tweaks = @('power-display-timeout', 'power-sleep-timeout', 'power-hibernate-timeout', 'power-disk-timeout', 'power-hybrid-sleep', 'power-wake-timers', 'power-desktop-slideshow') }
+        @{ Page = 'Optimize/Power'; Name = 'Processor'; Tweaks = @('power-processor-min', 'power-processor-max', 'power-boost-mode', 'power-processor-epp', 'power-increase-policy', 'power-decrease-policy', 'power-increase-threshold', 'power-decrease-threshold', 'power-cooling-policy', 'power-core-parking-min', 'power-core-parking-max') }
+        @{ Page = 'Optimize/Power'; Name = 'USB and PCIe'; Tweaks = @('power-usb-selective-suspend', 'power-pcie-link-state', 'power-usb-hub-timeout', 'power-usb3-link-pm') }
+        @{ Page = 'Optimize/Power'; Name = 'Buttons and lid'; Tweaks = @('power-button-action', 'power-sleep-button-action', 'power-lid-action') }
+        @{ Page = 'Optimize/Power'; Name = 'Battery'; Tweaks = @('power-low-battery-level', 'power-low-battery-action', 'power-low-battery-notification', 'power-critical-battery-level', 'power-critical-battery-action', 'power-critical-battery-notification', 'power-reserve-battery-level', 'power-energy-saver-level', 'power-energy-saver-brightness', 'power-energy-saver-policy') }
+        @{ Page = 'Optimize/Power'; Name = 'Graphics and multimedia'; Tweaks = @('power-intel-graphics', 'power-amd-slider', 'power-ati-powerplay', 'power-switchable-graphics', 'power-sharing-media', 'power-video-quality-bias', 'power-video-playback', 'power-javascript-timer', 'power-wireless-mode') }
 
         # Optimize > Privacy
         @{ Page = 'Optimize/Privacy'; Name = 'Diagnostics and tracking'; Tweaks = @('privacy-telemetry', 'privacy-device-usage-off', 'privacy-inking-typing', 'privacy-no-document-history', 'privacy-powershell-telemetry', 'privacy-find-my-device', 'privacy-remote-assistance', 'privacy-online-speech-off') }
@@ -45,7 +45,7 @@
         @{ Page = 'Optimize/Update'; Name = 'Windows Update'; Tweaks = @('update-mode', 'update-defer-policy', 'update-prevent-os-upgrade', 'update-latest-early', 'update-other-products', 'update-metered-downloads') }
         @{ Page = 'Optimize/Update'; Name = 'Restarts'; Tweaks = @('update-no-restart-signed-in', 'update-hide-shutdown-option', 'update-restart-notification', 'update-restart-asap', 'update-notification-level') }
         @{ Page = 'Optimize/Update'; Name = 'Drivers'; Tweaks = @('update-no-driver-updates', 'update-driver-coinstallers', 'update-block-logitech-assistant') }
-        @{ Page = 'Optimize/Update'; Name = 'Store and other updates'; Tweaks = @('update-store-auto-update', 'update-no-app-archiving', 'update-maps-auto-update', 'update-delivery-optimization') }
+        @{ Page = 'Optimize/Update'; Name = 'Store and other updates'; Tweaks = @('update-store-auto-update', 'update-maps-auto-update', 'update-delivery-optimization') }
 
         # Customize > Taskbar
         @{ Page = 'Customize/Taskbar'; Name = 'Layout'; Tweaks = @('taskbar-align-left', 'taskbar-position', 'taskbar-size', 'taskbar-lock-position-size', 'taskbar-multi-display', 'taskbar-unpin-all', 'taskbar-never-small-icons', 'taskbar-far-corner-desktop', 'taskbar-last-active-click', 'taskbar-end-task', 'taskbar-no-jump-list-hover', 'taskbar-no-share-window', 'taskbar-combine-buttons', 'taskbar-combine-other-displays', 'taskbar-other-displays-apps') }
@@ -72,14 +72,14 @@
         @{ Page = 'Customize/Theme'; Name = 'Lock and sign-in screens'; Tweaks = @('theme-no-lock-screen', 'theme-black-lock-screen', 'theme-no-lock-screen-widgets', 'theme-no-sign-in-image', 'theme-no-signin-blur', 'theme-black-account-pictures') }
 
         # Customize > System
-        @{ Page = 'Customize/System'; Name = 'Windows and menus'; Tweaks = @('system-alt-tab', 'system-snap', 'system-snap-off', 'system-menu-show-delay', 'system-100-percent-scaling', 'system-open-display-scaling', 'system-no-dynamic-lighting', 'system-settings-hide-home', 'system-aero-shake-off') }
-        @{ Page = 'Customize/System'; Name = 'Start up and shut down'; Tweaks = @('system-fast-shutdown', 'system-no-boot-ui', 'system-verbose-logon', 'system-bsod-details', 'system-password-sign-in', 'system-msconfig-no-restart-prompt', 'system-no-reopen-apps') }
+        @{ Page = 'Customize/System'; Name = 'Windows and menus'; Tweaks = @('system-snap', 'system-snap-off', 'system-100-percent-scaling', 'system-open-display-scaling', 'system-no-dynamic-lighting', 'system-settings-hide-home', 'system-aero-shake-off') }
+        @{ Page = 'Customize/System'; Name = 'Start up and shut down'; Tweaks = @('system-fast-shutdown', 'system-no-boot-ui', 'system-password-sign-in', 'system-msconfig-no-restart-prompt', 'system-no-reopen-apps') }
         @{ Page = 'Customize/System'; Name = 'Consoles'; Tweaks = @('system-terminal-not-default', 'system-black-console', 'system-black-console-colors') }
         @{ Page = 'Customize/System'; Name = 'Clock and region'; Tweaks = @('system-time-server', 'system-utc-clock', 'system-open-date-time') }
         @{ Page = 'Customize/System'; Name = 'Fewer questions and extras'; Tweaks = @('system-no-autoplay', 'system-no-low-disk-warning', 'system-no-troubleshooters', 'system-no-share-suggestions', 'system-no-cross-device', 'system-no-windows-backup', 'system-no-web-services', 'system-default-printer', 'system-long-paths', 'system-no-wpbt', 'system-control-panel-icons', 'system-no-f1-help') }
 
         # Customize > Input
-        @{ Page = 'Customize/Input'; Name = 'Mouse'; Tweaks = @('input-pointer-precision-off', 'input-no-cursor-scheme', 'input-mouse-hover-time', 'input-open-pointer-options') }
+        @{ Page = 'Customize/Input'; Name = 'Mouse'; Tweaks = @('input-no-cursor-scheme', 'input-open-pointer-options') }
         @{ Page = 'Customize/Input'; Name = 'Keyboard and typing'; Tweaks = @('input-short-repeat-delay', 'input-numlock-on', 'input-typing', 'input-no-autocorrect', 'input-touch-keyboard', 'input-language-bar', 'input-clipboard-history', 'input-no-print-screen-snipping') }
 
         # Customize > Apps
@@ -88,13 +88,13 @@
 
         # Hardware > Graphics
         @{ Page = 'Hardware/Graphics'; Name = 'Every graphics card'; Tweaks = @('graphics-msi-mode', 'graphics-p0-state', 'graphics-open-display') }
-        @{ Page = 'Hardware/Graphics'; Name = 'NVIDIA'; Tweaks = @('graphics-nvidia-settings', 'graphics-hdcp-off', 'graphics-nvidia-rebar-force', 'nvidia-legacy-sharpen') }
+        @{ Page = 'Hardware/Graphics'; Name = 'NVIDIA'; Tweaks = @('graphics-nvidia-settings', 'graphics-hdcp-off', 'graphics-nvidia-rebar-force') }
         @{ Page = 'Hardware/Graphics'; Name = 'AMD and Intel'; Tweaks = @('graphics-amd-settings', 'graphics-amd-ulps-off', 'graphics-intel-settings') }
 
         # Advanced > Security
-        @{ Page = 'Advanced/Security'; Name = 'Microsoft Defender'; Tweaks = @('security-defender-settings', 'security-defender-tasks-off', 'security-defender-off', 'security-download-warning-off', 'security-firewall-off') }
+        @{ Page = 'Advanced/Security'; Name = 'Microsoft Defender'; Tweaks = @('security-defender-settings', 'security-defender-off', 'security-download-warning-off', 'security-firewall-off') }
         @{ Page = 'Advanced/Security'; Name = 'User Account Control'; Tweaks = @('security-uac-no-prompts', 'security-uac-off') }
-        @{ Page = 'Advanced/Security'; Name = 'Processor and memory protections'; Tweaks = @('security-vbs-off', 'security-open-core-isolation', 'security-spectre-meltdown-off', 'security-dep-off', 'security-fault-tolerant-heap-off') }
+        @{ Page = 'Advanced/Security'; Name = 'Processor and memory protections'; Tweaks = @('security-open-core-isolation', 'security-spectre-meltdown-off', 'security-dep-off', 'security-fault-tolerant-heap-off') }
         @{ Page = 'Advanced/Security'; Name = 'Encryption, drivers and Remote Desktop'; Tweaks = @('security-prevent-device-encryption', 'security-whql-secure-boot-bypass', 'security-rdp-unsigned-warning') }
 
         # Tools > Check

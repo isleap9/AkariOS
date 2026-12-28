@@ -28,6 +28,16 @@ function Get-AkariCatalogueTweaks($Tweaks) {
     })
 }
 
+# Where a Tweak is shown: presentation grouping only (Catalogue.Placement in the native app).
+function Get-AkariCataloguePlacement($Tweak) {
+    $s = [string]$Tweak.Section; $c = [string]$Tweak.Category
+    if ($Tweak.Id -in 'display-mpo-off', 'display-overlay-min-fps-off') { return @('Optimize', 'Gaming') }
+    if ($s -eq 'Optimize' -and $c -eq 'Power plan') { return @('Optimize', 'Power') }
+    if ($s -eq 'Advanced' -and $c -eq 'Tuning') { return @('Optimize', 'Gaming') }
+    if ($s -eq 'Optimize' -and $c -in 'Gaming', 'Performance', 'Network') { return @('Optimize', 'Gaming') }
+    return @($s, $c)
+}
+
 # the whole Catalogue of $Tweaks, worked out once: @{ Tweaks (Get-AkariCatalogueTweaks); Pages (Get-AkariCataloguePages);
 # ByPage (page key -> its Tweaks, in load order); Source; Count (the list it was made from and its size: the GUI makes it
 # again when they change, Get-AkariCatalogueOf) }. Pure but for Test-AkariRequirement.
@@ -36,9 +46,11 @@ function New-AkariCatalogue($Tweaks) {
     $bySection = [ordered]@{}
     $byPage = @{}
     foreach ($t in $list) {
-        if (-not $bySection.Contains([string]$t.Section)) { $bySection[[string]$t.Section] = [System.Collections.Generic.List[string]]::new() }
-        $key = "$AkariCataloguePrefix$($t.Section)/$($t.Category)"
-        if (-not $byPage.ContainsKey($key)) { $byPage[$key] = [System.Collections.Generic.List[object]]::new(); $bySection[[string]$t.Section].Add([string]$t.Category) }
+        $pl = Get-AkariCataloguePlacement $t
+        $sec = [string]$pl[0]; $cat = [string]$pl[1]
+        if (-not $bySection.Contains($sec)) { $bySection[$sec] = [System.Collections.Generic.List[string]]::new() }
+        $key = "$AkariCataloguePrefix$sec/$cat"
+        if (-not $byPage.ContainsKey($key)) { $byPage[$key] = [System.Collections.Generic.List[object]]::new(); $bySection[$sec].Add($cat) }
         $byPage[$key].Add($t)
     }
     $sections = @($bySection.Keys)
@@ -165,10 +177,50 @@ function Get-AkariSettingSections($List, [string]$Key, $Groups) {
     $out.ToArray()
 }
 
+# ---- Visual effects Toggles (Performance Options' checkboxes, the native TweakCardViewModel). Windows shows
+# whether an effect is on, while the one-file "off" Toggles store the state that turns it off (Apply = off,
+# Revert = Windows default on), and explorer-icons-only stores IconsOnly = 1 (thumbnails off). Their cards show the
+# real Windows checkbox and apply the matching direction; visual-save-thumbnails is a positive Toggle. Pure.
+
+function Test-AkariVisualEffectToggle($Tweak) {
+    [bool]($Tweak -and $Tweak.Kind -eq 'Toggle' -and $Tweak.Category -eq 'Visual effects')
+}
+function Test-AkariVisualEffectInverted($Tweak) {
+    (Test-AkariVisualEffectToggle $Tweak) -and ($Tweak.Id -like '*-off' -or $Tweak.Id -eq 'explorer-icons-only')
+}
+# $true when the effect is on for the Toggle's State now
+function Get-AkariToggleOn($Tweak, [string]$State) {
+    if ($State -eq 'Unknown') { return $false }
+    if (Test-AkariVisualEffectInverted $Tweak) { return $State -ne 'Optimized' }
+    $State -eq 'Optimized'
+}
+# the Tweak Mode that leaves the Toggle ($On = on in Windows) so
+function Get-AkariToggleMode($Tweak, [bool]$On) {
+    if (Test-AkariVisualEffectInverted $Tweak) { if ($On) { 'Revert' } else { 'Apply' } }
+    else { if ($On) { 'Apply' } else { 'Revert' } }
+}
+# whether AkariOS's recommended value leaves a Toggle on
+function Get-AkariToggleDesiredOn($Tweak) {
+    if (Test-AkariVisualEffectInverted $Tweak) { return -not [bool]$Tweak.AkariOS }
+    if (Test-AkariVisualEffectToggle $Tweak) { return [bool]$Tweak.AkariOS }
+    $true
+}
+# the Mode an Apply recommended queues for a Tweak
+function Get-AkariApplyRecommendedMode($Tweak) {
+    if ($Tweak.Kind -ne 'Toggle') { return 'Apply' }
+    Get-AkariToggleMode $Tweak (Get-AkariToggleDesiredOn $Tweak)
+}
+
 # a setting's pill, where it stands at rest: Recommended (Optimized), Windows default, Custom, or '' (an Action, busy,
 # failed, waiting for Safe Mode, a State not read). The native TweakCardViewModel.Pill. Pure.
 function Get-AkariSettingPill($Tweak, [string]$State, [string]$Busy, [bool]$SafePending, [string]$Error) {
     if ($Tweak.Kind -eq 'Action' -or $Busy -or $SafePending -or $Error) { return '' }
+    if (Test-AkariVisualEffectToggle $Tweak) {
+        if ($State -eq 'Unknown') { return '' }
+        if ((Get-AkariToggleOn $Tweak $State) -eq (Get-AkariToggleDesiredOn $Tweak)) { return 'Recommended' }
+        if ($State -eq 'Default') { return 'Windows default' }
+        return 'Custom'
+    }
     switch ($State) { 'Optimized' { 'Recommended' } 'Default' { 'Windows default' } 'Custom' { 'Custom' } default { '' } }
 }
 

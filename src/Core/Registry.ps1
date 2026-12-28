@@ -70,8 +70,10 @@ function Use-AkariRegKey($Parts, [scriptblock]$Read) {
     } finally { $base.Dispose() }
 }
 
-# $null when the key or value is absent; DWords come back unsigned
+# $null when the key or value is absent; DWords come back unsigned. A key Windows denies reading sets
+# $script:AkariRegReadDenied (Get-AkariRegistryState leaves the row out).
 function Get-AkariRegValue([string]$Path, [string]$Name) {
+    $script:AkariRegReadDenied = $false
     $p = Resolve-AkariRegPath $Path
     $parts = Split-AkariRegPath $p
     $read = $false
@@ -79,9 +81,13 @@ function Get-AkariRegValue([string]$Path, [string]$Name) {
         try {
             $v = Use-AkariRegKey $parts { param($k) if ($k) { , $k.GetValue($(if ($Name -eq '(default)') { '' } else { $Name })) } }
             $read = $true
-        } catch { }
+        } catch {
+            $e = $_.Exception
+            while ($e.InnerException) { $e = $e.InnerException }
+            if ($e -is [System.UnauthorizedAccessException] -or $e -is [System.Security.SecurityException]) { $script:AkariRegReadDenied = $true }
+        }
     }
-    if (-not $read) { $v = (Get-ItemProperty -LiteralPath $p -Name $Name -ErrorAction SilentlyContinue).$Name }
+    if (-not $read -and -not $script:AkariRegReadDenied) { $v = (Get-ItemProperty -LiteralPath $p -Name $Name -ErrorAction SilentlyContinue).$Name }
     if ($v -is [int] -and $v -lt 0) { return [BitConverter]::ToUInt32([BitConverter]::GetBytes($v), 0) }
     $v
 }
@@ -136,10 +142,16 @@ function Test-AkariKeyRow([hashtable]$Entry) { -not $Entry.ContainsKey('Name') }
 
 # 'Key' when the key exists, else $null
 function Get-AkariRegKey([string]$Path) {
+    $script:AkariRegReadDenied = $false
     $p = Resolve-AkariRegPath $Path
     $parts = Split-AkariRegPath $p
     if ($parts) {
-        try { return $(if (Use-AkariRegKey $parts { param($k) $null -ne $k }) { 'Key' } else { $null }) } catch { }
+        try { return $(if (Use-AkariRegKey $parts { param($k) $null -ne $k }) { 'Key' } else { $null }) }
+        catch {
+            $e = $_.Exception
+            while ($e.InnerException) { $e = $e.InnerException }
+            if ($e -is [System.UnauthorizedAccessException] -or $e -is [System.Security.SecurityException]) { $script:AkariRegReadDenied = $true }
+        }
     }
     if (Test-Path -LiteralPath $p) { 'Key' } else { $null }
 }
@@ -263,12 +275,16 @@ function Invoke-AkariRegistry([hashtable[]]$Entries, [ValidateSet('Apply', 'Reve
 
 function Get-AkariRegistryState([hashtable[]]$Entries) {
     try {
-        $cur = @(foreach ($e in $Entries) { , (Get-AkariRowValue $e) })
-        $opt = $true; $def = $true
+        $opt = $true; $def = $true; $read = 0
         for ($i = 0; $i -lt $Entries.Count; $i++) {
-            if (-not (Test-AkariRegMatch $cur[$i] (Get-AkariRowExpected $Entries[$i] $Entries[$i].Value))) { $opt = $false }
-            if (-not (Test-AkariRegMatch $cur[$i] (Get-AkariRowExpected $Entries[$i] (Resolve-AkariDefault $Entries[$i].Default)))) { $def = $false }
+            $cur = Get-AkariRowValue $Entries[$i]
+            # a key Windows denies reading can't be compared (Windows Security's WTDS): left out
+            if ($null -eq $cur -and $script:AkariRegReadDenied) { continue }
+            $read++
+            if (-not (Test-AkariRegMatch $cur (Get-AkariRowExpected $Entries[$i] $Entries[$i].Value))) { $opt = $false }
+            if (-not (Test-AkariRegMatch $cur (Get-AkariRowExpected $Entries[$i] (Resolve-AkariDefault $Entries[$i].Default)))) { $def = $false }
         }
+        if ($Entries.Count -and -not $read) { return 'Unknown' }
         if ($opt) { return 'Optimized' }
         if ($def) { return 'Default' }
         'Custom'

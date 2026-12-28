@@ -12,12 +12,12 @@
     Risk        = 'Safe'
     AkariOS     = $true
     Explorer    = $true
-    Description = 'All of Windows'' visual effects at once, as in Performance Options. AkariOS: animations, fades and shadows off, window contents not drawn while dragging; smooth fonts, thumbnails and the animations inside windows stay. Best performance turns every effect off, smooth fonts too. Some effects take effect after you sign out and back in.'
+    Description = 'All of Windows'' visual effects at once, as in Performance Options. AkariOS: animations, fades and window shadows off, while controls animating inside windows, smooth fonts, thumbnails, the translucent selection rectangle and window contents while dragging stay. Best performance turns every effect off; Best appearance turns them all on. Some effects take effect after you sign out and back in.'
     Choices     = @(
         @{ Value = 'AkariOS'; Label = 'AkariOS' }
-        @{ Value = 'Default'; Label = 'Let Windows choose' }
-        @{ Value = 'Appearance'; Label = 'Best appearance' }
-        @{ Value = 'Performance'; Label = 'Best performance' }
+        @{ Value = 'Default'; Label = 'Let Windows choose what''s best for my computer' }
+        @{ Value = 'Appearance'; Label = 'Adjust for best appearance' }
+        @{ Value = 'Performance'; Label = 'Adjust for best performance' }
     )
     Recommended = 'AkariOS'
     Default     = 'Default'

@@ -251,7 +251,7 @@ Describe 'Power plan presets' {
     $data = Import-PowerShellDataFile "$Root\UI\PowerPresets.psd1"
     $page = @((Get-AkariTweaks "$Root\Tweaks").Tweaks | Where-Object { "$($_.Section)/$($_.Category)" -eq $data.Page })
     It 'has presets for a page of power setting Choices, each value one of its Choice''s' {
-        @($page | Where-Object { $_.Kind -eq 'Choice' }).Count | Should Be 26
+        @($page | Where-Object { $_.Kind -eq 'Choice' }).Count | Should Be 44
         @($data.Presets).Count | Should Be 3
         $bad = @(foreach ($p in $data.Presets) {
             if ($p.All -notin 'Recommended', 'Default') { "$($p.Name): All" }

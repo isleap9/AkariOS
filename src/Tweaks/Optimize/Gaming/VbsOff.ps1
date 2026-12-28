@@ -4,8 +4,8 @@
 @{
     Id          = 'security-vbs-off'
     Name        = 'Turn off virtualization-based security'
-    Section     = 'Advanced'
-    Category    = 'Security'
+    Section     = 'Optimize'
+    Category    = 'Gaming'
     Risk        = 'Advanced'
     Guided      = $false
     Reboot      = $true

@@ -36,7 +36,7 @@
     'background-apps'    = @('performance-background-apps-off')
     # 8 Advanced. Not listed: rebar, smt-ht, core1-thread1, priority (per-game tools, not settings); ulps (Graphics).
     # adv-defender's Default Definitions feature removal is feature/Windows-Defender-Default-Definitions on Apps > Remove.
-    'adv-defender'       = @('security-defender-settings', 'security-defender-tasks-off', 'security-defender-off')
+    'adv-defender'       = @('security-defender-settings', 'security-defender-off')
     'services'           = @('advanced-services-all-off')
     'firewall'           = @('security-firewall-off')
     'spectre-meltdown'   = @('security-spectre-meltdown-off')
@@ -67,7 +67,7 @@
     # 6 Windows security parts and Notepad (M4: Safe Mode through Core\Phases.ps1). Not listed: core-isolation (an Open
     # button).
     'uac'                = @('security-uac-off')
-    'defender'           = @('security-defender-settings', 'security-defender-tasks-off')
+    'defender'           = @('security-defender-settings')
     'notepad'            = @('apps-notepad-settings')
     # Optimize > Advanced batch 1 (2026-10-22): 6 Windows leftovers. The Open buttons became Actions (Advanced only).
     'gamemode'           = @('gaming-open-game-mode')

@@ -2,14 +2,14 @@
 # Control Panel Settings, once part of performance-visual-effects; Files\Effects.psd1 repeats this row for that dropdown.
 @{
     Id          = 'visual-taskbar-animations-off'
-    Name        = 'No taskbar animations'
+    Name        = 'Animations in the taskbar'
     Section     = 'Optimize'
     Category    = 'Visual effects'
     Risk        = 'Safe'
     Guided      = $false
     AkariOS     = $true
     Explorer    = $true
-    Description = 'Turns off taskbar animations, so taskbar buttons, thumbnails and previews appear at once instead of sliding and fading.'
+    Description = 'Animates taskbar buttons, thumbnails and previews instead of showing them at once.'
     Registry    = @(
         @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'TaskbarAnimations'; Type = 'DWord'; Value = 0; Default = 1 }
     )

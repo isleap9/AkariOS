@@ -2,13 +2,13 @@
 # Control Panel Settings, once part of performance-visual-effects; Files\Effects.psd1 repeats this row for that dropdown.
 @{
     Id          = 'visual-smooth-scroll-off'
-    Name        = 'No smooth scrolling in lists'
+    Name        = 'Smooth-scroll list boxes'
     Section     = 'Optimize'
     Category    = 'Visual effects'
     Risk        = 'Safe'
     Guided      = $false
     AkariOS     = $true
-    Description = 'Lists jump by whole lines when scrolled instead of gliding. Takes effect after you sign out and back in.'
+    Description = 'Smooth-scrolls list boxes instead of jumping line by line. Takes effect after you sign out and back in.'
     Registry    = @(
         @{ Path = 'HKCU:\Control Panel\Desktop'; Name = 'UserPreferencesMask'; Type = 'Binary'; Mask = '08'; Value = '00'; Default = '9e,3e,07,80,12,00,00,00' }
     )

@@ -2,8 +2,8 @@
 @{
     Id          = 'display-overlays-off'
     Name        = 'Hardware overlays off'
-    Section     = 'Advanced'
-    Category    = 'Display'
+    Section     = 'Optimize'
+    Category    = 'Gaming'
     Risk        = 'Caution'
     Guided      = $false
     Reboot      = $true

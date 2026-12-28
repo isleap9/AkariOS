@@ -2,8 +2,8 @@
 @{
     Id          = 'input-pointer-precision-off'
     Name        = 'Enhance pointer precision off'
-    Section     = 'Customize'
-    Category    = 'Input'
+    Section     = 'Optimize'
+    Category    = 'Gaming'
     Risk        = 'Safe'
     AkariOS     = $true
     Description = 'Turns off Enhance pointer precision (mouse acceleration), so the pointer moves exactly as far as the mouse moves, also on the sign-in screen.'

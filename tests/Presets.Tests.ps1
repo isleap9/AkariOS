@@ -1,4 +1,4 @@
-﻿$Root = Join-Path (Split-Path $PSScriptRoot) 'src'
+$Root = Join-Path (Split-Path $PSScriptRoot) 'src'
 $Core = Join-Path $Root 'Core'
 
 Describe 'Presets: reading, resolving, saving' {
@@ -152,16 +152,15 @@ Describe 'One-click''s picks (the native OneClickPicks)' {
         (Get-AkariOneClickNotes (& $pick @{ Browser = 'install-microsoft-edge' })) -join '/' | Should Be 'One-click: browser install-microsoft-edge./One-click: Microsoft Edge kept (remove-edge left out).'
     }
 
-    It 'Windows Security: AkariOS keeps the three Tweaks, Vbs puts security-vbs-off in the last one''s place, Windows none' {
-        $sec = 'security-defender-settings', 'security-uac-off', 'security-defender-tasks-off'
+    It 'Windows Security: AkariOS keeps the two Tweaks, Vbs puts security-vbs-off in a normal phase, Windows none' {
+        $sec = 'security-defender-settings', 'security-uac-off'
         @($sec | Where-Object { $_ -notin $all }).Count | Should Be 0
         $vbs = Get-AkariOneClickPreset $p (& $pick @{ Security = 'Vbs' })
         $vi = & $ids $vbs
-        $tasks = $p.Entries[[array]::IndexOf($all, 'security-defender-tasks-off')]
         $v = $vbs.Entries[[array]::IndexOf($vi, 'security-vbs-off')]
-        "$(@($sec | Where-Object { $_ -in $vi }).Count)|$($p.Phases[$tasks.Phase].Name -eq $vbs.Phases[$v.Phase].Name)|$($vbs.Phases[$v.Phase].Boot)" | Should Be '0|True|Normal'
+        "$(@($sec | Where-Object { $_ -in $vi }).Count)|$($vbs.Phases[$v.Phase].Boot)" | Should Be '0|Normal'
         $win = & $ids (Get-AkariOneClickPreset $p (& $pick @{ Security = 'Windows' }))
-        "$(@($sec | Where-Object { $_ -in $win }).Count)|$($win -contains 'security-vbs-off')|$($win.Count)" | Should Be "0|False|$($all.Count - 4)"
+        "$(@($sec | Where-Object { $_ -in $win }).Count)|$($win -contains 'security-vbs-off')|$($win.Count)" | Should Be "0|False|$($all.Count - 3)"
     }
 
     It 'No DDU leaves both DDU steps out; with Windows Security left as it is too, the empty Safe Mode phase goes' {

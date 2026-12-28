@@ -75,6 +75,10 @@ function Invoke-AkariTweak($Tweak, [ValidateSet('Apply', 'Revert')][string]$Mode
         Write-Log "Failed: $($Tweak.Name): $($_.Exception.Message)"
         return New-AkariOutcome $Tweak.Id $Mode 'Failed' $false $_.Exception.Message
     }
+    # Core\System.ps1: visual effects take effect now (no sign-out), as in Performance Options (and the native app)
+    if ($Tweak.Category -eq 'Visual effects' -and (Get-Command Invoke-AkariVisualEffectsLive -ErrorAction SilentlyContinue)) {
+        try { Invoke-AkariVisualEffectsLive } catch { Write-Log "Visual effects live update: $($_.Exception.Message)" }
+    }
     if ($Tweak.Kind -eq 'Toggle' -and -not $Tweak.Detect -and -not $Tweak.Registry) { Set-AkariRememberedState $Tweak.Id ($Mode -eq 'Apply') }
     Set-AkariExpected $Tweak $Mode $Value
     if ($null -ne $original) { Add-AkariOriginal $Tweak.Id $original }

@@ -4,8 +4,8 @@
 @{
     Id          = 'nvidia-legacy-sharpen'
     Name        = 'NVIDIA: legacy image sharpening'
-    Section     = 'Hardware'
-    Category    = 'Graphics'
+    Section     = 'Optimize'
+    Category    = 'Gaming'
     Risk        = 'Safe'
     Requires    = 'NVIDIA'
     Guided      = $false

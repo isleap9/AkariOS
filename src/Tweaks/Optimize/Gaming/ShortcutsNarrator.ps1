@@ -2,8 +2,8 @@
 @{
     Id          = 'accessibility-shortcuts-off'
     Name        = 'No accessibility shortcuts and Narrator extras'
-    Section     = 'Customize'
-    Category    = 'Accessibility'
+    Section     = 'Optimize'
+    Category    = 'Gaming'
     Risk        = 'Safe'
     AkariOS     = $true
     Description = 'Pressing Shift five times, Num Lock or Win+Ctrl+Enter no longer turns on Sticky Keys, Toggle Keys, Narrator or the rest; no accessibility sounds; Narrator and Magnifier extras off.'

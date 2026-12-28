@@ -23,7 +23,11 @@ function New-AkariCatalogueCard($t) {
         'Toggle' {
             $ctl = [Windows.Controls.Primitives.ToggleButton]::new()
             $ctl.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'CatSwitch')
-            $ctl.Add_Click({ param($s, $a) Invoke-AkariCatalogueChange ([string]$s.Tag) $(if ($s.IsChecked -eq $true) { 'Apply' } else { 'Revert' }) $null })
+            $ctl.Add_Click({
+                param($s, $a)
+                $x = $script:CatCards[[string]$s.Tag]
+                if ($x) { Invoke-AkariCatalogueChange ([string]$s.Tag) (Get-AkariToggleMode $x.Tweak ($s.IsChecked -eq $true)) $null }
+            })
         }
         'Choice' {
             $ctl = [Windows.Controls.ComboBox]::new()
@@ -252,8 +256,13 @@ function Set-AkariCatalogueCard($e) {
     try {
         switch ($t.Kind) {
             'Toggle' {
-                $e.Control.IsChecked = if ($pending) { $script:SafePending[$t.Id].Mode -eq 'Apply' }
-                                       elseif ($e.State -eq 'Optimized') { $true } elseif ($e.State -eq 'Default') { $false } else { $null }
+                if ($pending) {
+                    $p = $script:SafePending[$t.Id]
+                    $onMode = if (Test-AkariVisualEffectToggle $t) { Get-AkariToggleMode $t $true } else { 'Apply' }
+                    $e.Control.IsChecked = ($p.Mode -eq $onMode)
+                }
+                elseif ($e.State -in 'Optimized', 'Default') { $e.Control.IsChecked = Get-AkariToggleOn $t $e.State }
+                else { $e.Control.IsChecked = $null }
             }
             'Choice' {
                 # waiting for Safe Mode: the value it will get, else the current one
@@ -406,7 +415,7 @@ function Invoke-AkariApplyRecommended($s) {
     foreach ($e in $targets) {
         $e.Error = ''; $e.Busy = 'Waiting'
         Set-AkariCatalogueCard $e
-        $script:CatQueue.Add(@{ Id = $e.Tweak.Id; Mode = 'Apply'; Value = $null })
+        $script:CatQueue.Add(@{ Id = $e.Tweak.Id; Mode = (Get-AkariApplyRecommendedMode $e.Tweak); Value = $null })
     }
     Start-AkariCatalogueNext
 }

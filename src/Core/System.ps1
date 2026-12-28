@@ -109,6 +109,54 @@ function Set-AkariDesktopWallpaper([string]$Path) {
     [void][AkariWallpaper]::SystemParametersInfo(20, 0, $Path, 2)
 }
 
+# pushes the Visual effects values to the running desktop now through SystemParametersInfo, as Performance Options
+# does: the effects Windows applies without signing out or restarting Explorer. The registry stays the saved State;
+# a Tweak with Explorer = $true still offers Restart Explorer for its own shell settings. Tests mock this.
+function Invoke-AkariVisualEffectsLive {
+    $desktop = 'HKCU:\Control Panel\Desktop'
+    $metrics = 'HKCU:\Control Panel\Desktop\WindowMetrics'
+    $mask = Get-AkariRegValue $desktop 'UserPreferencesMask'
+    $bytes = if ($null -eq $mask -or $mask -is [string]) { [byte[]]@(0x9e, 0x3e, 0x07, 0x80, 0x12, 0, 0, 0) } else { [byte[]]@($mask) }
+    if (-not ('AkariVisualEffects' -as [type])) {
+        Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class AkariVisualEffects {
+    [StructLayout(LayoutKind.Sequential)]
+    private struct ANIMATIONINFO { public uint cbSize; public int iMinAnimate; }
+    [DllImport("user32.dll", EntryPoint = "SystemParametersInfoW", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool Ptr(uint action, uint param, IntPtr data, uint winIni);
+    [DllImport("user32.dll", EntryPoint = "SystemParametersInfoW", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool Anim(uint action, uint param, ref ANIMATIONINFO data, uint winIni);
+    private static bool Bit(byte[] mask, int i, byte bit) { return i < mask.Length && (mask[i] & bit) != 0; }
+    private static void Set(uint action, bool on) { Ptr(action, 0, on ? (IntPtr)1 : IntPtr.Zero, 0); }
+    public static void Apply(bool minAnimate, bool dragFull, bool fontSmooth, byte[] mask) {
+        var info = new ANIMATIONINFO { cbSize = (uint)Marshal.SizeOf(typeof(ANIMATIONINFO)), iMinAnimate = minAnimate ? 1 : 0 };
+        Anim(0x0049, info.cbSize, ref info, 0);
+        Ptr(0x0025, dragFull ? 1u : 0u, IntPtr.Zero, 0);
+        Ptr(0x004B, fontSmooth ? 1u : 0u, IntPtr.Zero, 0);
+        Set(0x1043, Bit(mask, 4, 0x02));
+        Set(0x1003, Bit(mask, 0, 0x02));
+        Set(0x1005, Bit(mask, 0, 0x04));
+        Set(0x1007, Bit(mask, 0, 0x08));
+        Set(0x1045, Bit(mask, 1, 0x04));
+        Set(0x1017, Bit(mask, 1, 0x08));
+        Set(0x101B, Bit(mask, 1, 0x20));
+        Set(0x1025, Bit(mask, 2, 0x04));
+    }
+}
+'@
+    }
+    $on = { param($v) $null -eq $v -or "$v" -eq '' -or "$v" -ne '0' }
+    [AkariVisualEffects]::Apply(
+        [bool](& $on (Get-AkariRegValue $metrics 'MinAnimate')),
+        [bool](& $on (Get-AkariRegValue $desktop 'DragFullWindows')),
+        [bool](& $on (Get-AkariRegValue $desktop 'FontSmoothing')),
+        $bytes)
+}
+
 # compiles C# source to an .exe with the .NET Framework's own compiler (always on Windows 10 / 11); throws on failure
 function Invoke-AkariCsc([string]$Source, [string]$Out) {
     $csc = "$env:SystemRoot\Microsoft.NET\Framework64\v4.0.30319\csc.exe"

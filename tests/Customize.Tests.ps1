@@ -1,4 +1,4 @@
-﻿$Root = Join-Path (Split-Path $PSScriptRoot) 'src'
+$Root = Join-Path (Split-Path $PSScriptRoot) 'src'
 $Core = Join-Path $Root 'Core'
 $Tw = Join-Path $Root 'Tweaks'
 
@@ -67,7 +67,6 @@ Describe 'AkariOS marks match OneClick\reg.reg' {
         'power-throttling-off'         # steptwo.ps1 power plan part: PowerThrottlingOff = 1
         'system-terminal-not-default'  # akarios.ps1 "disable open terminal by default": the console delegation values
         'security-uac-off'             # stepone.ps1 "disable uac" (in Safe Mode)
-        'security-defender-tasks-off'  # steptwo.ps1: SmartScreen for Edge / Store apps off and Defender's scheduled tasks
     )
 
     It 'marks only tweaks whose every value reg.reg sets the same way' {
@@ -359,7 +358,7 @@ Describe 'Customize: tweaks with script blocks' {
             }
         }
 
-        Context 'Open buttons and the gaming repair tool (Actions, Optimize › Advanced only)' {
+        Context 'Open buttons and the gaming repair tool (Actions, Optimize > Advanced only)' {
             Mock Start-Process { }
             Mock Save-AkariFile { $OutFile }
             It 'open their page and change nothing' {

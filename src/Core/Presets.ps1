@@ -174,7 +174,7 @@ function Get-AkariPresetPhases($Preset, $Items, [switch]$Revert) {
 }
 
 # ---- One-click's own picks on the AkariOS preset (Start-AkariOneClick asks them in one dialog): the browser in place
-# of the preset's Helium; how much of Windows Security to change (AkariOS = the preset's three Tweaks, Vbs = only
+# of the preset's Helium; how much of Windows Security to change (AkariOS = the preset's two Tweaks, Vbs = only
 # virtualization-based security off, Windows = none of them); whether DDU cleans the graphics drivers; whether the
 # Xbox apps Game Pass needs stay; the AkariOS wallpaper, a black one or Windows' own; and no Ultimate Performance plan
 # on a laptop (no sleep, CPU always at 100%: too much on battery). Then (2026-12-07, asked step by step) Windows Update,
@@ -185,8 +185,8 @@ $AkariOneClickBrowser = 'install-helium'
 $AkariOneClickEdge = 'install-microsoft-edge'
 $AkariOneClickRemoveEdge = 'remove-edge'
 $AkariOneClickPowerPlan = 'power-ultimate-plan'
-# the preset's security Tweaks; Vbs puts security-vbs-off in the last one's place (a normal boot, no Safe Mode)
-$AkariOneClickSecurity = @('security-defender-settings', 'security-uac-off', 'security-defender-tasks-off')
+# the preset's security Tweaks; Vbs drops them and puts security-vbs-off in a normal phase (no Safe Mode)
+$AkariOneClickSecurity = @('security-defender-settings', 'security-uac-off')
 $AkariOneClickVbs = 'security-vbs-off'
 $AkariOneClickDrivers = @('oneclick-ddu-prepare', 'oneclick-ddu-clean')
 # Game Pass, Xbox sign-in and the Game Bar: left out of appx/* when the Xbox apps are kept
@@ -256,7 +256,6 @@ function Get-AkariOneClickPreset($Preset, $Picks) {
     if ($Picks.Chassis -eq 'Laptop') { $drop[$AkariOneClickPowerPlan] = $true }
     if ($Picks.Security -and $Picks.Security -ne 'AkariOS') {
         foreach ($id in $AkariOneClickSecurity) { $drop[$id] = $true }
-        if ($Picks.Security -eq 'Vbs') { $swap[$AkariOneClickSecurity[-1]] = $AkariOneClickVbs }
     }
     if ($null -ne $Picks.Drivers -and -not $Picks.Drivers) { foreach ($id in $AkariOneClickDrivers) { $drop[$id] = $true } }
     if ($Picks.Wallpaper -eq 'Black') { $swap[$AkariOneClickWallpaper] = $AkariOneClickBlackWallpaper }
@@ -294,6 +293,15 @@ function Get-AkariOneClickPreset($Preset, $Picks) {
         $entries.Add($e.Clone())
     }
     if ($browser -and -not $placed) { $entries.Insert(0, @{ Id = $browser; HasValue = $false; Phase = 0 }) }
+    if ($Picks.Security -eq 'Vbs') {
+        $vbsPhase = 0
+        if ($Preset.Phases) {
+            $normal = @()
+            for ($k = 0; $k -lt @($Preset.Phases).Count; $k++) { if ([string]$Preset.Phases[$k].Boot -ne 'SafeMode') { $normal += $k } }
+            if ($normal.Count) { $vbsPhase = $normal[-1] }
+        }
+        $entries.Add([pscustomobject]@{ Id = $AkariOneClickVbs; HasValue = $false; Phase = $vbsPhase })
+    }
     $p = $Preset.Clone()
     if ($Preset.Phases) {
         $map = @{}

@@ -329,3 +329,28 @@ Describe 'Rows that own part of a value' {
         }
     } finally { Remove-Item -LiteralPath $k -Recurse -Force -ErrorAction SilentlyContinue }
 }
+
+Describe 'Rows Windows denies reading' {
+    . "$Core\Registry.ps1"
+    $script:origUse = (Get-Command Use-AkariRegKey).ScriptBlock
+    $k = "HKCU:\Software\AkariTest\$([guid]::NewGuid())"
+    $rows = [hashtable[]]@(
+        @{ Path = $k; Name = 'A'; Type = 'DWord'; Value = 1; Default = 0 }
+        @{ Path = "$k\Secret"; Name = 'B'; Type = 'DWord'; Value = 1; Default = 0 }
+    )
+    try {
+        It 'leaves out a row whose key is denied; all denied is Unknown' {
+            $script:denyAll = $false
+            Set-Reg $k 'A' 1 'DWord'
+            Mock Use-AkariRegKey {
+                param($Parts, $Read)
+                if ($script:denyAll -or $Parts.Sub -like '*\Secret') { throw [System.Security.SecurityException]::new('Access is denied') }
+                & $script:origUse $Parts $Read
+            }
+            Get-AkariRegistryState $rows | Should Be 'Optimized'
+            Remove-Reg $k 'A'
+            $script:denyAll = $true
+            Get-AkariRegistryState $rows | Should Be 'Unknown'
+        }
+    } finally { $script:denyAll = $false; Remove-Item -LiteralPath $k -Recurse -Force -ErrorAction SilentlyContinue }
+}

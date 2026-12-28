@@ -1,6 +1,5 @@
 # Windows Security values of security-defender-settings: Value = AkariOS (One-click stepone.ps1 / FR33THY "Defender
-# Optimize"), Default = FR33THY's "Defender Default". The SmartScreen values for Edge and Store apps are
-# security-defender-tasks-off's (they need a normal boot).
+# Optimize"), Default = FR33THY's "Defender Default". SmartScreen for Edge and Store apps is included too.
 @{
     Registry = @(
         # virus & threat protection: dev drive protection, cloud protection, sample submission, tamper protection
@@ -28,7 +27,8 @@
         @{ Path = 'HKLM:\SOFTWARE\Microsoft\Windows Defender'; Name = 'PUAProtection'; Type = 'DWord'; Value = 0; Default = 1 }
         @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\AppID\Configuration\SMARTLOCKER'; Name = 'START_PENDING'; Type = 'DWord'; Value = 0; Default = 4 }
         @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\AppID\Configuration\SMARTLOCKER'; Name = 'ENABLED'; Type = 'Binary'; Value = @(0, 0, 0, 0, 0, 0, 0, 0); Default = @(4, 0, 0, 0, 0, 0, 0, 0) }
-        @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\CI\Policy'; Name = 'VerifiedAndReputablePolicyState'; Type = 'DWord'; Value = 0; Default = 1 }
+        # Smart App Control back to Evaluation (2) instead of FR33THY's Enforce (1): Windows' fresh-install default
+        @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\CI\Policy'; Name = 'VerifiedAndReputablePolicyState'; Type = 'DWord'; Value = 0; Default = 2 }
         # reputation-based protection: check apps and files, phishing protection
         @{ Path = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer'; Name = 'SmartScreenEnabled'; Type = 'String'; Value = 'Off'; Default = 'Warn' }
         @{ Path = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WTDS\Components'; Name = 'CaptureThreatWindow'; Type = 'DWord'; Value = 0; Default = 1 }
@@ -40,10 +40,12 @@
         @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\kernel'; Name = 'MitigationOptions'; Type = 'Binary'
            Value = @(0x22, 0x22, 0x22, 0, 0, 0x02, 0, 0, 0, 0x02, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
            Default = @(0x11, 0x11, 0x11, 0, 0, 0x01, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0) }
-        # core isolation: memory integrity, LSA protection, vulnerable driver blocklist
-        @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity'; Name = 'Enabled'; Type = 'DWord'; Value = 0; Default = 1 }
-        @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity'; Name = 'WasEnabledBy'; Type = 'DWord'; Value = $null; Default = 2 }
+        # core isolation: LSA protection, vulnerable driver blocklist (memory integrity is its own Tweak now)
         @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Lsa'; Name = 'RunAsPPL'; Type = 'DWord'; Value = 0; Default = 2 }
         @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\CI\Config'; Name = 'VulnerableDriverBlocklistEnable'; Type = 'DWord'; Value = 0; Default = 1 }
+        # SmartScreen for Edge and Store apps (formerly security-defender-tasks-off)
+        @{ Path = 'HKCU:\SOFTWARE\Microsoft\Edge\SmartScreenEnabled'; Name = '(default)'; Type = 'DWord'; Value = 0; Default = 1 }
+        @{ Path = 'HKCU:\SOFTWARE\Microsoft\Edge\SmartScreenPuaEnabled'; Name = '(default)'; Type = 'DWord'; Value = 0; Default = 1 }
+        @{ Path = 'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\AppHost'; Name = 'EnableWebContentEvaluation'; Type = 'DWord'; Value = 0; Default = 1 }
     )
 }

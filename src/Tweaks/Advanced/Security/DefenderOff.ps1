@@ -1,7 +1,6 @@
 # Ported from AkariOS-Ultimate (FR33THY Ultimate) 8 Advanced\1 Defender, the part no other Tweak owns: real-time
 # protection, the Defender services and drivers, its right-click entry, the tray icon, and smartscreen.exe moved out of
-# System32. Its Windows Security values are security-defender-settings', its SmartScreen and task part
-# security-defender-tasks-off's; the Default Definitions feature is feature/Windows-Defender-Default-Definitions
+# System32. Its Windows Security values, SmartScreen and Defender tasks are security-defender-settings'; the Default Definitions feature is feature/Windows-Defender-Default-Definitions
 # (FR33THY disables it here, but it can't be turned back on). Defender guards its keys: Safe Mode, TrustedInstaller.
 @{
     Id          = 'security-defender-off'

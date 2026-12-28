@@ -46,7 +46,7 @@ latest version.
 
 **🎯 At a glance**
 
-- **460+** revertible tweaks in **38** categories
+- **440+** revertible tweaks in **33** categories
 - **290** apps to install through winget
 - **148** preinstalled Store apps to remove
 - One-click or Guided setup, restarts handled for you
@@ -138,17 +138,14 @@ When it's done, Home shows before and after numbers: RAM in use, processes, runn
 ### The catalogue
 
 <details>
-<summary><b>All 38 categories</b> (click to expand)</summary>
+<summary><b>All 33 categories</b> (click to expand)</summary>
 <br>
 
 | Section | Category | What's inside |
 |---|---|---|
-| **Optimize** | Gaming | Game Mode, Game DVR and Game Bar, GPU scheduling, windowed games |
-| | Performance | Background apps, timer resolution, memory compression, temporary files |
+| **Optimize** | Gaming | Game Mode, Game DVR, GPU scheduling, performance, network, input and tuning tweaks |
 | | Visual effects | Performance Options in one place: animations, shadows, Peek, font smoothing |
-| | Power | Ultimate Performance plan, power mode, hibernate and fast startup, device power saving |
-| | Power plan | Presets, screen and sleep timeouts, processor states, buttons and lid, battery |
-| | Network | DNS server, IPv6, network throttling, vendor download servers |
+| | Power | Power plan presets, the active plan builder, sleep, devices and battery |
 | | Privacy | Ads and suggestions, Copilot and AI, activity history, app permissions, location |
 | | Update | Pause or defer updates, no driver updates, Store app updates, stay on this version |
 | **Customize** | Taskbar | Alignment, the Search, Widgets and Copilot buttons, tray icons, Quick Settings |
@@ -157,6 +154,7 @@ When it's done, Home shows before and after numbers: RAM in use, processes, runn
 | | Context menu | Right-click entries to add or remove: Take Ownership, Run as administrator, Print, Cast |
 | | Theme | Dark mode, the AkariOS wallpaper, lock and sign-in screens, transparency |
 | | System | Alt+Tab, consoles, snapping, shut down, display scaling, the clock |
+| | Region | The 24-hour clock, first day of the week, date format, decimal symbol, list separator |
 | | Notifications | Do not disturb, the notification center, Windows' own notifications |
 | | Input | Mouse pointers and precision, key repeat, touch keyboard, autocorrect |
 | | Sound | Call ducking, loudness equalization, Windows and startup sounds |
@@ -167,14 +165,13 @@ When it's done, Home shows before and after numbers: RAM in use, processes, runn
 | **Advanced** | System | Prefetch, reserved storage, the NVMe driver, the Start and Search hosts |
 | | Services | Every Windows service's startup type, or most of them off at once |
 | | Scheduled tasks | Every scheduled task on or off, or all of them removed |
-| | Tuning | Processor scheduling (`Win32PrioritySeparation`) and the service host split |
 | | Display | Flip models and multiplane overlay |
 | | Security | Microsoft Defender, the firewall, SmartScreen, Spectre and Meltdown, core isolation |
 | | Features | .NET 3.5, Hyper-V, Sandbox, WSL, OpenSSH Server, F8 recovery |
 | **Tools** | Setup | A restore point, activation, Home to Pro, updating every app |
 | | Drivers | The latest NVIDIA, AMD and Intel drivers, a DDU clean, controller overclock |
 | | Startup | Every app that starts with Windows on or off, or all of them removed |
-| | Cleanup | Temporary files, Windows.old, logs, old drivers, disk space |
+| | Cleanup | Temporary files, Windows.old, logs, old drivers |
 | | Fixes | Windows Update reset, network reset, corruption scan, WinGet reinstall |
 | | Check | BIOS, storage, RAM, GPU and polling rate tests, O&O ShutUp10++ |
 | | Refresh | Reinstall Windows, factory reset, Gaming Services repair, restart to BIOS |
