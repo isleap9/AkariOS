@@ -4,7 +4,15 @@ _ref/
 *.user
 # release files built by hand
 dist/
-# the native app: kept in the developer's folder only, off GitHub since 1.6.2 (local branch native-wpf)
-/app/
-/build/Native.ps1
-/build/AkariOS-Native.iss
+# the native app's build output and the pre-WinMint app copy kept for porting
+/app/**/bin/
+/app/**/obj/
+/app/publish*/
+/app/TestResults/
+/app/_legacy/
+# the Rust + Slint native app's build output
+/native/target/
+# local design drafts and notes (the docs live under docs/ and native/)
+/Claude outputs/
+/DESIGN.md
+/PLAN.md

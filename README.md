@@ -74,9 +74,10 @@ latest version.
 | ⚡ **One-line install** *(recommended)* | The command above | Installs to `C:\AkariOS` with shortcuts, verified by SHA-256. Run again to update. |
 | 📦 **Portable zip** | `AkariOS-<version>.zip` | Unpack anywhere and run `AkariOS.exe`, a small launcher that starts `Akari.ps1` as administrator. |
 | 📜 **Individual scripts** | `AkariOS-Scripts-<version>.zip` | Every tweak as its own PowerShell script, made from the app's own tweak files. |
+| **Native app** | `AkariOS-Native-Setup.exe` | A WPF app on .NET 10 with its own installer and uninstaller. Shares presets with the PowerShell app. |
 
-All three are on [Releases](https://github.com/isleap9/AkariOS/releases/latest). The PowerShell app updates
-itself from its About page.
+All four are on [Releases](https://github.com/isleap9/AkariOS/releases/latest). The PowerShell app and the native app
+update themselves from their About / Settings pages.
 
 <details>
 <summary><b>Using the individual scripts</b></summary>
@@ -181,8 +182,9 @@ When it's done, Home shows before and after numbers: RAM in use, processes, runn
 
 ## Safety
 
-- **Restore point first.** A Windows restore point is made before the first change of a session. If System Protection
-  is off, AkariOS turns it on for the system drive.
+- **Restore point first.** The first launch offers once to create a System Restore point, and a restore point is
+  ensured before the first change of a session (an existing AkariOS restore point is reused without asking). If System
+  Protection is off, AkariOS turns it on for the system drive.
 - **Revert to default.** Every tweak that changes a setting has a Revert to the stock Windows default; the loader
   rejects a tweak without one.
 - **Undo your own values.** Before a run, each registry value is saved as it was. Undo writes your values back, not just
@@ -234,7 +236,9 @@ In <code>%LOCALAPPDATA%\Akari</code>: settings, presets, the log and run history
 ```
 src/            what AkariOS runs from: Akari.ps1, Core/, UI/, Tweaks/, Presets/, OneClick/, Assets/
 tests/          Pester 3.4 suites (they never change this PC: test registry keys, TestDrive and mocks)
-build/          Bootstrap.ps1 (the one-liner), Launcher.cs (AkariOS.exe), Scripts.ps1 (the individual scripts)
+build/          Bootstrap.ps1 (the one-liner), Launcher.cs (AkariOS.exe), Scripts.ps1 (the individual scripts), Native.ps1 (the native exe and installer)
+app/            the native app: C# WPF on .NET 10, its engine, catalogue and tests
+native/         the Rust UI reference (not built or shipped)
 docs/           the plan, the glossary, decisions (ADRs) and milestone plans
 site/           the website, published to GitHub Pages (its wiki at site/wiki/)
 wiki/           source for the GitHub Wiki (github.com/isleap9/AkariOS/wiki)

@@ -70,4 +70,4 @@ _Avoid_: config, profile
 
 **Reboot pending**: set on a Run when at least one Tweak that needs a reboot was Applied or Reverted.
 
-**Restore point**: a Windows System Restore point (described "AkariOS") that Akari creates before the first change of a GUI session in Install AkariOS (Guided, One-click), Optimize or Remove apps, never for Downloads. When one from an earlier session exists, the user is asked whether to make another.
+**Restore point**: a Windows System Restore point (described "AkariOS") that Akari creates before the first change of a GUI session in Install AkariOS (Guided, One-click), Optimize or Remove apps, never for Downloads. The first launch of the app offers once to create one; an AkariOS restore point from an earlier session is reused without asking.

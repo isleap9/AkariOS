@@ -1,0 +1,57 @@
+<UserControl x:Class="AkariOS.App.Controls.ServicesListView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:conv="clr-namespace:AkariOS.Framework.Converters;assembly=AkariOS.Framework">
+  <UserControl.Resources>
+    <conv:BooleanToVisibilityConverter x:Key="BoolToVis"/>
+  </UserControl.Resources>
+  <StackPanel>
+    <Grid Margin="0,0,0,8">
+      <StackPanel Orientation="Horizontal">
+        <TextBlock Text="{Binding CountText}" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+        <ComboBox Style="{StaticResource Combo}" Width="150" ItemsSource="{Binding FilterChoices}" DisplayMemberPath="Label"
+                  SelectedValuePath="Value" SelectedValue="{Binding Filter, Mode=TwoWay}"/>
+        <TextBox Style="{StaticResource InputBox}" Width="220" Margin="8,0,0,0" Text="{Binding Query, UpdateSourceTrigger=PropertyChanged}"/>
+      </StackPanel>
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+        <Button Style="{StaticResource SecondaryButton}" Content="Restore Windows defaults" Command="{Binding SelectCommand}" CommandParameter="Default"/>
+        <Button Style="{StaticResource SecondaryButton}" Content="Refresh" Command="{Binding RefreshCommand}"/>
+      </StackPanel>
+    </Grid>
+    <TextBlock Text="{Binding Message}" Style="{StaticResource Caption}" Margin="2,0,0,8" Visibility="{Binding HasMessage, Converter={StaticResource BoolToVis}}"/>
+    <ItemsControl ItemsSource="{Binding Shown}">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate>
+          <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource CardBd}" BorderThickness="1" CornerRadius="16" Padding="14,10" Margin="0,0,0,8">
+            <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <StackPanel>
+                <WrapPanel>
+                  <TextBlock Text="{Binding DisplayName}" Style="{StaticResource RowTitle}"/>
+                  <TextBlock Text="{Binding Name}" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                  <TextBlock Text="{Binding StatusText}" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                </WrapPanel>
+                <TextBlock Text="{Binding Description}" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis"
+                           Visibility="{Binding HasDescription, Converter={StaticResource BoolToVis}}"/>
+                <WrapPanel Margin="0,2,0,0">
+                  <TextBlock Text="{Binding StartText}" Style="{StaticResource Caption}" Margin="0,0,12,0"/>
+                  <TextBlock Text="{Binding DefaultText}" Style="{StaticResource Caption}" Foreground="{DynamicResource Ter}" Margin="0,0,12,0"/>
+                  <TextBlock Text="{Binding StateLine}" Style="{StaticResource Caption}" Foreground="{DynamicResource Warn}"
+                             Visibility="{Binding ShowPlainLine, Converter={StaticResource BoolToVis}}"/>
+                  <TextBlock Text="{Binding StateLine}" Style="{StaticResource Caption}" Foreground="{DynamicResource Bad}"
+                             Visibility="{Binding IsError, Converter={StaticResource BoolToVis}}"/>
+                </WrapPanel>
+              </StackPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                <ComboBox Style="{StaticResource Combo}" Width="190" ItemsSource="{Binding Choices}" SelectedItem="{Binding SelectedStart, Mode=TwoWay}"
+                          DisplayMemberPath="Label" IsEnabled="{Binding CanChangeStart}"/>
+                <Button Style="{StaticResource SecondaryButton}" Content="{Binding ActionText}" Command="{Binding ActCommand}"
+                        IsEnabled="{Binding IsIdle}" Visibility="{Binding HasAction, Converter={StaticResource BoolToVis}}" Margin="8,0,0,0"/>
+              </StackPanel>
+            </Grid>
+          </Border>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+  </StackPanel>
+</UserControl>

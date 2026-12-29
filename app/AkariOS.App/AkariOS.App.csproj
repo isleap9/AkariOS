@@ -1,0 +1,39 @@
+<!-- The WPF app and the CLI: AkariOS-Native.exe (ADR 0018; the PowerShell app's launcher is AkariOS.exe). -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>AkariOS-Native</AssemblyName>
+    <RootNamespace>AkariOS.App</RootNamespace>
+    <StartupObject>AkariOS.App.Program</StartupObject>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>$(AkariSrc)Assets\AkariLogo.ico</ApplicationIcon>
+    <Platforms>x64</Platforms>
+    <Platform Condition="'$(Platform)' == '' or '$(Platform)' == 'AnyCPU'">x64</Platform>
+    <PlatformTarget>x64</PlatformTarget>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Include="System.IO" />
+    <Using Include="AkariOS.Framework.Services" />
+    <InternalsVisibleTo Include="AkariOS.App.Tests" />
+    <ProjectReference Include="..\AkariOS.Core\AkariOS.Core.csproj" />
+    <ProjectReference Include="..\AkariOS.Engine\AkariOS.Engine.csproj" />
+    <ProjectReference Include="..\AkariOS.Catalog\AkariOS.Catalog.csproj" />
+    <ProjectReference Include="..\AkariOS.Framework\AkariOS.Framework.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- the logos and app icons from src/Assets, built into the exe: Shell/AssetFiles.cs unpacks them on first use -->
+    <EmbeddedResource Include="$(AkariSrc)Assets\AkariLogo.ico;$(AkariSrc)Assets\AkariLogo.png;$(AkariSrc)Assets\AkariLogo-dark.png;$(AkariSrc)Assets\AkariLogo-light.png" LogicalName="Assets/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="$(AkariSrc)Assets\Apps\*.png" LogicalName="Assets/Apps/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Assets\PackageIcons\external\*.png" LogicalName="Assets/PackageIcons/external/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Assets\PackageIcons\windows\*.png" LogicalName="Assets/PackageIcons/windows/%(Filename)%(Extension)" />
+    <Resource Include="Assets\Fonts\*.ttf" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Debug" />
+  </ItemGroup>
+</Project>

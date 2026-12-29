@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AkariOS</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/account.css">
+<link rel="stylesheet" href="css/skin.css">
+</head>
+<body>
+<header class="titlebar">
+  <b>Akari<i>OS</i></b>
+  <div class="winbtns">
+    <button data-win="minimize" aria-label="Minimize">&#8211;</button>
+    <button data-win="toggleMaximize" aria-label="Maximize">&#9633;</button>
+    <button data-win="close" aria-label="Close">&#10005;</button>
+  </div>
+</header>
+<div class="shell">
+  <aside class="side">
+    <div id="account"></div>
+    <nav id="nav" aria-label="Main"><span class="pill"></span></nav>
+    <div class="restore" id="restore">Restore point<b>Not created yet</b></div>
+  </aside>
+  <main id="page" tabindex="-1"></main>
+</div>
+<div id="toasts" aria-live="polite"></div>
+<dialog id="confirm"><h2></h2><p></p><div class="row end"><button class="btn ghost" value="no">Cancel</button><button class="btn" value="yes">Continue</button></div></dialog>
+<script src="js/data.js"></script>
+<script src="js/api.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/pages.js"></script>
+<script src="js/setup.js"></script>
+<script src="js/app.js"></script>
+<script src="js/account.js"></script>
+<script src="js/skin.js"></script>
+</body>
+</html>

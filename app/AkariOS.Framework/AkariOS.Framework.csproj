@@ -1,0 +1,21 @@
+﻿<!-- The WPF MVVM framework the native app is built on (ADR 0018): navigation, settings, theme, dialogs, converters,
+     collections. WPF only; the app brings its own views, pickers and dialog host. -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>AkariOS.Framework</RootNamespace>
+    <AssemblyName>AkariOS.Framework</AssemblyName>
+    <UseWPF>true</UseWPF>
+    <Platforms>x64</Platforms>
+    <Platform Condition="'$(Platform)' == '' or '$(Platform)' == 'AnyCPU'">x64</Platform>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Include="System.Globalization" />
+    <Using Include="System.IO" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+  </ItemGroup>
+</Project>

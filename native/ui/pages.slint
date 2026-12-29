@@ -1,0 +1,786 @@
+// The PowerShell app's pages (src/UI/Pages.ps1, CataloguePage.ps1, QuickPage.ps1, Steps.ps1, About.ps1).
+import { Theme } from "theme.slint";
+import { Icons } from "icons.slint";
+import { SectionCard, CategoryCard, TweakCard, QuickRow, QuickPanel, ActivityItem } from "types.slint";
+import {
+    Icon, Btn, LinkBtn, Switch, ComboField, Blob, Badge, SectionTitle, HomeTile,
+    TweakRowCard, SectionCardItem, CategoryCardItem, QuickRowItem, QuickPanelCard,
+    SettingsCardButton, SettingsLinkRow, SettingsThemeRow, SettingsAccentRow, SettingsSwitchRow,
+    PanelCard, InfoBar
+} from "components.slint";
+
+// ---- Home: the hero card, Get started tiles, Quick settings and Recent activity (Show-AkariHome)
+export component HomePage inherits Rectangle {
+    in property <[QuickRow]> quick: [];
+    in property <[ActivityItem]> activity: [];
+    in property <string> stat-tweaks: "—";
+    in property <string> stat-apps: "—";
+    in property <string> stat-applied: "—";
+    in property <int> tile-columns: 3;
+    in property <bool> show-facts: true;
+    callback oneclick();
+    callback guided();
+    callback optimize();
+    callback see-all-quick();
+    callback toggle(string);
+    callback open-card(string);
+
+    property <length> tile-width: (root.width - 8px * (root.tile-columns - 1)) / root.tile-columns;
+    height: content.preferred-height;
+    content := VerticalLayout {
+        spacing: 0;
+
+        // hero card (.hero): the soft AccSoft light in its top-right corner
+        Rectangle {
+            clip: true;
+            border-radius: 8px;
+            background: Theme.s1;
+            border-width: 1px;
+            border-color: Theme.bd;
+            height: hero-inner.preferred-height;
+            Rectangle {
+                x: parent.width - 330px;
+                y: -160px;
+                width: 380px;
+                height: 380px;
+                border-radius: 190px;
+                background: Theme.acc-soft;
+            }
+            hero-inner := HorizontalLayout {
+                padding: 24px;
+                spacing: 24px;
+                cross-axis-alignment: center;
+                Image {
+                    width: 76px;
+                    height: 76px;
+                    source: Theme.dark ? @image-url("../assets/akari-logo-dark.png") : @image-url("../assets/akari-logo-light.png");
+                }
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    spacing: 2px;
+                    Text {
+                        text: "Windows, tuned for games";
+                        color: Theme.tx;
+                        font-family: Theme.font-display;
+                        font-size: 28px;
+                        font-weight: 600;
+                        wrap: word-wrap;
+                    }
+                    Text {
+                        text: "Debloat and optimize Windows in one click, or pick every change yourself.";
+                        color: Theme.mu;
+                        font-family: Theme.font-text;
+                        font-size: 14px;
+                        wrap: word-wrap;
+                    }
+                    HorizontalLayout {
+                        spacing: 8px;
+                        padding-top: 14px;
+                        alignment: start;
+                        Btn {
+                            primary: true;
+                            text: "Start One-click";
+                            clicked => { root.oneclick(); }
+                        }
+                        Btn {
+                            text: "Choose changes";
+                            clicked => { root.guided(); }
+                        }
+                    }
+                }
+                if root.show_facts : HorizontalLayout {
+                    spacing: 0;
+                    Rectangle {
+                        width: 1px;
+                        height: 92px;
+                        background: Theme.div;
+                    }
+                    VerticalLayout {
+                        padding-left: 24px;
+                        spacing: 0;
+                        HorizontalLayout {
+                            spacing: 14px;
+                            Text {
+                                width: 64px;
+                                text: root.stat_tweaks;
+                                color: Theme.tx;
+                                font-family: Theme.font-display;
+                                font-size: 20px;
+                                font-weight: 600;
+                                horizontal-alignment: right;
+                                wrap: no-wrap;
+                            }
+                            Text {
+                                text: "Tweaks";
+                                color: Theme.mu;
+                                font-family: Theme.font-small;
+                                font-size: 12px;
+                                horizontal-alignment: left;
+                                wrap: no-wrap;
+                            }
+                        }
+                        HorizontalLayout {
+                            spacing: 14px;
+                            Text {
+                                width: 64px;
+                                text: root.stat_apps;
+                                color: Theme.tx;
+                                font-family: Theme.font-display;
+                                font-size: 20px;
+                                font-weight: 600;
+                                horizontal-alignment: right;
+                                wrap: no-wrap;
+                            }
+                            Text {
+                                text: "Apps you can remove";
+                                color: Theme.mu;
+                                font-family: Theme.font-small;
+                                font-size: 12px;
+                                wrap: no-wrap;
+                            }
+                        }
+                        HorizontalLayout {
+                            spacing: 14px;
+                            Text {
+                                width: 64px;
+                                text: root.stat_applied;
+                                color: Theme.tx;
+                                font-family: Theme.font-display;
+                                font-size: 20px;
+                                font-weight: 600;
+                                horizontal-alignment: right;
+                                wrap: no-wrap;
+                            }
+                            Text {
+                                text: "Changes applied";
+                                color: Theme.mu;
+                                font-family: Theme.font-small;
+                                font-size: 12px;
+                                wrap: no-wrap;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        SectionTitle { text: "Get started"; }
+
+        FlexboxLayout {
+            spacing: 8px;
+            HomeTile {
+                width: root.tile-width;
+                icon: Icons.zap;
+                title: "One-click";
+                text: "The full AkariOS setup: apps, drivers, Safe Mode and tweaks, with restarts handled for you.";
+                foot: "Recommended for a fresh install";
+                recommended: true;
+                clicked => { root.oneclick(); }
+            }
+            HomeTile {
+                width: root.tile-width;
+                icon: Icons.wand;
+                title: "Guided";
+                text: "Pick the apps to remove and the Tweaks to apply, review, then apply in one go.";
+                foot: "For a PC you already use";
+                clicked => { root.guided(); }
+            }
+            HomeTile {
+                width: root.tile-width;
+                icon: Icons.sliders_horizontal;
+                title: "Optimize";
+                text: "Every Tweak by category. Each change applies the moment you flip it.";
+                foot: "For power users";
+                clicked => { root.optimize(); }
+            }
+        }
+
+        HorizontalLayout {
+            spacing: 8px;
+            cross-axis-alignment: end;
+            SectionTitle {
+                text: "Quick settings";
+                horizontal-stretch: 1;
+            }
+            LinkBtn {
+                text: "See all";
+                font-size: 14px;
+                clicked => { root.see_all_quick(); }
+            }
+        }
+        PanelCard {
+            VerticalLayout {
+                spacing: 0;
+                for r[idx] in root.quick : VerticalLayout {
+                    spacing: 0;
+                    if idx > 0 : Rectangle { height: 1px; background: Theme.div; }
+                    QuickRowItem {
+                        item: r;
+                        toggle(id) => { root.toggle(id); }
+                        open-card(id) => { root.open_card(id); }
+                    }
+                }
+            }
+        }
+
+        SectionTitle { text: "Recent activity"; }
+        if root.activity.length == 0 : PanelCard {
+            min-height: 68px;
+            SettingsLinkRow {
+                trailing: "";
+                icon: Icons.history;
+                title: "Nothing applied yet";
+                desc: "Runs from One-click, Guided and Optimize show up here.";
+            }
+        }
+        if root.activity.length > 0 : PanelCard {
+            VerticalLayout {
+                spacing: 0;
+                for a[idx] in root.activity : VerticalLayout {
+                    spacing: 0;
+                    if idx > 0 : Rectangle { height: 1px; background: Theme.div; }
+                    HorizontalLayout {
+                        padding-left: 18px;
+                        padding-right: 18px;
+                        padding-top: 10px;
+                        padding-bottom: 10px;
+                        spacing: 12px;
+                        cross-axis-alignment: center;
+                        Icon { path: Icons.circle_check_filled; size: 16px; tint: Theme.ok; }
+                        VerticalLayout {
+                            horizontal-stretch: 1;
+                            spacing: 2px;
+                            Text { text: a.title; color: Theme.tx; font-family: Theme.font-text; font-size: 14px; wrap: word-wrap; }
+                            Text { text: a.line; color: Theme.mu; font-family: Theme.font-small; font-size: 12px; wrap: word-wrap; }
+                        }
+                        Text { text: a.count_text; color: Theme.ok; font-family: Theme.font-small; font-size: 12px; wrap: no-wrap; }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// ---- Optimize: its sections as cards, then Tools (Show-AkariOptimize)
+export component OptimizePage inherits Rectangle {
+    in property <[SectionCard]> sections: [];
+    in property <[TweakCard]> tools: [];
+    callback open-section(string);
+    callback run-action(string);
+    property <length> col-width: root.width < 700px ? root.width : (root.width - 4px) / 2;
+    height: content.preferred-height;
+    content := VerticalLayout {
+        spacing: 0;
+        FlexboxLayout {
+            spacing: 4px;
+            for s in root.sections : SectionCardItem {
+                width: root.col-width;
+                item: s;
+                clicked => { root.open_section(s.key); }
+            }
+        }
+        if root.tools.length > 0 : VerticalLayout {
+            spacing: 0;
+            SectionTitle { text: "Tools"; }
+            VerticalLayout {
+                spacing: 4px;
+                for t in root.tools : TweakRowCard {
+                    item: t;
+                    toggle(id) => {}
+                    cycle-choice(id) => {}
+                    run(id) => { root.run_action(id); }
+                }
+            }
+        }
+        VerticalLayout {
+            spacing: 0;
+            SectionTitle { text: "Legacy"; }
+            PanelCard {
+                min-height: 68px;
+                SettingsCardButton {
+                    icon: Icons.history;
+                    title: "Legacy scripts";
+                    desc: "The old AkariOS-Ultimate pages, being retired as the sections above take them over";
+                }
+            }
+        }
+    }
+}
+
+// ---- A Section page: its Categories as cards, grouped as Categories.psd1 says (Show-AkariSectionPage)
+export component SectionPage inherits Rectangle {
+    in property <[CategoryCard]> categories: [];
+    callback open-category(string);
+    height: content.preferred-height;
+    content := VerticalLayout {
+        spacing: 0;
+        for c[idx] in root.categories : VerticalLayout {
+            spacing: 4px;
+            if c.group-title != "" : SectionTitle {
+                text: c.group-title;
+                first: idx == 0;
+            }
+            CategoryCardItem {
+                item: c;
+                clicked => { root.open_category(c.key); }
+            }
+        }
+    }
+}
+
+// ---- A Category page: the setting sections and their Tweak cards (CataloguePage.ps1)
+export component CategoryPage inherits Rectangle {
+    in property <[TweakCard]> cards: [];
+    callback toggle(string);
+    callback cycle-choice(string);
+    callback run-action(string);
+    height: content.preferred-height;
+    content := VerticalLayout {
+        spacing: 0;
+        for c[idx] in root.cards : VerticalLayout {
+            spacing: 4px;
+            if c.section-title != "" : SectionTitle {
+                text: c.section-title;
+                first: idx == 0;
+            }
+            TweakRowCard {
+                item: c;
+                toggle(id) => { root.toggle(id); }
+                cycle-choice(id) => { root.cycle_choice(id); }
+                run(id) => { root.run_action(id); }
+            }
+        }
+    }
+}
+
+// ---- A search results page: every match grouped by Section > Category (Show-AkariSearchResults)
+export component SearchPage inherits Rectangle {
+    in property <[TweakCard]> cards: [];
+    in property <string> query: "";
+    callback toggle(string);
+    callback cycle-choice(string);
+    callback run-action(string);
+    height: content.preferred-height;
+    content := VerticalLayout {
+        spacing: 0;
+        if root.cards.length == 0 : PanelCard {
+            min-height: 160px;
+            VerticalLayout {
+                alignment: center;
+                cross-axis-alignment: center;
+                padding: 24px;
+                spacing: 8px;
+                Icon { path: Icons.search; size: 40px; tint: Theme.ter; }
+                Text {
+                    text: "No Tweaks match \"" + root.query + "\"";
+                    color: Theme.tx;
+                    font-family: Theme.font-text;
+                    font-size: 14px;
+                    font-weight: 600;
+                    wrap: word-wrap;
+                    horizontal-alignment: center;
+                }
+                Text {
+                    text: "Try another word, like \"Defender\", \"DNS\" or \"Game Bar\".";
+                    color: Theme.mu;
+                    font-family: Theme.font-small;
+                    font-size: 12px;
+                    wrap: word-wrap;
+                    horizontal-alignment: center;
+                }
+            }
+        }
+        if root.cards.length > 0 : VerticalLayout {
+            spacing: 0;
+            for c[idx] in root.cards : VerticalLayout {
+                spacing: 4px;
+                if c.section-title != "" : SectionTitle {
+                    text: c.section-title;
+                    first: idx == 0;
+                }
+                TweakRowCard {
+                    item: c;
+                    toggle(id) => { root.toggle(id); }
+                    cycle-choice(id) => { root.cycle_choice(id); }
+                    run(id) => { root.run_action(id); }
+                }
+            }
+        }
+    }
+}
+
+// ---- Quick toggles: list panels in two columns (Show-AkariQuick)
+export component QuickPage inherits Rectangle {
+    in property <[QuickPanel]> left-panels: [];
+    in property <[QuickPanel]> right-panels: [];
+    callback toggle(string);
+    callback open-card(string);
+    height: content.preferred-height;
+    content := VerticalLayout {
+        spacing: 12px;
+        if root.width >= 720px : HorizontalLayout {
+            spacing: 12px;
+            VerticalLayout {
+                horizontal-stretch: 1;
+                spacing: 12px;
+                for p in root.left_panels : QuickPanelCard {
+                    panel: p;
+                    toggle(id) => { root.toggle(id); }
+                    open-card(id) => { root.open_card(id); }
+                }
+            }
+            VerticalLayout {
+                horizontal-stretch: 1;
+                spacing: 12px;
+                for p in root.right_panels : QuickPanelCard {
+                    panel: p;
+                    toggle(id) => { root.toggle(id); }
+                    open-card(id) => { root.open_card(id); }
+                }
+            }
+        }
+        if root.width < 720px : VerticalLayout {
+            spacing: 12px;
+            for p in root.left_panels : QuickPanelCard {
+                panel: p;
+                toggle(id) => { root.toggle(id); }
+                open-card(id) => { root.open_card(id); }
+            }
+            for p in root.right_panels : QuickPanelCard {
+                panel: p;
+                toggle(id) => { root.toggle(id); }
+                open-card(id) => { root.open_card(id); }
+            }
+        }
+    }
+}
+
+// ---- Settings (Show-AkariSettings)
+export component SettingsPage inherits Rectangle {
+    in property <string> version: "2.2.0";
+    in-out property <bool> about-open: false;
+    in-out property <int> accent-choice: 0;
+    callback recovery-action(string);
+    height: content.preferred-height;
+    content := VerticalLayout {
+        spacing: 0;
+
+        SectionTitle { text: "Appearance"; first: true; }
+        PanelCard {
+            VerticalLayout {
+                spacing: 0;
+                SettingsThemeRow {}
+                Rectangle { height: 1px; background: Theme.div; }
+                SettingsAccentRow {
+                    choice <=> root.accent-choice;
+                }
+                Rectangle { height: 1px; background: Theme.div; }
+                SettingsSwitchRow {}
+            }
+        }
+
+        SectionTitle { text: "Settings files"; }
+        PanelCard {
+            VerticalLayout {
+                spacing: 0;
+                SettingsLinkRow {
+                    icon: Icons.file_input;
+                    title: "Import settings";
+                    desc: "Load choices you saved on another PC into Guided";
+                    clicked => { root.recovery_action("import"); }
+                }
+                Rectangle { height: 1px; background: Theme.div; }
+                SettingsLinkRow {
+                    icon: Icons.file_output;
+                    title: "Export settings";
+                    desc: "Save your current choices to a file";
+                    clicked => { root.recovery_action("export"); }
+                }
+            }
+        }
+
+        SectionTitle { text: "Recovery"; }
+        PanelCard {
+            VerticalLayout {
+                spacing: 0;
+                SettingsLinkRow {
+                    icon: Icons.arrow_reset;
+                    title: "System Restore";
+                    desc: "Open Windows' restore points";
+                    trailing: "external";
+                    clicked => { root.recovery_action("restore"); }
+                }
+                Rectangle { height: 1px; background: Theme.div; }
+                SettingsLinkRow {
+                    icon: Icons.document;
+                    title: "Logs";
+                    desc: "Open the folder with akari.log";
+                    trailing: "external";
+                    clicked => { root.recovery_action("logs"); }
+                }
+                Rectangle { height: 1px; background: Theme.div; }
+                SettingsLinkRow {
+                    icon: Icons.rotate_ccw;
+                    title: "Undo the last run";
+                    desc: "Put back the values the last Guided or One-click Run changed";
+                    trailing: "external";
+                    clicked => { root.recovery_action("undo"); }
+                }
+                Rectangle { height: 1px; background: Theme.div; }
+                SettingsLinkRow {
+                    icon: Icons.shield_check;
+                    title: "Check my setup";
+                    desc: "Find the AkariOS settings Windows changed back, e.g. after an update";
+                    trailing: "external";
+                    clicked => { root.recovery_action("drift"); }
+                }
+                Rectangle { height: 1px; background: Theme.div; }
+                SettingsLinkRow {
+                    icon: Icons.bug;
+                    title: "Save a support file";
+                    desc: "A zip of the logs and this PC's details for a bug report; your names are left out";
+                    trailing: "external";
+                    clicked => { root.recovery_action("support"); }
+                }
+            }
+        }
+
+        SectionTitle { text: "About"; }
+        Rectangle {
+            border-radius: 4px;
+            background: Theme.s1;
+            border-width: 1px;
+            border-color: Theme.bd;
+            clip: true;
+            height: about-layout.preferred-height;
+            about-layout := VerticalLayout {
+                spacing: 0;
+                Rectangle {
+                    min-height: 68px;
+                    background: about-ta.has-hover ? Theme.ctl-h : transparent;
+                    HorizontalLayout {
+                        padding-left: 16px;
+                        padding-right: 16px;
+                        padding-top: 12px;
+                        padding-bottom: 12px;
+                        spacing: 16px;
+                        cross-axis-alignment: center;
+                        Icon { path: Icons.info; size: 20px; tint: Theme.tx; }
+                        VerticalLayout {
+                            horizontal-stretch: 1;
+                            spacing: 2px;
+                            Text {
+                                text: "AkariOS " + root.version;
+                                color: Theme.tx;
+                                font-family: Theme.font-text;
+                                font-size: 14px;
+                                wrap: word-wrap;
+                            }
+                            Text {
+                                text: "MIT License";
+                                color: Theme.mu;
+                                font-family: Theme.font-small;
+                                font-size: 12px;
+                                wrap: word-wrap;
+                            }
+                        }
+                        Btn { text: "Check for updates"; clicked => { root.recovery_action("check-update"); } }
+                        Btn { text: "Update now"; primary: true; clicked => { root.recovery_action("update"); } }
+                        Icon {
+                            path: Icons.chevron_down;
+                            size: 12px;
+                            tint: Theme.mu;
+                        }
+                    }
+                    about-ta := TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => { root.about-open = !root.about-open; }
+                    }
+                }
+                if root.about_open : VerticalLayout {
+                    spacing: 0;
+                    Rectangle { height: 1px; background: Theme.div; }
+                    HorizontalLayout {
+                        padding-left: 52px;
+                        padding-right: 16px;
+                        padding-top: 12px;
+                        padding-bottom: 6px;
+                        spacing: 16px;
+                        LinkBtn { text: "GitHub"; font-size: 12px; clicked => { root.recovery_action("github"); } }
+                        LinkBtn { text: "Report a bug"; font-size: 12px; clicked => { root.recovery_action("bug"); } }
+                        LinkBtn { text: "Discord"; font-size: 12px; clicked => { root.recovery_action("discord"); } }
+                        LinkBtn { text: "View license"; font-size: 12px; clicked => { root.recovery_action("license"); } }
+                        LinkBtn { text: "Full credits"; font-size: 12px; clicked => { root.recovery_action("credits"); } }
+                    }
+                    VerticalLayout {
+                        padding-left: 52px;
+                        padding-right: 16px;
+                        padding-top: 10px;
+                        padding-bottom: 12px;
+                        spacing: 2px;
+                        Text {
+                            text: "Built with Rust and Slint, after the PowerShell app's WinUI 3 interface.";
+                            color: Theme.mu;
+                            font-family: Theme.font-small;
+                            font-size: 12px;
+                            wrap: word-wrap;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// ---- Install AkariOS: the chooser, two large tiles, the five One-click phases and the warning (Show-AkariChooser)
+export component InstallPage inherits Rectangle {
+    in property <int> tile-columns: 2;
+    in-out property <bool> phases-open: true;
+    callback oneclick();
+    callback guided();
+    property <length> tile-width: (root.width - 8px * (root.tile_columns - 1)) / root.tile_columns;
+    height: content.preferred-height;
+    content := VerticalLayout {
+        spacing: 0;
+        FlexboxLayout {
+            spacing: 8px;
+            HomeTile {
+                width: root.tile-width;
+                icon: Icons.zap;
+                title: "One-click";
+                text: "The full AkariOS setup in one go: removes bloat, cleans and reinstalls graphics drivers, applies every AkariOS Tweak, including the ones that need Safe Mode. Your PC restarts several times.";
+                foot: "Recommended for a fresh install";
+                recommended: true;
+                big: true;
+                clicked => { root.oneclick(); }
+            }
+            HomeTile {
+                width: root.tile-width;
+                icon: Icons.wand;
+                title: "Guided";
+                text: "Pick the apps to remove and install and the Tweaks to apply, review everything, then apply it in one go. Nothing changes until you press Apply.";
+                foot: "For a PC you already use";
+                big: true;
+                clicked => { root.guided(); }
+            }
+        }
+        SectionTitle { text: "What One-click does"; }
+        PanelCard {
+            VerticalLayout {
+                spacing: 0;
+                Rectangle {
+                    min-height: 68px;
+                    background: phases-ta.has-hover ? Theme.ctl-h : transparent;
+                    HorizontalLayout {
+                        padding-left: 16px;
+                        padding-right: 16px;
+                        padding-top: 12px;
+                        padding-bottom: 12px;
+                        spacing: 16px;
+                        cross-axis-alignment: center;
+                        Icon { path: Icons.list_checks; size: 20px; tint: Theme.tx; }
+                        VerticalLayout {
+                            horizontal-stretch: 1;
+                            spacing: 2px;
+                            Text { text: "Five phases, about 20 minutes"; color: Theme.tx; font-family: Theme.font-text; font-size: 14px; wrap: word-wrap; }
+                            Text { text: "Akari runs them in its own console and restarts the PC between them"; color: Theme.mu; font-family: Theme.font-small; font-size: 12px; wrap: word-wrap; }
+                        }
+                        Icon {
+                            path: Icons.chevron_down;
+                            size: 12px;
+                            tint: Theme.mu;
+                        }
+                    }
+                    phases-ta := TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => { root.phases_open = !root.phases_open; }
+                    }
+                }
+                if root.phases_open : VerticalLayout {
+                    spacing: 0;
+                    for p[idx] in [
+                        { name: "Prepare", text: "Allows scripts, makes a restore point, gets the graphics driver cleanup ready" },
+                        { name: "Drivers", text: "Restarts into Safe Mode and removes graphics drivers with Display Driver Uninstaller" },
+                        { name: "Safe Mode", text: "Applies the security changes that only work in Safe Mode, then restarts back" },
+                        { name: "Debloat and tweaks", text: "Removes Store apps and features, applies every AkariOS Tweak, installs your apps" },
+                        { name: "Finish", text: "Rebuilds performance counters, applies the final registry set, restarts one last time" }
+                    ] : VerticalLayout {
+                        spacing: 0;
+                        Rectangle { height: 1px; background: Theme.div; }
+                        HorizontalLayout {
+                            padding-left: 52px;
+                            padding-right: 16px;
+                            padding-top: 10px;
+                            padding-bottom: 10px;
+                            spacing: 12px;
+                            cross-axis-alignment: center;
+                            Rectangle {
+                                width: 24px;
+                                height: 24px;
+                                border-radius: 12px;
+                                background: Theme.acc-soft;
+                                Text {
+                                    x: (parent.width - self.width) / 2;
+                                    y: (parent.height - self.height) / 2;
+                                    text: "\{idx + 1}";
+                                    color: Theme.acc-text;
+                                    font-family: Theme.font-small;
+                                    font-size: 12px;
+                                    font-weight: 600;
+                                }
+                            }
+                            VerticalLayout {
+                                horizontal-stretch: 1;
+                                spacing: 2px;
+                                Text { text: p.name; color: Theme.tx; font-family: Theme.font-text; font-size: 14px; wrap: word-wrap; }
+                                Text { text: p.text; color: Theme.mu; font-family: Theme.font-small; font-size: 12px; wrap: word-wrap; }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        // the warning InfoBar
+        Rectangle { height: 16px; }
+        InfoBar {
+            kind: 1;
+            title: "Undo covers settings only";
+            text: "Settings > Recovery > Undo the last run puts settings back; removed apps and drivers stay removed. Use One-click on a fresh install or a PC you can reinstall.";
+        }
+    }
+}
+
+// ---- Placeholder pages for the pages still being ported (Downloads, Install USB, ISO Builder)
+export component PlaceholderPage inherits Rectangle {
+    in property <string> icon: "";
+    in property <string> title: "";
+    in property <string> text: "";
+    height: 260px;
+    content := PanelCard {
+        height: 240px;
+        VerticalLayout {
+            alignment: center;
+            cross-axis-alignment: center;
+            padding: 28px;
+            spacing: 10px;
+            Icon { path: root.icon; size: 40px; tint: Theme.ter; }
+            Text {
+                text: root.title;
+                color: Theme.tx;
+                font-family: Theme.font-display;
+                font-size: 20px;
+                font-weight: 600;
+                horizontal-alignment: center;
+                wrap: word-wrap;
+            }
+            Text {
+                text: root.text;
+                color: Theme.mu;
+                font-family: Theme.font-text;
+                font-size: 14px;
+                horizontal-alignment: center;
+                wrap: word-wrap;
+            }
+        }
+    }
+}

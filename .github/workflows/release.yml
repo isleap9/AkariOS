@@ -1,12 +1,14 @@
 # A release: push a tag v<version> that matches $AkariVersion in Core/Version.ps1.
 #   git tag -a v0.1.0 -m "release notes here"   (an annotated tag's message becomes the notes; else GitHub writes them)
 #   git push origin v0.1.0
-# Builds AkariOS-<version>.zip (one AkariOS\ folder with what Akari runs from) and Akari.ps1 (build/Bootstrap.ps1 filled in:
-# the one-liner `iwr .../releases/latest/download/Akari.ps1 -useb | iex`), and AkariOS-Scripts-<version>.zip (one
-# script per Tweak, build/Scripts.ps1). The updater (Core/Update.ps1) reads the latest
-# release and checks the zip against the SHA-256 GitHub reports for it.
+# Runs the PowerShell Pester suite and the native .NET tests first, then builds:
+#   AkariOS-<version>.zip            one AkariOS\ folder with what the PowerShell app runs from
+#   Akari.ps1                        build/Bootstrap.ps1 filled in (the one-liner `iwr .../releases/latest/download/Akari.ps1 -useb | iex`)
+#   AkariOS-Scripts-<version>.zip    one self-contained script per Tweak (build/Scripts.ps1)
+#   AkariOS-Native-Setup.exe         the native app's installer (build/Native.ps1; the portable exe stays in dist/ for testing)
+# The updater (Core/Update.ps1 for the PowerShell app, the native app's Updater.cs) reads the latest release and checks
+# its download against the SHA-256 GitHub reports for it.
 # The release is made as a draft, which nobody sees (the one-liner and the updaters stay on the one before).
-# It carries the PowerShell app and the scripts only: the native app stays in the developer's folder, never in a release.
 # Windows runner: files get CRLF line endings, like a Windows checkout (.cmd and .reg files need them).
 name: Release
 
@@ -20,8 +22,32 @@ permissions:
 jobs:
   release:
     runs-on: windows-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+
+      - name: Set up .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Install Pester 3.4
+        shell: powershell
+        run: |
+          Set-PSRepository PSGallery -InstallationPolicy Trusted
+          Install-Module Pester -RequiredVersion 3.4.0 -Scope CurrentUser -Force -SkipPublisherCheck -AllowClobber
+
+      - name: Run the PowerShell tests
+        shell: powershell
+        run: |
+          Import-Module Pester -RequiredVersion 3.4.0 -Force
+          $r = Invoke-Pester -Path (Join-Path $env:GITHUB_WORKSPACE 'tests') -PassThru
+          "Passed: $($r.PassedCount), failed: $($r.FailedCount), skipped: $($r.SkippedCount)"
+          if ($r.FailedCount -gt 0) { exit 1 }
+
+      - name: Run the native tests
+        shell: pwsh
+        run: dotnet test app/AkariOS.Native.sln -c Release --verbosity minimal
 
       - name: Check the version
         shell: pwsh
@@ -57,6 +83,20 @@ jobs:
           powershell -NoProfile -ExecutionPolicy Bypass -File build/Scripts.ps1 -Out dist/AkariOS-Scripts -Zip "dist/AkariOS-Scripts-$env:AKARI_VERSION.zip"
           if ($LASTEXITCODE -ne 0 -or -not (Test-Path "dist/AkariOS-Scripts-$env:AKARI_VERSION.zip")) { throw 'build/Scripts.ps1 failed' }
 
+      - name: Install Inno Setup 6 if needed
+        shell: pwsh
+        run: |
+          $paths = @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe", "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe")
+          if (-not ($paths | Where-Object { Test-Path $_ })) {
+            choco install innosetup --no-progress -y
+          }
+
+      - name: Build the native app and installer
+        shell: pwsh
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File build/Native.ps1
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path "dist/AkariOS-Native-Setup.exe")) { throw 'build/Native.ps1 failed' }
+
       - name: Draft the release
         shell: pwsh
         env:
@@ -66,4 +106,4 @@ jobs:
           # checkout may leave an annotated tag lightweight: fetch it as it is
           git fetch --force origin "refs/tags/${tag}:refs/tags/${tag}"
           $notes = if ((git cat-file -t $tag) -eq 'tag') { '--notes-from-tag' } else { '--generate-notes' }
-          gh release create $tag --draft "dist/AkariOS-$env:AKARI_VERSION.zip" "dist/AkariOS-Scripts-$env:AKARI_VERSION.zip" dist/Akari.ps1 --title "AkariOS $env:AKARI_VERSION" $notes
+          gh release create $tag --draft "dist/AkariOS-$env:AKARI_VERSION.zip" "dist/AkariOS-Scripts-$env:AKARI_VERSION.zip" dist/Akari.ps1 dist/AkariOS-Native-Setup.exe --title "AkariOS $env:AKARI_VERSION" $notes

@@ -1,0 +1,7289 @@
+{
+ "install": [
+  {
+   "id": "install-1password",
+   "name": "1Password",
+   "description": "Password manager. Paid subscription.",
+   "appType": "Utilities",
+   "risk": "Caution",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "AgileBits.1Password"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-7-zip",
+   "name": "7-Zip",
+   "description": "File archiver. Akari keeps its right-click menu short (Open archive, Extract, Add to archive).",
+   "appType": "Utilities",
+   "risk": "Safe",
+   "akarios": true,
+   "kind": "winget",
+   "winget": [
+    "7zip.7zip"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": true
+  },
+  {
+   "id": "install-ab-download-manager",
+   "name": "AB Download Manager",
+   "description": "Download manager that splits files into parts and resumes interrupted downloads.",
+   "appType": "Utilities",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "amir1376.ABDownloadManager"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-adobe-reader",
+   "name": "Adobe Acrobat Reader",
+   "description": "Adobe's PDF reader for viewing, printing and signing PDF documents.",
+   "appType": "Documents",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Adobe.Acrobat.Reader.64-bit"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-advanced-ip-scanner",
+   "name": "Advanced IP Scanner",
+   "description": "Finds the devices on your network and their open shares.",
+   "appType": "Network & remote",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Famatech.AdvancedIPScanner"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-advanced-renamer",
+   "name": "Advanced Renamer",
+   "description": "Renames many files at once by rules.",
+   "appType": "Files & disks",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "HulubuluSoftware.AdvancedRenamer"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-adwcleaner",
+   "name": "AdwCleaner",
+   "description": "Scans for adware and unwanted programs, on demand.",
+   "appType": "Security",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Malwarebytes.AdwCleaner"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-aimp",
+   "name": "AIMP",
+   "description": "Music player and library with skins, EQ and wide format support.",
+   "appType": "Media",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "AIMP.AIMP"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-angry-ip-scanner",
+   "name": "Angry IP Scanner",
+   "description": "Fast IP and port scanner for your network.",
+   "appType": "Network & remote",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "angryziber.AngryIPScanner"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-anyburn",
+   "name": "AnyBurn",
+   "description": "Burns, copies and makes disc images (ISO and others).",
+   "appType": "Files & disks",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "PowerSoftware.AnyBurn"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-anydesk",
+   "name": "AnyDesk",
+   "description": "Remote desktop. Runs a background service; free for personal use.",
+   "appType": "Network & remote",
+   "risk": "Caution",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "AnyDesk.AnyDesk"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-arc",
+   "name": "Arc",
+   "description": "A browser built around a sidebar of tabs and spaces.",
+   "appType": "Browsers",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "TheBrowserCompany.Arc"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-audacity",
+   "name": "Audacity",
+   "description": "Multi-track audio editor and recorder for trimming, effects and exports.",
+   "appType": "Media",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Audacity.Audacity"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-autohotkey",
+   "name": "AutoHotkey",
+   "description": "Hotkeys and automation scripts.",
+   "appType": "Utilities",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "AutoHotkey.AutoHotkey"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-battle-net",
+   "name": "Battle.net",
+   "description": "Blizzard's game launcher. Akari stops it from starting with Windows.",
+   "appType": "Game launchers",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Blizzard.BattleNet"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": true
+  },
+  {
+   "id": "install-betterbird",
+   "name": "Betterbird",
+   "description": "Thunderbird fork with extra fixes.",
+   "appType": "Communication",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Betterbird.Betterbird"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-bitwarden",
+   "name": "Bitwarden",
+   "description": "Open-source password manager with sync across devices.",
+   "appType": "Utilities",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Bitwarden.Bitwarden"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-blender",
+   "name": "Blender",
+   "description": "3D modelling, animation, sculpting and rendering suite.",
+   "appType": "Media",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "BlenderFoundation.Blender"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-brave",
+   "name": "Brave",
+   "description": "Web browser. Akari adds uBlock Origin Lite, turns off hardware acceleration and background mode, and removes its updaters.",
+   "appType": "Browsers",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Brave.Brave"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": true
+  },
+  {
+   "id": "install-bruno",
+   "name": "Bruno",
+   "description": "Offline API client for testing HTTP, GraphQL and REST requests.",
+   "appType": "Dev tools",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Bruno.Bruno"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-bulk-crap-uninstaller",
+   "name": "Bulk Crap Uninstaller",
+   "description": "Uninstalls many apps at once, with leftovers.",
+   "appType": "Utilities",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Klocman.BulkCrapUninstaller"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-bulk-rename-utility",
+   "name": "Bulk Rename Utility",
+   "description": "Renames many files and folders at once, with a preview.",
+   "appType": "Files & disks",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "TGRMNSoftware.BulkRenameUtility"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-cmake",
+   "name": "CMake",
+   "description": "Cross-platform build system that generates project files for C and C++.",
+   "appType": "Languages & SDKs",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Kitware.CMake"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-calibre",
+   "name": "Calibre",
+   "description": "E-book library, manager, converter and reader.",
+   "appType": "Media",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "calibre.calibre"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-capframex",
+   "name": "CapFrameX",
+   "description": "Frame time capture and analysis.",
+   "appType": "Gaming & hardware",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "CXWorld.CapFrameX"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-capcut",
+   "name": "CapCut",
+   "description": "Video editor with templates and effects. Some features need an account or a paid plan.",
+   "appType": "Media",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "ByteDance.CapCut"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-cemu",
+   "name": "Cemu",
+   "description": "Wii U emulator for playing Wii U games on a PC.",
+   "appType": "Game launchers",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Cemu.Cemu"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-chatgpt",
+   "name": "ChatGPT",
+   "description": "OpenAI's desktop app (from the Microsoft Store).",
+   "appType": "Dev tools",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "9NT1R1C2HH7J"
+   ],
+   "wingetSource": "msstore",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-chatterino",
+   "name": "Chatterino",
+   "description": "Third-party chat client for Twitch channels.",
+   "appType": "Communication",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "ChatterinoTeam.Chatterino"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-cherrytree",
+   "name": "CherryTree",
+   "description": "Notes in a tree, with rich text and code, kept in one local file.",
+   "appType": "Documents",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Giuspen.Cherrytree"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-chrome-remote-desktop",
+   "name": "Chrome Remote Desktop Host",
+   "description": "Lets this PC be reached through Chrome Remote Desktop. Runs a background service.",
+   "appType": "Network & remote",
+   "risk": "Caution",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Google.ChromeRemoteDesktopHost"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-cinebench-r23",
+   "name": "Cinebench R23",
+   "description": "CPU render benchmark based on Cinema 4D, measuring single and multi-core performance.",
+   "appType": "Gaming & hardware",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Maxon.CinebenchR23"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-claude-code",
+   "name": "Claude Code",
+   "description": "Anthropic's coding agent for the terminal.",
+   "appType": "Dev tools",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Anthropic.ClaudeCode"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-claude-desktop",
+   "name": "Claude",
+   "description": "Anthropic's Claude desktop app for chatting with Claude.",
+   "appType": "Dev tools",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Anthropic.Claude"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-codex",
+   "name": "Codex",
+   "description": "OpenAI's coding agent for the terminal.",
+   "appType": "Dev tools",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "OpenAI.Codex"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-corretto-21",
+   "name": "Amazon Corretto 21",
+   "description": "Amazon Corretto 21, an OpenJDK 21 long-term-support Java runtime and JDK.",
+   "appType": "Languages & SDKs",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Amazon.Corretto.21.JDK"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-corretto-25",
+   "name": "Amazon Corretto 25",
+   "description": "Amazon Corretto 25, an OpenJDK 25 long-term-support Java runtime and JDK.",
+   "appType": "Languages & SDKs",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Amazon.Corretto.25.JDK"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-corretto-8",
+   "name": "Amazon Corretto 8",
+   "description": "Amazon Corretto 8, an OpenJDK 8 long-term-support Java runtime and JDK.",
+   "appType": "Languages & SDKs",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Amazon.Corretto.8.JDK"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-cpu-z",
+   "name": "CPU-Z",
+   "description": "CPU, memory and motherboard details.",
+   "appType": "Gaming & hardware",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "CPUID.CPU-Z"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-crystaldiskinfo",
+   "name": "CrystalDiskInfo",
+   "description": "Reads S.M.A.R.T. health, temperature and usage data from drives.",
+   "appType": "System tools",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "CrystalDewWorld.CrystalDiskInfo"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-crystaldiskmark",
+   "name": "CrystalDiskMark",
+   "description": "Benchmarks drive sequential and random read/write speeds.",
+   "appType": "System tools",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "CrystalDewWorld.CrystalDiskMark"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-cursor",
+   "name": "Cursor",
+   "description": "AI-assisted code editor built on Visual Studio Code.",
+   "appType": "Dev tools",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Anysphere.Cursor"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-custom-resolution-utility",
+   "name": "Custom Resolution Utility",
+   "description": "ToastyX's Custom Resolution Utility and Scaled Resolution Editor, with Start-menu shortcuts.",
+   "appType": "Gaming & hardware",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "custom",
+   "winget": [],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-deskflow",
+   "name": "Deskflow",
+   "description": "One keyboard and mouse for several PCs.",
+   "appType": "Utilities",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Deskflow.Deskflow"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-directx",
+   "name": "DirectX End-User Runtime",
+   "description": "The older DirectX 9-11 files many games still need.",
+   "appType": "Runtimes",
+   "risk": "Safe",
+   "akarios": true,
+   "kind": "winget",
+   "winget": [
+    "Microsoft.DirectX"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-discord",
+   "name": "Discord",
+   "description": "Voice and text chat. Akari turns off hardware acceleration and stops it from starting with Windows.",
+   "appType": "Communication",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Discord.Discord"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": true
+  },
+  {
+   "id": "install-dismtools",
+   "name": "DISMTools",
+   "description": "A window over DISM for Windows images.",
+   "appType": "System tools",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "CodingWondersSoftware.DISMTools.Stable"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-docker-desktop",
+   "name": "Docker Desktop",
+   "description": "Containers. Needs WSL. Paid for larger companies.",
+   "appType": "Dev tools",
+   "risk": "Caution",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Docker.DockerDesktop"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-dorion",
+   "name": "Dorion",
+   "description": "Lightweight third-party Discord client with plugin and theme support.",
+   "appType": "Communication",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "SpikeHD.Dorion"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-dotnet-desktop",
+   "name": ".NET Desktop Runtimes",
+   "description": ".NET 6, 8, 9 and 10 for desktop apps and tools.",
+   "appType": "Runtimes",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Microsoft.DotNet.DesktopRuntime.6"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-dropbox",
+   "name": "Dropbox",
+   "description": "Dropbox cloud file sync and share client for Windows.",
+   "appType": "Utilities",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Dropbox.Dropbox"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-duckduckgo",
+   "name": "DuckDuckGo",
+   "description": "Privacy browser: blocks trackers by default and has a one-click data clear.",
+   "appType": "Browsers",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "DuckDuckGo.DesktopBrowser"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-eartrumpet",
+   "name": "EarTrumpet",
+   "description": "Adjusts volume separately for each app from the notification area.",
+   "appType": "Media",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "File-New-Project.EarTrumpet"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-eclipse-java",
+   "name": "Eclipse IDE for Java",
+   "description": "The Eclipse IDE set up for Java development.",
+   "appType": "Dev tools",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "EclipseFoundation.Eclipse.Java"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-electronic-arts",
+   "name": "EA app",
+   "description": "Electronic Arts' game launcher. Akari stops it from starting with Windows.",
+   "appType": "Game launchers",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "ElectronicArts.EADesktop"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": true
+  },
+  {
+   "id": "install-element",
+   "name": "Element",
+   "description": "Matrix messaging client for encrypted chat and rooms.",
+   "appType": "Communication",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Element.Element"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-em-client",
+   "name": "eM Client",
+   "description": "Mail, calendar and contacts. Free for two accounts.",
+   "appType": "Communication",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "eMClient.eMClient"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-emulationstation",
+   "name": "EmulationStation Desktop Edition",
+   "description": "Front end that launches RetroArch and other emulator cores.",
+   "appType": "Game launchers",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "ES-DE.EmulationStation-DE"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-ente-auth",
+   "name": "Ente Auth",
+   "description": "Two-factor codes, end-to-end encrypted.",
+   "appType": "Utilities",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "ente-io.auth-desktop"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-epic-games",
+   "name": "Epic Games Launcher",
+   "description": "Epic Games' store and launcher. Akari stops it from starting with Windows.",
+   "appType": "Game launchers",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "EpicGames.EpicGamesLauncher"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": true
+  },
+  {
+   "id": "install-evernote",
+   "name": "Evernote",
+   "description": "Notes synced through an Evernote account.",
+   "appType": "Documents",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Evernote.Evernote"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-everything",
+   "name": "Everything",
+   "description": "Instant search for files and folders by name across drives.",
+   "appType": "Utilities",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "voidtools.Everything"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-explorerpatcher",
+   "name": "ExplorerPatcher",
+   "description": "Brings back the Windows 10 taskbar, Start menu and other old parts on Windows 11. Changes Explorer itself; Windows updates can break it for a while.",
+   "appType": "Customization",
+   "risk": "Caution",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "valinet.ExplorerPatcher"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-faststone-viewer",
+   "name": "FastStone Image Viewer",
+   "description": "Image viewer and browser with basic editing. Free for home use.",
+   "appType": "Media",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "FastStone.Viewer"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-file-converter",
+   "name": "File Converter",
+   "description": "Converts files from the right-click menu.",
+   "appType": "Media",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "AdrienAllard.FileConverter"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-files",
+   "name": "Files",
+   "description": "Modern tabbed file manager for Windows.",
+   "appType": "Utilities",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "FilesCommunity.Files"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-firefox",
+   "name": "Firefox",
+   "description": "Web browser. Akari adds uBlock Origin, turns off hardware acceleration and auto-updates, and removes the Mozilla Maintenance Service.",
+   "appType": "Browsers",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Mozilla.Firefox"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": true
+  },
+  {
+   "id": "install-flameshot",
+   "name": "Flameshot",
+   "description": "Screenshots with drawing and blur tools.",
+   "appType": "Media",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Flameshot.Flameshot"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-floorp",
+   "name": "Floorp",
+   "description": "Firefox-based browser with a flexible layout.",
+   "appType": "Browsers",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Ablaze.Floorp"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-flux",
+   "name": "f.lux",
+   "description": "Warmer screen colours at night.",
+   "appType": "Utilities",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "flux.flux"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-fnm",
+   "name": "fnm",
+   "description": "Fast Node.js version manager for switching Node versions per project.",
+   "appType": "Languages & SDKs",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Schniz.fnm"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-foobar2000",
+   "name": "foobar2000",
+   "description": "Lightweight, customisable audio player for local music libraries.",
+   "appType": "Media",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "PeterPawlowski.foobar2000"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-foxit-reader",
+   "name": "Foxit PDF Reader",
+   "description": "Foxit PDF reader for viewing, commenting and signing PDFs.",
+   "appType": "Documents",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Foxit.FoxitReader"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-frame-view",
+   "name": "NVIDIA FrameView",
+   "description": "Frame rate, frame time and power benchmarking tool.",
+   "appType": "Gaming & hardware",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Nvidia.FrameView"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-fxsound",
+   "name": "FxSound",
+   "description": "Equalizer and sound effects for everything Windows plays. Adds its own audio driver.",
+   "appType": "Media",
+   "risk": "Caution",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "FxSound.FxSound"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-geforce-now",
+   "name": "GeForce NOW",
+   "description": "NVIDIA's cloud gaming client for streaming games you own or subscribe to.",
+   "appType": "Game launchers",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Nvidia.GeForceNow"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-gimp",
+   "name": "GIMP",
+   "description": "Open-source image editor for retouching, layers and graphic work.",
+   "appType": "Media",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "GIMP.GIMP.3"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-git",
+   "name": "Git",
+   "description": "Version control, with Git Bash.",
+   "appType": "Dev tools",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Git.Git"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-git-extensions",
+   "name": "Git Extensions",
+   "description": "Graphical Git client with commit, branch, merge and diff tools.",
+   "appType": "Dev tools",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "GitExtensionsTeam.GitExtensions"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-github-cli",
+   "name": "GitHub CLI",
+   "description": "GitHub's official command-line tool, gh, for repositories, issues and pull requests.",
+   "appType": "Dev tools",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "GitHub.cli"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-github-desktop",
+   "name": "GitHub Desktop",
+   "description": "GitHub's desktop app for cloning, committing and syncing repositories.",
+   "appType": "Dev tools",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "GitHub.GitHubDesktop"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-glazewm",
+   "name": "GlazeWM",
+   "description": "Tiling window manager for Windows with keyboard-driven layouts.",
+   "appType": "Utilities",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "glzr-io.glazewm"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-go",
+   "name": "Go",
+   "description": "Go programming language toolchain with compiler, gofmt and standard library.",
+   "appType": "Languages & SDKs",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "GoLang.Go"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-gog-launcher",
+   "name": "GOG GALAXY",
+   "description": "GOG's game launcher. Akari stops it from starting with Windows.",
+   "appType": "Game launchers",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "GOG.Galaxy"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": true
+  },
+  {
+   "id": "install-gom-player",
+   "name": "GOM Player",
+   "description": "Video player with built-in codecs and subtitles.",
+   "appType": "Media",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "GOMLab.GOMPlayer"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-google-chrome",
+   "name": "Google Chrome",
+   "description": "Web browser. Akari adds uBlock Origin Lite, turns off hardware acceleration and background mode, and removes Google's updaters.",
+   "appType": "Browsers",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Google.Chrome.EXE"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": true
+  },
+  {
+   "id": "install-google-drive",
+   "name": "Google Drive",
+   "description": "Google Drive desktop client for syncing and opening Drive files from Explorer.",
+   "appType": "Utilities",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Google.GoogleDrive"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-gpu-z",
+   "name": "GPU-Z",
+   "description": "Graphics card details and sensors.",
+   "appType": "Gaming & hardware",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "TechPowerUp.GPU-Z"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-greenshot",
+   "name": "Greenshot",
+   "description": "Screenshots of a region, window or the screen, with quick notes on them.",
+   "appType": "Media",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Greenshot.Greenshot"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-gsudo",
+   "name": "gsudo",
+   "description": "Run commands elevated from a terminal like sudo, including the sudo alias.",
+   "appType": "System tools",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "gerardog.gsudo"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-hwmonitor",
+   "name": "HWMonitor",
+   "description": "Temperatures, voltages and fan speeds.",
+   "appType": "Gaming & hardware",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "CPUID.HWMonitor"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-hwinfo",
+   "name": "HWiNFO",
+   "description": "Hardware details and live sensors (temperatures, clocks, power).",
+   "appType": "Gaming & hardware",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "REALiX.HWiNFO"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-handbrake",
+   "name": "HandBrake",
+   "description": "Open-source video transcoder with presets for common devices.",
+   "appType": "Media",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "HandBrake.HandBrake"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-helium",
+   "name": "Helium",
+   "description": "Private Chromium-based web browser. Akari turns off hardware acceleration and background mode, and removes its updaters.",
+   "appType": "Browsers",
+   "risk": "Safe",
+   "akarios": true,
+   "kind": "winget",
+   "winget": [
+    "ImputNet.Helium"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": true
+  },
+  {
+   "id": "install-heroic-games",
+   "name": "Heroic Games Launcher",
+   "description": "Open-source launcher for Epic, GOG and Amazon games.",
+   "appType": "Game launchers",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "HeroicGamesLauncher.HeroicGamesLauncher"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-hibit-uninstaller",
+   "name": "HiBit Uninstaller",
+   "description": "Uninstalls programs and cleans up what they leave behind.",
+   "appType": "System tools",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "HiBitSoftware.HiBitUninstaller"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-hugo",
+   "name": "Hugo",
+   "description": "Static site generator written in Go that turns Markdown and templates into fast websites.",
+   "appType": "Dev tools",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Hugo.Hugo.Extended"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-hxd",
+   "name": "HxD",
+   "description": "Hex editor for editing binary files and raw disk data.",
+   "appType": "Utilities",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "MHNexus.HxD"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-itunes",
+   "name": "iTunes",
+   "description": "Apple's music app and iPhone sync.",
+   "appType": "Media",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Apple.iTunes"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-imageglass",
+   "name": "ImageGlass",
+   "description": "Fast, lightweight image viewer with wide format support.",
+   "appType": "Media",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "DuongDieuPhap.ImageGlass"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-imgburn",
+   "name": "ImgBurn",
+   "description": "Burns and reads disc images on CD, DVD and Blu-ray.",
+   "appType": "Files & disks",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "LIGHTNINGUK.ImgBurn"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-inkscape",
+   "name": "Inkscape",
+   "description": "Open-source vector graphics editor for SVG illustration and design.",
+   "appType": "Media",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Inkscape.Inkscape"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-input-leap",
+   "name": "Input Leap",
+   "description": "Shares one mouse and keyboard between several PCs over the network.",
+   "appType": "Network & remote",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "input-leap.input-leap"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-internet-download-manager",
+   "name": "Internet Download Manager",
+   "description": "Download manager. Paid after a 30-day trial.",
+   "appType": "Utilities",
+   "risk": "Caution",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Tonec.InternetDownloadManager"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-irfanview",
+   "name": "IrfanView",
+   "description": "Small, fast image viewer with basic editing and batch tools.",
+   "appType": "Media",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "IrfanSkiljan.IrfanView"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-itch-io",
+   "name": "itch.io",
+   "description": "Indie game store and launcher.",
+   "appType": "Game launchers",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "ItchIo.Itch"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-java",
+   "name": "Java (Temurin 21 JRE)",
+   "description": "Java runtime, for Minecraft mods, launchers and tools.",
+   "appType": "Runtimes",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "EclipseAdoptium.Temurin.21.JRE"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-jellyfin-media-player",
+   "name": "Jellyfin Media Player",
+   "description": "Desktop client that plays music and films from your Jellyfin server.",
+   "appType": "Home server & streaming",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Jellyfin.JellyfinMediaPlayer"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-jellyfin-server",
+   "name": "Jellyfin Server",
+   "description": "Free media server for your films, shows and music. Runs in the background.",
+   "appType": "Home server & streaming",
+   "risk": "Caution",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Jellyfin.Server"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-jetbrains-toolbox",
+   "name": "JetBrains Toolbox",
+   "description": "Installs and updates JetBrains IDEs.",
+   "appType": "Dev tools",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "JetBrains.Toolbox"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-johns-background-switcher",
+   "name": "John's Background Switcher",
+   "description": "Changes the wallpaper on a timer from your folders or online photo sites.",
+   "appType": "Customization",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "johnsadventures.JohnsBackgroundSwitcher"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-joplin",
+   "name": "Joplin",
+   "description": "Open-source note-taking and to-do app with optional cloud sync.",
+   "appType": "Documents",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Joplin.Joplin"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-jpegview",
+   "name": "JPEGView",
+   "description": "Fast, lightweight JPEG and image viewer.",
+   "appType": "Media",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "sylikc.JPEGView"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-k-lite-codecs",
+   "name": "K-Lite Codec Pack Standard",
+   "description": "Video codecs and MPC-HC. Takes over video file types.",
+   "appType": "Media",
+   "risk": "Caution",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "CodecGuide.K-LiteCodecPack.Standard"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-kdenlive",
+   "name": "Kdenlive",
+   "description": "Video editor with multiple tracks.",
+   "appType": "Media",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "KDE.Kdenlive"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-keepassxc",
+   "name": "KeePassXC",
+   "description": "Offline KeePass-compatible password manager with browser and TOTP add-ons.",
+   "appType": "Utilities",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "KeePassXCTeam.KeePassXC"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-kodi",
+   "name": "Kodi",
+   "description": "Media center for local files and add-ons.",
+   "appType": "Home server & streaming",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "XBMCFoundation.Kodi"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-krita",
+   "name": "Krita",
+   "description": "Digital painting and 2D animation program for artists.",
+   "appType": "Media",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "KDE.Krita"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-lazygit",
+   "name": "lazygit",
+   "description": "Terminal user interface for common Git actions.",
+   "appType": "Dev tools",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "JesseDuffield.lazygit"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-libreoffice",
+   "name": "LibreOffice",
+   "description": "Open-source office suite: Writer, Calc, Impress and more.",
+   "appType": "Documents",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "TheDocumentFoundation.LibreOffice"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-librewolf",
+   "name": "LibreWolf",
+   "description": "Privacy-focused Firefox fork, uBlock Origin built in.",
+   "appType": "Browsers",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "LibreWolf.LibreWolf"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-lively-wallpaper",
+   "name": "Lively Wallpaper",
+   "description": "Videos, web pages and shaders as the desktop wallpaper; pauses during games.",
+   "appType": "Customization",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "rocksdanister.LivelyWallpaper"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-localsend",
+   "name": "LocalSend",
+   "description": "Sends files to nearby devices over your network, no account.",
+   "appType": "Home server & streaming",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "LocalSend.LocalSend"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-losslesscut",
+   "name": "LosslessCut",
+   "description": "Cuts and joins video and audio without re-encoding.",
+   "appType": "Media",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "ch.LosslessCut"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-lua",
+   "name": "Lua for Windows",
+   "description": "The Lua language and libraries.",
+   "appType": "Languages & SDKs",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "rjpcomputing.luaforwindows"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-makemkv",
+   "name": "MakeMKV",
+   "description": "Copies DVDs and Blu-rays to MKV files. Blu-ray support is paid after the beta.",
+   "appType": "Files & disks",
+   "risk": "Caution",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "GuinpinSoft.MakeMKV"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-malwarebytes",
+   "name": "Malwarebytes",
+   "description": "Malware scanner. Real-time protection is paid; runs a background service.",
+   "appType": "Security",
+   "risk": "Caution",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Malwarebytes.Malwarebytes"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-mediainfo",
+   "name": "MediaInfo",
+   "description": "Shows what is inside a video or audio file: codecs, bit rates, tracks.",
+   "appType": "Media",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "MediaArea.MediaInfo.GUI"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-mediamonkey",
+   "name": "MediaMonkey",
+   "description": "Music library and player for large collections. Some features are paid.",
+   "appType": "Media",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "VentisMedia.MediaMonkey.5"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-meld",
+   "name": "Meld",
+   "description": "Compares and merges files and folders side by side.",
+   "appType": "Dev tools",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Meld.Meld"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-microsoft-365",
+   "name": "Microsoft 365 Apps",
+   "description": "Word, Excel, PowerPoint, Outlook and the other Office apps. Needs a paid Microsoft 365 plan.",
+   "appType": "Documents",
+   "risk": "Caution",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Microsoft.Office"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-microsoft-edge",
+   "name": "Microsoft Edge",
+   "description": "Microsoft's web browser, for when you removed it and need it back.",
+   "appType": "Browsers",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Microsoft.Edge"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "remove-edge",
+   "package": "",
+   "storeId": "",
+   "before": true,
+   "after": false
+  },
+  {
+   "id": "install-microsoft-store",
+   "name": "Microsoft Store",
+   "description": "Brings the Microsoft Store back after a debloat: registers it again, else downloads it with winget (msstore), else has Windows reinstall it (wsreset -i).",
+   "appType": "Restore removed apps",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "custom",
+   "winget": [],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "Microsoft.WindowsStore",
+   "storeId": "9WZDNCRFJBMP",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-modrinth-app",
+   "name": "Modrinth App",
+   "description": "Modrinth's launcher for installing Minecraft mods, modpacks and resource packs.",
+   "appType": "Game launchers",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Modrinth.ModrinthApp"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-moonlight",
+   "name": "Moonlight",
+   "description": "Plays games streamed from Sunshine or a GeForce PC.",
+   "appType": "Home server & streaming",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "MoonlightGameStreamingProject.Moonlight"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-more-clock-tool",
+   "name": "More Clock Tool",
+   "description": "AMD GPU clock and power tuning tool, with a Start-menu shortcut.",
+   "appType": "Gaming & hardware",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "custom",
+   "winget": [],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-mpc-be",
+   "name": "MPC-BE",
+   "description": "Light video player, a fork of Media Player Classic.",
+   "appType": "Media",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "MPC-BE.MPC-BE"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-mpc-hc",
+   "name": "MPC-HC",
+   "description": "Media Player Classic, Home Cinema.",
+   "appType": "Media",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "clsid2.mpc-hc"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-mpc-qt",
+   "name": "mpc-qt",
+   "description": "Media Player Classic-style desktop video player built on mpv.",
+   "appType": "Media",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "mpc-qt.mpc-qt"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-mpv",
+   "name": "mpv",
+   "description": "Minimal, high-quality video player.",
+   "appType": "Media",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "shinchiro.mpv"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "msi-afterburner",
+   "name": "MSI Afterburner",
+   "description": "GPU monitoring and overclocking, with RivaTuner and the AkariOS overlay. GPU power logging is off: it causes FPS and 1% low drops.",
+   "appType": "Gaming & hardware",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Guru3D.Afterburner",
+    "Guru3D.RTSS"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": true
+  },
+  {
+   "id": "install-mullvad-browser",
+   "name": "Mullvad Browser",
+   "description": "Privacy browser from Mullvad and the Tor Project, without Tor.",
+   "appType": "Browsers",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "MullvadVPN.MullvadBrowser"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-mullvad-vpn",
+   "name": "Mullvad VPN",
+   "description": "Private VPN. Paid; adds a network driver and a service.",
+   "appType": "Network & remote",
+   "risk": "Caution",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "MullvadVPN.MullvadVPN"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-nanazip",
+   "name": "NanaZip",
+   "description": "7-Zip with the Windows 11 right-click menu.",
+   "appType": "Utilities",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "M2Team.NanaZip"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-naps2",
+   "name": "NAPS2",
+   "description": "Scans paper documents to PDF, with page editing and OCR support.",
+   "appType": "Documents",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Cyanfish.NAPS2"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-neovim",
+   "name": "Neovim",
+   "description": "Vim-based text editor for the terminal and GUI.",
+   "appType": "Dev tools",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Neovim.Neovim"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-netbird",
+   "name": "NetBird",
+   "description": "Open-source private network between your devices. Adds a network driver and a service.",
+   "appType": "Network & remote",
+   "risk": "Caution",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Netbird.Netbird"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-nextcloud-desktop",
+   "name": "Nextcloud Desktop",
+   "description": "Syncs folders with a Nextcloud server.",
+   "appType": "Home server & streaming",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Nextcloud.NextcloudDesktop"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-nilesoft-shell",
+   "name": "Nilesoft Shell",
+   "description": "Replaces and extends Explorer's right-click menu. Changes how Explorer's menus work.",
+   "appType": "Customization",
+   "risk": "Caution",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Nilesoft.Shell"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-nmap",
+   "name": "Nmap",
+   "description": "Network and port scanner. Adds the Npcap capture driver.",
+   "appType": "Network & remote",
+   "risk": "Caution",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Insecure.Nmap"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-nodejs",
+   "name": "Node.js LTS",
+   "description": "Node.js JavaScript runtime and npm package manager.",
+   "appType": "Languages & SDKs",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "OpenJS.NodeJS.LTS"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-nomacs",
+   "name": "nomacs",
+   "description": "Lightweight image viewer with basic editing and folder browsing.",
+   "appType": "Media",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "nomacs.nomacs"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-notepad",
+   "name": "Notepad++",
+   "description": "Text and code editor. Akari sets dark mode, no auto-update, no session restore and no recent files.",
+   "appType": "Utilities",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Notepad++.Notepad++"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": true
+  },
+  {
+   "id": "install-ntlite",
+   "name": "NTLite",
+   "description": "Edits Windows images. Free for personal use, paid tiers.",
+   "appType": "System tools",
+   "risk": "Caution",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Nlitesoft.NTLite"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-nuget",
+   "name": "NuGet",
+   "description": "NuGet command-line package manager for .NET projects.",
+   "appType": "Languages & SDKs",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Microsoft.NuGet"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-nvidia-app",
+   "name": "NVIDIA App",
+   "description": "NVIDIA's driver and graphics settings app.",
+   "appType": "Gaming & hardware",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "custom",
+   "winget": [],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-nvidia-profile-inspector",
+   "name": "NVIDIA Profile Inspector",
+   "description": "Edits NVIDIA driver profiles, including settings the NVIDIA Control Panel hides. With a Start-menu shortcut.",
+   "appType": "Gaming & hardware",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "custom",
+   "winget": [],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-obs-studio",
+   "name": "OBS Studio",
+   "description": "Screen recording and live streaming.",
+   "appType": "Media",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "OBSProject.OBSStudio"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-obsidian",
+   "name": "Obsidian",
+   "description": "Local-first Markdown note-taking app with plugins and optional sync.",
+   "appType": "Documents",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Obsidian.Obsidian"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-occt",
+   "name": "OCCT",
+   "description": "CPU, GPU, RAM and power supply stress tests. With a Start-menu shortcut.",
+   "appType": "Gaming & hardware",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "OCBase.OCCT.Personal"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": true
+  },
+  {
+   "id": "install-oh-my-posh",
+   "name": "Oh My Posh",
+   "description": "Customisable shell prompt themes for PowerShell and other shells.",
+   "appType": "Dev tools",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "JanDeDobbeleer.OhMyPosh"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-okular",
+   "name": "Okular",
+   "description": "KDE document viewer for PDF, EPUB, images and other formats.",
+   "appType": "Documents",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "KDE.Okular"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-onboard-memory-manager",
+   "name": "Logitech Onboard Memory Manager",
+   "description": "Sets up a Logitech mouse's on-board memory without G HUB running. With a Start-menu shortcut.",
+   "appType": "Gaming & hardware",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "custom",
+   "winget": [],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-onedrive",
+   "name": "OneDrive",
+   "description": "Brings OneDrive back after a debloat: Microsoft's cloud file sync.",
+   "appType": "Restore removed apps",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Microsoft.OneDrive"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "remove-onedrive",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-onionshare",
+   "name": "OnionShare",
+   "description": "Shares files and chats over Tor, with no server in between.",
+   "appType": "Security",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "OnionShare.OnionShare"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-onlyoffice",
+   "name": "ONLYOFFICE",
+   "description": "Microsoft-compatible desktop editors for documents, spreadsheets and slides.",
+   "appType": "Documents",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "ONLYOFFICE.DesktopEditors"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-openrgb",
+   "name": "OpenRGB",
+   "description": "One app for every brand's RGB lighting. Uses a low-level hardware driver.",
+   "appType": "Gaming & hardware",
+   "risk": "Caution",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "OpenRGB.OpenRGB"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-open-shell",
+   "name": "Open-Shell",
+   "description": "A classic Start menu in place of Windows' own. Changes how Start works.",
+   "appType": "Customization",
+   "risk": "Caution",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Open-Shell.Open-Shell-Menu"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-openvpn-connect",
+   "name": "OpenVPN Connect",
+   "description": "Client for OpenVPN servers. Adds a network driver and a service.",
+   "appType": "Network & remote",
+   "risk": "Caution",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "OpenVPNTechnologies.OpenVPNConnect"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-openaudible",
+   "name": "OpenAudible",
+   "description": "Downloads and converts the audiobooks of your Audible account.",
+   "appType": "Media",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "OpenAudible.OpenAudible"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-openoffice",
+   "name": "Apache OpenOffice",
+   "description": "Office suite: documents, spreadsheets, presentations.",
+   "appType": "Documents",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Apache.OpenOffice"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-opera",
+   "name": "Opera",
+   "description": "Opera's main browser, with a built-in ad blocker and sidebar apps.",
+   "appType": "Browsers",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Opera.Opera"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-opera-gx",
+   "name": "Opera GX",
+   "description": "Opera's gaming browser, with RAM and CPU limiters.",
+   "appType": "Browsers",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Opera.OperaGX"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-paint-dot-net",
+   "name": "Paint.NET",
+   "description": "Free Paint.NET image editor for layers and effects.",
+   "appType": "Media",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "dotPDN.PaintDotNet"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-pale-moon",
+   "name": "Pale Moon",
+   "description": "An independent browser on its own engine, with the classic Firefox look.",
+   "appType": "Browsers",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "MoonchildProductions.PaleMoon"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-parsec",
+   "name": "Parsec",
+   "description": "Low-latency remote desktop and game streaming.",
+   "appType": "Gaming & hardware",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Parsec.Parsec"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-pdf24",
+   "name": "PDF24 Creator",
+   "description": "PDF toolbox with merge, split, convert, compress and a virtual PDF printer.",
+   "appType": "Documents",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "geeksoftwareGmbH.PDF24Creator"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-pdfgear",
+   "name": "PDFgear",
+   "description": "PDF reader and editor with annotation and form support.",
+   "appType": "Documents",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "PDFgear.PDFgear"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-pdfsam",
+   "name": "PDFsam Basic",
+   "description": "Splits, merges, rotates and rearranges PDF pages.",
+   "appType": "Documents",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "PDFsam.PDFsam"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-pdf-xchange",
+   "name": "PDF-XChange Editor",
+   "description": "PDF editor. Paid features add a watermark.",
+   "appType": "Documents",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "TrackerSoftware.PDF-XChangeEditor"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-peazip",
+   "name": "PeaZip",
+   "description": "Open-source file archiver supporting many archive formats.",
+   "appType": "Utilities",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Giorgiotani.Peazip"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-pidgin",
+   "name": "Pidgin",
+   "description": "Chat client for XMPP, IRC and other networks through plugins.",
+   "appType": "Communication",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Pidgin.Pidgin"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-playnite",
+   "name": "Playnite",
+   "description": "One library for all your game launchers.",
+   "appType": "Game launchers",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Playnite.Playnite"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-plex-desktop",
+   "name": "Plex Desktop",
+   "description": "Plex app for watching films and shows from your Plex Media Server.",
+   "appType": "Home server & streaming",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Plex.Plex"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-plex-media-server",
+   "name": "Plex Media Server",
+   "description": "Media server for your films, shows and music. Some features are paid; runs in the background.",
+   "appType": "Home server & streaming",
+   "risk": "Caution",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Plex.PlexMediaServer"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-pnpm",
+   "name": "pnpm",
+   "description": "Node.js package manager. Needs Node.js.",
+   "appType": "Languages & SDKs",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "pnpm.pnpm"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-policy-plus",
+   "name": "Policy Plus",
+   "description": "Group policy editor that works on Home too.",
+   "appType": "System tools",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Fleex255.PolicyPlus"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-postman",
+   "name": "Postman",
+   "description": "API development client for sending requests and testing endpoints.",
+   "appType": "Dev tools",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Postman.Postman"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-pot-player",
+   "name": "PotPlayer",
+   "description": "PotPlayer media player for video and audio files with codecs included.",
+   "appType": "Media",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Daum.PotPlayer"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-powershell",
+   "name": "PowerShell 7",
+   "description": "The current PowerShell, next to Windows' 5.1.",
+   "appType": "System tools",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Microsoft.PowerShell"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-powertoys",
+   "name": "PowerToys",
+   "description": "Microsoft's power-user tools (FancyZones, PowerToys Run, color picker...).",
+   "appType": "Utilities",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Microsoft.PowerToys"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-prism-launcher",
+   "name": "Prism Launcher",
+   "description": "Minecraft launcher for many instances.",
+   "appType": "Game launchers",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "PrismLauncher.PrismLauncher"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-process-explorer",
+   "name": "Process Explorer",
+   "description": "Sysinternals' task manager with deep details on processes, handles and network use.",
+   "appType": "System tools",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Microsoft.Sysinternals.ProcessExplorer"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-process-lasso",
+   "name": "Process Lasso",
+   "description": "Process priorities, CPU affinity and power plan rules.",
+   "appType": "Gaming & hardware",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "BitSum.ProcessLasso"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-process-monitor",
+   "name": "Process Monitor",
+   "description": "Sysinternals' file, registry and process trace.",
+   "appType": "System tools",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Microsoft.Sysinternals.ProcessMonitor"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-proton-authenticator",
+   "name": "Proton Authenticator",
+   "description": "Proton's authenticator app for two-factor authentication codes.",
+   "appType": "Utilities",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Proton.ProtonAuthenticator"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-proton-drive",
+   "name": "Proton Drive",
+   "description": "Proton Drive desktop client for end-to-end encrypted cloud storage.",
+   "appType": "Utilities",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Proton.ProtonDrive"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-proton-mail",
+   "name": "Proton Mail",
+   "description": "Proton Mail desktop app for encrypted email and calendar.",
+   "appType": "Communication",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Proton.ProtonMail"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-proton-pass",
+   "name": "Proton Pass",
+   "description": "Proton Pass password manager with end-to-end encryption.",
+   "appType": "Utilities",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Proton.ProtonPass"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-proton-vpn",
+   "name": "Proton VPN",
+   "description": "VPN with a free tier. Adds a network driver and a service.",
+   "appType": "Network & remote",
+   "risk": "Caution",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Proton.ProtonVPN"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-putty",
+   "name": "PuTTY",
+   "description": "SSH, Telnet and serial terminal client, with PuTTYgen and Pageant.",
+   "appType": "Network & remote",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "PuTTY.PuTTY"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-python",
+   "name": "Python 3",
+   "description": "Python 3.14 interpreter, pip and standard library for Windows.",
+   "appType": "Languages & SDKs",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Python.Python.3.14"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-qbittorrent",
+   "name": "qBittorrent",
+   "description": "Open-source BitTorrent client without ads.",
+   "appType": "Utilities",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "qBittorrent.qBittorrent"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-qownnotes",
+   "name": "QOwnNotes",
+   "description": "Markdown notes as plain files.",
+   "appType": "Documents",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "pbek.QOwnNotes"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-qtox",
+   "name": "qTox",
+   "description": "Tox-based encrypted peer-to-peer chat and calling client.",
+   "appType": "Communication",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Tox.qTox"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-rainmeter",
+   "name": "Rainmeter",
+   "description": "Desktop widgets (clocks, system meters, players) from skins.",
+   "appType": "Customization",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Rainmeter.Rainmeter"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-rdcman",
+   "name": "RDCMan",
+   "description": "Sysinternals' manager for many Remote Desktop connections.",
+   "appType": "Network & remote",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Microsoft.Sysinternals.RDCMan"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-realvnc-server",
+   "name": "RealVNC Server",
+   "description": "Lets this PC be reached over VNC. Runs a background service; paid plans.",
+   "appType": "Network & remote",
+   "risk": "Caution",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "RealVNC.VNCServer"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-realvnc-viewer",
+   "name": "RealVNC Viewer",
+   "description": "Connects to other PCs over VNC.",
+   "appType": "Network & remote",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "RealVNC.VNCViewer"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-remote-desktop-connection",
+   "name": "Remote Desktop Connection",
+   "description": "Brings Windows' Remote Desktop Connection (mstsc) back after a debloat.",
+   "appType": "Restore removed apps",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "custom",
+   "winget": [],
+   "wingetSource": "winget",
+   "removeWith": "remove-remote-desktop-connection",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-revo-uninstaller",
+   "name": "Revo Uninstaller",
+   "description": "Uninstaller that cleans leftovers.",
+   "appType": "System tools",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "RevoUninstaller.RevoUninstaller"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-rockstar-games",
+   "name": "Rockstar Games Launcher",
+   "description": "Rockstar Games launcher for installing and updating Rockstar titles.",
+   "appType": "Game launchers",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "RockstarGames.Launcher"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-ruby",
+   "name": "Ruby",
+   "description": "Ruby programming language interpreter and development tools for Windows.",
+   "appType": "Languages & SDKs",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "RubyInstallerTeam.Ruby.4.0"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-rufus",
+   "name": "Rufus",
+   "description": "Makes bootable USB drives. With a Start-menu shortcut.",
+   "appType": "Utilities",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Rufus.Rufus"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": true
+  },
+  {
+   "id": "install-rust",
+   "name": "Rust",
+   "description": "Rust compiler, Cargo and standard tools using the MSVC toolchain.",
+   "appType": "Languages & SDKs",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Rustlang.Rust.MSVC"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-sandisk-dashboard",
+   "name": "SanDisk Dashboard",
+   "description": "SanDisk's SSD tool: health, firmware updates and performance.",
+   "appType": "Files & disks",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "SanDisk.Dashboard"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-sharex",
+   "name": "ShareX",
+   "description": "Screenshots, screen recording and uploads.",
+   "appType": "Utilities",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "ShareX.ShareX"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-shotcut",
+   "name": "Shotcut",
+   "description": "Open-source multi-track video editor.",
+   "appType": "Media",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Meltytech.Shotcut"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-signal",
+   "name": "Signal",
+   "description": "Signal Desktop for end-to-end encrypted messaging and calls.",
+   "appType": "Communication",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "OpenWhisperSystems.Signal"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-signalrgb",
+   "name": "SignalRGB",
+   "description": "RGB lighting control. Some features are paid.",
+   "appType": "Gaming & hardware",
+   "risk": "Caution",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "WhirlwindFX.SignalRgb"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-simplenote",
+   "name": "Simplenote",
+   "description": "Minimal note-taking app that syncs across devices.",
+   "appType": "Documents",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Automattic.Simplenote"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-simplewall",
+   "name": "simplewall",
+   "description": "Firewall that blocks every app until you allow it. Can cut programs off the network.",
+   "appType": "Network & remote",
+   "risk": "Caution",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Henry++.simplewall"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-slack",
+   "name": "Slack",
+   "description": "Team messaging and collaboration app with channels, DMs and huddles.",
+   "appType": "Communication",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "SlackTechnologies.Slack"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-smplayer",
+   "name": "SMPlayer",
+   "description": "Video player that remembers where you stopped each file.",
+   "appType": "Media",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "SMPlayer.SMPlayer"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-snipping-tool-legacy",
+   "name": "Snipping Tool (Windows 10)",
+   "description": "Brings the classic Snipping Tool back after a debloat. The new one is in this card as a Store app while it is missing.",
+   "appType": "Restore removed apps",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "custom",
+   "winget": [],
+   "wingetSource": "winget",
+   "removeWith": "remove-snipping-tool-legacy",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-spotify",
+   "name": "Spotify",
+   "description": "Music streaming. Akari turns off hardware acceleration and stops it from starting with Windows.",
+   "appType": "Media",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "custom",
+   "winget": [],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-starship",
+   "name": "Starship",
+   "description": "Fast, customisable prompt for any shell.",
+   "appType": "Dev tools",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Starship.Starship"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-startallback",
+   "name": "StartAllBack",
+   "description": "Windows 10 style Start menu and taskbar on Windows 11. Paid after a trial; changes how Start and the taskbar work.",
+   "appType": "Customization",
+   "risk": "Caution",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "StartIsBack.StartAllBack"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-steam",
+   "name": "Steam",
+   "description": "Valve's game store and launcher. Akari stops it from starting with Windows.",
+   "appType": "Game launchers",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Valve.Steam"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": true
+  },
+  {
+   "id": "store",
+   "name": "Restore removed apps",
+   "description": "Store apps the debloat removed, downloaded again from the Microsoft Store.",
+   "appType": "Restore removed apps",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "store_group",
+   "winget": [],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-sublime-text",
+   "name": "Sublime Text",
+   "description": "Text editor. Asks to be paid for.",
+   "appType": "Dev tools",
+   "risk": "Caution",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "SublimeHQ.SublimeText.4"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-sucrose",
+   "name": "Sucrose Wallpaper Engine",
+   "description": "Animated and interactive desktop wallpapers.",
+   "appType": "Customization",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Taiizor.SucroseWallpaperEngine"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-sumatra-pdf",
+   "name": "Sumatra PDF",
+   "description": "Lightweight PDF reader with tabs and keyboard navigation.",
+   "appType": "Documents",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "SumatraPDF.SumatraPDF"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-sunshine",
+   "name": "Sunshine",
+   "description": "Streams this PC's games to Moonlight. Adds a service and virtual input drivers.",
+   "appType": "Home server & streaming",
+   "risk": "Caution",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "LizardByte.Sunshine"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-synctrayzor",
+   "name": "SyncTrayzor",
+   "description": "Tray app and window for Syncthing.",
+   "appType": "Home server & streaming",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "GermanCoding.SyncTrayzor"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-syncthing",
+   "name": "Syncthing",
+   "description": "Syncs folders between your devices, no server. Web interface.",
+   "appType": "Home server & streaming",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Syncthing.Syncthing"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-system-informer",
+   "name": "System Informer",
+   "description": "Detailed system monitoring, process list and hardware sensors.",
+   "appType": "System tools",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "WinsiderSS.SystemInformer"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-tailscale",
+   "name": "Tailscale",
+   "description": "Private network between your devices, on WireGuard. Adds a network driver and a service.",
+   "appType": "Network & remote",
+   "risk": "Caution",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Tailscale.Tailscale"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-tcpview",
+   "name": "TCPView",
+   "description": "Sysinternals' live list of connections.",
+   "appType": "System tools",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Microsoft.Sysinternals.TCPView"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-teamspeak",
+   "name": "TeamSpeak 3",
+   "description": "Voice chat client for TeamSpeak servers, popular in gaming.",
+   "appType": "Communication",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "TeamSpeakSystems.TeamSpeakClient"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-teamviewer",
+   "name": "TeamViewer",
+   "description": "Remote desktop and support. Runs a background service; free for personal use.",
+   "appType": "Network & remote",
+   "risk": "Caution",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "TeamViewer.TeamViewer"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-telegram",
+   "name": "Telegram",
+   "description": "Telegram Desktop messaging app with chats, channels and file sharing.",
+   "appType": "Communication",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Telegram.TelegramDesktop"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-teracopy",
+   "name": "TeraCopy",
+   "description": "Copies and moves files faster than Explorer, checks them after, and can pause.",
+   "appType": "Files & disks",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "CodeSector.TeraCopy"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-thorium",
+   "name": "Thorium",
+   "description": "A Chromium browser built for speed, with extra compiler optimizations.",
+   "appType": "Browsers",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Alex313031.Thorium"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-thunderbird",
+   "name": "Thunderbird",
+   "description": "Mozilla's mail and calendar client.",
+   "appType": "Communication",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Mozilla.Thunderbird"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-tor-browser",
+   "name": "Tor Browser",
+   "description": "Browses through the Tor network.",
+   "appType": "Browsers",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "TorProject.TorBrowser"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-total-commander",
+   "name": "Total Commander",
+   "description": "Two-pane file manager. Shareware: asks to be paid for.",
+   "appType": "Utilities",
+   "risk": "Caution",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Ghisler.TotalCommander"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-treesize",
+   "name": "TreeSize Free",
+   "description": "Shows which folders and files use the most disk space.",
+   "appType": "System tools",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "JAMSoftware.TreeSize.Free"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-trillian",
+   "name": "Trillian",
+   "description": "Chat client for several networks.",
+   "appType": "Communication",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "CeruleanStudios.Trillian"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-ubisoft-connect",
+   "name": "Ubisoft Connect",
+   "description": "Ubisoft's game launcher and store client.",
+   "appType": "Game launchers",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Ubisoft.Connect"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-ultraviewer",
+   "name": "UltraViewer",
+   "description": "Remote desktop for support sessions. Runs a background service.",
+   "appType": "Network & remote",
+   "risk": "Caution",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "DucFabulous.UltraViewer"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-ungoogled-chromium",
+   "name": "Ungoogled Chromium",
+   "description": "Chromium without Google's services.",
+   "appType": "Browsers",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "eloston.ungoogled-chromium"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-unigetui",
+   "name": "UniGetUI",
+   "description": "A window over winget, Scoop and Chocolatey.",
+   "appType": "Utilities",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Devolutions.UniGetUI"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-unity-hub",
+   "name": "Unity Hub",
+   "description": "Installs the Unity game engine.",
+   "appType": "Dev tools",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Unity.UnityHub"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-uv",
+   "name": "uv",
+   "description": "Fast Python package and project manager.",
+   "appType": "Languages & SDKs",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "astral-sh.uv"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-vagrant",
+   "name": "Vagrant",
+   "description": "Builds virtual machines from files.",
+   "appType": "Dev tools",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Hashicorp.Vagrant"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-ventoy",
+   "name": "Ventoy",
+   "description": "Boots many ISOs from one USB drive. Installing it wipes the drive.",
+   "appType": "System tools",
+   "risk": "Caution",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Ventoy.Ventoy"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-vesktop",
+   "name": "Vesktop",
+   "description": "Discord client with Vencord built in.",
+   "appType": "Communication",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Vencord.Vesktop"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-viber",
+   "name": "Viber",
+   "description": "Viber desktop app for messaging, voice and video calls.",
+   "appType": "Communication",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Rakuten.Viber"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-virtualbox",
+   "name": "VirtualBox",
+   "description": "Virtual machines. Slow while Hyper-V or Sandbox is on.",
+   "appType": "System tools",
+   "risk": "Caution",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Oracle.VirtualBox"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-virtual-desktop-streamer",
+   "name": "Virtual Desktop Streamer",
+   "description": "PC side of Virtual Desktop for Quest headsets. The headset app is paid.",
+   "appType": "Game launchers",
+   "risk": "Caution",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "VirtualDesktop.Streamer"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-vcredist",
+   "name": "Visual C++ Redistributables",
+   "description": "Every Visual C++ runtime from 2005 to 2022, 32- and 64-bit. Most games need some of them.",
+   "appType": "Runtimes",
+   "risk": "Safe",
+   "akarios": true,
+   "kind": "winget",
+   "winget": [
+    "Microsoft.VCRedist.2005.x86"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-visual-studio-2022",
+   "name": "Visual Studio 2022 Community",
+   "description": "Microsoft Visual Studio 2022, the full IDE for .NET and C++ development.",
+   "appType": "Dev tools",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Microsoft.VisualStudio.2022.Community"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-visual-studio-2026",
+   "name": "Visual Studio 2026 Community",
+   "description": "Microsoft Visual Studio 2026, the current full IDE for Windows development.",
+   "appType": "Dev tools",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Microsoft.VisualStudio.Community"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-vivaldi",
+   "name": "Vivaldi",
+   "description": "Chromium-based browser with a built-in ad blocker.",
+   "appType": "Browsers",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Vivaldi.Vivaldi"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-vlc",
+   "name": "VLC",
+   "description": "Plays almost any video and audio file.",
+   "appType": "Media",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "VideoLAN.VLC"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-vscode",
+   "name": "Visual Studio Code",
+   "description": "Visual Studio Code, Microsoft's lightweight source code editor.",
+   "appType": "Dev tools",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Microsoft.VisualStudioCode"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-vscodium",
+   "name": "VSCodium",
+   "description": "VS Code without Microsoft's telemetry.",
+   "appType": "Dev tools",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "VSCodium.VSCodium"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-waterfox",
+   "name": "Waterfox",
+   "description": "Firefox-based browser focused on privacy and customisation.",
+   "appType": "Browsers",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Waterfox.Waterfox"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-webview2-runtime",
+   "name": "Microsoft Edge WebView2 Runtime",
+   "description": "The runtime many apps draw their windows with (Teams, Widgets, some launchers and game overlays).",
+   "appType": "Runtimes",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Microsoft.EdgeWebView2Runtime"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "remove-webview2",
+   "package": "",
+   "storeId": "",
+   "before": true,
+   "after": false
+  },
+  {
+   "id": "install-whatsapp",
+   "name": "WhatsApp",
+   "description": "Messaging app (from the Microsoft Store).",
+   "appType": "Communication",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "9NKSQGP7F2NH"
+   ],
+   "wingetSource": "msstore",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-winrar",
+   "name": "WinRAR",
+   "description": "Archive manager for RAR, ZIP and other archive formats.",
+   "appType": "Utilities",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "RARLab.WinRAR"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-winscp",
+   "name": "WinSCP",
+   "description": "SFTP, FTP and SCP file transfers.",
+   "appType": "Network & remote",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "WinSCP.WinSCP"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-windhawk",
+   "name": "Windhawk",
+   "description": "Mods for Windows and its programs, each one picked from a catalogue. Runs a background service.",
+   "appType": "Customization",
+   "risk": "Caution",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "RamenSoftware.Windhawk"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-windirstat",
+   "name": "WinDirStat",
+   "description": "Shows what uses the space on a drive, as a map of its files.",
+   "appType": "Files & disks",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "WinDirStat.WinDirStat"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-windows-firewall-control",
+   "name": "Windows Firewall Control",
+   "description": "Asks before a program goes online and manages Windows Firewall's rules. Runs a background service.",
+   "appType": "Security",
+   "risk": "Caution",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "BiniSoft.WindowsFirewallControl"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-windows-terminal",
+   "name": "Windows Terminal",
+   "description": "Terminal for PowerShell, cmd and WSL.",
+   "appType": "Dev tools",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Microsoft.WindowsTerminal"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-winmerge",
+   "name": "WinMerge",
+   "description": "Compares and merges files and folders, with Explorer integration.",
+   "appType": "Dev tools",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "WinMerge.WinMerge"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-winstep-nexus",
+   "name": "Winstep Nexus",
+   "description": "An animated dock for programs and folders.",
+   "appType": "Customization",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "WinStep.Nexus"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-wireguard",
+   "name": "WireGuard",
+   "description": "Fast, simple VPN client. Adds a network driver and a service.",
+   "appType": "Network & remote",
+   "risk": "Caution",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "WireGuard.WireGuard"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-wireshark",
+   "name": "Wireshark",
+   "description": "Captures and reads network traffic. Live capture needs the Npcap driver.",
+   "appType": "Network & remote",
+   "risk": "Caution",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "WiresharkFoundation.Wireshark"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-wiztree",
+   "name": "WizTree",
+   "description": "Fast disk space view. Free for personal use.",
+   "appType": "System tools",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "AntibodySoftware.WizTree"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-xnview",
+   "name": "XnView",
+   "description": "Image viewer and converter for many formats. Free for home use.",
+   "appType": "Media",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "XnSoft.XnView.Classic"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-xnview-mp",
+   "name": "XnView MP",
+   "description": "The newer XnView: image viewer, browser and batch converter. Free for home use.",
+   "appType": "Media",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "XnSoft.XnViewMP"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-xournalpp",
+   "name": "Xournal++",
+   "description": "Handwritten notes and PDF annotation.",
+   "appType": "Documents",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Xournal++.Xournal++"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-yarn",
+   "name": "Yarn",
+   "description": "Node.js package manager. Needs Node.js.",
+   "appType": "Languages & SDKs",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Yarn.Yarn"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-zed",
+   "name": "Zed",
+   "description": "Fast collaborative code editor built with GPU rendering.",
+   "appType": "Dev tools",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "ZedIndustries.Zed"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-zen-browser",
+   "name": "Zen Browser",
+   "description": "Firefox-based browser with vertical tabs.",
+   "appType": "Browsers",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Zen-Team.Zen-Browser"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-zoom",
+   "name": "Zoom",
+   "description": "Zoom desktop client for video meetings, webinars and screen sharing.",
+   "appType": "Communication",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "Zoom.Zoom"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  },
+  {
+   "id": "install-zotero",
+   "name": "Zotero",
+   "description": "Reference manager for collecting, citing and building bibliographies in research.",
+   "appType": "Documents",
+   "risk": "Safe",
+   "akarios": false,
+   "kind": "winget",
+   "winget": [
+    "DigitalScholar.Zotero"
+   ],
+   "wingetSource": "winget",
+   "removeWith": "",
+   "package": "",
+   "storeId": "",
+   "before": false,
+   "after": false
+  }
+ ],
+ "remove": [
+  {
+   "id": "remove-brlapi",
+   "name": "BRLTTY braille driver",
+   "description": "The brlapi service and its brltty folder, for braille displays.",
+   "risk": "Safe",
+   "keep": false,
+   "confirm": ""
+  },
+  {
+   "id": "remove-edge",
+   "name": "Microsoft Edge",
+   "description": "The Edge browser only. WebView2, which some apps need, stays. Install another browser first.",
+   "risk": "Caution",
+   "keep": false,
+   "confirm": ""
+  },
+  {
+   "id": "remove-gameinput",
+   "name": "Microsoft GameInput",
+   "description": "Microsoft's game controller service. A few newer games install it again because they need it.",
+   "risk": "Caution",
+   "keep": false,
+   "confirm": ""
+  },
+  {
+   "id": "remove-onedrive",
+   "name": "OneDrive",
+   "description": "Microsoft's cloud file sync, for every user (also the Microsoft 365 copy), with its scheduled tasks.",
+   "risk": "Caution",
+   "keep": false,
+   "confirm": ""
+  },
+  {
+   "id": "remove-remote-desktop-connection",
+   "name": "Remote Desktop Connection",
+   "description": "The Remote Desktop client (mstsc), to connect to other PCs.",
+   "risk": "Caution",
+   "keep": false,
+   "confirm": ""
+  },
+  {
+   "id": "remove-snipping-tool-legacy",
+   "name": "Snipping Tool (Windows 10)",
+   "description": "Windows 10's old Snipping Tool. The Store Snipping Tool (Win + Shift + S) is in the Store apps list.",
+   "risk": "Safe",
+   "keep": false,
+   "confirm": ""
+  },
+  {
+   "id": "remove-update-for-x64",
+   "name": "Update for x64-based Windows Systems",
+   "description": "Windows 10's installer update (it brings the PC Health Check and Windows 11 upgrade prompts).",
+   "risk": "Safe",
+   "keep": false,
+   "confirm": ""
+  },
+  {
+   "id": "remove-update-health-tools",
+   "name": "Microsoft Update Health Tools",
+   "description": "Windows 10's update \"health\" service (uhssvc) and its PLUGScheduler task.",
+   "risk": "Safe",
+   "keep": false,
+   "confirm": ""
+  },
+  {
+   "id": "remove-webview2",
+   "name": "Microsoft Edge WebView2",
+   "description": "The runtime many apps draw their windows with. Remove it only if none of your apps need it.",
+   "risk": "Advanced",
+   "keep": true,
+   "confirm": "Remove WebView2? Apps built on it stop working (Teams, Widgets, some launchers and game overlays) until you install it again."
+  }
+ ],
+ "appx": {
+  "entries": [
+   {
+    "name": "Clipchamp.Clipchamp",
+    "display": "Clipchamp",
+    "description": "Clipchamp video editor from Microsoft.",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.3DBuilder",
+    "display": "3D Builder",
+    "description": "3D Builder app for basic 3D modelling and printing.",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.549981C3F5F10",
+    "display": "Cortana",
+    "description": "Microsoft Cortana voice assistant (discontinued)",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.BingFinance",
+    "display": "Bing Finance",
+    "description": "Finance news and tracking via Bing (discontinued)",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.BingFoodAndDrink",
+    "display": "Bing Food And Drink",
+    "description": "Recipes and food news via Bing (discontinued)",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.BingHealthAndFitness",
+    "display": "Bing Health And Fitness",
+    "description": "Health and fitness tracking/news via Bing (discontinued)",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.BingNews",
+    "display": "Microsoft News",
+    "description": "News aggregator app. Brings together breaking news, personalized article feeds, and global current events",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.BingSports",
+    "display": "Bing Sports",
+    "description": "Sports news and scores via Bing (discontinued)",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.BingTranslator",
+    "display": "Bing Translator",
+    "description": "Microsoft Translator app for text and speech translation.",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.BingTravel",
+    "display": "Bing Travel",
+    "description": "Travel planning and news via Bing (discontinued)",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.BingWeather",
+    "display": "Bing Weather",
+    "description": "Bing Weather app for forecasts, maps and weather alerts.",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.Windows.AIHub",
+    "display": "Copilot+ AI Hub",
+    "description": "Copilot+ AI Hub app (Windows 11 24H2+)",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.Copilot",
+    "display": "Microsoft Copilot",
+    "description": "AI assistant integrated into Windows",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.PCManager",
+    "display": "Microsoft PC Manager",
+    "description": "Microsoft PC Manager system cleanup and optimization tool (often preinstalled)",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.Getstarted",
+    "display": "Get Started",
+    "description": "Tips and introductory guide for Windows (Cannot be uninstalled in Windows 11)",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.Messaging",
+    "display": "Messaging",
+    "description": "Messaging app, often integrates with Skype (Largely discontinued)",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.Microsoft3DViewer",
+    "display": "3D Viewer",
+    "description": "3D Viewer app for viewing 3D models and animations.",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.MicrosoftJournal",
+    "display": "Microsoft Journal",
+    "description": "Digital note-taking app optimized for pen input",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.MicrosoftOfficeHub",
+    "display": "Office Hub",
+    "description": "Hub to access Microsoft Office apps and documents (Precursor to Microsoft 365 app)",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.MicrosoftPowerBIForWindows",
+    "display": "Power BI",
+    "description": "Business analytics service client",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.MicrosoftSolitaireCollection",
+    "display": "Solitaire Collection",
+    "description": "Collection of solitaire card games",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.MicrosoftStickyNotes",
+    "display": "Sticky Notes",
+    "description": "Digital sticky notes app (Discontinued & replaced by OneNote)",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.MixedReality.Portal",
+    "display": "Mixed Reality Portal",
+    "description": "Portal for Windows Mixed Reality headsets",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.NetworkSpeedTest",
+    "display": "Network Speed Test",
+    "description": "Internet connection speed test utility",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.Office.OneNote",
+    "display": "OneNote",
+    "description": "Digital note-taking app (Universal Windows Platform version)",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.Office.Sway",
+    "display": "Sway",
+    "description": "Presentation and storytelling app",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.OneConnect",
+    "display": "One Connect",
+    "description": "Mobile Operator management app (Replaced by Mobile Plans)",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.Print3D",
+    "display": "Print 3D",
+    "description": "3D printing preparation software",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.PowerAutomateDesktop",
+    "display": "Power Automate",
+    "description": "Power Automate Desktop app for desktop automation flows.",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.SkypeApp",
+    "display": "Skype (UWP)",
+    "description": "Skype communication app, Universal Windows Platform version (discontinued)",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.Todos",
+    "display": "Microsoft To Do",
+    "description": "To-do list and task management app",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.Windows.DevHome",
+    "display": "Dev Home",
+    "description": "Developer dashboard and tool configuration utility (discontinued)",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.WindowsAlarms",
+    "display": "Alarms & Clock",
+    "description": "Alarms & Clock app for alarms, timers, stopwatch and world clock.",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.WindowsFeedbackHub",
+    "display": "Feedback Hub",
+    "description": "App for providing feedback to Microsoft on Windows",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.WindowsMaps",
+    "display": "Windows Maps",
+    "description": "Windows Maps app for maps, directions and offline maps.",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.WindowsSoundRecorder",
+    "display": "Sound Recorder",
+    "description": "Windows Sound Recorder app for basic audio capture.",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.XboxApp",
+    "display": "Xbox Console Companion",
+    "description": "Old Xbox Console Companion App (discontinued)",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.ZuneVideo",
+    "display": "Movies & TV",
+    "description": "Microsoft Movies & TV app for playing previously purchased movies and TV shows on Windows",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "MicrosoftCorporationII.MicrosoftFamily",
+    "display": "Family Safety",
+    "description": "Family Safety App for managing family accounts and settings",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "MicrosoftCorporationII.QuickAssist",
+    "display": "Quick Assist",
+    "description": "Quick Assist remote help app for assisting another PC.",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "MicrosoftTeams",
+    "display": "Microsoft Teams (Old)",
+    "description": "Old Microsoft Teams personal (MS Store version)",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "MSTeams",
+    "display": "Microsoft Teams (New)",
+    "description": "New Microsoft Teams app (Work/School or Personal)",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "ACGMediaPlayer",
+    "display": "ACG Media Player",
+    "description": "ACG Media Player app for playing local video and audio.",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "ActiproSoftwareLLC",
+    "display": "Actipro Software",
+    "description": "Potentially UI controls or software components, often bundled by OEMs",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "AdobeSystemsIncorporated.AdobePhotoshopExpress",
+    "display": "Adobe Photoshop Express",
+    "description": "Basic photo editing app from Adobe",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Amazon.com.Amazon",
+    "display": "Amazon",
+    "description": "Amazon shopping app for browsing and buying from Amazon.",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "AmazonVideo.PrimeVideo",
+    "display": "Prime Video",
+    "description": "Amazon Prime Video streaming service app",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Asphalt8Airborne",
+    "display": "Asphalt 8",
+    "description": "Asphalt 8: Airborne racing game.",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "AutodeskSketchBook",
+    "display": "Autodesk SketchBook",
+    "description": "Digital drawing and sketching app",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "CaesarsSlotsFreeCasino",
+    "display": "Caesars Slots",
+    "description": "Caesars Slots free casino slot game.",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "COOKINGFEVER",
+    "display": "Cooking Fever",
+    "description": "Cooking Fever restaurant simulation game.",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "CyberLinkMediaSuiteEssentials",
+    "display": "CyberLink Media Suite",
+    "description": "Multimedia software suite (often preinstalled by OEMs)",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "DisneyMagicKingdoms",
+    "display": "Disney Magic Kingdoms",
+    "description": "Disney theme park building game",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Disney.37853FC22B2CE",
+    "display": "Disney+",
+    "description": "Disney+ streaming app for films and series.",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "DrawboardPDF",
+    "display": "Drawboard PDF",
+    "description": "PDF viewing and annotation app, often focused on pen input",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Duolingo-LearnLanguagesforFree",
+    "display": "Duolingo",
+    "description": "Duolingo app for learning languages.",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "FACEBOOK.FACEBOOK",
+    "display": "Facebook",
+    "description": "Facebook app for feed, messaging and notifications.",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "FarmVille2CountryEscape",
+    "display": "FarmVille 2",
+    "description": "FarmVille 2: Country Escape farming simulation game.",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Flipboard",
+    "display": "Flipboard",
+    "description": "News and social network aggregator styled as a magazine",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "HiddenCity",
+    "display": "Hidden City",
+    "description": "Hidden object puzzle adventure game",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "HULULLC.HULUPLUS",
+    "display": "Hulu",
+    "description": "Hulu streaming app for films and TV.",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "iHeartRadio",
+    "display": "iHeartRadio",
+    "description": "iHeartRadio app for internet radio stations and podcasts.",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Facebook.Instagram",
+    "display": "Instagram",
+    "description": "Instagram app for photos, reels and messages.",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "king.com.BubbleWitch3Saga",
+    "display": "Bubble Witch 3",
+    "description": "Bubble Witch 3 Saga puzzle game.",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "king.com.CandyCrushSaga",
+    "display": "Candy Crush Saga",
+    "description": "Candy Crush Saga match-three puzzle game from King.",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "king.com.CandyCrushSodaSaga",
+    "display": "Candy Crush Soda",
+    "description": "Candy Crush Soda Saga puzzle game.",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "LinkedInforWindows",
+    "display": "LinkedIn",
+    "description": "LinkedIn professional networking app",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "MarchofEmpires",
+    "display": "March of Empires",
+    "description": "March of Empires strategy game.",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "4DF9E0F8.Netflix",
+    "display": "Netflix",
+    "description": "Netflix streaming app for films and series.",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "NYTCrossword",
+    "display": "NYT Crossword",
+    "description": "New York Times crossword puzzle app",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "OneCalendar",
+    "display": "One Calendar",
+    "description": "OneCalendar app for combining calendars in one view.",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "PandoraMediaInc",
+    "display": "Pandora",
+    "description": "Pandora internet radio and music streaming app.",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "PhototasticCollage",
+    "display": "Phototastic Collage",
+    "description": "Phototastic Collage app for making photo collages.",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "PicsArt-PhotoStudio",
+    "display": "PicsArt",
+    "description": "Photo editing and creative app",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "PolarrPhotoEditorAcademicEdition",
+    "display": "Polarr Photo Editor",
+    "description": "Photo editing app (Academic Edition)",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "flaregamesGmbH.RoyalRevolt",
+    "display": "Royal Revolt",
+    "description": "Royal Revolt tower defense and strategy game.",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Sidia.LiveWallpaper",
+    "display": "Live Wallpaper",
+    "description": "Live wallpaper app for animated desktop backgrounds.",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "SlingTV",
+    "display": "Sling TV",
+    "description": "Sling TV live TV streaming app.",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "SpotifyAB.SpotifyMusic",
+    "display": "Spotify",
+    "description": "Spotify app for music and podcast streaming.",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "BytedancePte.Ltd.TikTok",
+    "display": "TikTok",
+    "description": "TikTok short-form video app by ByteDance.",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "TuneInRadio",
+    "display": "TuneIn Radio",
+    "description": "TuneIn Radio app for online radio stations.",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "WinZipUniversal",
+    "display": "WinZip",
+    "description": "File compression and extraction utility (Universal Windows Platform version)",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.BingSearch",
+    "display": "Bing Search",
+    "description": "Web Search from Microsoft Bing (Integrates into Windows Search)",
+    "risk": "Caution",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.GamingApp",
+    "display": "Xbox Gaming App",
+    "description": "Modern Xbox Gaming App, required for installing some PC games",
+    "risk": "Caution",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.GetHelp",
+    "display": "Get Help",
+    "description": "Required for some Windows 11 Troubleshooters and support interactions",
+    "risk": "Advanced",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.M365Companions",
+    "display": "Microsoft 365 Companions",
+    "description": "Microsoft 365 (Business) Calendar, Files and People mini-apps, these apps may be reinstalled if enabled by your Microsoft 365 admin",
+    "risk": "Caution",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.MSPaint",
+    "display": "Paint 3D",
+    "description": "Paint 3D (Modern paint application with 3D features)",
+    "risk": "Caution",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.OutlookForWindows",
+    "display": "Outlook for Windows",
+    "description": "New Outlook for Windows mail client",
+    "risk": "Caution",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.Paint",
+    "display": "Paint",
+    "description": "Classic Paint (Traditional 2D paint application)",
+    "risk": "Caution",
+    "keep": true,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.People",
+    "display": "People",
+    "description": "Required for & included with Mail & Calendar (discontinued)",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.RemoteDesktop",
+    "display": "Remote Desktop",
+    "description": "Microsoft Remote Desktop client for connecting to remote PCs.",
+    "risk": "Caution",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.ScreenSketch",
+    "display": "Snipping Tool",
+    "description": "Snipping Tool (Screenshot and annotation tool)",
+    "risk": "Caution",
+    "keep": true,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.StartExperiencesApp",
+    "display": "Widgets Experience",
+    "description": "This app powers Windows Widgets My Feed",
+    "risk": "Caution",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.Whiteboard",
+    "display": "Whiteboard",
+    "description": "Digital collaborative whiteboard app",
+    "risk": "Caution",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.Windows.Photos",
+    "display": "Photos",
+    "description": "Default photo viewing and basic editing app",
+    "risk": "Caution",
+    "keep": true,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.WindowsCalculator",
+    "display": "Calculator",
+    "description": "Windows Calculator app for standard, scientific and programmer calculations.",
+    "risk": "Caution",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.WindowsCamera",
+    "display": "Camera",
+    "description": "Camera app for using built-in or connected cameras",
+    "risk": "Caution",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.windowscommunicationsapps",
+    "display": "Mail & Calendar",
+    "description": "Mail & Calendar app suite (discontinued)",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.WindowsNotepad",
+    "display": "Notepad",
+    "description": "Windows Notepad text editor with tabs.",
+    "risk": "Caution",
+    "keep": true,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.WindowsStore",
+    "display": "Microsoft Store",
+    "description": "Microsoft Store, WARNING: This app cannot be reinstalled easily if removed!",
+    "risk": "Advanced",
+    "keep": true,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.WindowsTerminal",
+    "display": "Windows Terminal",
+    "description": "Default terminal app in windows 11 (Command Prompt, PowerShell, WSL), WARNING: Do not remove if you launched Win11Debloat from Windows Terminal, as this will cause the script to fail.",
+    "risk": "Advanced",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.Xbox.TCUI",
+    "display": "Xbox TCUI Framework",
+    "description": "UI framework, seems to be required for Microsoft Store, photos and certain games",
+    "risk": "Advanced",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.XboxGameOverlay",
+    "display": "Xbox Game Overlay",
+    "description": "Game overlay, required or useful for some games (part of Xbox Game Bar). Warning: Uninstalling this app may reduce game performance on PCs with certain modern processors.",
+    "risk": "Caution",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.XboxGamingOverlay",
+    "display": "Xbox Gaming Overlay",
+    "description": "Game overlay, required or useful for some games (part of Xbox Game Bar). Warning: Uninstalling this app may reduce game performance on PCs with certain modern processors.",
+    "risk": "Caution",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.XboxIdentityProvider",
+    "display": "Xbox Identity Provider",
+    "description": "Xbox sign-in framework, required for some games and Xbox services",
+    "risk": "Advanced",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.XboxSpeechToTextOverlay",
+    "display": "Xbox Speech To Text",
+    "description": "Accessibility feature required for some games, WARNING: This app cannot be reinstalled easily!",
+    "risk": "Advanced",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.YourPhone",
+    "display": "Phone Link",
+    "description": "Phone link (Connects Android/iOS phone to PC)",
+    "risk": "Caution",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.ZuneMusic",
+    "display": "Media Player",
+    "description": "Modern Media Player (Replaced Groove Music, plays local audio/video)",
+    "risk": "Caution",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "MicrosoftWindows.CrossDevice",
+    "display": "Cross Device Experience",
+    "description": "Phone integration within File Explorer, Camera and more (Part of Phone Link features)",
+    "risk": "Caution",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "MicrosoftWindows.Client.WebExperience",
+    "display": "Windows Web Experience Pack",
+    "description": "Helps deliver and update certain features, like Widgets, through the Microsoft Store",
+    "risk": "Caution",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.WidgetsPlatformRuntime",
+    "display": "Widgets Platform Runtime",
+    "description": "Runtime required for Windows Widgets to function",
+    "risk": "Caution",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "LGElectronics.LGMonitorApp",
+    "display": "LG Monitor App",
+    "description": "LG OEM software for controlling your LG monitor, Windows Update may silently reinstall this app if you have an LG monitor connected",
+    "risk": "Caution",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "AD2F1837.HPAIExperienceCenter",
+    "display": "HP AI Experience Center",
+    "description": "HP OEM software, AI-enhanced features and support",
+    "risk": "Caution",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "AD2F1837.HPConnectedMusic",
+    "display": "HP Connected Music",
+    "description": "HP OEM software for music (Potentially discontinued)",
+    "risk": "Caution",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "AD2F1837.HPConnectedPhotopoweredbySnapfish",
+    "display": "HP Connected Photo",
+    "description": "HP OEM software for photos, integrated with Snapfish (Potentially discontinued)",
+    "risk": "Caution",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "AD2F1837.HPDesktopSupportUtilities",
+    "display": "HP Desktop Support Utilities",
+    "description": "HP OEM software providing desktop support tools",
+    "risk": "Caution",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "AD2F1837.HPEasyClean",
+    "display": "HP Easy Clean",
+    "description": "HP OEM software for system cleaning or optimization",
+    "risk": "Caution",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "AD2F1837.HPFileViewer",
+    "display": "HP File Viewer",
+    "description": "HP OEM software for viewing specific file types",
+    "risk": "Caution",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "AD2F1837.HPJumpStarts",
+    "display": "HP JumpStarts",
+    "description": "HP OEM software for tutorials, app discovery, or quick access to HP features",
+    "risk": "Caution",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "AD2F1837.HPPCHardwareDiagnosticsWindows",
+    "display": "HP PC Hardware Diagnostics",
+    "description": "HP OEM software for PC hardware diagnostics",
+    "risk": "Caution",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "AD2F1837.HPPowerManager",
+    "display": "HP Power Manager",
+    "description": "HP OEM software for managing power settings and battery",
+    "risk": "Caution",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "AD2F1837.HPPrinterControl",
+    "display": "HP Printer Control",
+    "description": "HP OEM software for managing HP printers",
+    "risk": "Caution",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "AD2F1837.HPPrivacySettings",
+    "display": "HP Privacy Settings",
+    "description": "HP OEM software for managing privacy settings",
+    "risk": "Caution",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "AD2F1837.HPQuickDrop",
+    "display": "HP QuickDrop",
+    "description": "HP OEM software for quick file transfer between devices",
+    "risk": "Caution",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "AD2F1837.HPQuickTouch",
+    "display": "HP QuickTouch",
+    "description": "HP OEM software, possibly for touch-specific shortcuts or controls",
+    "risk": "Caution",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "AD2F1837.HPRegistration",
+    "display": "HP Registration",
+    "description": "HP OEM software for product registration",
+    "risk": "Caution",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "AD2F1837.HPSupportAssistant",
+    "display": "HP Support Assistant",
+    "description": "HP OEM software for support, updates, and troubleshooting",
+    "risk": "Caution",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "AD2F1837.HPSureShieldAI",
+    "display": "HP Sure Shield AI",
+    "description": "HP OEM security software, likely AI-based threat protection",
+    "risk": "Caution",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "AD2F1837.HPSystemInformation",
+    "display": "HP System Information",
+    "description": "HP OEM software for displaying system information",
+    "risk": "Caution",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "AD2F1837.HPWelcome",
+    "display": "HP Welcome",
+    "description": "HP OEM software providing a welcome experience or initial setup help",
+    "risk": "Caution",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "AD2F1837.HPWorkWell",
+    "display": "HP WorkWell",
+    "description": "HP OEM software focused on well-being, possibly with break reminders or ergonomic tips",
+    "risk": "Caution",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "AD2F1837.myHP",
+    "display": "myHP",
+    "description": "HP OEM central hub app for device info, support, and services",
+    "risk": "Caution",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "E046963F.LenovoCompanion",
+    "display": "Lenovo Vantage",
+    "description": "Lenovo OEM hub app for device settings, updates, and support",
+    "risk": "Caution",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "LenovoCompanyLimited.LenovoVantageService",
+    "display": "Lenovo Vantage Service",
+    "description": "Background service component for Lenovo Vantage",
+    "risk": "Caution",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "DellInc.DellSupportAssistforPCs",
+    "display": "Dell SupportAssist",
+    "description": "Dell OEM support, diagnostic, and update tool",
+    "risk": "Caution",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "DellInc.DellDigitalDelivery",
+    "display": "Dell Digital Delivery Services",
+    "description": "Dell OEM software for delivering pre-purchased software",
+    "risk": "Caution",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "DellInc.DellMobileConnect",
+    "display": "Dell Mobile Connect",
+    "description": "Dell OEM app for linking Android/iOS phone to PC (superseded by Phone Link)",
+    "risk": "Caution",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.AV1VideoExtension",
+    "display": "AV1 Video Extension",
+    "description": "AV1 Video Extension for playing AV1 video.",
+    "risk": "Advanced",
+    "keep": true,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.AVCEncoderVideoExtension",
+    "display": "AVC Encoder Video Extension",
+    "description": "AVC Video Extension for encoding H.264 video.",
+    "risk": "Advanced",
+    "keep": true,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.HEIFImageExtension",
+    "display": "HEIF Image Extension",
+    "description": "HEIF Image Extensions for opening HEIF/HEIC photos.",
+    "risk": "Advanced",
+    "keep": true,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.HEVCVideoExtension",
+    "display": "HEVC Video Extension",
+    "description": "HEVC Video Extension for playing H.265 video.",
+    "risk": "Advanced",
+    "keep": true,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.MPEG2VideoExtension",
+    "display": "MPEG-2 Video Extension",
+    "description": "MPEG-2 Video Extension for playing MPEG-2 video.",
+    "risk": "Advanced",
+    "keep": true,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.RawImageExtension",
+    "display": "Raw Image Extension",
+    "description": "Raw Image Extension for opening camera RAW photo files.",
+    "risk": "Advanced",
+    "keep": true,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.SecHealthUI",
+    "display": "Windows Security",
+    "description": "The Windows Security app (Defender settings)",
+    "risk": "Advanced",
+    "keep": true,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.VP9VideoExtensions",
+    "display": "VP9 Video Extensions",
+    "description": "VP9 Video Extensions for playing VP9 video.",
+    "risk": "Advanced",
+    "keep": true,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.WebMediaExtensions",
+    "display": "Web Media Extensions",
+    "description": "Plays Ogg, Vorbis and Theora media",
+    "risk": "Advanced",
+    "keep": true,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.WebpImageExtension",
+    "display": "WebP Image Extension",
+    "description": "WebP Image Extensions for opening WebP images.",
+    "risk": "Advanced",
+    "keep": true,
+    "storeId": ""
+   },
+   {
+    "name": "NVIDIACorp.NVIDIAControlPanel",
+    "display": "NVIDIA Control Panel",
+    "description": "NVIDIA graphics driver settings",
+    "risk": "Advanced",
+    "keep": true,
+    "storeId": ""
+   }
+  ],
+  "keep": [
+   "Microsoft.Paint",
+   "Microsoft.ScreenSketch",
+   "Microsoft.Windows.Photos",
+   "Microsoft.WindowsNotepad",
+   "Microsoft.WindowsStore",
+   "Microsoft.AV1VideoExtension",
+   "Microsoft.AVCEncoderVideoExtension",
+   "Microsoft.HEIFImageExtension",
+   "Microsoft.HEVCVideoExtension",
+   "Microsoft.MPEG2VideoExtension",
+   "Microsoft.RawImageExtension",
+   "Microsoft.SecHealthUI",
+   "Microsoft.VP9VideoExtensions",
+   "Microsoft.WebMediaExtensions",
+   "Microsoft.WebpImageExtension",
+   "NVIDIACorp.NVIDIAControlPanel"
+  ]
+ },
+ "capability": {
+  "entries": [
+   {
+    "name": "App.StepsRecorder",
+    "display": "Steps Recorder",
+    "description": "Records the steps to reproduce a problem",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "App.Support.QuickAssist",
+    "display": "Quick Assist (Windows 10)",
+    "description": "Remote help from another PC",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Browser.InternetExplorer",
+    "display": "Internet Explorer mode",
+    "description": "Old sites in Edge's IE mode",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "MathRecognizer",
+    "display": "Math Recognizer",
+    "description": "Handwritten math input",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Media.WindowsMediaPlayer",
+    "display": "Windows Media Player Legacy",
+    "description": "The old Windows Media Player",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.Wallpapers.Extended",
+    "display": "Extended Theme Content",
+    "description": "Extra wallpapers",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.Windows.PowerShell.ISE",
+    "display": "Windows PowerShell ISE",
+    "description": "The old PowerShell script editor",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.Windows.WordPad",
+    "display": "WordPad",
+    "description": "Basic word processor",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "OneCoreUAP.OneSync",
+    "display": "Exchange ActiveSync and Internet Mail",
+    "description": "Mail account sync for old mail apps",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Print.Fax.Scan",
+    "display": "Windows Fax and Scan",
+    "description": "Faxing and scanning app",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Print.Management.Console",
+    "display": "Print Management",
+    "description": "Printer server management console",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Accessibility.Braille",
+    "display": "Braille support",
+    "description": "Braille displays for Narrator",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Analog.Holographic.Desktop",
+    "display": "Mixed Reality",
+    "description": "Windows Mixed Reality headsets",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "App.WirelessDisplay.Connect",
+    "display": "Wireless Display",
+    "description": "Project another device to this PC",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Hello.Face.*",
+    "display": "Windows Hello Face",
+    "description": "Face sign-in with an IR camera",
+    "risk": "Caution",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "DirectX.Configuration.Database",
+    "display": "DirectX Configuration Database",
+    "description": "Compatibility fixes some older games use",
+    "risk": "Caution",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.Windows.Sense.Client",
+    "display": "Microsoft Defender for Endpoint",
+    "description": "Business Defender sensor (Sense), not the antivirus. Windows 11 won't remove it (a permanent package, 0x800f0825)",
+    "risk": "Safe",
+    "keep": true,
+    "storeId": ""
+   },
+   {
+    "name": "OpenSSH.Client",
+    "display": "OpenSSH Client",
+    "description": "The ssh command",
+    "risk": "Caution",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Language.Basic",
+    "display": "Language: typing",
+    "description": "Spell checking and text prediction for a language",
+    "risk": "Caution",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Language.Handwriting",
+    "display": "Language: handwriting",
+    "description": "Pen handwriting recognition for a language",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Language.OCR",
+    "display": "Language: text recognition",
+    "description": "Text in images (Snipping Tool text actions, Photos)",
+    "risk": "Caution",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Language.Speech",
+    "display": "Language: speech recognition",
+    "description": "Voice typing and speech recognition",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Language.TextToSpeech",
+    "display": "Language: text to speech",
+    "description": "Voices for Narrator and read-aloud",
+    "risk": "Caution",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.Windows.Ethernet.Client*",
+    "display": "Ethernet drivers",
+    "description": "Network card drivers: keep them",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.Windows.Wifi.Client*",
+    "display": "Wi-Fi drivers",
+    "description": "Wireless card drivers: keep them",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.Windows.Notepad.System",
+    "display": "Notepad (system)",
+    "description": "The Notepad that opens .txt files from the system",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.Windows.Notepad",
+    "display": "Notepad (Windows 10)",
+    "description": "Windows 10's Notepad",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft.Windows.MSPaint",
+    "display": "Paint (Windows 10)",
+    "description": "Windows 10's Paint",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "NetFX3",
+    "display": ".NET Framework 3.5",
+    "description": "Older apps and games need it",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "VBSCRIPT",
+    "display": "VBScript",
+    "description": "Windows 11: some MSI installers break without it",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "WMIC",
+    "display": "WMIC",
+    "description": "Monitoring tools break without it",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Windows.Client.ShellComponents",
+    "display": "Shell components",
+    "description": "Windows 10: the Snipping Tool breaks without it",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   }
+  ],
+  "keepNames": [
+   "*Microsoft.Windows.Ethernet*",
+   "*Microsoft.Windows.MSPaint*",
+   "*Microsoft.Windows.Notepad*",
+   "*Microsoft.Windows.Wifi*",
+   "*NetFX3*",
+   "*VBSCRIPT*",
+   "*WMIC*",
+   "*Windows.Client.ShellComponents*",
+   "*Language.Basic*"
+  ]
+ },
+ "feature": {
+  "entries": [
+   {
+    "name": "Printing-PrintToPDFServices-Features",
+    "display": "Microsoft Print to PDF",
+    "description": "The \"print to PDF\" printer",
+    "risk": "Caution",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Printing-XPSServices-Features",
+    "display": "Microsoft XPS Document Writer",
+    "description": "The XPS printer",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Printing-Foundation-Features",
+    "display": "Print and Document Services",
+    "description": "Printer sharing and internet printing",
+    "risk": "Caution",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Printing-Foundation-InternetPrinting-Client",
+    "display": "Internet Printing Client",
+    "description": "Print to printers over the internet",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "WorkFolders-Client",
+    "display": "Work Folders Client",
+    "description": "Sync folders from a work server",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "MicrosoftWindowsPowerShellV2Root",
+    "display": "Windows PowerShell 2.0",
+    "description": "The old PowerShell 2.0",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "MicrosoftWindowsPowerShellV2",
+    "display": "Windows PowerShell 2.0 Engine",
+    "description": "The old PowerShell 2.0 engine",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "MediaPlayback",
+    "display": "Media Features",
+    "description": "Windows Media Player Legacy and its playback parts",
+    "risk": "Caution",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "WindowsMediaPlayer",
+    "display": "Windows Media Player Legacy",
+    "description": "The old Windows Media Player",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "SmbDirect",
+    "display": "SMB Direct",
+    "description": "File sharing over RDMA network cards",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "SMB1Protocol*",
+    "display": "SMB 1.0/CIFS File Sharing",
+    "description": "Old, insecure file sharing",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "MSRDC-Infrastructure",
+    "display": "Remote Differential Compression",
+    "description": "Delta file sync for a few network apps",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "WCF-Services45",
+    "display": "WCF Services",
+    "description": ".NET 4.8 networking services for business apps",
+    "risk": "Caution",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "WCF-TCP-PortSharing45",
+    "display": "WCF TCP Port Sharing",
+    "description": "Lets .NET business apps share a network port",
+    "risk": "Caution",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "WCF-*",
+    "display": "WCF-*",
+    "description": "A .NET networking service for business apps",
+    "risk": "Caution",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Internet-Explorer-Optional-*",
+    "display": "Internet Explorer 11",
+    "description": "Windows 10's Internet Explorer",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft-RemoteDesktopConnection",
+    "display": "Remote Desktop Connection",
+    "description": "Connect to other PCs with Remote Desktop",
+    "risk": "Caution",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Recall",
+    "display": "Recall",
+    "description": "Windows Recall snapshots (Copilot+ PCs)",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Microsoft-SnippingTool",
+    "display": "Snipping Tool (legacy)",
+    "description": "The old Snipping Tool",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "NetFx4-AdvSrvs",
+    "display": ".NET Framework 4.8 Advanced Services",
+    "description": "Turn Windows features on or off breaks without it",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "NetFx3",
+    "display": ".NET Framework 3.5",
+    "description": "Older apps and games need it",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "SearchEngine-Client-Package",
+    "display": "Windows Search",
+    "description": "Search breaks without it",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "Windows-Defender*",
+    "display": "Microsoft Defender",
+    "description": "Defender breaks without it",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "DirectPlay",
+    "display": "DirectPlay",
+    "description": "Old games need it",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   },
+   {
+    "name": "LegacyComponents",
+    "display": "Legacy Components",
+    "description": "Old games need it (DirectPlay)",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": ""
+   }
+  ],
+  "keepNames": [
+   "*DirectPlay*",
+   "*LegacyComponents*",
+   "*NetFx3*",
+   "*NetFx4*",
+   "*SearchEngine-Client-Package*",
+   "*Server-Shell*",
+   "*Windows-Defender*",
+   "*Server-Drivers-General*",
+   "*ServerCore-Drivers-General*",
+   "*Server-Gui-Mgmt*",
+   "*WirelessNetworking*"
+  ]
+ },
+ "store": {
+  "entries": [
+   {
+    "name": "Microsoft.Windows.Photos",
+    "display": "Photos",
+    "description": "Photos app: picture viewer, basic editor and albums.",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": "9WZDNCRFJBH4"
+   },
+   {
+    "name": "Microsoft.WindowsCalculator",
+    "display": "Calculator",
+    "description": "Calculator app for standard, scientific, programmer and converter modes.",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": "9WZDNCRFHVN5"
+   },
+   {
+    "name": "Microsoft.WindowsCamera",
+    "display": "Camera",
+    "description": "Windows Camera app for photos and video from a webcam.",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": "9WZDNCRFJBBG"
+   },
+   {
+    "name": "Microsoft.WindowsAlarms",
+    "display": "Clock",
+    "description": "Alarms, timers and focus sessions",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": "9WZDNCRFJ3PR"
+   },
+   {
+    "name": "Microsoft.ScreenSketch",
+    "display": "Snipping Tool",
+    "description": "Snipping Tool for screenshots and screen recording (Win+Shift+S).",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": "9MZ95KL8MR0L"
+   },
+   {
+    "name": "Microsoft.Paint",
+    "display": "Paint",
+    "description": "Microsoft Paint for simple drawing and image editing.",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": "9PCFS5B6T72H"
+   },
+   {
+    "name": "Microsoft.WindowsNotepad",
+    "display": "Notepad",
+    "description": "Windows Notepad text editor with tabs and optional cloud sync.",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": "9MSMLRH6LZF3"
+   },
+   {
+    "name": "Microsoft.WindowsSoundRecorder",
+    "display": "Sound Recorder",
+    "description": "Windows Sound Recorder app for simple audio recordings.",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": "9WZDNCRFHWKN"
+   },
+   {
+    "name": "Microsoft.ZuneMusic",
+    "display": "Media Player",
+    "description": "Media Player for your local music and video collection.",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": "9WZDNCRFJ3PT"
+   },
+   {
+    "name": "Microsoft.ZuneVideo",
+    "display": "Movies & TV",
+    "description": "Movies & TV app for playing videos and purchased films.",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": "9WZDNCRFJ3P2"
+   },
+   {
+    "name": "Microsoft.WindowsTerminal",
+    "display": "Windows Terminal",
+    "description": "Terminal for PowerShell and cmd",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": "9N0DX20HK701"
+   },
+   {
+    "name": "Microsoft.GamingApp",
+    "display": "Xbox",
+    "description": "Xbox app for PC Game Pass libraries, friends and game launches.",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": "9MV0B5HZVK9Z"
+   },
+   {
+    "name": "Microsoft.XboxGamingOverlay",
+    "display": "Xbox Game Bar",
+    "description": "Xbox Game Bar overlay for captures, performance widgets and overlays (Win+G).",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": "9NZKPSTSNW4P"
+   },
+   {
+    "name": "Microsoft.GamingServices",
+    "display": "Gaming Services",
+    "description": "Gaming Services component required by Xbox and Game Pass games.",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": "9MWPM2CQNLHN"
+   },
+   {
+    "name": "Microsoft.XboxDevices",
+    "display": "Xbox Accessories",
+    "description": "Xbox controller settings and updates",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": "9NBLGGH30XJ3"
+   },
+   {
+    "name": "Clipchamp.Clipchamp",
+    "display": "Clipchamp",
+    "description": "Clipchamp video editor by Microsoft.",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": "9P1J8S7CCWWT"
+   },
+   {
+    "name": "Microsoft.Todos",
+    "display": "Microsoft To Do",
+    "description": "Microsoft To Do task lists and reminders across devices.",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": "9NBLGGH5R558"
+   },
+   {
+    "name": "Microsoft.MicrosoftStickyNotes",
+    "display": "Sticky Notes",
+    "description": "Sticky Notes app with sync to your Microsoft account.",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": "9NBLGGH4QGHW"
+   },
+   {
+    "name": "Microsoft.BingWeather",
+    "display": "Weather",
+    "description": "MSN Weather app for forecasts, maps and weather alerts.",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": "9WZDNCRFJ3Q2"
+   },
+   {
+    "name": "Microsoft.BingNews",
+    "display": "News",
+    "description": "Microsoft News app for news feeds and topics.",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": "9WZDNCRFHVFW"
+   },
+   {
+    "name": "Microsoft.OutlookForWindows",
+    "display": "Outlook",
+    "description": "The new Outlook (mail and calendar)",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": "9NRX63209R7B"
+   },
+   {
+    "name": "microsoft.windowscommunicationsapps",
+    "display": "Mail and Calendar",
+    "description": "The old Mail and Calendar apps",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": "9WZDNCRFHVQM"
+   },
+   {
+    "name": "MSTeams",
+    "display": "Microsoft Teams",
+    "description": "Microsoft Teams chat, meetings and calls app.",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": "XP8BT8DW290MPQ"
+   },
+   {
+    "name": "Microsoft.YourPhone",
+    "display": "Phone Link",
+    "description": "Your phone's texts, calls and photos on the PC",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": "9NMPJ99VJBWV"
+   },
+   {
+    "name": "Microsoft.GetHelp",
+    "display": "Get Help",
+    "description": "Microsoft Get Help support app with troubleshooters and support articles.",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": "9PKDZBMV1H3T"
+   },
+   {
+    "name": "Microsoft.WindowsFeedbackHub",
+    "display": "Feedback Hub",
+    "description": "Feedback Hub for sending feedback and suggestions to Microsoft.",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": "9NBLGGH4R32N"
+   },
+   {
+    "name": "Microsoft.PowerAutomateDesktop",
+    "display": "Power Automate",
+    "description": "Microsoft Power Automate Desktop for desktop automation flows.",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": "9NFTCH6J7FHV"
+   },
+   {
+    "name": "MicrosoftCorporationII.QuickAssist",
+    "display": "Quick Assist",
+    "description": "Quick Assist remote help app for assisting another PC.",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": "9P7BP5VNWKX5"
+   },
+   {
+    "name": "Microsoft.Copilot",
+    "display": "Copilot",
+    "description": "Microsoft Copilot app and Windows AI assistant.",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": "9NHT9RB2F4HD"
+   },
+   {
+    "name": "Microsoft.MicrosoftOfficeHub",
+    "display": "Microsoft 365 Copilot",
+    "description": "The Microsoft 365 (Office) app",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": "9WZDNCRD29V9"
+   },
+   {
+    "name": "MicrosoftCorporationII.MicrosoftFamily",
+    "display": "Family Safety",
+    "description": "Microsoft Family Safety parental controls and screen time.",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": "9PDJDJS743XF"
+   },
+   {
+    "name": "Microsoft.Windows.DevHome",
+    "display": "Windows Advanced Settings",
+    "description": "Developer settings (was Dev Home)",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": "9N8MHTPHNGVV"
+   },
+   {
+    "name": "Microsoft.AV1VideoExtension",
+    "display": "AV1 Video Extension",
+    "description": "AV1 Video Extension for playing AV1 video.",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": "9MVZQVXJBQ9V"
+   },
+   {
+    "name": "Microsoft.VP9VideoExtensions",
+    "display": "VP9 Video Extensions",
+    "description": "VP9 Video Extensions for playing VP9 video.",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": "9N4D0MSMP0PT"
+   },
+   {
+    "name": "Microsoft.HEIFImageExtension",
+    "display": "HEIF Image Extension",
+    "description": "HEIF Image Extensions for opening HEIF/HEIC photos.",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": "9PMMSR1CGPWG"
+   },
+   {
+    "name": "Microsoft.WebpImageExtension",
+    "display": "WebP Image Extension",
+    "description": "WebP Image Extensions for opening WebP images.",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": "9PG2DK419DRG"
+   },
+   {
+    "name": "Microsoft.RawImageExtension",
+    "display": "Raw Image Extension",
+    "description": "Raw Image Extension for opening camera RAW photo files.",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": "9NCTDW2W1BH8"
+   },
+   {
+    "name": "Microsoft.WebMediaExtensions",
+    "display": "Web Media Extensions",
+    "description": "Plays Ogg, Vorbis and Theora media",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": "9N5TDP8VCMHS"
+   },
+   {
+    "name": "Microsoft.MPEG2VideoExtension",
+    "display": "MPEG-2 Video Extension",
+    "description": "MPEG-2 Video Extension for playing MPEG-2 video.",
+    "risk": "Safe",
+    "keep": false,
+    "storeId": "9N95Q1ZZPMH4"
+   }
+  ]
+ }
+}

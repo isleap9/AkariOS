@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Optimize &amp; tweaks · AkariOS Wiki</title>
+<meta name="description" content="Optimize is the tweak catalogue: every change AkariOS can make, grouped like Windows 11 Settings, with each setting's live state on this PC. Changes apply right away, one at a time">
+<meta name="theme-color" content="#0a0a0c">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Optimize &amp; tweaks · AkariOS Wiki">
+<meta property="og:description" content="Optimize is the tweak catalogue: every change AkariOS can make, grouped like Windows 11 Settings, with each setting's live state on this PC. Changes apply right away, one at a time">
+<meta property="og:image" content="https://raw.githubusercontent.com/isleap9/AkariOS/main/src/Assets/AkariLogo.png">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="wiki.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-row">
+    <button type="button" class="icon-btn docs-menu" id="docsMenu" aria-label="Show or hide the wiki menu" aria-controls="docsNav" aria-expanded="false">
+      <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+    <a class="brand" href="../index.html" aria-label="AkariOS home">
+      <svg viewBox="0 0 344 336" aria-hidden="true"><polygon fill="#F5F5F5" points="22,312 172,22 254,190 222,208 172,108 74,312"/><polygon fill="#E5262D" points="122,312 266,204 324,312 282,312 250,252 170,312"/></svg>
+      <span>AkariOS</span>
+    </a>
+    <nav class="site-tabs" aria-label="Site">
+      <a href="../index.html">Home</a>
+      <a href="index.html" aria-current="true">Wiki</a>
+    </nav>
+    <div class="search-container" role="search">
+      <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="search" id="docsSearch" placeholder="Search the wiki" autocomplete="off" aria-label="Search the wiki">
+      <kbd class="search-key" aria-hidden="true">/</kbd>
+      <div class="search-results" id="searchResults" role="listbox"></div>
+    </div>
+    <div class="topbar-actions">
+      <a class="gh" href="https://github.com/isleap9/AkariOS" target="_blank" rel="noopener" aria-label="AkariOS on GitHub">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+        <span class="gh-label">GitHub</span><span class="stars" id="stars"></span>
+      </a>
+      <a class="btn-dl" href="https://github.com/isleap9/AkariOS/releases/latest" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+        <span>Download</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<div class="nav-scrim" id="navScrim"></div>
+
+<div class="wrap docs-layout">
+  <aside class="docs-sidebar" id="docsNav" aria-label="Documentation">
+    <a class="nav-home" href="../index.html"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Back to AkariOS home</a>
+    <nav>
+      <div class="nav-group">
+        <p class="nav-title">Get started</p>
+        <a class="nav-item" href="index.html">Overview</a>
+        <a class="nav-item" href="basics.html">Basics</a>
+        <a class="nav-item" href="one-click.html">One-click</a>
+        <a class="nav-item" href="native-app.html">Native app</a>
+        <a class="nav-item" href="guided-setup.html">Guided setup</a>
+      </div>
+      <div class="nav-group">
+        <p class="nav-title">Features</p>
+        <a class="nav-item" href="optimize.html" aria-current="page">Optimize &amp; tweaks</a>
+        <a class="nav-item nav-sub" href="optimize.html#optimize">Gaming &amp; performance</a>
+        <a class="nav-item nav-sub" href="optimize.html#privacy">Privacy &amp; updates</a>
+        <a class="nav-item nav-sub" href="optimize.html#power">Power &amp; visual effects</a>
+        <a class="nav-item nav-sub" href="optimize.html#customize">Customize</a>
+        <a class="nav-item nav-sub" href="optimize.html#hardware">Hardware &amp; Advanced</a>
+        <a class="nav-item" href="quick-toggles.html">Quick toggles</a>
+        <a class="nav-item" href="downloads.html">Downloads</a>
+        <a class="nav-item" href="remove-apps.html">Remove apps</a>
+        <a class="nav-item" href="per-game-settings.html">Per-game settings</a>
+        <a class="nav-item" href="startup-services-tasks.html">Startup, services &amp; tasks</a>
+        <a class="nav-item" href="disk-space.html">Disk space</a>
+        <a class="nav-item" href="install-usb.html">Install USB</a>
+        <a class="nav-item" href="iso-builder.html">ISO Builder</a>
+        <a class="nav-item" href="import-export.html">Import / Export</a>
+      </div>
+      <div class="nav-group">
+        <p class="nav-title">Reference</p>
+        <a class="nav-item" href="settings-recovery.html">Settings, recovery &amp; undo</a>
+        <a class="nav-item" href="command-line.html">Command line &amp; presets</a>
+        <a class="nav-item" href="tweaks-internals.html">Tweaks &amp; internals</a>
+        <a class="nav-item" href="troubleshooting.html">Troubleshooting</a>
+        <a class="nav-item" href="contributing.html">Development &amp; contributing</a>
+      </div>
+    </nav>
+  </aside>
+
+  <main class="docs-main" id="content">
+    <article class="docs-content">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Wiki</a><span class="sep">/</span><span>Optimize &amp; tweaks</span></nav>
+      <h1>Optimize, <span class="g">tweak by tweak.</span></h1>
+      <p class="lead"><strong>Optimize</strong> is the tweak catalogue: every change AkariOS can make, grouped like Windows 11 Settings, with each setting's live state on this PC. Changes apply right away, one at a time; there is no Apply button here.</p>
+      <h2 id="how-the-optimize-pages-work">How the Optimize pages work</h2>
+      <ul>
+      <li><strong>Sections:</strong> Optimize, Customize, Hardware (shown as Graphics &amp; Hardware), Advanced and Tools. Open a Section to see its Categories, then open a Category.</li>
+      <li><strong>Cards:</strong> each Tweak has a card with its name, description, id, badges (AkariOS, risk, restart, Safe Mode), its live State (<strong>Optimized</strong>, <strong>Default</strong>, <strong>Custom</strong> or <strong>Unknown</strong>) and its control:</li>
+      <ul>
+      <li>a <strong>switch</strong> for a Toggle (On applies, Off reverts)</li>
+      <li>a <strong>drop-down</strong> for a Choice, with Recommended and Windows default marked beside the values</li>
+      <li><strong>Run</strong> or <strong>Open</strong> for an Action</li>
+      </ul>
+      <li><strong>Apply recommended:</strong> each titled group on a setting page has <strong>Apply recommended</strong> (when something differs from AkariOS's value). It asks once, then queues every Toggle and Choice in the section that is off AkariOS's recommended value. Advanced and Safe Mode tweaks are left for their own switches.</li>
+      <li><strong>What it changes</strong> (the info button): shows every registry value a Toggle or Choice reads and writes, with <strong>Now</strong>, <strong>Optimized / Recommended</strong>, <strong>Windows default</strong> and <strong>Before</strong> AkariOS's first change. If AkariOS saved the original values, <strong>Undo my change</strong> puts <em>your</em> earlier values back.</li>
+      <li><strong>History:</strong> the States are read in the background. Changes are queued in a job so they run one at a time. The first change of a session gets the restore point rule (see <a href="settings-recovery.html">Settings, recovery &amp; undo</a>).</li>
+      <li><strong>Restart bars:</strong> when a change needs Explorer restarted or Windows restarted, an InfoBar appears at the top of the page with <strong>Restart Explorer</strong> or <strong>Restart now</strong>.</li>
+      <li><strong>Safe Mode tweaks:</strong> if a Safe Mode Tweak is switched outside Safe Mode, it waits in a bar. <strong>Restart into Safe Mode</strong> asks once, then restarts, applies the waiting changes and comes back. A waiting change can also be discarded.</li>
+      <li><strong>Search:</strong> use the sidebar search (or Ctrl+F / Ctrl+E) for a Tweak name, id or text. Results are grouped by Section and Category, and the match is highlighted. A suggestion opens its card directly.</li>
+      <li><strong>Power plan presets:</strong> above Optimize &gt; Power plan are tiles for <strong>AkariOS</strong>, <strong>Balanced</strong> and <strong>Battery saver</strong>. One click asks once, then sets every power setting Choice on the page to the preset's values. The preset in use says <strong>In use</strong>.</li>
+      <li><strong>Services, Scheduled tasks, Startup, per-game settings and Disk space</strong> are live lists under their Categories, described on their own pages below.</li>
+      <li><strong>Legacy (PowerShell app only):</strong> the frozen old AkariOS-Ultimate scripts are still under Optimize's Legacy expander. They act right away and are kept for reference; <code>Tweaks/Ported.psd1</code> maps them to the one-file Tweaks that replace them. The native app does not include Legacy.</li>
+      </ul>
+      <h2 id="optimize">Optimize</h2>
+      <h3 id="gaming">Gaming</h3>
+      <p>Gaming gathers the tweaks that affect play: game mode and scheduling, Game Bar and recording, display and graphics, startup and background work, network, input and accessibility, Explorer and startup/shutdown behaviour, and security trade-offs.</p>
+      <p>Groups on the page:</p>
+      <ul>
+      <li><strong>Game Mode and scheduling:</strong> Game Mode, HAGS (hardware GPU scheduling), game priorities, system responsiveness, Win32 priority separation, svchost split threshold, background apps off, timer resolution and more.</li>
+      <li><strong>Game Bar and recording:</strong> Game DVR, capture, Xbox Game Bar tips and presence writer, controller Game Bar, full-screen Xbox overlay.</li>
+      <li><strong>Display and graphics:</strong> windowed optimizations, VRR optimizations, Auto HDR, overlays, multiplane overlay off, fullscreen exclusive, desktop composition, wallpaper compression, NVIDIA legacy sharpen.</li>
+      <li><strong>Startup, background and storage:</strong> startup delay, maintenance, fast startup animation, memory compression, last access time, write-cache flushing, defrag schedule, Storage Sense, search, BitLocker, icon cache, temporary-file cleanup.</li>
+      <li><strong>Network:</strong> DNS provider Choice, IPv6 preference, IPv4 only, network throttling, Nagle's algorithm, Razer/ASUS download servers, ICS control.</li>
+      <li><strong>Input and accessibility:</strong> pointer precision, mouse hover time, accessibility shortcuts, scroll bars.</li>
+      <li><strong>System and Explorer:</strong> menu show delay, Alt+Tab, BSOD details, verbose logon, app archiving.</li>
+      <li><strong>Security:</strong> VBS and memory integrity are their own switches; the stronger Defender, UAC and firewall changes live in Advanced &gt; Security.</li>
+      </ul>
+      <h3 id="visual-effects">Visual effects</h3>
+      <p>This is Performance Options' Visual Effects tab in one place. <strong>performance-visual-effects</strong> sets the overall mode (AkariOS, Let Windows choose, Best appearance, Best performance) first.</p>
+      <p>Each checkbox is its own Toggle, stored in <code>UserPreferencesMask</code> or its own value, and the cards follow Windows' real checkbox direction. AkariOS leaves the selection rectangle and window contents while dragging on. Changes reach the running desktop right away through <code>SystemParametersInfo</code>; a restart is not normally needed.</p>
+      <p>Groups: <strong>All at once</strong>, <strong>Animations</strong>, <strong>Shadows and transparency</strong>, <strong>Windows, thumbnails and text</strong>.</p>
+      <h3 id="power">Power</h3>
+      <p><strong>Power</strong> holds AkariOS's own power switches:</p>
+      <ul>
+      <li><strong>Plan and mode:</strong> <strong>AkariOS Power Plan</strong> (an untouched copy of Windows' Ultimate Performance plan, renamed and made active; your other plans are left alone), power mode, throttling off, video on battery.</li>
+      <li><strong>Sleep and startup:</strong> fast startup off, hibernate off, S3 sleep, standby network, sign-in after sleep, sleep study, lock/sleep hide, hibernate in the power menu.</li>
+      <li><strong>Device power saving:</strong> device and network adapter power saving off.</li>
+      <li><strong>Screen and sleep:</strong> display, sleep, hibernate and disk timeouts, hybrid sleep, wake timers, desktop slideshow.</li>
+      <li><strong>Processor:</strong> min/max state, boost mode, EPP, increase/decrease policies and thresholds, cooling policy, core parking.</li>
+      <li><strong>USB and PCIe:</strong> USB selective suspend, PCIe link state, USB hub timeout and USB 3 link power management.</li>
+      <li><strong>Buttons and lid:</strong> power button, sleep button and lid actions.</li>
+      <li><strong>Battery:</strong> low/critical battery levels, actions and notifications, reserve level, energy saver level, brightness and policy.</li>
+      <li><strong>Graphics and multimedia:</strong> Intel graphics power plan, AMD/ATI sliders and power play, switchable graphics, media sharing, video quality bias, video playback, JavaScript timer, wireless power mode.</li>
+      </ul>
+      <p>The <strong>Power plan</strong> Category next to it holds the active plan's 26 setting Choices (display, sleep, processor, USB, PCIe, battery, graphics and so on) with the presets above them. On a desktop One-click uses the AkariOS Power Plan; on a laptop One-click leaves the power plan out and keeps battery life as it is.</p>
+      <h3 id="privacy">Privacy</h3>
+      <ul>
+      <li><strong>Diagnostics and tracking:</strong> telemetry, device usage, inking and typing, document history, PowerShell telemetry, Find My Device, remote assistance, online speech.</li>
+      <li><strong>Ads and suggestions:</strong> ads, advertising ID, publishing wizard.</li>
+      <li><strong>Search:</strong> web search, search highlights, Cortana.</li>
+      <li><strong>Copilot and AI:</strong> Copilot, Copilot key, limits, runtime, microphone access, Settings agent and AI agents.</li>
+      <li><strong>Microsoft 365 Apps:</strong> optional experiences off.</li>
+      <li><strong>App permissions:</strong> camera, location, voice activation, OneDrive folder backup, all app permissions.</li>
+      </ul>
+      <h3 id="update">Update</h3>
+      <ul>
+      <li><strong>Windows Update:</strong> <strong>update-mode</strong> is one Choice: <strong>Paused for a year</strong> (Recommended, AkariOS), <strong>Windows default</strong>, <strong>Security updates only</strong>, <strong>Notify only</strong> or <strong>Windows Update off</strong>. The page also has defer policies, stay on this version, latest early, other products and metered downloads.</li>
+      <li><strong>Restarts:</strong> no restart while signed in, hide shutdown option, restart notifications, restart as soon as possible, notification level.</li>
+      <li><strong>Drivers:</strong> no driver updates, driver co-installers off, block Logitech Assistant.</li>
+      <li><strong>Store and other updates:</strong> Store auto-update, maps auto-update, Delivery Optimization (Disabled, Default, LAN only, LAN and Internet).</li>
+      </ul>
+      <p>Windows Update settings can be changed with <strong>Tools &gt; Fixes &gt; Windows Update reset</strong> if Windows acts up; see <a href="troubleshooting.html">Troubleshooting</a>.</p>
+      <h2 id="customize">Customize</h2>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Category</th><th>What it covers</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Taskbar</strong></td><td>Left alignment, position, size, lock, multi-display, unpin, small icons, search/Task view/Widgets/news/Copilot/Chat/Meet Now buttons, tray icons, battery percentage, Quick Settings, clock seconds, hover and flashing behaviour.</td></tr>
+            <tr><td><strong>Start</strong></td><td>Layout and menu size, AkariOS pins and shortcuts, Recommended, recent and most-used items, suggestions, account notifications, launch tracking, shutdown default.</td></tr>
+            <tr><td><strong>Explorer</strong></td><td>File extensions, hidden files, This PC on open, drive letters, new tabs, navigation pane folders, gallery/home/network, compact view, check boxes, full path title, thumbnail cache, grouping, desktop icons, separate process, transfer dialog and more.</td></tr>
+            <tr><td><strong>Context menu</strong></td><td>AkariOS's classic menu and trimmed entries, Take Ownership, Run as administrator, Print, Cast, repair and maintenance entries (SFC, DISM, CHKDSK, restore point, Disk Cleanup, memory diagnostic, battery report and more).</td></tr>
+            <tr><td><strong>Theme</strong></td><td>Dark mode, black accent, no transparency, AkariOS or black wallpaper, lock and sign-in screens, account pictures, desktop spotlight and icon changes.</td></tr>
+            <tr><td><strong>System</strong></td><td>Snapping, 100% scaling shortcut, dynamic lighting, Settings home, Aero Shake, fast shutdown, boot UI, password sign-in, reopen apps, consoles, time server, UTC clock, date/time open, fewer questions and extras (autoplay, low disk warning, troubleshooters, share suggestions, web services, long paths, WPBT and more).</td></tr>
+            <tr><td><strong>Region</strong></td><td>24-hour clock, first day of week, short date, decimal symbol, list separator. Defaults come from this region's own Windows format.</td></tr>
+            <tr><td><strong>Notifications</strong></td><td>Do not disturb, notification center, Windows' own notifications, priority list, suggestions and quiet system.</td></tr>
+            <tr><td><strong>Input</strong></td><td>Mouse pointers and precision, pointer options open, key repeat delay, Num Lock, touch keyboard, language bar, autocorrect, clipboard history, Print Screen Snipping.</td></tr>
+            <tr><td><strong>Sound</strong></td><td>Communication ducking, loudness equalization, Windows sounds and startup sound.</td></tr>
+            <tr><td><strong>Accessibility</strong></td><td>Filter Keys, Narrator, scroll bars and accessibility shortcuts.</td></tr>
+            <tr><td><strong>Apps</strong></td><td>Edge, Brave and Chrome settings and AI off, Outlook classic, Store settings and search ads, Notepad, Photos warning, Windows Terminal warning, app actions off.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h2 id="hardware">Hardware</h2>
+      <ul>
+      <li><strong>Graphics:</strong> MSI mode, P0 state, open display settings, NVIDIA settings and HDCP off, NVIDIA Resizable BAR force, AMD settings and ULPS off, Intel settings.</li>
+      <li><strong>Input:</strong> mouse polling uncapped in background windows.</li>
+      </ul>
+      <p>The native app also has a <strong>Graphics cards</strong> page with live clocks, temperature, power, fan, profiles and fan curves; see <a href="native-app.html">Native app</a>.</p>
+      <h2 id="advanced">Advanced</h2>
+      <p>Advanced holds the changes that need a decision: most are <strong>Advanced only</strong> (left out of Guided unless asked) and some are <strong>Safe Mode</strong> changes that only work in Safe Mode.</p>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Category</th><th>Groups</th></tr></thead>
+          <tbody>
+            <tr><td><strong>System</strong></td><td>Prefetch, reserved storage, NVMe driver, Start and Search hosts.</td></tr>
+            <tr><td><strong>Services</strong></td><td><code>advanced-services-off</code> (Choice: AkariOS recommended, Light, Manual or Windows default), FR33THY's all-off Toggle, Bluetooth/Wi-Fi/VPN/printing service switches, and the live Services list.</td></tr>
+            <tr><td><strong>Scheduled tasks</strong></td><td><code>advanced-remove-scheduled-tasks</code> (remove every task FR33THY and ZOICWARE turn off) and the live Scheduled tasks list.</td></tr>
+            <tr><td><strong>Display</strong></td><td>Flip models off, multiplane overlay off, fullscreen exclusive.</td></tr>
+            <tr><td><strong>Security</strong></td><td>Microsoft Defender settings and full disable, download warning off, firewall off; UAC no prompts and UAC off; core isolation, Spectre/Meltdown, DEP, fault-tolerant heap; encryption, WHQL/Secure Boot bypass and RDP unsigned warning.</td></tr>
+            <tr><td><strong>Features</strong></td><td>.NET Framework 3.5, Hyper-V, Windows Sandbox (Pro), WSL, Legacy Media, NFS, OpenSSH Server, F8 recovery boot menu, daily registry backup.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3 id="services-list">Services list</h3>
+      <p>Optimize &gt; Advanced &gt; Services shows the services AkariOS, FR33THY and ZOICWARE change, each with what their picks set it to. Actions:</p>
+      <ul>
+      <li>Change a service's startup type (Automatic, Automatic (delayed start), Manual, Disabled), Start or Stop it.</li>
+      <li>Filters: All, Running, Automatic, Manual, Disabled, Changed.</li>
+      <li>Search by name, display name or description.</li>
+      <li><strong>Show all</strong> lists every service on this PC, like Windows' Services console, with its Windows default when AkariOS knows it.</li>
+      </ul>
+      <p>Each change goes through the queue with the restore point first. Disabling or stopping a service Windows needs asks first and describes the risk. <strong>Refresh</strong> reads the services again.</p>
+      <h3 id="scheduled-tasks-list">Scheduled tasks list</h3>
+      <p>Optimize &gt; Advanced &gt; Scheduled tasks shows the tasks FR33THY and ZOICWARE turn off, with who and why. Each row has a switch that turns the task on or off right away. Filters: All, Enabled, Disabled, Windows (<code>\Microsoft\</code>), Apps. <strong>Show all</strong> lists every task on the PC, like Task Scheduler. <strong>Refresh</strong> reads them again; changes act right away with the restore point first.</p>
+      <h2 id="tools">Tools</h2>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Category</th><th>Groups</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Setup</strong></td><td>Create a restore point, activation, Home to Pro, update all apps.</td></tr>
+            <tr><td><strong>Drivers</strong></td><td>Latest NVIDIA, AMD and Intel drivers, DDU clean, DDU manual, controller overclock.</td></tr>
+            <tr><td><strong>Startup</strong></td><td><code>oneclick-startup-cleanup</code> and the live Startup apps list.</td></tr>
+            <tr><td><strong>Cleanup</strong></td><td>Temporary files, Windows.old, event and Windows logs, NVIDIA shader cache, old duplicate drivers, Disk Cleanup, component store cleanup, disconnected devices, installed drivers (export or delete), and Disk space.</td></tr>
+            <tr><td><strong>Fixes</strong></td><td>Windows Update reset, network reset, system corruption scan (CHKDSK, SFC, DISM), WinGet reinstall, AutoLogon.</td></tr>
+            <tr><td><strong>Check</strong></td><td>BIOS, storage, RAM, GPU, OCCT, FurMark, mouse polling and monitor tests, bufferbloat, Autoruns, O&amp;O ShutUp10++, installed programs, Windows and optional features. Links open the named tool (installing it through winget when it is missing).</td></tr>
+            <tr><td><strong>Refresh</strong></td><td>Reinstall Windows 10/11 with Microsoft's Media Creation Tool, factory reset, Gaming Services repair, local account, network driver, restart to BIOS.</td></tr>
+            <tr><td><strong>Panels</strong></td><td>Open classic Windows panels: Control Panel, Network Connections, Power Options, Device Manager and others.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Actions cannot be undone; they say so before they run and ask for confirmation where they change things.</p>
+      <h2 id="risk-badges">Risk badges</h2>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Badge</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Safe</strong></td><td>No trade-offs for most PCs.</td></tr>
+            <tr><td><strong>Caution</strong></td><td>Read the description first; some apps or setups may need it.</td></tr>
+            <tr><td><strong>Advanced</strong></td><td>Lowers security or stability on purpose. It asks before applying.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h2 id="related-pages">Related pages</h2>
+      <ul>
+      <li><a href="startup-services-tasks.html">Optimize's live pages</a></li>
+      <li><a href="per-game-settings.html">Per-game settings</a></li>
+      <li><a href="disk-space.html">Disk space</a></li>
+      <li><a href="quick-toggles.html">Quick toggles</a></li>
+      <li><a href="settings-recovery.html">Settings, recovery &amp; undo</a></li>
+      <li><a href="tweaks-internals.html">Tweaks &amp; internals</a></li>
+      </ul>
+<nav class="pager" aria-label="More pages">
+        <a class="pager-prev" href="guided-setup.html"><span>Previous</span>Guided setup</a>
+        <a class="pager-next" href="quick-toggles.html"><span>Next</span>Quick toggles</a>
+      </nav>
+    </article>
+  </main>
+
+  <aside class="docs-toc" aria-label="On this page">
+    <p class="toc-title">On this page</p>
+    <ul id="tocList"></ul>
+  </aside>
+</div>
+
+<footer class="footer">
+  <div class="wrap footer-grid">
+    <div>
+      <a class="brand" href="../index.html">
+        <svg viewBox="0 0 344 336" aria-hidden="true"><polygon fill="#F5F5F5" points="22,312 172,22 254,190 222,208 172,108 74,312"/><polygon fill="#E5262D" points="122,312 266,204 324,312 282,312 250,252 170,312"/></svg>
+        <span>AkariOS</span>
+      </a>
+      <p class="footer-version">These docs describe AkariOS <span class="ver">v2.4.0</span></p>
+    </div>
+    <ul class="footer-links">
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="index.html">Wiki</a></li>
+      <li><a href="https://github.com/isleap9/AkariOS/releases" target="_blank" rel="noopener">Releases</a></li>
+      <li><a href="https://github.com/isleap9/AkariOS" target="_blank" rel="noopener">GitHub</a></li>
+      <li><a href="https://discord.gg/px2W4VyQK4" target="_blank" rel="noopener">Discord</a></li>
+    </ul>
+    <p class="footer-made">MIT License · &copy; 2026 isleap9. AkariOS is an independent project and is not affiliated with or endorsed by Microsoft. Windows is a trademark of Microsoft Corporation.</p>
+  </div>
+</footer>
+
+<script src="wiki.js"></script>
+</body>
+</html>

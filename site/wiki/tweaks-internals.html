@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tweaks &amp; internals · AkariOS Wiki</title>
+<meta name="description" content="AkariOS is built around a small engine and a data-driven catalogue: every Tweaks is a file that returns a PowerShell hashtable, and the GUI, the CLI, the presets and the individual">
+<meta name="theme-color" content="#0a0a0c">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Tweaks &amp; internals · AkariOS Wiki">
+<meta property="og:description" content="AkariOS is built around a small engine and a data-driven catalogue: every Tweaks is a file that returns a PowerShell hashtable, and the GUI, the CLI, the presets and the individual">
+<meta property="og:image" content="https://raw.githubusercontent.com/isleap9/AkariOS/main/src/Assets/AkariLogo.png">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="wiki.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-row">
+    <button type="button" class="icon-btn docs-menu" id="docsMenu" aria-label="Show or hide the wiki menu" aria-controls="docsNav" aria-expanded="false">
+      <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+    <a class="brand" href="../index.html" aria-label="AkariOS home">
+      <svg viewBox="0 0 344 336" aria-hidden="true"><polygon fill="#F5F5F5" points="22,312 172,22 254,190 222,208 172,108 74,312"/><polygon fill="#E5262D" points="122,312 266,204 324,312 282,312 250,252 170,312"/></svg>
+      <span>AkariOS</span>
+    </a>
+    <nav class="site-tabs" aria-label="Site">
+      <a href="../index.html">Home</a>
+      <a href="index.html" aria-current="true">Wiki</a>
+    </nav>
+    <div class="search-container" role="search">
+      <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="search" id="docsSearch" placeholder="Search the wiki" autocomplete="off" aria-label="Search the wiki">
+      <kbd class="search-key" aria-hidden="true">/</kbd>
+      <div class="search-results" id="searchResults" role="listbox"></div>
+    </div>
+    <div class="topbar-actions">
+      <a class="gh" href="https://github.com/isleap9/AkariOS" target="_blank" rel="noopener" aria-label="AkariOS on GitHub">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+        <span class="gh-label">GitHub</span><span class="stars" id="stars"></span>
+      </a>
+      <a class="btn-dl" href="https://github.com/isleap9/AkariOS/releases/latest" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+        <span>Download</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<div class="nav-scrim" id="navScrim"></div>
+
+<div class="wrap docs-layout">
+  <aside class="docs-sidebar" id="docsNav" aria-label="Documentation">
+    <a class="nav-home" href="../index.html"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Back to AkariOS home</a>
+    <nav>
+      <div class="nav-group">
+        <p class="nav-title">Get started</p>
+        <a class="nav-item" href="index.html">Overview</a>
+        <a class="nav-item" href="basics.html">Basics</a>
+        <a class="nav-item" href="one-click.html">One-click</a>
+        <a class="nav-item" href="native-app.html">Native app</a>
+        <a class="nav-item" href="guided-setup.html">Guided setup</a>
+      </div>
+      <div class="nav-group">
+        <p class="nav-title">Features</p>
+        <a class="nav-item" href="optimize.html">Optimize &amp; tweaks</a>
+        <a class="nav-item nav-sub" href="optimize.html#optimize">Gaming &amp; performance</a>
+        <a class="nav-item nav-sub" href="optimize.html#privacy">Privacy &amp; updates</a>
+        <a class="nav-item nav-sub" href="optimize.html#power">Power &amp; visual effects</a>
+        <a class="nav-item nav-sub" href="optimize.html#customize">Customize</a>
+        <a class="nav-item nav-sub" href="optimize.html#hardware">Hardware &amp; Advanced</a>
+        <a class="nav-item" href="quick-toggles.html">Quick toggles</a>
+        <a class="nav-item" href="downloads.html">Downloads</a>
+        <a class="nav-item" href="remove-apps.html">Remove apps</a>
+        <a class="nav-item" href="per-game-settings.html">Per-game settings</a>
+        <a class="nav-item" href="startup-services-tasks.html">Startup, services &amp; tasks</a>
+        <a class="nav-item" href="disk-space.html">Disk space</a>
+        <a class="nav-item" href="install-usb.html">Install USB</a>
+        <a class="nav-item" href="iso-builder.html">ISO Builder</a>
+        <a class="nav-item" href="import-export.html">Import / Export</a>
+      </div>
+      <div class="nav-group">
+        <p class="nav-title">Reference</p>
+        <a class="nav-item" href="settings-recovery.html">Settings, recovery &amp; undo</a>
+        <a class="nav-item" href="command-line.html">Command line &amp; presets</a>
+        <a class="nav-item" href="tweaks-internals.html" aria-current="page">Tweaks &amp; internals</a>
+        <a class="nav-item" href="troubleshooting.html">Troubleshooting</a>
+        <a class="nav-item" href="contributing.html">Development &amp; contributing</a>
+      </div>
+    </nav>
+  </aside>
+
+  <main class="docs-main" id="content">
+    <article class="docs-content">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Wiki</a><span class="sep">/</span><span>Tweaks &amp; internals</span></nav>
+      <h1>Tweaks &amp; internals, <span class="g">data, not scripts.</span></h1>
+      <p class="lead">AkariOS is built around a small engine and a data-driven catalogue: every Tweaks is a file that returns a PowerShell hashtable, and the GUI, the CLI, the presets and the individual scripts are all built from those files. The vocabulary is in <a href="https://github.com/isleap9/AkariOS/blob/main/docs/GLOSSARY.md" target="_blank" rel="noopener">undefined</a>; the engine rules are in <a href="https://github.com/isleap9/AkariOS/blob/main/AGENTS.md" target="_blank" rel="noopener">undefined</a> and the decisions in <a href="https://github.com/isleap9/AkariOS/tree/main/docs/adr" target="_blank" rel="noopener">undefined</a>.</p>
+      <h2 id="tweak-files">Tweak files</h2>
+      <p>One file per Tweak, at <code>src/Tweaks/&lt;Section&gt;/&lt;Category&gt;/&lt;Name&gt;.ps1</code> (data-list Groups have one data file instead). A Tweak returns a hashtable with an <code>Id</code>, <code>Name</code>, <code>Section</code>, <code>Category</code>, <code>Kind</code>, <code>Risk</code>, <code>Description</code>, and its setting:</p>
+      <pre><code># src/Tweaks/Advanced/Tuning/Win32PrioritySeparation.ps1
+@{
+    Id          = 'win32-priority-separation'
+    Name        = 'Win32 Priority Separation'
+    Section     = 'Advanced'
+    Category    = 'Tuning'
+    Kind        = 'Choice'
+    Risk        = 'Safe'
+    Reboot      = $true
+    Description = 'How Windows splits CPU time between foreground and background work.'
+    Registry    = @{
+        Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\PriorityControl'
+        Name = 'Win32PrioritySeparation'
+        Type = 'DWord'
+    }
+    Choices     = @(
+        @{ Value = 0x26; Label = '0x26 short, variable, 3:1' }
+        @{ Value = 0x28; Label = '0x28 short, fixed' }
+    )
+    Recommended = 0x26
+    Default     = 2
+}</code></pre>
+      <h3 id="kinds">Kinds</h3>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Kind</th><th>Meaning</th><th>UI</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Toggle</strong></td><td>Applies and reverts, and its state can be read.</td><td>A switch.</td></tr>
+            <tr><td><strong>Choice</strong></td><td>More than two values; has <code>Choices</code>, <code>Recommended</code> and <code>Default</code> (and <code>Editable = $true</code> for a free value).</td><td>A drop-down.</td></tr>
+            <tr><td><strong>Action</strong></td><td>One-shot with no Revert: install, removal, cleanup, check, open.</td><td>A Run / Open button.</td></tr>
+            <tr><td><strong>Group / Entry</strong></td><td>Data-list Group (Store apps, Optional features, Windows features, Store installs) whose rows become Tweak Entries <code>&lt;group&gt;/&lt;name&gt;</code>.</td><td>A list with checkboxes.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3 id="properties">Properties</h3>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Property</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>Id</code>, <code>Name</code>, <code>Section</code>, <code>Category</code>, <code>Description</code></td><td>The Tweak's identity and placement.</td></tr>
+            <tr><td><code>Kind</code>, <code>Risk</code></td><td>Toggle / Choice / Action; Safe / Caution / Advanced.</td></tr>
+            <tr><td><code>Registry</code></td><td>One row or a list of rows: <code>Path</code>, <code>Name</code>, <code>Type</code>, <code>Value</code>, <code>Default</code>, or for a Toggle whose value is shared: <code>Entry</code> (one <code>name=value;</code> string entry) or <code>Mask</code> (bits of a Binary value).</td></tr>
+            <tr><td><code>Apply</code>, <code>Revert</code>, <code>Detect</code></td><td>Script blocks for code-backed Tweaks (or for toggles with a <code>Detect</code> and row writes). A Toggle must have a Revert path.</td></tr>
+            <tr><td><code>Before</code>, <code>After</code>, <code>Prepare</code></td><td>Extra code around a Tweak: <code>Before</code> / <code>After</code> (after re-applying rows, with <code>$AkariMode</code>), <code>Prepare</code> before Safe Mode.</td></tr>
+            <tr><td><code>Requires</code></td><td>A requirement in <code>$AkariRequirements</code>: Win10, Win11, Laptop, Desktop, Home, Pro, NVIDIA, AMD, Intel. An unmet requirement leaves the Tweak out.</td></tr>
+            <tr><td><code>Reboot</code>, <code>Explorer</code>, <code>SafeMode</code></td><td>Marks: a restart is needed; Explorer must restart; only works in Safe Mode.</td></tr>
+            <tr><td><code>AkariOS = $true</code></td><td>Part of the AkariOS preset. A test keeps the preset equal to the marks.</td></tr>
+            <tr><td><code>Guided = $false</code></td><td>Shown on Optimize &gt; Advanced only (default: Guided too).</td></tr>
+            <tr><td><code>Winget</code>, <code>WingetSource</code>, <code>AppType</code>, <code>RemoveWith</code>, <code>Button</code></td><td>Install, category, removal link, and Open-button details for Actions.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3 id="registry-rows">Registry rows</h3>
+      <ul>
+      <li>Paths are literal: <code>HKLM:\SOFTWARE\Classes\*</code> is the &quot;all files&quot; key, never a wildcard.</li>
+      <li><code>HKCU:</code> always maps to the real logged-in user's hive (<code>HKEY_USERS\&lt;sid&gt;</code>), even when AkariOS is elevated as another admin account.</li>
+      <li>The unnamed value is <code>Name = '(default)'</code>.</li>
+      <li><code>Binary</code> values can be written as hex text (<code>'ab,01'</code>).</li>
+      <li>A row that Windows denies reading is left out; an unreadable State is <code>Unknown</code>.</li>
+      <li>A Toggle's <code>Entry</code> row changes only its <code>name=value;</code> entry in a <code>String</code> value and removes the value with its last entry. A <code>Mask</code> row changes only its bits in a <code>Binary</code> value.</li>
+      <li><strong>One owner per registry value:</strong> the loader rejects a Tweak that writes a value another one-file Tweak already owns (Entry and Mask rows are checked per entry and per bit).</li>
+      </ul>
+      <h2 id="loading-and-rules">Loading and rules</h2>
+      <ul>
+      <li>The loader reads <code>src/Tweaks/**/*.ps1</code>, validates each file (has an Id, a Kind, a Revert path for Toggle / Choice, a known Requirement, no duplicate id, no registry overlap) and reports <code>Problems</code> (Errors stop a Tweak, Warnings go to the log).</li>
+      <li>The default rules: one Tweak per file; every Toggle and Choice has a Revert to the stock Windows default; Actions only when no Default exists (the file says why); no tweak logic in <code>Core/</code>; the GUI builds everything from the loader output.</li>
+      <li><code>Tweaks/Ported.psd1</code> maps the frozen Legacy ids to the one-file Tweaks that replace them. Legacy (<code>Tweaks/*.ps1</code>) is frozen and is never edited or deleted.</li>
+      <li>The loaded result is cached in <code>%ProgramData%\Akari\tweaks-cache.ps1</code> keyed by a hash of all Tweaks files and the loader, so the next launch reads it back fast. Elevated, the cache is owned by Administrators and SYSTEM only.</li>
+      <li>The native app has the C# equivalent of the same loader, state reader and runner; a parity test keeps both apps' Tweak lists equal.</li>
+      </ul>
+      <h2 id="state-run-and-outcomes">State, Run and outcomes</h2>
+      <ul>
+      <li><code>Get-AkariState</code> reads a Toggle: <code>Optimized</code> (matches Apply), <code>Default</code> (matches stock Windows), <code>Custom</code> (readable, neither) or <code>Unknown</code> (can't read).</li>
+      <li>A Run takes a list of items <code>{ Id; Mode = Apply|Revert; Value? }</code> and returns one Outcome per item: <strong>Applied</strong>, <strong>Reverted</strong>, <strong>Already</strong> (State already matched), <strong>Skipped</strong> (Requirement unmet or Actions on Revert) or <strong>Failed</strong> (with a message). Each Outcome is timed.</li>
+      <li>Changes that restart Explorer restart it once at the end; changes that restart the PC run last.</li>
+      <li>A Safe Mode Tweak run outside Safe Mode goes into a Safe Mode phase: AkariOS finishes the rest, restarts into Safe Mode, runs it and comes back. A Safe Mode Tweak's <code>Prepare</code> runs first in normal mode (for example a download).</li>
+      <li>The Run history records each Outcome. The Tweaks' before-values are saved for exact Undo, and <code>expected.json</code> remembers what AkariOS set for the drift check.</li>
+      <li><code>-DryRun</code> reads States only and changes nothing.</li>
+      </ul>
+      <h2 id="phases-and-restarts">Phases and restarts</h2>
+      <p>A Run with phases is saved to <code>run.json</code> in <code>%ProgramData%\Akari</code> (native: <code>%ProgramData%\AkariOS.Native</code>). Before a phase that ends in a restart, AkariOS sets Windows' Safe Boot when needed and a RunOnce entry (<code>Akari.ps1 -Resume</code>, or the native exe <code>--resume</code>) for the user's logon, then restarts. After the restart the Run picks up, runs the next phase and clears <code>run.json</code> when done. A failure in Safe Mode stops the Run and turns Safe Mode off so the PC isn't left stuck.</p>
+      <h2 id="phases-of-one-click">Phases of One-click</h2>
+      <p>The built-in AkariOS preset has three phases: <strong>Preparation</strong> (Normal), <strong>Safe Mode: Windows Security, UAC and drivers</strong> (Safe Mode) and <strong>Debloat and tweaks</strong> (Normal). The engine inserts extra Safe Mode phases for Safe Mode Tweaks and restarts where needed. Apps are removed in batches (Store apps once, optional features in one DISM call, Windows features in one DISM call, provisioned Store apps once after the last app).</p>
+      <h2 id="import-export-history-and-originals">Import / Export, history and originals</h2>
+      <ul>
+      <li><strong>Export</strong> reads the States of one-file Toggles and Choices (not Actions, Entries, Apps, OneClick or Tools) and writes a preset with the applied Toggles and non-default Choices; <strong>Import</strong> loads a preset into Guided's Tweaks step.</li>
+      <li><strong>History</strong> (<code>%LOCALAPPDATA%\Akari\history\</code>) keeps the newest 10 Run records, with the rows the Run changed before its first change. <strong>Undo</strong> writes back the exact values for row-only Toggles and Choices, puts code-backed Tweaks back to Windows' default, and lists Actions as not undoable.</li>
+      <li><strong>Originals</strong> (<code>%LOCALAPPDATA%\Akari\originals.json</code>) keeps each Toggle's values before AkariOS first changed it. <strong>What it changes</strong> shows them and can <strong>Undo my change</strong> back to them.</li>
+      <li><strong>Drift check</strong> compares <code>expected.json</code> with live States at launch (when the Windows build changed) or on <strong>Check my setup</strong>, and opens Guided with the drifted settings ticked.</li>
+      </ul>
+      <h2 id="the-individual-scripts-and-unattend-iso-data">The individual scripts and Unattend / ISO data</h2>
+      <ul>
+      <li><code>build/Scripts.ps1</code> builds <code>AkariOS-Scripts-&lt;version&gt;.zip</code>: it reads every one-file Tweak, finds the Core functions and variables it calls, and writes a self-contained <code>.ps1</code> with a menu. It also copies every Tweaks <code>Files</code> folder and <code>OneClick\</code> next to them.</li>
+      <li>The Install USB form is a port of Christoph Schneegans' generator (<code>src/Core/Unattend/</code> and <code>UI/Unattend.psd1</code>); its data files are in <code>src/Core/Unattend/Data/</code>.</li>
+      <li>The ISO Builder's modes and removal groups are data in <code>src/Core/Iso/Wizard/Modes/*.psd1</code> and <code>Groups/*.psd1</code>, shared with the native app. <code>src/Core/Iso/</code> and <code>src/Core/IsoDownload.ps1</code> hold the build engine and downloads.</li>
+      </ul>
+      <h2 id="related-pages">Related pages</h2>
+      <ul>
+      <li><a href="optimize.html">Optimize &amp; tweaks</a></li>
+      <li><a href="command-line.html">Command line &amp; presets</a></li>
+      <li><a href="contributing.html">Development &amp; contributing</a></li>
+      <li><a href="basics.html">Basics</a></li>
+      </ul>
+<nav class="pager" aria-label="More pages">
+        <a class="pager-prev" href="command-line.html"><span>Previous</span>Command line &amp; presets</a>
+        <a class="pager-next" href="troubleshooting.html"><span>Next</span>Troubleshooting</a>
+      </nav>
+    </article>
+  </main>
+
+  <aside class="docs-toc" aria-label="On this page">
+    <p class="toc-title">On this page</p>
+    <ul id="tocList"></ul>
+  </aside>
+</div>
+
+<footer class="footer">
+  <div class="wrap footer-grid">
+    <div>
+      <a class="brand" href="../index.html">
+        <svg viewBox="0 0 344 336" aria-hidden="true"><polygon fill="#F5F5F5" points="22,312 172,22 254,190 222,208 172,108 74,312"/><polygon fill="#E5262D" points="122,312 266,204 324,312 282,312 250,252 170,312"/></svg>
+        <span>AkariOS</span>
+      </a>
+      <p class="footer-version">These docs describe AkariOS <span class="ver">v2.4.0</span></p>
+    </div>
+    <ul class="footer-links">
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="index.html">Wiki</a></li>
+      <li><a href="https://github.com/isleap9/AkariOS/releases" target="_blank" rel="noopener">Releases</a></li>
+      <li><a href="https://github.com/isleap9/AkariOS" target="_blank" rel="noopener">GitHub</a></li>
+      <li><a href="https://discord.gg/px2W4VyQK4" target="_blank" rel="noopener">Discord</a></li>
+    </ul>
+    <p class="footer-made">MIT License · &copy; 2026 isleap9. AkariOS is an independent project and is not affiliated with or endorsed by Microsoft. Windows is a trademark of Microsoft Corporation.</p>
+  </div>
+</footer>
+
+<script src="wiki.js"></script>
+</body>
+</html>

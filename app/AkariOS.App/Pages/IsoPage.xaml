@@ -1,0 +1,592 @@
+﻿<nav:PageView x:Class="AkariOS.App.Pages.IsoPage"
+              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+              xmlns:nav="clr-namespace:AkariOS.Framework.Navigation;assembly=AkariOS.Framework"
+              xmlns:conv="clr-namespace:AkariOS.Framework.Converters;assembly=AkariOS.Framework"
+              xmlns:controls="clr-namespace:AkariOS.App.Controls">
+  <nav:PageView.Resources>
+    <conv:BooleanToVisibilityConverter x:Key="BoolToVis"/>
+
+    <!-- A nested field panel inside a step card. -->
+    <Style x:Key="FieldPanel" TargetType="Border">
+      <Setter Property="Background" Value="{DynamicResource S1}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="12"/>
+      <Setter Property="Padding" Value="14,12"/>
+    </Style>
+
+    <!-- A mode card: the Rust card, outlined and tinted while picked. -->
+    <Style x:Key="ModeCard" TargetType="Button" BasedOn="{StaticResource CardButton}">
+      <Setter Property="Margin" Value="0,0,12,12"/>
+      <Setter Property="MinHeight" Value="112"/>
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding IsSelected}" Value="True">
+          <Setter Property="Background" Value="{DynamicResource AccSoft}"/>
+          <Setter Property="BorderBrush" Value="{DynamicResource Acc}"/>
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+
+    <Style x:Key="FieldLabel" TargetType="TextBlock" BasedOn="{StaticResource Caption}">
+      <Setter Property="Margin" Value="0,0,0,5"/>
+    </Style>
+  </nav:PageView.Resources>
+
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch">
+    <StackPanel Margin="32,26,32,36">
+
+      <!-- Hero: the Rust UI's hero card, with the current step's lead and the image picked so far. -->
+      <Border x:Name="Hero" CornerRadius="16" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Acc}" BorderThickness="1" Padding="24" Margin="0,0,0,14">
+        <Border.Effect>
+          <DropShadowEffect Color="{DynamicResource AccC}" BlurRadius="34" ShadowDepth="0" Opacity="0.2"/>
+        </Border.Effect>
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+          </Grid.ColumnDefinitions>
+          <Border Grid.Column="0" Width="58" Height="58" CornerRadius="16" Background="{DynamicResource HeroIcon}" Margin="0,0,16,0" VerticalAlignment="Center">
+            <Border.Effect>
+              <DropShadowEffect Color="{DynamicResource AccC}" BlurRadius="26" ShadowDepth="10" Direction="270" Opacity="0.45"/>
+            </Border.Effect>
+            <Viewbox Width="30" Height="30" HorizontalAlignment="Center" VerticalAlignment="Center">
+              <Canvas Width="24" Height="24">
+                <Path Data="{StaticResource Ic.disc-3}" Stroke="{DynamicResource AccT}" StrokeThickness="2"
+                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+              </Canvas>
+            </Viewbox>
+          </Border>
+          <StackPanel Grid.Column="1" VerticalAlignment="Center">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Text="ISO" FontFamily="{DynamicResource FontDisplay}" FontSize="28" FontWeight="Bold" Foreground="{DynamicResource Tx}"/>
+              <TextBlock Text="Builder" FontFamily="{DynamicResource FontDisplay}" FontSize="28" FontWeight="Bold" Foreground="{DynamicResource AccText}" Margin="8,0,0,0"/>
+            </StackPanel>
+            <TextBlock Text="{Binding Subheading}" FontSize="14" Foreground="{DynamicResource Mu}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+          </StackPanel>
+          <Border Grid.Column="2" Background="{DynamicResource S1}" BorderBrush="{DynamicResource Line}" BorderThickness="1"
+                  CornerRadius="12" Padding="14,10" Margin="16,0,0,0" VerticalAlignment="Center" MinWidth="190">
+            <StackPanel>
+              <TextBlock Text="Image" Style="{StaticResource Caption}"/>
+              <TextBlock Text="{Binding ImageSummary}" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource Tx}" Margin="0,3,0,0"
+                         TextTrimming="CharacterEllipsis" MaxWidth="260" ToolTip="{Binding ImageSummary}"/>
+            </StackPanel>
+          </Border>
+        </Grid>
+      </Border>
+
+      <!-- Wizard stepper -->
+      <ItemsControl ItemsSource="{Binding Stepper}" Margin="0,0,0,10">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <Border CornerRadius="12" Padding="12,8" Margin="0,0,8,8" BorderThickness="1">
+              <Border.Style>
+                <Style TargetType="Border">
+                  <Setter Property="Background" Value="{DynamicResource S1}"/>
+                  <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsDone}" Value="True">
+                      <Setter Property="BorderBrush" Value="{DynamicResource AccBd}"/>
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                      <Setter Property="Background" Value="{DynamicResource AccSoft}"/>
+                      <Setter Property="BorderBrush" Value="{DynamicResource Acc}"/>
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </Border.Style>
+              <StackPanel Orientation="Horizontal">
+                <Border Width="22" Height="22" CornerRadius="11" Background="{DynamicResource S2}" Margin="0,0,8,0" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding NumberText}" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <TextBlock.Style>
+                      <Style TargetType="TextBlock">
+                        <Setter Property="Foreground" Value="{DynamicResource Mu}"/>
+                        <Style.Triggers>
+                          <DataTrigger Binding="{Binding IsDone}" Value="True">
+                            <Setter Property="Foreground" Value="{DynamicResource AccText}"/>
+                          </DataTrigger>
+                          <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                            <Setter Property="Foreground" Value="{DynamicResource AccText}"/>
+                          </DataTrigger>
+                        </Style.Triggers>
+                      </Style>
+                    </TextBlock.Style>
+                  </TextBlock>
+                </Border>
+                <TextBlock Text="{Binding Name}" FontSize="13" VerticalAlignment="Center">
+                  <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                      <Setter Property="Foreground" Value="{DynamicResource Mu}"/>
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                          <Setter Property="Foreground" Value="{DynamicResource Tx}"/>
+                          <Setter Property="FontWeight" Value="SemiBold"/>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding IsDone}" Value="True">
+                          <Setter Property="Foreground" Value="{DynamicResource Tx}"/>
+                        </DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </TextBlock.Style>
+                </TextBlock>
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <!-- ===== Start ===== -->
+      <StackPanel Visibility="{Binding IsStart, Converter={StaticResource BoolToVis}}">
+        <ItemsControl ItemsSource="{Binding Modes}">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Button Style="{StaticResource ModeCard}" Command="{Binding PickCommand}">
+                <StackPanel>
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="Auto"/>
+                      <ColumnDefinition Width="*"/>
+                      <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Width="42" Height="42" CornerRadius="12" Background="{DynamicResource AccSoft}"
+                            BorderBrush="{DynamicResource AccBd}" BorderThickness="1" VerticalAlignment="Top">
+                      <TextBlock Text="{Binding Glyph}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18"
+                                 Foreground="{DynamicResource AccText}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
+                      <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{Binding Name}" FontFamily="{DynamicResource FontDisplay}" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource Tx}"/>
+                        <TextBlock Text="{Binding Tag}" Style="{StaticResource Caption}" Foreground="{DynamicResource AccText}" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                      </StackPanel>
+                      <TextBlock Text="{Binding Description}" Style="{StaticResource CardDesc}" Margin="0,6,0,0"/>
+                    </StackPanel>
+                    <Border Grid.Column="2" CornerRadius="8" Padding="9,3" Background="{DynamicResource Acc}" VerticalAlignment="Top" Margin="10,0,0,0"
+                            Visibility="{Binding IsSelected, Converter={StaticResource BoolToVis}}">
+                      <TextBlock Text="Selected" Style="{StaticResource Caption}" Foreground="{DynamicResource AccT}" FontWeight="SemiBold"/>
+                    </Border>
+                  </Grid>
+                </StackPanel>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+
+      <!-- ===== Windows image ===== -->
+      <StackPanel Visibility="{Binding IsImage, Converter={StaticResource BoolToVis}}">
+        <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource CardBd}" BorderThickness="1" CornerRadius="16" Padding="20" Margin="0,0,0,12">
+          <StackPanel>
+            <TextBlock Text="Where the Windows 11 ISO comes from" Style="{StaticResource SectionTitle}" Margin="0,0,0,12"/>
+            <WrapPanel Margin="0,0,0,8">
+              <RadioButton Style="{StaticResource ChipRadio}" GroupName="IsoSource" Content="An ISO file I have" IsChecked="{Binding IsFile, Mode=TwoWay}"/>
+              <RadioButton Style="{StaticResource ChipRadio}" GroupName="IsoSource" Content="Microsoft's download page" IsChecked="{Binding IsMicrosoft, Mode=TwoWay}"/>
+              <RadioButton Style="{StaticResource ChipRadio}" GroupName="IsoSource" Content="UUP Dump" IsChecked="{Binding IsUup, Mode=TwoWay}"/>
+              <RadioButton Style="{StaticResource ChipRadio}" GroupName="IsoSource" Content="Massgrave" IsChecked="{Binding IsMassgrave, Mode=TwoWay}"/>
+            </WrapPanel>
+
+            <Border Style="{StaticResource FieldPanel}" Margin="0,2,0,0" Visibility="{Binding IsFile, Converter={StaticResource BoolToVis}}">
+              <StackPanel>
+                <TextBlock Text="ISO file" Style="{StaticResource FieldLabel}"/>
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <TextBox Grid.Column="0" Style="{StaticResource InputBox}" Text="{Binding IsoPath, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,8,0"/>
+                  <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Content="Browse..." Command="{Binding PickIsoCommand}"/>
+                  <Button Grid.Column="2" Style="{StaticResource PrimaryButton}" Content="Open ISO" Command="{Binding OpenIsoCommand}"/>
+                </Grid>
+              </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource FieldPanel}" Margin="0,2,0,0" Visibility="{Binding IsMicrosoft, Converter={StaticResource BoolToVis}}">
+              <StackPanel>
+                <TextBlock Text="{Binding MicrosoftNote}" Style="{StaticResource CardDesc}"/>
+                <Button Style="{StaticResource SecondaryButton}" Content="Open Microsoft's page" Command="{Binding OpenMicrosoftPageCommand}"
+                        HorizontalAlignment="Left" Margin="0,10,0,0"/>
+              </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource FieldPanel}" Margin="0,2,0,0" Visibility="{Binding IsUup, Converter={StaticResource BoolToVis}}">
+              <StackPanel>
+                <TextBlock Text="{Binding UupNote}" Style="{StaticResource CardDesc}" Margin="0,0,0,12"/>
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                    <TextBlock Text="Windows 11 version" Style="{StaticResource FieldLabel}"/>
+                    <ComboBox Style="{StaticResource Combo}" ItemsSource="{Binding UupVersions}" SelectedIndex="{Binding UupVersionIndex, Mode=TwoWay}"/>
+                  </StackPanel>
+                  <StackPanel Grid.Column="1" Margin="0,0,10,0">
+                    <TextBlock Text="Language" Style="{StaticResource FieldLabel}"/>
+                    <ComboBox Style="{StaticResource Combo}" ItemsSource="{Binding UupLanguages}" SelectedIndex="{Binding UupLanguageIndex, Mode=TwoWay}"/>
+                  </StackPanel>
+                  <StackPanel Grid.Column="2" Margin="0,0,10,0">
+                    <TextBlock Text="Edition" Style="{StaticResource FieldLabel}"/>
+                    <ComboBox Style="{StaticResource Combo}" ItemsSource="{Binding UupEditions}" SelectedIndex="{Binding UupEditionIndex, Mode=TwoWay}"/>
+                  </StackPanel>
+                  <Button Grid.Column="3" Style="{StaticResource PrimaryButton}" Content="Download" Command="{Binding UupDownloadCommand}"
+                          VerticalAlignment="Bottom"/>
+                </Grid>
+              </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource FieldPanel}" Margin="0,2,0,0" Visibility="{Binding IsMassgrave, Converter={StaticResource BoolToVis}}">
+              <StackPanel>
+                <TextBlock Text="{Binding MassgraveNote}" Style="{StaticResource CardDesc}" Margin="0,0,0,12"/>
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                    <TextBlock Text="Product" Style="{StaticResource FieldLabel}"/>
+                    <ComboBox Style="{StaticResource Combo}" ItemsSource="{Binding MassgraveProducts}" SelectedIndex="{Binding MassgraveProductIndex, Mode=TwoWay}"/>
+                  </StackPanel>
+                  <StackPanel Grid.Column="1" Margin="0,0,10,0">
+                    <TextBlock Text="Language" Style="{StaticResource FieldLabel}"/>
+                    <ComboBox Style="{StaticResource Combo}" ItemsSource="{Binding MassgraveFiles}" SelectedIndex="{Binding MassgraveFileIndex, Mode=TwoWay}"/>
+                  </StackPanel>
+                  <Button Grid.Column="2" Style="{StaticResource SecondaryButton}" Content="Open download page" Command="{Binding OpenMassgravePageCommand}"
+                          VerticalAlignment="Bottom" Margin="0"/>
+                </Grid>
+              </StackPanel>
+            </Border>
+
+            <Border Height="1" Background="{DynamicResource Line}" Margin="0,14,0,12"/>
+            <TextBlock Text="Work and output folder" Style="{StaticResource FieldLabel}"/>
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+              </Grid.ColumnDefinitions>
+              <TextBox Grid.Column="0" Style="{StaticResource InputBox}" Text="{Binding OutDir, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,8,0"/>
+              <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Content="Choose..." Command="{Binding PickFolderCommand}" Margin="0"/>
+            </Grid>
+            <TextBlock Text="{Binding OpenNote}" Style="{StaticResource Caption}" Margin="0,6,0,0"/>
+            <StackPanel Orientation="Horizontal" Margin="0,12,0,0" Visibility="{Binding EditionEnabled, Converter={StaticResource BoolToVis}}">
+              <TextBlock Text="Edition" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+              <ComboBox Style="{StaticResource Combo}" Width="380" ItemsSource="{Binding Editions}" SelectedIndex="{Binding EditionIndex, Mode=TwoWay}"/>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+
+      <!-- ===== Components ===== -->
+      <StackPanel Visibility="{Binding IsComponents, Converter={StaticResource BoolToVis}}">
+        <ItemsControl ItemsSource="{Binding Modes}">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Button Style="{StaticResource ModeCard}" Command="{Binding PickCommand}" MinHeight="96">
+                <StackPanel>
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="Auto"/>
+                      <ColumnDefinition Width="*"/>
+                      <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Width="36" Height="36" CornerRadius="10" Background="{DynamicResource AccSoft}"
+                            BorderBrush="{DynamicResource AccBd}" BorderThickness="1" VerticalAlignment="Top">
+                      <TextBlock Text="{Binding Glyph}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16"
+                                 Foreground="{DynamicResource AccText}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                      <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{Binding Name}" FontFamily="{DynamicResource FontDisplay}" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource Tx}"/>
+                        <TextBlock Text="{Binding Tag}" Style="{StaticResource Caption}" Foreground="{DynamicResource AccText}" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                      </StackPanel>
+                      <TextBlock Text="{Binding Description}" Style="{StaticResource Caption}" Margin="0,4,0,0" MaxHeight="36" TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+                    <Border Grid.Column="2" Width="20" Height="20" CornerRadius="10" Background="{DynamicResource Acc}" VerticalAlignment="Top"
+                            Visibility="{Binding IsSelected, Converter={StaticResource BoolToVis}}">
+                      <Path Width="11" Height="11" Stretch="Uniform" Stroke="{DynamicResource AccT}" StrokeThickness="2.2"
+                            StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Data="{StaticResource Ic.check}"
+                            HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                  </Grid>
+                </StackPanel>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource CardBd}" BorderThickness="1" CornerRadius="16" Padding="20" Margin="0,0,0,12">
+          <StackPanel>
+            <Grid Margin="0,0,0,12">
+              <TextBlock Text="Removal plan" Style="{StaticResource SectionTitle}" VerticalAlignment="Center"/>
+              <Border HorizontalAlignment="Right" Background="{DynamicResource S1}" BorderBrush="{DynamicResource Line}" BorderThickness="1"
+                      CornerRadius="8" Padding="9,3" VerticalAlignment="Center">
+                <TextBlock Text="{Binding PlanText}" Style="{StaticResource Caption}" Foreground="{DynamicResource Tx}"/>
+              </Border>
+            </Grid>
+            <ItemsControl ItemsSource="{Binding RemovalGroups}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Border Background="{DynamicResource S1}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="12"
+                          Padding="12,10" Margin="0,0,0,8">
+                    <Grid>
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                      </Grid.ColumnDefinitions>
+                      <CheckBox Grid.Column="0" Style="{StaticResource Check}" IsChecked="{Binding IsChecked, Mode=TwoWay}"
+                                IsEnabled="{Binding IsEditable}" VerticalAlignment="Top" Margin="0,2,12,0"/>
+                      <StackPanel Grid.Column="1">
+                        <WrapPanel>
+                          <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="{DynamicResource Tx}" VerticalAlignment="Center"/>
+                          <Border CornerRadius="6" Padding="7,1" Background="{DynamicResource WarnSoft}" Margin="8,0,0,0" VerticalAlignment="Center"
+                                  Visibility="{Binding HasRisk, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="{Binding RiskText}" Style="{StaticResource Caption}" Foreground="{DynamicResource Warn}"/>
+                          </Border>
+                        </WrapPanel>
+                        <TextBlock Text="{Binding Description}" Style="{StaticResource Caption}" Margin="0,3,0,0"/>
+                      </StackPanel>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+
+        <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource CardBd}" BorderThickness="1" CornerRadius="16" Padding="20" Margin="0,0,0,12"
+                Visibility="{Binding IsCustom, Converter={StaticResource BoolToVis}}">
+          <StackPanel>
+            <WrapPanel Margin="0,0,0,4">
+              <Button Style="{StaticResource SecondaryButton}" Content="Read the image's lists" Command="{Binding ReadImageCommand}"/>
+              <Button Style="{StaticResource SecondaryButton}" Content="Select recommended apps" Command="{Binding SelectRecommendedCommand}"/>
+              <Button Style="{StaticResource SecondaryButton}" Content="Clear lists" Command="{Binding ClearListsCommand}"/>
+            </WrapPanel>
+            <TextBlock Text="{Binding ListNote}" Style="{StaticResource Caption}" Margin="0,4,0,12" TextWrapping="Wrap"/>
+            <ItemsControl ItemsSource="{Binding Lists}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <StackPanel Visibility="{Binding Shown, Converter={StaticResource BoolToVis}}" Margin="0,0,0,12">
+                    <TextBlock Text="{Binding Heading}" Style="{StaticResource SectionTitle}" Margin="0,0,0,8"/>
+                    <ItemsControl ItemsSource="{Binding Items}">
+                      <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                          <CheckBox Style="{StaticResource Check}" IsChecked="{Binding IsChecked, Mode=TwoWay}" Margin="0,0,18,8">
+                            <StackPanel Orientation="Horizontal">
+                              <controls:AppIconView Icon="{Binding Icon}" Size="18" Margin="0,0,6,0"
+                                                   Visibility="{Binding HasIcon, Converter={StaticResource BoolToVis}}"/>
+                              <TextBlock Text="{Binding Label}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                          </CheckBox>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+
+      <!-- ===== Build settings ===== -->
+      <StackPanel Visibility="{Binding IsSettings, Converter={StaticResource BoolToVis}}">
+        <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource CardBd}" BorderThickness="1" CornerRadius="16" Padding="20" Margin="0,0,0,12">
+          <StackPanel>
+            <TextBlock Text="Answer file" Style="{StaticResource SectionTitle}" Margin="0,0,0,12"/>
+            <WrapPanel>
+              <RadioButton Style="{StaticResource ChipRadio}" GroupName="IsoAnswer" Content="None" IsChecked="{Binding AnswerNone, Mode=TwoWay}"/>
+              <RadioButton Style="{StaticResource ChipRadio}" GroupName="IsoAnswer" Content="A local account" IsChecked="{Binding AnswerLocal, Mode=TwoWay}"/>
+              <RadioButton Style="{StaticResource ChipRadio}" GroupName="IsoAnswer" Content="The Unattend Generator's choices" IsChecked="{Binding AnswerGenerator, Mode=TwoWay}"/>
+            </WrapPanel>
+            <WrapPanel Visibility="{Binding AnswerLocal, Converter={StaticResource BoolToVis}}" Margin="0,8,0,0">
+              <StackPanel Margin="0,0,12,6">
+                <TextBlock Text="User name" Style="{StaticResource FieldLabel}"/>
+                <TextBox Style="{StaticResource InputBox}" Width="200" Text="{Binding User, UpdateSourceTrigger=PropertyChanged}"/>
+              </StackPanel>
+              <StackPanel Margin="0,0,12,6">
+                <TextBlock Text="Password" Style="{StaticResource FieldLabel}"/>
+                <TextBox Style="{StaticResource InputBox}" Width="200" Text="{Binding Password, UpdateSourceTrigger=PropertyChanged}"/>
+              </StackPanel>
+              <CheckBox Style="{StaticResource Check}" Content="Skip setup's questions" IsChecked="{Binding SkipOobe, Mode=TwoWay}"
+                        VerticalAlignment="Bottom" Margin="0,0,0,10"/>
+            </WrapPanel>
+            <Button Style="{StaticResource SecondaryButton}" Content="Open the Unattend Generator" Command="{Binding OpenUnattendCommand}"
+                    HorizontalAlignment="Left" Margin="0,10,0,0"
+                    Visibility="{Binding AnswerGenerator, Converter={StaticResource BoolToVis}}"/>
+          </StackPanel>
+        </Border>
+
+        <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource CardBd}" BorderThickness="1" CornerRadius="16" Padding="20" Margin="0,0,0,12">
+          <StackPanel>
+            <TextBlock Text="AkariOS" Style="{StaticResource SectionTitle}" Margin="0,0,0,12"/>
+            <CheckBox Style="{StaticResource Check}" Content="Put AkariOS on the new Windows" IsChecked="{Binding AkariOS, Mode=TwoWay}" IsEnabled="{Binding AkariOSEnabled}"/>
+            <TextBlock Text="{Binding AkariOSNote}" Style="{StaticResource Caption}" Margin="0,5,0,0"
+                       Visibility="{Binding HasAkariOSNote, Converter={StaticResource BoolToVis}}"/>
+            <CheckBox Style="{StaticResource Check}" Content="Finish AkariOS at the first sign-in (the rest of the preset)" IsChecked="{Binding FirstSignIn, Mode=TwoWay}"
+                      Margin="0,12,0,0"/>
+          </StackPanel>
+        </Border>
+
+        <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource CardBd}" BorderThickness="1" CornerRadius="16" Padding="20">
+          <StackPanel>
+            <TextBlock Text="Build settings" Style="{StaticResource SectionTitle}" Margin="0,0,0,12"/>
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+              <TextBlock Text="Final compression" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+              <ComboBox Style="{StaticResource Combo}" Width="320" ItemsSource="{Binding CompressionNames}" SelectedIndex="{Binding CompressionIndex, Mode=TwoWay}"/>
+            </StackPanel>
+            <CheckBox Style="{StaticResource Check}" Content="Turbo: remove the Windows features in one pass" IsChecked="{Binding Turbo, Mode=TwoWay}" Margin="0,0,0,10"/>
+            <CheckBox Style="{StaticResource Check}" Content="Remove leftover image data" IsChecked="{Binding CleanLeftovers, Mode=TwoWay}" Margin="0,0,0,10"/>
+            <CheckBox Style="{StaticResource Check}" Content="Leave .NET 3.5's setup files off the ISO" IsChecked="{Binding LeaveOutNetFx3Files, Mode=TwoWay}" Margin="0,0,0,10"/>
+            <CheckBox Style="{StaticResource Check}" Content="Add this PC's third-party drivers" IsChecked="{Binding AddDrivers, Mode=TwoWay}"/>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+
+      <!-- ===== Review ===== -->
+      <StackPanel Visibility="{Binding IsReview, Converter={StaticResource BoolToVis}}">
+        <ItemsControl ItemsSource="{Binding ReviewCards}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource CardBd}" BorderThickness="1" CornerRadius="16" Padding="18" Margin="0,0,0,10">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                  </Grid.ColumnDefinitions>
+                  <Border Grid.Column="0" Width="40" Height="40" CornerRadius="11" Background="{DynamicResource AccSoft}"
+                          BorderBrush="{DynamicResource AccBd}" BorderThickness="1" Margin="0,0,14,0" VerticalAlignment="Top">
+                    <TextBlock Text="{Binding Glyph}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="17"
+                               Foreground="{DynamicResource AccText}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                  </Border>
+                  <StackPanel Grid.Column="1">
+                    <TextBlock Text="{Binding Title}" Style="{StaticResource SectionTitle}" FontSize="15"/>
+                    <TextBlock Text="{Binding Lines}" Style="{StaticResource CardDesc}" Margin="0,6,0,0"/>
+                  </StackPanel>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+
+      <!-- ===== Create ISO ===== -->
+      <StackPanel Visibility="{Binding IsBuild, Converter={StaticResource BoolToVis}}">
+        <Border Background="{DynamicResource AccSoft}" BorderBrush="{DynamicResource AccBd}" BorderThickness="1" CornerRadius="12"
+                Padding="14,10" Margin="0,0,0,12" Visibility="{Binding HasCurrentOperation, Converter={StaticResource BoolToVis}}">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Text="Now" Style="{StaticResource Caption}" Foreground="{DynamicResource AccText}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+            <TextBlock Text="{Binding CurrentOperation}" Style="{StaticResource Body}" FontWeight="SemiBold" Foreground="{DynamicResource AccText}"
+                       Margin="10,0,0,0" VerticalAlignment="Center" TextWrapping="Wrap"/>
+          </StackPanel>
+        </Border>
+
+        <ItemsControl ItemsSource="{Binding Stages}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource CardBd}" BorderThickness="1" CornerRadius="14" Padding="14,12" Margin="0,0,0,8">
+                <StackPanel>
+                  <Grid>
+                    <TextBlock Text="{Binding Text}" Style="{StaticResource RowTitle}" VerticalAlignment="Center"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding State}" FontWeight="SemiBold">
+                        <TextBlock.Style>
+                          <Style TargetType="TextBlock" BasedOn="{StaticResource Caption}">
+                            <Setter Property="Foreground" Value="{DynamicResource Mu}"/>
+                            <Style.Triggers>
+                              <DataTrigger Binding="{Binding IsRunning}" Value="True">
+                                <Setter Property="Foreground" Value="{DynamicResource AccText}"/>
+                              </DataTrigger>
+                              <DataTrigger Binding="{Binding IsDone}" Value="True">
+                                <Setter Property="Foreground" Value="{DynamicResource Ok}"/>
+                              </DataTrigger>
+                              <DataTrigger Binding="{Binding IsFailed}" Value="True">
+                                <Setter Property="Foreground" Value="{DynamicResource Bad}"/>
+                              </DataTrigger>
+                            </Style.Triggers>
+                          </Style>
+                        </TextBlock.Style>
+                      </TextBlock>
+                      <TextBlock Text="{Binding Elapsed}" Style="{StaticResource Caption}" Margin="10,0,0,0"
+                                 Foreground="{DynamicResource AccText}" VerticalAlignment="Center"/>
+                    </StackPanel>
+                  </Grid>
+                  <TextBlock Text="{Binding Summary}" Style="{StaticResource Caption}" Margin="0,4,0,0"
+                             Visibility="{Binding HasOperations, Converter={StaticResource BoolToVis}}"/>
+                  <ItemsControl ItemsSource="{Binding Operations}" Margin="0,8,0,0">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <Border Background="{DynamicResource S1}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="10"
+                                Padding="10,8" Margin="0,0,0,6">
+                          <Grid>
+                            <Grid.ColumnDefinitions>
+                              <ColumnDefinition Width="*"/>
+                              <ColumnDefinition Width="Auto"/>
+                              <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                              <TextBlock Text="{Binding Name}" Style="{StaticResource Body}" FontSize="13"/>
+                              <TextBlock Text="{Binding Note}" Style="{StaticResource Caption}" Margin="0,2,0,0"
+                                         Visibility="{Binding HasNote, Converter={StaticResource BoolToVis}}"/>
+                            </StackPanel>
+                            <TextBlock Grid.Column="1" Text="{Binding StateText}" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                            <TextBlock Grid.Column="2" Text="{Binding Elapsed}" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="10,0,0,0"
+                                       Foreground="{DynamicResource AccText}"/>
+                          </Grid>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Acc}" BorderThickness="1" CornerRadius="16" Padding="20" Margin="0,4,0,10"
+                Visibility="{Binding HasResult, Converter={StaticResource BoolToVis}}">
+          <StackPanel>
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+              <Viewbox Width="24" Height="24" Margin="0,0,10,0" VerticalAlignment="Center">
+                <Canvas Width="24" Height="24">
+                  <Path Data="{StaticResource Ic.circle-check}" Stroke="{DynamicResource Ok}" StrokeThickness="2"
+                        StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                </Canvas>
+              </Viewbox>
+              <TextBlock Text="Your ISO is ready" Style="{StaticResource SectionTitle}" VerticalAlignment="Center"/>
+            </StackPanel>
+            <TextBlock Text="{Binding ResultPath}" Style="{StaticResource Mono}" Margin="0,0,0,6" TextWrapping="Wrap"/>
+            <TextBlock Text="{Binding ResultDetails}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,0,0,12"/>
+            <Button Style="{StaticResource PrimaryButton}" Content="Open folder" Command="{Binding OpenOutFolderCommand}" HorizontalAlignment="Left"/>
+          </StackPanel>
+        </Border>
+        <Border Background="{DynamicResource BadSoft}" BorderBrush="{DynamicResource Bad}" BorderThickness="1" CornerRadius="14" Padding="14,10" Margin="0,4,0,10"
+                Visibility="{Binding HasBuildError, Converter={StaticResource BoolToVis}}">
+          <TextBlock Text="{Binding BuildError}" Style="{StaticResource CardDesc}" Foreground="{DynamicResource Bad}"/>
+        </Border>
+      </StackPanel>
+
+      <!-- Wizard footer -->
+      <Border Visibility="{Binding ShowFooter, Converter={StaticResource BoolToVis}}" Background="{DynamicResource Card}"
+              BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="14" Margin="0,16,0,0" Padding="16,12">
+        <Grid>
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock Text="{Binding StepLabel}" Style="{StaticResource Body}" FontWeight="SemiBold"/>
+            <TextBlock Text="{Binding NextHint}" Style="{StaticResource Caption}" Foreground="{DynamicResource Warn}" Margin="0,2,0,0"/>
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+            <Button Style="{StaticResource SecondaryButton}" Content="Back" Command="{Binding BackCommand}" IsEnabled="{Binding CanBack}" MinWidth="90"/>
+            <Button Style="{StaticResource PrimaryButton}" Content="{Binding NextText}" Command="{Binding NextCommand}" IsEnabled="{Binding CanNext}" MinWidth="130"
+                    Margin="0"/>
+          </StackPanel>
+        </Grid>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</nav:PageView>

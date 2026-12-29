@@ -1,0 +1,16 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>AkariOS.Engine</AssemblyName>
+    <RootNamespace>AkariOS.Engine</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\AkariOS.Core\AkariOS.Core.csproj" />
+    <ProjectReference Include="..\ThirdParty\UnattendGenerator\UnattendGenerator.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="System.Diagnostics.EventLog" />
+    <PackageReference Include="System.Management" />
+    <PackageReference Include="System.ServiceProcess.ServiceController" />
+    <PackageReference Include="System.Drawing.Common" />
+  </ItemGroup>
+</Project>

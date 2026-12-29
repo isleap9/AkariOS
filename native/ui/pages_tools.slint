@@ -1,0 +1,192 @@
+import { Theme } from "theme.slint";
+import { Icons } from "icons.slint";
+import { Icon, Btn, StepChip, CheckMark } from "components.slint";
+
+component PageHero inherits Rectangle {
+    in property <string> title;
+    in property <string> subtitle;
+    in property <string> icon-path;
+    horizontal-stretch: 1;
+    height: 116px;
+    border-radius: 16px;
+    border-width: 1px;
+    border-color: Theme.red-line;
+    background: Theme.card;
+    HorizontalLayout {
+        padding-left: 24px;
+        padding-right: 24px;
+        padding-top: 22px;
+        padding-bottom: 22px;
+        spacing: 16px;
+        cross-axis-alignment: center;
+        Rectangle {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            background: Theme.fill;
+            Icon { x: 14px; y: 14px; size: 28px; path: root.icon-path; tint: Theme.white; }
+        }
+        VerticalLayout {
+            horizontal-stretch: 1;
+            spacing: 2px;
+            Text { text: root.title; color: Theme.white; font-family: Theme.font-display; font-size: 28px; font-weight: 700; }
+            Text { text: root.subtitle; color: Theme.muted; font-family: Theme.font-text; font-size: 13px; }
+        }
+    }
+}
+
+component CardBox inherits Rectangle {
+    border-radius: 16px;
+    border-width: 1px;
+    border-color: Theme.line;
+    background: Theme.card;
+    height: content.preferred-height;
+    content := VerticalLayout {
+        padding: 18px;
+        spacing: 12px;
+    }
+}
+
+export component InstallPage inherits Rectangle {
+    callback start();
+    property <bool> restore: true;
+    property <bool> ultimate: false;
+    height: col.preferred-height;
+    col := VerticalLayout {
+        spacing: 16px;
+        HorizontalLayout {
+            spacing: 16px;
+            PageHero { title: "Install AkariOS"; subtitle: "The full setup. The PC restarts between phases."; icon-path: Icons.zap; }
+            Btn { text: "Start install"; clicked => { root.start(); } }
+        }
+        HorizontalLayout {
+            spacing: 8px;
+            StepChip { text: "1. Preparation"; active: true; }
+            StepChip { text: "2. Safe Mode"; active: false; }
+            StepChip { text: "3. Debloat and tweaks"; active: false; }
+        }
+        CardBox {
+            Text { text: "Options"; color: Theme.white; font-family: Theme.font-display; font-size: 16px; font-weight: 600; }
+            HorizontalLayout { spacing: 10px; CheckMark { checked: true; } Text { text: "Create a restore point first"; color: Theme.white; font-family: Theme.font-text; font-size: 13px; } }
+            HorizontalLayout { spacing: 10px; CheckMark { checked: false; } Text { text: "Apply the Ultimate Performance plan"; color: Theme.white; font-family: Theme.font-text; font-size: 13px; } }
+            Rectangle { height: 10px; border-radius: 5px; background: Theme.line; }
+            Rectangle {
+                height: 150px;
+                border-radius: 10px;
+                background: Theme.deep;
+                Text { x: 12px; y: 10px; text: "Ready."; color: Theme.muted; font-family: Theme.font-mono; font-size: 12px; }
+            }
+        }
+    }
+}
+
+component WizardPage inherits Rectangle {
+    in property <string> title;
+    in property <string> subtitle;
+    in property <string> icon-path;
+    in property <string> done-label;
+    in property <int> at;
+    in property <[string]> steps;
+    callback step(int);
+    callback build();
+    height: col.preferred-height;
+    col := VerticalLayout {
+        spacing: 16px;
+        PageHero { title: root.title; subtitle: root.subtitle; icon-path: root.icon-path; }
+        HorizontalLayout {
+            spacing: 8px;
+            for s[idx] in root.steps : StepChip { text: (idx + 1) + ". " + s; active: idx <= root.at; }
+        }
+        CardBox {
+            for s[idx] in root.steps : Text {
+                visible: idx == root.at;
+                text: s;
+                color: Theme.white;
+                font-family: Theme.font-display;
+                font-size: 16px;
+                font-weight: 600;
+            }
+            Text { text: root.at == 0 ? "Choose an option to continue." : (root.at == 1 ? "Review the choices before writing." : "Everything on the drive will be erased."); color: Theme.muted; font-family: Theme.font-text; font-size: 13px; wrap: word-wrap; }
+            if root.at == root.steps.length - 1 : Rectangle {
+                height: 110px;
+                border-radius: 10px;
+                background: Theme.deep;
+                Text { x: 12px; y: 10px; text: "Ready."; color: Theme.muted; font-family: Theme.font-mono; font-size: 12px; }
+            }
+            HorizontalLayout {
+                alignment: end;
+                spacing: 10px;
+                if root.at > 0 : Btn { text: "Back"; ghost: true; clicked => { root.step(-1); } }
+                if root.at < root.steps.length - 1 : Btn { text: "Next"; clicked => { root.step(1); } }
+                if root.at == root.steps.length - 1 : Btn { text: root.done-label; clicked => { root.build(); } }
+            }
+        }
+    }
+}
+
+export component UsbPage inherits Rectangle {
+    in property <int> at;
+    in property <[string]> steps: ["Drive", "Setup answers", "Write"];
+    callback step(int);
+    callback build();
+    height: 320px;
+    WizardPage {
+        title: "Install USB";
+        subtitle: "Make a Windows setup USB";
+        icon-path: Icons.usb;
+        done-label: "Write USB";
+        at: root.at;
+        steps: root.steps;
+        step(d) => { root.step(d); }
+        build => { root.build(); }
+    }
+}
+
+export component IsoPage inherits Rectangle {
+    in property <int> at;
+    in property <[string]> steps: ["Source", "Mode", "Build"];
+    callback step(int);
+    callback build();
+    height: 320px;
+    WizardPage {
+        title: "ISO Builder";
+        subtitle: "Build your own Windows image";
+        icon-path: Icons.disc_3;
+        done-label: "Build ISO";
+        at: root.at;
+        steps: root.steps;
+        step(d) => { root.step(d); }
+        build => { root.build(); }
+    }
+}
+
+export component SettingsPage inherits Rectangle {
+    height: col.preferred-height;
+    col := VerticalLayout {
+        spacing: 16px;
+        PageHero { title: "App settings"; subtitle: "AkariOS preferences"; icon-path: Icons.settings; }
+        GridLayout {
+            spacing: 16px;
+            CardBox {
+                row: 0;
+                col: 0;
+                Text { text: "Behaviour"; color: Theme.white; font-family: Theme.font-display; font-size: 16px; font-weight: 600; }
+                HorizontalLayout { spacing: 10px; CheckMark { checked: true; } Text { text: "Ask before risky tweaks"; color: Theme.white; font-family: Theme.font-text; font-size: 13px; } }
+                HorizontalLayout { spacing: 10px; CheckMark { checked: true; } Text { text: "Create a restore point before changes"; color: Theme.white; font-family: Theme.font-text; font-size: 13px; } }
+            }
+            CardBox {
+                row: 0;
+                col: 1;
+                Text { text: "Backup"; color: Theme.white; font-family: Theme.font-display; font-size: 16px; font-weight: 600; }
+                Text { text: "Save or load your choices as a preset file."; color: Theme.muted; font-family: Theme.font-text; font-size: 13px; wrap: word-wrap; }
+                HorizontalLayout { spacing: 10px; Btn { text: "Export"; ghost: true; } Btn { text: "Import"; ghost: true; } }
+            }
+            CardBox {
+                row: 1;
+                col: 0;
+                Text { text: "About"; color: Theme.white; font-family: Theme.font-display; font-size: 16px; font-weight: 600; }
+                Text { text: "AkariOS, pure Rust edition. Preview data."; color: Theme.muted; font-family: Theme.font-text; font-size: 13px; wrap: word-wrap; }
+            }
+        }
+    }
+}

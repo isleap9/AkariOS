@@ -1,0 +1,19 @@
+<!-- AkariOS motion tokens (ADR 0020: the Rust UI's DESIGN.md timings). Every animation's duration and easing.
+     Entries use the presentation namespace only (they are pasted into files that declare nothing else). -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- hover, press, card hover -->
+  <Duration x:Key="Motion.Fast">0:0:0.15</Duration>
+  <!-- switches, checks, pops, toasts -->
+  <Duration x:Key="Motion.Base">0:0:0.32</Duration>
+  <!-- pages, dialogs -->
+  <Duration x:Key="Motion.Slow">0:0:0.5</Duration>
+  <!-- the sidebar's sliding red pill -->
+  <Duration x:Key="Motion.Pill">0:0:0.42</Duration>
+  <!-- the delay between cards that appear one after another -->
+  <Duration x:Key="Motion.Stagger">0:0:0.035</Duration>
+  <!-- cubic-bezier(.2,.8,.2,1) -->
+  <CubicEase x:Key="Motion.Ease" EasingMode="EaseOut"/>
+  <!-- cubic-bezier(.34,1.56,.64,1): a slight overshoot -->
+  <BackEase x:Key="Motion.Spring" EasingMode="EaseOut" Amplitude="0.56"/>
+</ResourceDictionary>

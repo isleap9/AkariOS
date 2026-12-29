@@ -1,0 +1,25 @@
+:root{--bg:#0A0A0C;--side:#0F0F12;--card:#131316;--raised:#222227;--line:#26262B;--off:#3F3F46;--red:#E11D2E;--fill:#C9182A;--redtext:#FF3B4A;--muted:#A1A1AA;--ease:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.34,1.56,.64,1)}
+*{box-sizing:border-box}
+body{margin:0;height:100vh;overflow:hidden;display:flex;flex-direction:column;background:var(--bg);color:#fff;font:14px Inter,"Segoe UI",sans-serif;user-select:none;color-scheme:dark}
+h1,h2,h3,p{margin:0}
+button,select,input{font:inherit;color:#fff}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#page:focus{outline:0}
+.titlebar{height:42px;flex:none;display:flex;align-items:center;justify-content:space-between;padding-left:16px;border-bottom:1px solid var(--line)}
+.titlebar i{font-style:normal;color:var(--redtext)}
+.winbtns button{width:46px;height:41px;transition:background .15s}
+.winbtns button:hover{background:var(--raised)}
+.winbtns button:last-child:hover{background:var(--red)}
+.shell{flex:1;display:flex;min-height:0}
+.side{width:232px;flex:none;display:flex;flex-direction:column;gap:18px;padding:18px 12px;background:var(--side);border-right:1px solid var(--line)}
+#nav{position:relative;display:flex;flex-direction:column;gap:4px}
+#nav button{position:relative;z-index:1;height:40px;text-align:left;padding:0 14px;border-radius:10px;color:var(--muted);font-weight:500;transition:color .25s,padding .25s var(--ease),background .2s}
+#nav button:hover{color:#fff;padding-left:19px}
+#nav button:not([aria-current]):hover{background:#17171B}
+#nav button[aria-current]{color:#fff}
+.pill{position:absolute;left:0;right:0;top:0;height:40px;border-radius:10px;background:var(--fill);box-shadow:0 6px 22px rgba(225,29,46,.4);transition:transform .45s var(--spring)}
+.restore{margin-top:auto;padding:12px;border:1px solid var(--line);border-radius:12px;color:var(--muted);font-size:12px}
+.restore b{display:block;color:#fff;margin-top:2px}
+#page{flex:1;min-width:0;overflow:auto;padding:28px 32px;scrollbar-width:thin;scrollbar-color:var(--off) transparent}
+@media (max-width:760px){.side{width:190px}#page{padding:16px}}

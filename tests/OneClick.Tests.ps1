@@ -13,4 +13,10 @@ Describe 'OneClick files' {
     It 'has no scripts left (One-click runs Presets\AkariOS.json)' {
         @(Get-ChildItem $dir -Filter *.ps1).Count | Should Be 0
     }
+
+    It 'writes UserPreferencesMask as REG_BINARY so the visual effects read back as recommended' {
+        $text = Get-Content (Join-Path $dir 'reg.reg') -Raw
+        $text | Should Match '"UserPreferencesMask"=hex:90,12,03,80,12,00,00,00'
+        $text | Should Not Match '"UserPreferencesMask"=hex\(2\)'
+    }
 }

@@ -10,6 +10,6 @@
     Explorer    = $true
     Description = 'Saves a picture of minimized windows for their taskbar thumbnails, at the cost of some memory. AkariOS leaves it off. Requires a restart.'
     Registry    = @(
-        @{ Path = 'HKCU:\Software\Microsoft\Windows\DWM'; Name = 'AlwaysHibernateThumbnails'; Type = 'DWord'; Value = 1; Default = $null }
+        @{ Path = 'HKCU:\Software\Microsoft\Windows\DWM'; Name = 'AlwaysHibernateThumbnails'; Type = 'DWord'; Value = 1; Default = 0 }
     )
 }

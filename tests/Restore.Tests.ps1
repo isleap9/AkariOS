@@ -79,7 +79,6 @@ Describe 'Restore point choice' {
     # no System Restore read and no dialog: both stubbed
     $state = @{ Point = $null; Answer = $false; Asked = 0 }
     function Get-AkariRestorePoint { $state.Point }
-    function Confirm-AkariAnotherRestore($p) { $state.Asked++; $state.Answer }
     function Reset([object]$point, [bool]$answer) { $script:RestoreDone = $false; $state.Point = $point; $state.Answer = $answer; $state.Asked = 0 }
 
     It 'never makes one for Downloads' {
@@ -96,15 +95,16 @@ Describe 'Restore point choice' {
         Reset $null $true
         Get-AkariRestoreChoice 'Remove apps' | Should Be $true
     }
-    It 'asks when an AkariOS restore point exists: No skips it, and is not asked again this session' {
+    It 'reuses an AkariOS restore point without asking, and not again this session' {
         Reset ([pscustomobject]@{ Description = 'AkariOS'; Date = (Get-Date) }) $false
         Get-AkariRestoreChoice 'Guided' | Should Be $false
         Get-AkariRestoreChoice 'Optimize' | Should Be $false
-        $state.Asked | Should Be 1
+        $state.Asked | Should Be 0
     }
-    It 'asks when an AkariOS restore point exists: Yes makes another one' {
+    It 'reuses an AkariOS restore point for OneClick too, without asking' {
         Reset ([pscustomobject]@{ Description = 'AkariOS'; Date = (Get-Date) }) $true
-        Get-AkariRestoreChoice 'OneClick' | Should Be $true
+        Get-AkariRestoreChoice 'OneClick' | Should Be $false
+        $state.Asked | Should Be 0
     }
     It 'makes none once this session has one' {
         Reset $null $true
@@ -123,5 +123,69 @@ Describe 'Restore point choice' {
         Add-AkariRestoreFirst 'x' 'Check' | Should Be 'x'
         Add-AkariRestoreFirst 'x' '' | Should Match "^\`$rp = New-AkariRestorePoint 'AkariOS'.*\nx$"
         Add-AkariRestoreFirst 'y' '' | Should Be 'y'
+    }
+}
+
+Describe 'First run restore point offer' {
+    $Root = Join-Path (Split-Path $PSScriptRoot) 'src'
+    foreach ($f in 'Registry', 'Loader') { . "$Root\Core\$f.ps1" }
+    $AkariReadInline = $true
+    foreach ($f in 'Selection', 'Steps') { . "$Root\UI\$f.ps1" }
+    $state = @{ Settings = @{}; Point = $null; Confirm = $false; Asked = @(); Messages = @(); Created = 0; Ok = $true; Message = '' }
+    function Read-AkariSettings { $state.Settings }
+    function Save-AkariSetting([string]$Name, $Value) { $state.Settings[$Name] = $Value }
+    function Get-AkariRestorePoint { $state.Point }
+    function Confirm-AkariDialog([string]$Message, [string]$Yes, [string]$No = 'Cancel', [string]$Icon = 'Warning', [string]$Title = 'AkariOS') {
+        $state.Asked += "$Title|$Yes|$No"
+        [bool]$state.Confirm
+    }
+    function Show-AkariMessage([string]$Message, [string]$Icon = 'Info', [string]$Title = 'AkariOS') { $state.Messages += "$Title|$Message" }
+    function New-AkariRestorePoint([string]$Description = 'AkariOS') {
+        $state.Created++
+        [pscustomobject]@{ Ok = $state.Ok; Message = $state.Message }
+    }
+    function Write-Log($m) { }
+
+    It 'first opening asks once and creates an AkariOS restore point' {
+        $state.Settings = @{}; $state.Point = $null; $state.Confirm = $true; $state.Asked = @(); $state.Messages = @(); $state.Created = 0; $state.Ok = $true
+        $script:RestoreDone = $false
+        Start-AkariFirstRunRestore
+        $state.Created | Should Be 1
+        $state.Asked.Count | Should Be 1
+        $state.Asked[0] | Should Be 'System Protection|Create Restore Point|Skip'
+        $state.Settings['FirstRunRestore'] | Should Be 'Done'
+        ($state.Messages -join '|') | Should Match '^Restore Point Created\|A System Restore point has been created'
+        # next opening: not asked, not created again
+        Start-AkariFirstRunRestore
+        $state.Created | Should Be 1
+        $state.Asked.Count | Should Be 1
+    }
+
+    It 'Skip is remembered and creates nothing' {
+        $state.Settings = @{}; $state.Point = $null; $state.Confirm = $false; $state.Asked = @(); $state.Messages = @(); $state.Created = 0
+        $script:RestoreDone = $false
+        Start-AkariFirstRunRestore
+        $state.Created | Should Be 0
+        $state.Asked.Count | Should Be 1
+        $state.Settings['FirstRunRestore'] | Should Be 'Done'
+    }
+
+    It 'an existing AkariOS restore point skips the offer' {
+        $state.Settings = @{}; $state.Point = [pscustomobject]@{ Description = 'AkariOS'; Date = (Get-Date) }; $state.Confirm = $true; $state.Asked = @(); $state.Messages = @(); $state.Created = 0
+        $script:RestoreDone = $false
+        Start-AkariFirstRunRestore
+        $state.Created | Should Be 0
+        $state.Asked.Count | Should Be 0
+        $state.Settings['FirstRunRestore'] | Should Be 'Done'
+    }
+
+    It 'a failed restore point shows the failure message' {
+        $state.Settings = @{}; $state.Point = $null; $state.Confirm = $true; $state.Asked = @(); $state.Messages = @(); $state.Created = 0; $state.Ok = $false; $state.Message = 'Disk full.'
+        $script:RestoreDone = $false
+        Start-AkariFirstRunRestore
+        $state.Created | Should Be 1
+        $state.Messages.Count | Should Be 1
+        $state.Messages[0] | Should Match '^Restore Point Failed\|Failed to create a System Restore point'
+        $state.Messages[0] | Should Match 'Disk full\.'
     }
 }

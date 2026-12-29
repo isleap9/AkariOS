@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Command line &amp; presets · AkariOS Wiki</title>
+<meta name="description" content="The GUI and the command line share the same engine. The PowerShell app's CLI is Akari.ps1; the native app has the same commands in AkariOS-Native.exe with double-dash switches. Bot">
+<meta name="theme-color" content="#0a0a0c">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Command line &amp; presets · AkariOS Wiki">
+<meta property="og:description" content="The GUI and the command line share the same engine. The PowerShell app's CLI is Akari.ps1; the native app has the same commands in AkariOS-Native.exe with double-dash switches. Bot">
+<meta property="og:image" content="https://raw.githubusercontent.com/isleap9/AkariOS/main/src/Assets/AkariLogo.png">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="wiki.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-row">
+    <button type="button" class="icon-btn docs-menu" id="docsMenu" aria-label="Show or hide the wiki menu" aria-controls="docsNav" aria-expanded="false">
+      <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+    <a class="brand" href="../index.html" aria-label="AkariOS home">
+      <svg viewBox="0 0 344 336" aria-hidden="true"><polygon fill="#F5F5F5" points="22,312 172,22 254,190 222,208 172,108 74,312"/><polygon fill="#E5262D" points="122,312 266,204 324,312 282,312 250,252 170,312"/></svg>
+      <span>AkariOS</span>
+    </a>
+    <nav class="site-tabs" aria-label="Site">
+      <a href="../index.html">Home</a>
+      <a href="index.html" aria-current="true">Wiki</a>
+    </nav>
+    <div class="search-container" role="search">
+      <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="search" id="docsSearch" placeholder="Search the wiki" autocomplete="off" aria-label="Search the wiki">
+      <kbd class="search-key" aria-hidden="true">/</kbd>
+      <div class="search-results" id="searchResults" role="listbox"></div>
+    </div>
+    <div class="topbar-actions">
+      <a class="gh" href="https://github.com/isleap9/AkariOS" target="_blank" rel="noopener" aria-label="AkariOS on GitHub">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+        <span class="gh-label">GitHub</span><span class="stars" id="stars"></span>
+      </a>
+      <a class="btn-dl" href="https://github.com/isleap9/AkariOS/releases/latest" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+        <span>Download</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<div class="nav-scrim" id="navScrim"></div>
+
+<div class="wrap docs-layout">
+  <aside class="docs-sidebar" id="docsNav" aria-label="Documentation">
+    <a class="nav-home" href="../index.html"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Back to AkariOS home</a>
+    <nav>
+      <div class="nav-group">
+        <p class="nav-title">Get started</p>
+        <a class="nav-item" href="index.html">Overview</a>
+        <a class="nav-item" href="basics.html">Basics</a>
+        <a class="nav-item" href="one-click.html">One-click</a>
+        <a class="nav-item" href="native-app.html">Native app</a>
+        <a class="nav-item" href="guided-setup.html">Guided setup</a>
+      </div>
+      <div class="nav-group">
+        <p class="nav-title">Features</p>
+        <a class="nav-item" href="optimize.html">Optimize &amp; tweaks</a>
+        <a class="nav-item nav-sub" href="optimize.html#optimize">Gaming &amp; performance</a>
+        <a class="nav-item nav-sub" href="optimize.html#privacy">Privacy &amp; updates</a>
+        <a class="nav-item nav-sub" href="optimize.html#power">Power &amp; visual effects</a>
+        <a class="nav-item nav-sub" href="optimize.html#customize">Customize</a>
+        <a class="nav-item nav-sub" href="optimize.html#hardware">Hardware &amp; Advanced</a>
+        <a class="nav-item" href="quick-toggles.html">Quick toggles</a>
+        <a class="nav-item" href="downloads.html">Downloads</a>
+        <a class="nav-item" href="remove-apps.html">Remove apps</a>
+        <a class="nav-item" href="per-game-settings.html">Per-game settings</a>
+        <a class="nav-item" href="startup-services-tasks.html">Startup, services &amp; tasks</a>
+        <a class="nav-item" href="disk-space.html">Disk space</a>
+        <a class="nav-item" href="install-usb.html">Install USB</a>
+        <a class="nav-item" href="iso-builder.html">ISO Builder</a>
+        <a class="nav-item" href="import-export.html">Import / Export</a>
+      </div>
+      <div class="nav-group">
+        <p class="nav-title">Reference</p>
+        <a class="nav-item" href="settings-recovery.html">Settings, recovery &amp; undo</a>
+        <a class="nav-item" href="command-line.html" aria-current="page">Command line &amp; presets</a>
+        <a class="nav-item" href="tweaks-internals.html">Tweaks &amp; internals</a>
+        <a class="nav-item" href="troubleshooting.html">Troubleshooting</a>
+        <a class="nav-item" href="contributing.html">Development &amp; contributing</a>
+      </div>
+    </nav>
+  </aside>
+
+  <main class="docs-main" id="content">
+    <article class="docs-content">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Wiki</a><span class="sep">/</span><span>Command line &amp; presets</span></nav>
+      <h1>Command line &amp; presets, <span class="g">scripted end to end.</span></h1>
+      <p class="lead">The GUI and the command line share the same engine. The PowerShell app's CLI is <code>Akari.ps1</code>; the native app has the same commands in <code>AkariOS-Native.exe</code> with double-dash switches. Both use the same preset files and Tweak ids.</p>
+      <p>Run from an elevated shell in the app folder, unless the command only reads (<code>-List</code>, <code>-DryRun</code>).</p>
+      <h2 id="powershell-app">PowerShell app</h2>
+      <pre><code>.\Akari.ps1 -List
+.\Akari.ps1 -Apply id1,id2
+.\Akari.ps1 -Revert id1,id2
+.\Akari.ps1 -Preset AkariOS
+.\Akari.ps1 -Preset .\my-settings.json
+.\Akari.ps1 -RevertPreset my-settings.json
+.\Akari.ps1 -DryRun -Preset AkariOS
+.\Akari.ps1 -Resume
+.\Akari.ps1 -FirstSignIn</code></pre>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Switch</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td><code>-List</code></td><td>Prints every Tweak by id with Kind, Section, Category, Risk and its live State. No elevation needed.</td></tr>
+            <tr><td><code>-Apply id,id</code></td><td>Applies the Tweaks in order. Each id can be a Tweak id or a Group Entry such as <code>appx/Microsoft.BingNews</code> (ids are case-insensitive).</td></tr>
+            <tr><td><code>-Revert id,id</code></td><td>Reverts each Tweak to the Windows default. Actions have no Revert and report Skipped.</td></tr>
+            <tr><td><code>-Preset &lt;name or file.json&gt;</code></td><td>Runs a preset by name (built-in <code>AkariOS</code> or a user preset) or a <code>.json</code> path. Wildcards (<code>appx/*</code>, <code>capability/*</code>, <code>feature/*</code>) mean what is on this PC. A preset with <code>Phases</code> restarts the PC between them and resumes in Akari's own console (<code>-Resume</code>).</td></tr>
+            <tr><td><code>-RevertPreset &lt;name or file.json&gt;</code></td><td>Reverts the preset in reverse order, one Run, skipping Actions.</td></tr>
+            <tr><td><code>-DryRun</code></td><td>With <code>-Apply</code>, <code>-Revert</code>, <code>-Preset</code> or <code>-RevertPreset</code>: prints what would change and changes nothing. No elevation, no restore point, no history.</td></tr>
+            <tr><td><code>-Resume</code></td><td>Continues a Run in phases after a restart. RunOnce starts it automatically; run by hand only if needed.</td></tr>
+            <tr><td><code>-FirstSignIn</code></td><td>Finishes an AkariOS ISO's first sign-in (RunOnce; no restore point).</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>Outcome lines</strong> are printed as <code>Applied id  message</code>, <code>Reverted</code>, <code>Already</code>, <code>Skipped</code> or <code>Failed</code>, and written to <code>akari.log</code>. <code>Reboot pending</code> is printed when any change needs a restart. Exit code is 0 on success, 1 when a change Failed, 2 for a usage or elevation error, and 3 when another AkariOS is already running (a named mutex allows one at a time; <code>-Resume</code>, <code>-FirstSignIn</code> and <code>-List</code> don't take it in the CLI's case).</p>
+      <p><strong>Dry run output</strong> is one line per item: <code>id  State -&gt; Target</code> (a Toggle already there prints only its State), an Action prints <code>runs</code> (or <code>skipped: Action has no Revert</code> on a revert), an unmet Requirement prints <code>skipped: needs &lt;x&gt;</code>, and an unknown id prints <code>unknown</code>.</p>
+      <h2 id="native-app">Native app</h2>
+      <p><code>AkariOS-Native.exe</code> (installed in <code>C:\Program Files\AkariOS</code>) accepts the same commands with double-dash switches:</p>
+      <pre><code>AkariOS-Native.exe --list
+AkariOS-Native.exe --apply id1,id2
+AkariOS-Native.exe --revert id1,id2
+AkariOS-Native.exe --preset AkariOS
+AkariOS-Native.exe --revert-preset .\my-settings.json
+AkariOS-Native.exe --dry-run --preset AkariOS
+AkariOS-Native.exe --version</code></pre>
+      <p><code>--list</code> prints Id, Kind, Section, Category, Risk, State and whether the Tweak is native-supported. Outcome lines, <code>Reboot pending</code>, <code>--dry-run</code> and exit codes match the PowerShell CLI. Internal switches: <code>--resume</code>, <code>--first-sign-in</code>, <code>--gpu-sign-in</code>, <code>--gpu-fans</code>, <code>--competitive &quot;&lt;game.exe&gt;&quot;</code>.</p>
+      <h2 id="presets">Presets</h2>
+      <p>A preset is a JSON file with a name, an optional description and a list of Tweaks:</p>
+      <pre><code>{
+  &quot;Name&quot;: &quot;My preset&quot;,
+  &quot;Description&quot;: &quot;What it changes&quot;,
+  &quot;Tweaks&quot;: [
+    &quot;gaming-game-mode&quot;,
+    &quot;gaming-hags&quot;,
+    { &quot;update-mode&quot;: &quot;SecurityOnly&quot; },
+    { &quot;microsoft-defender-off&quot;: &quot;Default&quot; },
+    &quot;appx/*&quot;
+  ]
+}</code></pre>
+      <p>Entry forms:</p>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Entry</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>&quot;id&quot;</code></td><td>Apply the Tweak. A Choice gets its Recommended value.</td></tr>
+            <tr><td><code>{ &quot;id&quot;: value }</code></td><td>Set a Choice to <code>value</code>.</td></tr>
+            <tr><td><code>{ &quot;id&quot;: &quot;Default&quot; }</code></td><td>Revert the Tweak to Windows default.</td></tr>
+            <tr><td><code>&quot;&lt;group&gt;/*&quot;</code></td><td>Every Entry of that data-list Group on this PC not on its keep-list: <code>appx/*</code> (Store apps), <code>capability/*</code> (Optional features), <code>feature/*</code> (Windows features).</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Optional top-level fields: <code>Except</code> (Entry ids a wildcard leaves out), <code>Exported</code> (written by Export, ignored on read by the engine), and either <code>Tweaks</code> or <code>Phases</code>:</p>
+      <pre><code>{
+  &quot;Name&quot;: &quot;My phased preset&quot;,
+  &quot;Phases&quot;: [
+    { &quot;Name&quot;: &quot;Preparation&quot;, &quot;Boot&quot;: &quot;Normal&quot;, &quot;Tweaks&quot;: [ &quot;update-mode&quot;, &quot;install-7-zip&quot; ] },
+    { &quot;Name&quot;: &quot;Safe Mode security&quot;, &quot;Boot&quot;: &quot;SafeMode&quot;, &quot;Tweaks&quot;: [ &quot;security-defender-settings&quot;, &quot;security-uac-off&quot; ] },
+    { &quot;Name&quot;: &quot;Debloat and tweaks&quot;, &quot;Boot&quot;: &quot;Normal&quot;, &quot;Tweaks&quot;: [ &quot;appx/*&quot;, &quot;gaming-game-mode&quot; ] }
+  ]
+}</code></pre>
+      <ul>
+      <li>A phase runs in <code>Normal</code> or <code>SafeMode</code>; AkariOS restarts into Safe Mode for a <code>SafeMode</code> phase and back, using a RunOnce entry and <code>run.json</code>, and resumes itself.</li>
+      <li>A SafeMode Tweak in a Normal phase is moved into its own Safe Mode phase automatically.</li>
+      <li>A phase with nothing to do is skipped along with its restart.</li>
+      <li>The built-in <strong>AkariOS</strong> preset is <code>src/Presets/AkariOS.json</code>. User presets live in <code>%LOCALAPPDATA%\Akari\presets\*.json</code>; both apps read them. <code>Last used</code> is <code>%LOCALAPPDATA%\Akari\lastused.json</code>.</li>
+      </ul>
+      <p>One-click uses the built-in AkariOS preset and applies your dialog answers on top of a copy of it (browser in Helium's place, Edge/OneDrive/Store apps/Xbox/Security/Drivers/Update/Theme/Wallpaper/Taskbar/Animations/notifications/IPv6/timer resolution, no power plan on a laptop). It also records the reg.reg values your answers leave out so <code>oneclick-registry</code> skips them.</p>
+      <h2 id="individual-scripts">Individual scripts</h2>
+      <p><code>AkariOS-Scripts-&lt;version&gt;.zip</code> contains one self-contained <code>.ps1</code> script per one-file Tweak (not One-click steps), one <code>Installers.ps1</code> menu for app installs, and one script each for the Store apps, Optional features and Windows features removal groups. Each script embeds the Tweak file and only the Core functions it needs.</p>
+      <ul>
+      <li>Right-click &gt; <strong>Run with PowerShell</strong> shows a menu: <strong>Apply</strong> or <strong>Windows default</strong> (Revert), a Choice's values (its Default is Revert), <strong>Type a value</strong> when the Choice is Editable, or the Action's button.</li>
+      <li>Non-interactive: <code>-Mode Apply</code> (or <code>-Mode Revert</code>) with an optional <code>-Value &lt;choice value&gt;</code>.</li>
+      <li>A Safe Mode Tweak's script runs <code>Prepare</code>, registers a RunOnce entry, turns on Safe Mode and restarts, then finishes on the next boot.</li>
+      <li>The scripts ask for administrator rights themselves (<code>$env:AKARI_SCRIPT_NO_ELEVATE</code> skips it for tests).</li>
+      <li><code>Installers.ps1 -Install id,id</code> installs chosen apps from the menu; the Group scripts list what is on this PC (<code>-All</code> for every entry).</li>
+      </ul>
+      <h2 id="examples">Examples</h2>
+      <pre><code># What would the AkariOS preset change right now?
+.\Akari.ps1 -DryRun -Preset AkariOS
+
+# Apply a few tweaks and revert one
+.\Akari.ps1 -Apply gaming-game-mode,gaming-hags,win32-priority-separation
+.\Akari.ps1 -Revert network-ipv4-only
+
+# Save this PC's settings on one PC and apply them on another
+# (Settings &gt; Export settings -&gt; copy the JSON -&gt; Settings &gt; Import settings, or:)
+.\Akari.ps1 -Preset .\Exported-from-MYPC.json
+.\Akari.ps1 -RevertPreset .\Exported-from-MYPC.json
+
+# The native app does the same
+&amp; 'C:\Program Files\AkariOS\AkariOS-Native.exe' --dry-run --preset AkariOS
+&amp; 'C:\Program Files\AkariOS\AkariOS-Native.exe' --apply gaming-game-mode</code></pre>
+      <h2 id="related-pages">Related pages</h2>
+      <ul>
+      <li><a href="import-export.html">Import / Export</a></li>
+      <li><a href="guided-setup.html">Guided setup</a></li>
+      <li><a href="one-click.html">One-click</a></li>
+      <li><a href="tweaks-internals.html">Tweaks &amp; internals</a></li>
+      </ul>
+<nav class="pager" aria-label="More pages">
+        <a class="pager-prev" href="settings-recovery.html"><span>Previous</span>Settings, recovery &amp; undo</a>
+        <a class="pager-next" href="tweaks-internals.html"><span>Next</span>Tweaks &amp; internals</a>
+      </nav>
+    </article>
+  </main>
+
+  <aside class="docs-toc" aria-label="On this page">
+    <p class="toc-title">On this page</p>
+    <ul id="tocList"></ul>
+  </aside>
+</div>
+
+<footer class="footer">
+  <div class="wrap footer-grid">
+    <div>
+      <a class="brand" href="../index.html">
+        <svg viewBox="0 0 344 336" aria-hidden="true"><polygon fill="#F5F5F5" points="22,312 172,22 254,190 222,208 172,108 74,312"/><polygon fill="#E5262D" points="122,312 266,204 324,312 282,312 250,252 170,312"/></svg>
+        <span>AkariOS</span>
+      </a>
+      <p class="footer-version">These docs describe AkariOS <span class="ver">v2.4.0</span></p>
+    </div>
+    <ul class="footer-links">
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="index.html">Wiki</a></li>
+      <li><a href="https://github.com/isleap9/AkariOS/releases" target="_blank" rel="noopener">Releases</a></li>
+      <li><a href="https://github.com/isleap9/AkariOS" target="_blank" rel="noopener">GitHub</a></li>
+      <li><a href="https://discord.gg/px2W4VyQK4" target="_blank" rel="noopener">Discord</a></li>
+    </ul>
+    <p class="footer-made">MIT License · &copy; 2026 isleap9. AkariOS is an independent project and is not affiliated with or endorsed by Microsoft. Windows is a trademark of Microsoft Corporation.</p>
+  </div>
+</footer>
+
+<script src="wiki.js"></script>
+</body>
+</html>

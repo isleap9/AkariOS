@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ISO Builder · AkariOS Wiki</title>
+<meta name="description" content="ISO Builder makes a custom Windows 11 ISO: it removes the Store apps, features and Windows AI you don't want, can add this PC's drivers, adds an answer file, and can bake AkariOS i">
+<meta name="theme-color" content="#0a0a0c">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ISO Builder · AkariOS Wiki">
+<meta property="og:description" content="ISO Builder makes a custom Windows 11 ISO: it removes the Store apps, features and Windows AI you don't want, can add this PC's drivers, adds an answer file, and can bake AkariOS i">
+<meta property="og:image" content="https://raw.githubusercontent.com/isleap9/AkariOS/main/src/Assets/AkariLogo.png">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="wiki.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-row">
+    <button type="button" class="icon-btn docs-menu" id="docsMenu" aria-label="Show or hide the wiki menu" aria-controls="docsNav" aria-expanded="false">
+      <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+    <a class="brand" href="../index.html" aria-label="AkariOS home">
+      <svg viewBox="0 0 344 336" aria-hidden="true"><polygon fill="#F5F5F5" points="22,312 172,22 254,190 222,208 172,108 74,312"/><polygon fill="#E5262D" points="122,312 266,204 324,312 282,312 250,252 170,312"/></svg>
+      <span>AkariOS</span>
+    </a>
+    <nav class="site-tabs" aria-label="Site">
+      <a href="../index.html">Home</a>
+      <a href="index.html" aria-current="true">Wiki</a>
+    </nav>
+    <div class="search-container" role="search">
+      <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="search" id="docsSearch" placeholder="Search the wiki" autocomplete="off" aria-label="Search the wiki">
+      <kbd class="search-key" aria-hidden="true">/</kbd>
+      <div class="search-results" id="searchResults" role="listbox"></div>
+    </div>
+    <div class="topbar-actions">
+      <a class="gh" href="https://github.com/isleap9/AkariOS" target="_blank" rel="noopener" aria-label="AkariOS on GitHub">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+        <span class="gh-label">GitHub</span><span class="stars" id="stars"></span>
+      </a>
+      <a class="btn-dl" href="https://github.com/isleap9/AkariOS/releases/latest" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+        <span>Download</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<div class="nav-scrim" id="navScrim"></div>
+
+<div class="wrap docs-layout">
+  <aside class="docs-sidebar" id="docsNav" aria-label="Documentation">
+    <a class="nav-home" href="../index.html"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Back to AkariOS home</a>
+    <nav>
+      <div class="nav-group">
+        <p class="nav-title">Get started</p>
+        <a class="nav-item" href="index.html">Overview</a>
+        <a class="nav-item" href="basics.html">Basics</a>
+        <a class="nav-item" href="one-click.html">One-click</a>
+        <a class="nav-item" href="native-app.html">Native app</a>
+        <a class="nav-item" href="guided-setup.html">Guided setup</a>
+      </div>
+      <div class="nav-group">
+        <p class="nav-title">Features</p>
+        <a class="nav-item" href="optimize.html">Optimize &amp; tweaks</a>
+        <a class="nav-item nav-sub" href="optimize.html#optimize">Gaming &amp; performance</a>
+        <a class="nav-item nav-sub" href="optimize.html#privacy">Privacy &amp; updates</a>
+        <a class="nav-item nav-sub" href="optimize.html#power">Power &amp; visual effects</a>
+        <a class="nav-item nav-sub" href="optimize.html#customize">Customize</a>
+        <a class="nav-item nav-sub" href="optimize.html#hardware">Hardware &amp; Advanced</a>
+        <a class="nav-item" href="quick-toggles.html">Quick toggles</a>
+        <a class="nav-item" href="downloads.html">Downloads</a>
+        <a class="nav-item" href="remove-apps.html">Remove apps</a>
+        <a class="nav-item" href="per-game-settings.html">Per-game settings</a>
+        <a class="nav-item" href="startup-services-tasks.html">Startup, services &amp; tasks</a>
+        <a class="nav-item" href="disk-space.html">Disk space</a>
+        <a class="nav-item" href="install-usb.html">Install USB</a>
+        <a class="nav-item" href="iso-builder.html" aria-current="page">ISO Builder</a>
+        <a class="nav-item" href="import-export.html">Import / Export</a>
+      </div>
+      <div class="nav-group">
+        <p class="nav-title">Reference</p>
+        <a class="nav-item" href="settings-recovery.html">Settings, recovery &amp; undo</a>
+        <a class="nav-item" href="command-line.html">Command line &amp; presets</a>
+        <a class="nav-item" href="tweaks-internals.html">Tweaks &amp; internals</a>
+        <a class="nav-item" href="troubleshooting.html">Troubleshooting</a>
+        <a class="nav-item" href="contributing.html">Development &amp; contributing</a>
+      </div>
+    </nav>
+  </aside>
+
+  <main class="docs-main" id="content">
+    <article class="docs-content">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Wiki</a><span class="sep">/</span><span>ISO Builder</span></nav>
+      <h1>ISO Builder, <span class="g">your own Windows.</span></h1>
+      <p class="lead"><strong>ISO Builder</strong> makes a custom Windows 11 ISO: it removes the Store apps, features and Windows AI you don't want, can add this PC's drivers, adds an answer file, and can bake AkariOS into the image so the new Windows starts with it. Your own Windows and your source ISO are never changed; the ISO is copied into a work folder and the new ISO is written next to it.</p>
+      <p>The wizard follows Tiny11 Builder's layout: six steps, Back and Next at the bottom, and a summary of the picked image beside them. It takes roughly 20 to 40 minutes depending on compression and the PC.</p>
+      <h2 id="before-you-start">Before you start</h2>
+      <ul>
+      <li><strong>Windows 11 only.</strong> An ISO whose edition is older than build 22000 is refused.</li>
+      <li><strong>A work folder on an NTFS drive with at least 25 GB free.</strong> The default is <code>C:\AkariISO</code>; Desktop, Documents and other user folders can be refused by Windows Security's Controlled Folder Access.</li>
+      <li><strong>Internet</strong> for UUP Dump downloads, ADK deployment tools and the AkariOS copy.</li>
+      <li><strong>Microsoft's Windows ADK Deployment Tools (oscdimg).</strong> AkariOS installs them if they are missing when a build reaches the ISO step.</li>
+      <li><strong>Disk image tools</strong> (DISM and PowerShell) come with Windows.</li>
+      <li><strong>Leave the PC on while it builds.</strong> A build runs in the background job; close the window and it asks first. A second build or another job is refused while one runs. If the app closes or the PC loses power mid-build, the leftover mounted image and work folder are discarded on the next launch.</li>
+      <li><strong>Test the ISO on a VM</strong> before installing it on a real PC, especially Minimal.</li>
+      </ul>
+      <h2 id="the-six-steps">The six steps</h2>
+      <h3 id="1-start">1 - Start</h3>
+      <p>Pick a mode:</p>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Mode</th><th>What it does</th><th>Keeps</th></tr></thead>
+          <tbody>
+            <tr><td><strong>AkariOS</strong> (recommended)</td><td>The AkariOS setup out of the box: One-click's app removals done in the image, its registry-only Tweaks written into the image's hives, AkariOS-Native.exe copied to <code>C:\AkariOS</code> with shortcuts, and the rest of the preset run at each new account's first sign-in.</td><td>Windows Update, Defender settings as the preset sets them, WinRE, the Store.</td></tr>
+            <tr><td><strong>Lite</strong></td><td>A smaller, update-safe image: bundled Store apps, Windows AI, Edge/WebView2, OneDrive, ads and Copilot removed; hardware checks skipped; reserved storage and automatic BitLocker encryption off.</td><td>Windows Update, Defender, WinRE, the Store, shared runtimes.</td></tr>
+            <tr><td><strong>Minimal</strong></td><td>Tiny11 Core: Lite, then Windows Update and Defender off, recovery and component store pruned. <strong>For test virtual machines only.</strong> It can never be updated, repaired or have features or languages added; it asks for agreement before it is picked.</td><td>Only what boots and runs.</td></tr>
+            <tr><td><strong>Custom</strong></td><td>Nothing picked for you: choose the removal groups and the image's own apps and features yourself. Starts with the hardware-check skip ticked.</td><td>What you leave.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Picking a mode opens the next step. You can switch modes on the Components step.</p>
+      <h3 id="2-windows-image">2 - Windows image</h3>
+      <p>Pick the source:</p>
+      <ul>
+      <li><strong>A file</strong> — an ISO you already have: <strong>Open ISO...</strong></li>
+      <li><strong>Microsoft</strong> — opens Microsoft's Windows 11 download page in your browser (pick the language there). AkariOS reads the SHA-256 table Microsoft publishes on that page, watches <code>Downloads</code> for a new <code>Win11*.iso</code> and uses it only when its SHA-256 matches a row. It never calls Microsoft's download service.</li>
+      <li><strong>UUP Dump</strong> — pick a version: <strong>26H2</strong> (build 26300), <strong>25H2</strong> (26200), <strong>24H2</strong> (26100) or <strong>23H2</strong> (22631); pick a language and an edition (Home, Home N, Pro, Pro N, or a virtual edition built from Pro: Enterprise, Education, IoT Enterprise, Pro Education, Pro for Workstations). <strong>Download</strong> runs UUP Dump's converter to make the ISO.</li>
+      <li><strong>Massgrave</strong> — choose a product and language, open the download page in your browser, and AkariOS finds the downloaded ISO in <code>Downloads</code> by its name. Use this for LTSC, IoT LTSC and media UUP Dump doesn't make.</li>
+      </ul>
+      <p>Then:</p>
+      <ul>
+      <li><strong>Output folder</strong> — default <code>C:\AkariISO</code>. It needs NTFS and about 25 GB free.</li>
+      <li><strong>Edition</strong> — the Windows 11 editions in the ISO; the first Pro is picked when there is one. Only build 22000 and newer are listed.</li>
+      </ul>
+      <h3 id="3-components">3 - Components</h3>
+      <ul>
+      <li>The mode's removal plan is shown as checkboxes / a summary. In <strong>Custom</strong> you can tick any removal group.</li>
+      <li>In <strong>Custom</strong> the wizard also reads the image's own four lists: <strong>Store apps</strong>, <strong>Optional features</strong>, <strong>Windows features</strong> and <strong>OS packages</strong> (advanced). Use <strong>Select recommended</strong> (Win11Debloat's Safe pick), <strong>Clear</strong>, the filter, and tick what to remove. The other modes pick their own groups.</li>
+      <li>Removal groups include: skip Windows 11 hardware checks; no sponsored apps; Store apps AkariOS removes; Store apps safe to remove; Edge (WebView2 kept); Edge and WebView2; OneDrive; Windows AI; reserved storage; automatic BitLocker off; bundled apps (Tiny11); Paint/Camera/Terminal/OEM apps; optional Windows features; ads/privacy/Copilot/Widgets; and Core (no updates, Defender or recovery; Minimal only).</li>
+      </ul>
+      <h3 id="4-build-settings">4 - Build settings</h3>
+      <ul>
+      <li><strong>Answer file:</strong> <strong>None</strong>, <strong>A local account</strong> (user name, password, skip OOBE; Windows PE still asks for the disk), or <strong>The Unattend Generator's choices</strong> (opens the Install USB generator to change them).</li>
+      <li><strong>AkariOS:</strong> <strong>Put AkariOS on the new Windows</strong> (copies <code>C:\AkariOS</code>, Start menu and desktop shortcuts; nothing runs by itself). In the AkariOS mode there is also <strong>Finish AkariOS at the first sign-in</strong>: the rest of the preset (script blocks, drivers, security, installs) runs at each new account's first sign-in after one UAC prompt, like One-click. The registry-only settings are already written into the image.</li>
+      <li><strong>Final compression:</strong> <strong>Recovery ESD</strong> (smallest, slowest; default), <strong>Maximum WIM</strong> or <strong>Fast WIM</strong>.</li>
+      <li><strong>Turbo feature removal:</strong> disables the picked features in one DISM call instead of one each, then checks each.</li>
+      <li><strong>Remove leftover image data:</strong> removes downloaded updates, temp files, archived logs, error reports and crash dumps inside the image. Kept when the image has updates waiting to finish.</li>
+      <li><strong>Add this PC's drivers:</strong> exports this PC's third-party drivers (graphics, network, storage, audio) and adds them to the image. Meant for this PC or one built like it.</li>
+      <li><strong>Leave .NET 3.5's setup files off the ISO:</strong> removes <code>sources\sxs</code> after .NET 3.5 is added to the image.</li>
+      </ul>
+      <h3 id="5-review">5 - Review</h3>
+      <p>Cards show the image, the mode and removal counts, the output folder, installation options and build settings. <strong>Build ISO</strong> asks once and starts the build.</p>
+      <h3 id="6-create-iso">6 - Create ISO</h3>
+      <p>Each stage shows its state (Waiting, Running, Done, Skipped, Failed) and its time; click a stage to see its operations and notes. The current operation is shown above the stages. At the end:</p>
+      <ul>
+      <li><strong>Your ISO is ready</strong>: its path, size, SHA-256, the report's path, and <strong>Open folder</strong>.</li>
+      <li><strong>Not built</strong>: the failed stage and operation, the error, and <strong>Open log</strong>.</li>
+      <li>A <code>&lt;name&gt;.report.json</code> sits next to the ISO in either case, with the stages, operations, timings, settings and hash.</li>
+      <li><strong>Build another</strong> resets the wizard.</li>
+      </ul>
+      <h2 id="what-a-modes-build-does">What a mode's build does</h2>
+      <p>The steps run in order: mount the ISO and export the edition to <code>install.wim</code>; add this PC's drivers (if picked); remove the picked Store apps, features, capabilities and packages; write the settings and removal groups into the offline hives; add .NET Framework 3.5; apply the answer file; copy AkariOS in; clean up and prune (if picked); save with the chosen compression; remove leftover image data; leave out <code>sources\sxs</code> (if picked); write <code>boot.wim</code> settings; make the ISO with <code>oscdimg</code>; hash it and write the report.</p>
+      <h2 id="related-pages">Related pages</h2>
+      <ul>
+      <li><a href="install-usb.html">Install USB</a></li>
+      <li><a href="one-click.html">One-click</a></li>
+      <li><a href="troubleshooting.html">Troubleshooting</a></li>
+      <li><a href="command-line.html">Command line &amp; presets</a></li>
+      </ul>
+<nav class="pager" aria-label="More pages">
+        <a class="pager-prev" href="install-usb.html"><span>Previous</span>Install USB</a>
+        <a class="pager-next" href="import-export.html"><span>Next</span>Import / Export</a>
+      </nav>
+    </article>
+  </main>
+
+  <aside class="docs-toc" aria-label="On this page">
+    <p class="toc-title">On this page</p>
+    <ul id="tocList"></ul>
+  </aside>
+</div>
+
+<footer class="footer">
+  <div class="wrap footer-grid">
+    <div>
+      <a class="brand" href="../index.html">
+        <svg viewBox="0 0 344 336" aria-hidden="true"><polygon fill="#F5F5F5" points="22,312 172,22 254,190 222,208 172,108 74,312"/><polygon fill="#E5262D" points="122,312 266,204 324,312 282,312 250,252 170,312"/></svg>
+        <span>AkariOS</span>
+      </a>
+      <p class="footer-version">These docs describe AkariOS <span class="ver">v2.4.0</span></p>
+    </div>
+    <ul class="footer-links">
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="index.html">Wiki</a></li>
+      <li><a href="https://github.com/isleap9/AkariOS/releases" target="_blank" rel="noopener">Releases</a></li>
+      <li><a href="https://github.com/isleap9/AkariOS" target="_blank" rel="noopener">GitHub</a></li>
+      <li><a href="https://discord.gg/px2W4VyQK4" target="_blank" rel="noopener">Discord</a></li>
+    </ul>
+    <p class="footer-made">MIT License · &copy; 2026 isleap9. AkariOS is an independent project and is not affiliated with or endorsed by Microsoft. Windows is a trademark of Microsoft Corporation.</p>
+  </div>
+</footer>
+
+<script src="wiki.js"></script>
+</body>
+</html>

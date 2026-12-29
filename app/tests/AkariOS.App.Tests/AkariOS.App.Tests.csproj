@@ -1,0 +1,25 @@
+<!-- The CLI's and view models' tests, plus the WPF look tests (no window is shown; rule 12). -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <UseWPF>true</UseWPF>
+    <Platforms>x64</Platforms>
+    <Platform Condition="'$(Platform)' == '' or '$(Platform)' == 'AnyCPU'">x64</Platform>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <Using Include="System.IO" />
+    <Using Include="System.Windows" />
+    <Using Include="AkariOS.Framework.Services" />
+    <ProjectReference Include="..\..\AkariOS.App\AkariOS.App.csproj" />
+    <ProjectReference Include="..\AkariOS.TestSupport\AkariOS.TestSupport.csproj" />
+    <Compile Include="..\AkariOS.Core.Tests\IsoShared.cs" Link="Shared\IsoShared.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+</Project>

@@ -42,7 +42,7 @@ function Find-AkariTweak([string]$Id) {
     }
     $script:TweakIndex[$Id]
 }
-# a restore point is made once per GUI session; the user may also choose to go on without one
+# a restore point is made once per GUI session (or reused when one made by AkariOS already exists); no question
 $script:RestoreDone = $false
 
 # Sections and Categories shown in the Tweaks step: one-file Toggles, Choices and Actions whose Requires this PC meets
@@ -891,19 +891,42 @@ function Confirm-AkariNoRestore([string]$Message) {
     Confirm-AkariDialog $q 'Apply anyway' 'Cancel' 'Warning' 'Apply without a restore point?'
 }
 
-# an AkariOS restore point exists already (from an earlier session): make another one?
-function Confirm-AkariAnotherRestore($Point) {
-    $when = if ($Point.Date) { " on $($Point.Date.ToString('g'))" } else { '' }
-    Confirm-AkariDialog "AkariOS already made a restore point$when." 'Create one' 'Skip' 'Question' 'Create another restore point?'
+$AkariFirstRunRestoreMessage = "Welcome to AkariOS! Before making any changes, we recommend protecting your PC.`n`nIt is strongly recommended to create a System Restore point now. It lets you roll back system-level changes AkariOS or Windows make.`n`nIf you skip this, you can still create a restore point later from Optimize > Tools > Create restore point. Creating one now captures the state of your PC before AkariOS is first used."
+$AkariFirstRunRestoreDone = "A System Restore point has been created. You can go back to it at any time from Windows' System Restore."
+
+# the first opening of the app: ask once to create a restore point, unless an AkariOS restore point already exists
+function Start-AkariFirstRunRestore {
+    if ([string](Read-AkariSettings).FirstRunRestore -eq 'Done') { return }
+    Save-AkariSetting 'FirstRunRestore' 'Done'
+    $point = try { Get-AkariRestorePoint } catch { $null }
+    if ($point) {
+        Write-Log 'An AkariOS restore point is already on this PC; not asking again'
+        return
+    }
+    if (-not (Confirm-AkariDialog $AkariFirstRunRestoreMessage 'Create Restore Point' 'Skip' 'Question' 'System Protection')) {
+        Write-Log 'First run: restore point skipped'
+        return
+    }
+    Write-Log 'First run: creating a restore point'
+    $rp = New-AkariRestorePoint 'AkariOS'
+    if ($rp.Ok) {
+        $script:RestoreDone = $true
+        Show-AkariMessage $AkariFirstRunRestoreDone 'Info' 'Restore Point Created'
+        return
+    }
+    Write-Log "First run: restore point failed: $($rp.Message)"
+    $msg = "Failed to create a System Restore point. You can try again later from Optimize > Tools > Create restore point."
+    if ($rp.Message) { $msg += "`n`n$($rp.Message)" }
+    Show-AkariMessage $msg 'Error' 'Restore Point Failed'
 }
 
-# whether the changes about to run get a restore point first. Downloads (app installs only) never; Install AkariOS,
-# Remove apps and Optimize once per session; when an AkariOS restore point already exists, the user decides. Either
-# way it is not asked again this session ($script:RestoreDone).
+# whether the changes about to run get a restore point first. Downloads (app installs only) never; an existing
+# AkariOS restore point is reused without asking; otherwise Install AkariOS, Remove apps and Optimize make one once
+# per session ($script:RestoreDone).
 function Get-AkariRestoreChoice([string]$Flow) {
     if ($Flow -eq 'Downloads' -or $script:RestoreDone) { return $false }
     $point = try { Get-AkariRestorePoint } catch { $null }
-    if ($point -and -not (Confirm-AkariAnotherRestore $point)) { $script:RestoreDone = $true; return $false }
+    if ($point) { $script:RestoreDone = $true; return $false }
     $true
 }
 

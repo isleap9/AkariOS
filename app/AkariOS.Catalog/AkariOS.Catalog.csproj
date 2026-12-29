@@ -1,0 +1,18 @@
+﻿<!-- The AkariOS C# catalog (the old AkariOS.Catalog): Tweak handlers ([TweakCode]) and static data assets. -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\AkariOS.Core\AkariOS.Core.csproj" />
+    <ProjectReference Include="..\AkariOS.Engine\AkariOS.Engine.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- the black account pictures and lock screen (GDI+, as the old blocks draw them) -->
+    <PackageReference Include="System.Drawing.Common" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- non-script data files the handlers copy or read (images, .reg, .txt, .xml, .nip, .cfg, app configs, presets) -->
+    <EmbeddedResource Include="$(AkariSrc)Tweaks\*\**\*" Exclude="$(AkariSrc)Tweaks\*\**\*.ps1;$(AkariSrc)Tweaks\*\**\*.psd1" LogicalName="src/Tweaks/%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="$(AkariSrc)Presets\*.json" LogicalName="src/Presets/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="$(AkariSrc)OneClick\*" LogicalName="src/OneClick/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="$(AkariSrc)Assets\ascii.txt" LogicalName="src/Assets/ascii.txt" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Startup, services &amp; tasks · AkariOS Wiki</title>
+<meta name="description" content="Three live lists under Optimize show what starts with Windows and what runs in the background. Each row changes right away, one at a time, through the Catalogue's queue with the se">
+<meta name="theme-color" content="#0a0a0c">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Startup, services &amp; tasks · AkariOS Wiki">
+<meta property="og:description" content="Three live lists under Optimize show what starts with Windows and what runs in the background. Each row changes right away, one at a time, through the Catalogue's queue with the se">
+<meta property="og:image" content="https://raw.githubusercontent.com/isleap9/AkariOS/main/src/Assets/AkariLogo.png">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="wiki.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-row">
+    <button type="button" class="icon-btn docs-menu" id="docsMenu" aria-label="Show or hide the wiki menu" aria-controls="docsNav" aria-expanded="false">
+      <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+    <a class="brand" href="../index.html" aria-label="AkariOS home">
+      <svg viewBox="0 0 344 336" aria-hidden="true"><polygon fill="#F5F5F5" points="22,312 172,22 254,190 222,208 172,108 74,312"/><polygon fill="#E5262D" points="122,312 266,204 324,312 282,312 250,252 170,312"/></svg>
+      <span>AkariOS</span>
+    </a>
+    <nav class="site-tabs" aria-label="Site">
+      <a href="../index.html">Home</a>
+      <a href="index.html" aria-current="true">Wiki</a>
+    </nav>
+    <div class="search-container" role="search">
+      <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="search" id="docsSearch" placeholder="Search the wiki" autocomplete="off" aria-label="Search the wiki">
+      <kbd class="search-key" aria-hidden="true">/</kbd>
+      <div class="search-results" id="searchResults" role="listbox"></div>
+    </div>
+    <div class="topbar-actions">
+      <a class="gh" href="https://github.com/isleap9/AkariOS" target="_blank" rel="noopener" aria-label="AkariOS on GitHub">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+        <span class="gh-label">GitHub</span><span class="stars" id="stars"></span>
+      </a>
+      <a class="btn-dl" href="https://github.com/isleap9/AkariOS/releases/latest" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+        <span>Download</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<div class="nav-scrim" id="navScrim"></div>
+
+<div class="wrap docs-layout">
+  <aside class="docs-sidebar" id="docsNav" aria-label="Documentation">
+    <a class="nav-home" href="../index.html"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Back to AkariOS home</a>
+    <nav>
+      <div class="nav-group">
+        <p class="nav-title">Get started</p>
+        <a class="nav-item" href="index.html">Overview</a>
+        <a class="nav-item" href="basics.html">Basics</a>
+        <a class="nav-item" href="one-click.html">One-click</a>
+        <a class="nav-item" href="native-app.html">Native app</a>
+        <a class="nav-item" href="guided-setup.html">Guided setup</a>
+      </div>
+      <div class="nav-group">
+        <p class="nav-title">Features</p>
+        <a class="nav-item" href="optimize.html">Optimize &amp; tweaks</a>
+        <a class="nav-item nav-sub" href="optimize.html#optimize">Gaming &amp; performance</a>
+        <a class="nav-item nav-sub" href="optimize.html#privacy">Privacy &amp; updates</a>
+        <a class="nav-item nav-sub" href="optimize.html#power">Power &amp; visual effects</a>
+        <a class="nav-item nav-sub" href="optimize.html#customize">Customize</a>
+        <a class="nav-item nav-sub" href="optimize.html#hardware">Hardware &amp; Advanced</a>
+        <a class="nav-item" href="quick-toggles.html">Quick toggles</a>
+        <a class="nav-item" href="downloads.html">Downloads</a>
+        <a class="nav-item" href="remove-apps.html">Remove apps</a>
+        <a class="nav-item" href="per-game-settings.html">Per-game settings</a>
+        <a class="nav-item" href="startup-services-tasks.html" aria-current="page">Startup, services &amp; tasks</a>
+        <a class="nav-item" href="disk-space.html">Disk space</a>
+        <a class="nav-item" href="install-usb.html">Install USB</a>
+        <a class="nav-item" href="iso-builder.html">ISO Builder</a>
+        <a class="nav-item" href="import-export.html">Import / Export</a>
+      </div>
+      <div class="nav-group">
+        <p class="nav-title">Reference</p>
+        <a class="nav-item" href="settings-recovery.html">Settings, recovery &amp; undo</a>
+        <a class="nav-item" href="command-line.html">Command line &amp; presets</a>
+        <a class="nav-item" href="tweaks-internals.html">Tweaks &amp; internals</a>
+        <a class="nav-item" href="troubleshooting.html">Troubleshooting</a>
+        <a class="nav-item" href="contributing.html">Development &amp; contributing</a>
+      </div>
+    </nav>
+  </aside>
+
+  <main class="docs-main" id="content">
+    <article class="docs-content">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Wiki</a><span class="sep">/</span><span>Startup, services &amp; tasks</span></nav>
+      <h1>Startup, services &amp; tasks, <span class="g">under control.</span></h1>
+      <p class="lead">Three live lists under Optimize show what starts with Windows and what runs in the background. Each row changes right away, one at a time, through the Catalogue's queue with the session's restore point first.</p>
+      <h2 id="startup-apps">Startup apps</h2>
+      <p><strong>Optimize &gt; Tools &gt; Startup</strong> lists every app that starts with Windows, the way Task Manager's Startup apps tab shows them. The page's Tweak, <strong>oneclick-startup-cleanup</strong>, sits above the list and removes all startup entries in one go (an Action).</p>
+      <ul>
+      <li><strong>Where they come from:</strong> <code>HKCU</code> and <code>HKLM</code> <code>Run</code> keys (including 32-bit <code>WOW6432Node</code>), the per-user and all-users Startup folders. <code>RunOnce</code> entries are left out, as Task Manager does.</li>
+      <li><strong>Columns:</strong> name, command, publisher (from the exe's company name), location (Run key or folder, user or machine), and whether it's on.</li>
+      <li><strong>Switch:</strong> turns the entry on or off using Windows' <code>StartupApproved</code> values - the same mechanism Task Manager uses. Turning it back on restores the entry exactly as it was.</li>
+      <li><strong>Remove:</strong> deletes the entry (the Run value or the Startup folder file) after asking. It can't be undone.</li>
+      <li><strong>Filters:</strong> All, On, Off, This user, All users. The search box filters by name, command, publisher or location.</li>
+      <li><strong>Refresh</strong> reads the list again. The count line shows how many startup apps there are and how many are on.</li>
+      </ul>
+      <h2 id="services">Services</h2>
+      <p><strong>Optimize &gt; Advanced &gt; Services</strong> lists every Windows service by default only the ones AkariOS, FR33THY and ZOICWARE change; <strong>Show all</strong> shows every service like Windows' Services console.</p>
+      <ul>
+      <li>Each row shows the service's display name, name, description, status (Running / Stopped), what the AkariOS picks set it to, and its startup type.</li>
+      <li><strong>Startup type:</strong> Automatic, Automatic (delayed start), Manual, Disabled. Changing it writes the service's Start and DelayedAutostart values (or runs as TrustedInstaller when an admin can't change it).</li>
+      <li><strong>Start / Stop</strong> changes the running state.</li>
+      <li><strong>Show all</strong> lists every service, and the startup type drop-down shows the Windows default where AkariOS knows it.</li>
+      <li><strong>Filters:</strong> All, Running, Automatic, Manual, Disabled, Changed. Search matches the name, display name and description.</li>
+      <li><strong>Critical services:</strong> disabling or stopping a service Windows needs (RPC, DCOM, Plug and Play, User Manager, Event Log, audio, network/DHCP/DNS and others) asks first and explains that Windows may not start, sign in or work properly until it is set back (in Safe Mode if needed).</li>
+      <li><strong>Refresh</strong> reads the services again. The list is read once in the background; changes are queued.</li>
+      </ul>
+      <p>The Category's own Tweaks sit above the list: <code>advanced-services-off</code> (Choice: AkariOS recommended - most services off except what Windows needs, plus print spooler Manual; Light; Manual; Windows default), FR33THY's all-off Toggle, and the quick switches <code>services-wifi-off</code>, <code>services-bluetooth-off</code>, <code>services-vpn-off</code> and <code>services-printing-off</code>.</p>
+      <h2 id="scheduled-tasks">Scheduled tasks</h2>
+      <p><strong>Optimize &gt; Advanced &gt; Scheduled tasks</strong> lists the scheduled tasks that FR33THY and ZOICWARE turn off by default, with who turns them off and why. <strong>Show all</strong> lists every task on this PC, like Task Scheduler.</p>
+      <ul>
+      <li>Each row has a switch that turns the task on or off right away.</li>
+      <li><strong>Filters:</strong> All, Enabled, Disabled, Windows (<code>\Microsoft\...</code>), Apps (tasks apps added, such as updaters).</li>
+      <li>The search box filters by task name, folder or description.</li>
+      <li><strong>Refresh</strong> reads the tasks again.</li>
+      <li>The Category's Tweak <strong>advanced-remove-scheduled-tasks</strong> sits above the list and removes every task FR33THY and ZOICWARE turn off (an Action; it asks first).</li>
+      </ul>
+      <h2 id="how-changes-run">How changes run</h2>
+      <ul>
+      <li>Lists are read once per session in the background; <strong>Refresh</strong> reads them again.</li>
+      <li>A change goes through the same queue as Optimize: one at a time, with the session's restore point first (if there isn't one yet).</li>
+      <li>Results show on the row and in <strong>Recent activity</strong>; failures show the reason and go to <code>akari.log</code>.</li>
+      <li>A service's startup type or a task can be changed back on its row (the startup type drop-down or the task's switch); the row shows the Windows default where AkariOS knows it.</li>
+      </ul>
+      <h2 id="related-pages">Related pages</h2>
+      <ul>
+      <li><a href="optimize.html">Optimize &amp; tweaks</a></li>
+      <li><a href="troubleshooting.html">Troubleshooting</a></li>
+      <li><a href="settings-recovery.html">Settings, recovery &amp; undo</a></li>
+      </ul>
+<nav class="pager" aria-label="More pages">
+        <a class="pager-prev" href="per-game-settings.html"><span>Previous</span>Per-game settings</a>
+        <a class="pager-next" href="disk-space.html"><span>Next</span>Disk space</a>
+      </nav>
+    </article>
+  </main>
+
+  <aside class="docs-toc" aria-label="On this page">
+    <p class="toc-title">On this page</p>
+    <ul id="tocList"></ul>
+  </aside>
+</div>
+
+<footer class="footer">
+  <div class="wrap footer-grid">
+    <div>
+      <a class="brand" href="../index.html">
+        <svg viewBox="0 0 344 336" aria-hidden="true"><polygon fill="#F5F5F5" points="22,312 172,22 254,190 222,208 172,108 74,312"/><polygon fill="#E5262D" points="122,312 266,204 324,312 282,312 250,252 170,312"/></svg>
+        <span>AkariOS</span>
+      </a>
+      <p class="footer-version">These docs describe AkariOS <span class="ver">v2.4.0</span></p>
+    </div>
+    <ul class="footer-links">
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="index.html">Wiki</a></li>
+      <li><a href="https://github.com/isleap9/AkariOS/releases" target="_blank" rel="noopener">Releases</a></li>
+      <li><a href="https://github.com/isleap9/AkariOS" target="_blank" rel="noopener">GitHub</a></li>
+      <li><a href="https://discord.gg/px2W4VyQK4" target="_blank" rel="noopener">Discord</a></li>
+    </ul>
+    <p class="footer-made">MIT License · &copy; 2026 isleap9. AkariOS is an independent project and is not affiliated with or endorsed by Microsoft. Windows is a trademark of Microsoft Corporation.</p>
+  </div>
+</footer>
+
+<script src="wiki.js"></script>
+</body>
+</html>

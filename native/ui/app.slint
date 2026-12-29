@@ -1,0 +1,399 @@
+import { ScrollView } from "std-widgets.slint";
+import { Theme } from "theme.slint";
+import { Icons } from "icons.slint";
+import { TweakRow, QuickGroup, AppRow, ChipItem } from "types.slint";
+import { Icon, WindowBtn, Btn } from "components.slint";
+import { DashboardPage, OptimizePage } from "pages_dashboard.slint";
+import { QuickPage, DownloadsPage } from "pages_apps.slint";
+import { InstallPage, UsbPage, IsoPage, SettingsPage } from "pages_tools.slint";
+
+component SideNavBtn inherits Rectangle {
+    in property <string> label: "";
+    in property <string> icon: "";
+    in property <bool> active: false;
+    callback clicked();
+    height: 38px;
+    background: ta.has-hover && !root.active ? #17171B : #00000000;
+    animate background { duration: Theme.fast; }
+    property <length> indent: root.active || ta.has-hover ? 19px : 12px;
+    animate indent { duration: Theme.base; easing: ease-out; }
+    Icon {
+        x: root.indent;
+        y: 10px;
+        size: 18px;
+        path: root.icon;
+        tint: root.active ? Theme.white : Theme.muted;
+    }
+    Text {
+        x: root.indent + 30px;
+        y: (parent.height - self.height) / 2;
+        text: root.label;
+        color: root.active ? Theme.white : (ta.has-hover ? Theme.white : Theme.muted);
+        font-family: Theme.font-text;
+        font-size: 14px;
+        font-weight: 500;
+        wrap: no-wrap;
+    }
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+export component AppWindow inherits Window {
+    title: "AkariOS";
+    no-frame: true;
+    resize-border-width: 6px;
+    preferred-width: 1280px;
+    preferred-height: 800px;
+    min-width: 1100px;
+    min-height: 720px;
+    background: Theme.bg;
+    default-font-family: Theme.font-text;
+    default-font-size: 14px;
+
+    // ---- data from Rust
+    in property <string> page: "Dashboard";
+    in property <int> nav-index: 0;
+    in property <bool> page-visible: true;
+    in property <string> account-name: "Windows user";
+    in property <string> account-initial: "W";
+    in property <bool> has-avatar: false;
+    in property <image> avatar;
+    in property <string> restore-status: "Not created yet";
+    // dashboard
+    in property <int> cpu-load: 0;
+    in property <string> cpu-graph: "";
+    in property <string> processes-text: "0 processes";
+    in property <float> ram-used: 0;
+    in property <float> ram-total: 0;
+    in property <int> ram-percent: 0;
+    in property <string> os: "";
+    in property <string> cpu: "";
+    in property <string> gpu: "";
+    in property <int> disk-used: 0;
+    in property <int> disk-free: 0;
+    in property <int> disk-percent: 0;
+    // optimize
+    in property <string> section: "Optimize";
+    in property <string> category: "Gaming";
+    in-out property <string> search-text: "";
+    in property <int> tweak-count: 0;
+    in property <[ChipItem]> sections;
+    in property <[ChipItem]> categories;
+    in property <[TweakRow]> tweaks;
+    // app pages
+    in property <[QuickGroup]> quick-groups;
+    in property <[ChipItem]> download-types;
+    in property <[AppRow]> apps;
+    in property <int> picked-count: 0;
+    in property <bool> apps-running: false;
+    in property <int> usb-step: 0;
+    in property <int> iso-step: 0;
+    in-out property <bool> account-open: false;
+
+    // ---- callbacks to Rust
+    callback navigate(string);
+    callback section-changed(string);
+    callback category-changed(string);
+    callback search-edited(string);
+    callback toggle-tweak(string);
+    callback cycle-choice(string);
+    callback run-action(string);
+    callback toggle-pick(string, bool);
+    callback download-type(string);
+    callback queue-apps();
+    callback install-start();
+    callback usb-step-by(int);
+    callback usb-build();
+    callback iso-step-by(int);
+    callback iso-build();
+    callback account-open-action(string);
+
+    property <length> pill-y: root.nav-index == 0 ? 24px
+        : root.nav-index == 1 ? 94px
+        : root.nav-index == 2 ? 136px
+        : root.nav-index == 3 ? 178px
+        : root.nav-index == 4 ? 248px
+        : root.nav-index == 5 ? 290px
+        : root.nav-index == 6 ? 332px : 402px;
+
+    // ---- window background glow
+    Rectangle {
+        x: parent.width - 520px;
+        y: -180px;
+        width: 760px;
+        height: 560px;
+        border-radius: 380px;
+        background: #E11D2E12;
+    }
+    Rectangle {
+        x: -180px;
+        y: parent.height - 380px;
+        width: 560px;
+        height: 520px;
+        border-radius: 280px;
+        background: #E11D2E0D;
+    }
+
+    // ---- 42 px title bar
+    Rectangle {
+        x: 0;
+        y: 0;
+        width: parent.width;
+        height: 42px;
+        WindowMoveArea {}
+        HorizontalLayout {
+            x: 16px;
+            y: 0;
+            height: 42px;
+            spacing: 0;
+            cross-axis-alignment: center;
+            Text { text: "Akari"; color: Theme.white; font-family: Theme.font-display; font-size: 15px; font-weight: 700; }
+            Text { text: "OS"; color: Theme.redtext; font-family: Theme.font-display; font-size: 15px; font-weight: 700; }
+        }
+        HorizontalLayout {
+            x: parent.width - 138px;
+            y: 0;
+            width: 138px;
+            height: 41px;
+            spacing: 0;
+            WindowBtn { icon: Icons.minus; clicked => { root.minimized = true; } }
+            WindowBtn { icon: Icons.square; clicked => { root.maximized = !root.maximized; } }
+            WindowBtn { icon: Icons.x; close: true; clicked => { root.close(); } }
+        }
+    }
+
+    // ---- floating sidebar
+    Rectangle {
+        x: 12px;
+        y: 54px;
+        width: 248px;
+        height: parent.height - 66px;
+        border-radius: 20px;
+        border-width: 1px;
+        border-color: Theme.line;
+        background: Theme.sidebar;
+
+        // account card
+        acct-ta := TouchArea {
+            x: 10px;
+            y: 14px;
+            width: 226px;
+            height: 144px;
+            mouse-cursor: pointer;
+            clicked => { root.account-open = !root.account-open; }
+        }
+        Rectangle {
+            x: 10px;
+            y: 14px;
+            width: 226px;
+            height: 144px;
+            border-radius: 16px;
+            background: acct-ta.has-hover ? Theme.card-hi : #00000000;
+            animate background { duration: Theme.fast; }
+            Rectangle {
+                x: (parent.width - 72px) / 2;
+                y: 10px;
+                width: 72px;
+                height: 72px;
+                border-radius: 36px;
+                background: Theme.red-soft;
+                border-width: 2px;
+                border-color: Theme.fill;
+                clip: true;
+                if root.has-avatar : Image {
+                    x: 0;
+                    y: 0;
+                    width: parent.width;
+                    height: parent.height;
+                    source: root.avatar;
+                }
+                if !root.has_avatar : Text {
+                    y: 16px;
+                    width: 100%;
+                    horizontal-alignment: center;
+                    text: root.account-initial;
+                    color: Theme.white;
+                    font-family: Theme.font-display;
+                    font-size: 26px;
+                    font-weight: 700;
+                }
+            }
+            Text {
+                x: 6px;
+                y: 94px;
+                width: parent.width - 12px;
+                horizontal-alignment: center;
+                text: root.account-name;
+                color: acct-ta.has-hover ? Theme.redtext : Theme.white;
+                font-family: Theme.font-text;
+                font-size: 15px;
+                font-weight: 600;
+                wrap: no-wrap;
+                overflow: elide;
+                animate color { duration: Theme.fast; }
+            }
+        }
+
+        // nav items
+        Rectangle {
+            x: 10px;
+            y: 174px;
+            width: 226px;
+            height: 440px;
+            Rectangle {
+                x: 0;
+                y: root.pill-y;
+                width: 100%;
+                height: 38px;
+                border-radius: 10px;
+                background: Theme.fill;
+                animate y { duration: Theme.spring; easing: ease-out; }
+            }
+            Text { x: 12px; y: 0; text: "Home"; color: Theme.dim; font-size: 11px; font-weight: 600; }
+            SideNavBtn { x: 0; y: 24px; label: "Dashboard"; icon: Icons.house; active: root.page == "Dashboard"; clicked => { root.navigate("Dashboard"); } }
+            Text { x: 12px; y: 70px; text: "Tweaks"; color: Theme.dim; font-size: 11px; font-weight: 600; }
+            SideNavBtn { x: 0; y: 94px; label: "Install AkariOS"; icon: Icons.zap; active: root.page == "Install AkariOS"; clicked => { root.navigate("Install AkariOS"); } }
+            SideNavBtn { x: 0; y: 136px; label: "Optimize"; icon: Icons.sliders_horizontal; active: root.page == "Optimize"; clicked => { root.navigate("Optimize"); } }
+            SideNavBtn { x: 0; y: 178px; label: "Quick toggles"; icon: Icons.power; active: root.page == "Quick toggles"; clicked => { root.navigate("Quick toggles"); } }
+            Text { x: 12px; y: 224px; text: "Tools"; color: Theme.dim; font-size: 11px; font-weight: 600; }
+            SideNavBtn { x: 0; y: 248px; label: "Downloads"; icon: Icons.download; active: root.page == "Downloads"; clicked => { root.navigate("Downloads"); } }
+            SideNavBtn { x: 0; y: 290px; label: "Install USB"; icon: Icons.usb; active: root.page == "Install USB"; clicked => { root.navigate("Install USB"); } }
+            SideNavBtn { x: 0; y: 332px; label: "ISO Builder"; icon: Icons.disc_3; active: root.page == "ISO Builder"; clicked => { root.navigate("ISO Builder"); } }
+            Text { x: 12px; y: 378px; text: "App"; color: Theme.dim; font-size: 11px; font-weight: 600; }
+            SideNavBtn { x: 0; y: 402px; label: "Settings"; icon: Icons.settings; active: root.page == "Settings"; clicked => { root.navigate("Settings"); } }
+        }
+
+        // restore point card
+        Rectangle {
+            x: 10px;
+            y: parent.height - 68px;
+            width: 226px;
+            height: 54px;
+            border-radius: 12px;
+            border-width: 1px;
+            border-color: Theme.line;
+            background: Theme.card;
+            Text { x: 12px; y: 9px; text: "Restore point"; color: Theme.muted; font-family: Theme.font-small; font-size: 11px; }
+            Text { x: 12px; y: 26px; text: root.restore-status; color: Theme.white; font-family: Theme.font-small; font-size: 12px; font-weight: 600; }
+        }
+    }
+
+    // account menu
+    if root.account-open : Rectangle {
+        x: 22px;
+        y: 190px;
+        width: 228px;
+        height: 92px;
+        border-radius: 14px;
+        border-width: 1px;
+        border-color: Theme.line;
+        background: Theme.card-hi;
+        VerticalLayout {
+            padding: 6px;
+            spacing: 2px;
+            Rectangle {
+                height: 38px;
+                border-radius: 9px;
+                background: ta1.has-hover ? Theme.fill : #00000000;
+                animate background { duration: Theme.fast; }
+                Text { x: 12px; y: 10px; text: "Account settings"; color: Theme.white; font-family: Theme.font-text; font-size: 13px; }
+                ta1 := TouchArea { mouse-cursor: pointer; clicked => { root.account-open = false; root.account-open-action("settings"); } }
+            }
+            Rectangle {
+                height: 38px;
+                border-radius: 9px;
+                background: ta2.has-hover ? Theme.fill : #00000000;
+                animate background { duration: Theme.fast; }
+                Text { x: 12px; y: 10px; text: "Open user folder"; color: Theme.white; font-family: Theme.font-text; font-size: 13px; }
+                ta2 := TouchArea { mouse-cursor: pointer; clicked => { root.account-open = false; root.account-open-action("folder"); } }
+            }
+        }
+    }
+
+    // ---- page content
+    ScrollView {
+        x: 260px;
+        y: 42px;
+        width: parent.width - 260px;
+        height: parent.height - 42px;
+        content-width: root.width - 260px;
+        content-height: page-holder.height;
+        vertical-scrollbar-policy: as-needed;
+        horizontal-scrollbar-policy: always-off;
+
+        page-holder := Rectangle {
+            width: root.width - 260px;
+            height: page-content.preferred-height + 80px;
+            background: #00000000;
+            page-content := VerticalLayout {
+                x: 32px;
+                y: root.page-visible ? 28px : 44px;
+                width: parent.width - 64px;
+                spacing: 0;
+                opacity: root.page-visible ? 1 : 0;
+                animate opacity { duration: Theme.page; easing: ease-out; }
+                animate y { duration: Theme.page; easing: ease-out; }
+
+                if root.page == "Dashboard" : DashboardPage {
+                    cpu-load: root.cpu-load;
+                    cpu-graph: root.cpu-graph;
+                    processes-text: root.processes-text;
+                    ram-used: root.ram-used;
+                    ram-total: root.ram-total;
+                    ram-percent: root.ram-percent;
+                    os: root.os;
+                    cpu: root.cpu;
+                    gpu: root.gpu;
+                    disk-used: root.disk-used;
+                    disk-free: root.disk-free;
+                    disk-percent: root.disk-percent;
+                    optimize => { root.navigate("Optimize"); }
+                }
+                if root.page == "Optimize" : OptimizePage {
+                    section: root.section;
+                    category: root.category;
+                    search-text <=> root.search-text;
+                    count: root.tweak-count;
+                    sections: root.sections;
+                    categories: root.categories;
+                    tweaks: root.tweaks;
+                    section-changed(s) => { root.section-changed(s); }
+                    category-changed(c) => { root.category-changed(c); }
+                    search-edited(q) => { root.search-edited(q); }
+                    toggle(id) => { root.toggle-tweak(id); }
+                    cycle(id) => { root.cycle-choice(id); }
+                    run(id) => { root.run-action(id); }
+                }
+                if root.page == "Quick toggles" : QuickPage {
+                    groups: root.quick-groups;
+                    toggle(id) => { root.toggle-tweak(id); }
+                }
+                if root.page == "Downloads" : DownloadsPage {
+                    types: root.download-types;
+                    apps: root.apps;
+                    picked-count: root.picked-count;
+                    running: root.apps-running;
+                    type-changed(t) => { root.download-type(t); }
+                    picked(id, on) => { root.toggle-pick(id, on); }
+                    queue => { root.queue-apps(); }
+                }
+                if root.page == "Install AkariOS" : InstallPage {
+                    start => { root.install-start(); }
+                }
+                if root.page == "Install USB" : UsbPage {
+                    at: root.usb-step;
+                    step(d) => { root.usb-step-by(d); }
+                    build => { root.usb-build(); }
+                }
+                if root.page == "ISO Builder" : IsoPage {
+                    at: root.iso-step;
+                    step(d) => { root.iso-step-by(d); }
+                    build => { root.iso-build(); }
+                }
+                if root.page == "Settings" : SettingsPage { }
+            }
+        }
+    }
+}

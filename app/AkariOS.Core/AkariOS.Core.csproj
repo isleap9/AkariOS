@@ -1,0 +1,7 @@
+﻿<!-- Pure domain primitives and contracts shared by Engine, Catalog and tests. Plain net10.0: no Windows, no UI. -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <UseWinUI>false</UseWinUI>
+  </PropertyGroup>
+</Project>

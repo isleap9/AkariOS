@@ -1,7 +1,8 @@
 name: Tests
 
-# The Pester 3.4 suite (AGENTS.md rule 12): every test uses TestDrive, HKCU:\Software\AkariTest and mocks, so it needs no
-# admin rights and changes nothing on the runner. A red run is a merge/release stop: the GUI and the CLI are not run here.
+# The Pester 3.4 suite (AGENTS.md rule 12) and the native .NET test suite: the Pester tests use TestDrive,
+# HKCU:\Software\AkariTest and mocks, so they need no
+# admin rights and change nothing on the runner. A red run is a merge/release stop: the GUI and the CLI are not run here.
 on:
   push:
   pull_request:
@@ -32,3 +33,16 @@ jobs:
           $r = Invoke-Pester -Path (Join-Path $env:GITHUB_WORKSPACE 'tests') -PassThru
           "Passed: $($r.PassedCount), failed: $($r.FailedCount), skipped: $($r.SkippedCount)"
           if ($r.FailedCount -gt 0) { exit 1 }
+
+  native:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Run the native suite
+        shell: pwsh
+        run: dotnet test app/AkariOS.Native.sln -c Release --verbosity minimal

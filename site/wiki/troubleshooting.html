@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Troubleshooting · AkariOS Wiki</title>
+<meta name="description" content="Most problems leave a clear line in the log and can be fixed from the app. This page covers the common ones. For a bug report, save a support file first (see below).">
+<meta name="theme-color" content="#0a0a0c">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Troubleshooting · AkariOS Wiki">
+<meta property="og:description" content="Most problems leave a clear line in the log and can be fixed from the app. This page covers the common ones. For a bug report, save a support file first (see below).">
+<meta property="og:image" content="https://raw.githubusercontent.com/isleap9/AkariOS/main/src/Assets/AkariLogo.png">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="wiki.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-row">
+    <button type="button" class="icon-btn docs-menu" id="docsMenu" aria-label="Show or hide the wiki menu" aria-controls="docsNav" aria-expanded="false">
+      <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+    <a class="brand" href="../index.html" aria-label="AkariOS home">
+      <svg viewBox="0 0 344 336" aria-hidden="true"><polygon fill="#F5F5F5" points="22,312 172,22 254,190 222,208 172,108 74,312"/><polygon fill="#E5262D" points="122,312 266,204 324,312 282,312 250,252 170,312"/></svg>
+      <span>AkariOS</span>
+    </a>
+    <nav class="site-tabs" aria-label="Site">
+      <a href="../index.html">Home</a>
+      <a href="index.html" aria-current="true">Wiki</a>
+    </nav>
+    <div class="search-container" role="search">
+      <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="search" id="docsSearch" placeholder="Search the wiki" autocomplete="off" aria-label="Search the wiki">
+      <kbd class="search-key" aria-hidden="true">/</kbd>
+      <div class="search-results" id="searchResults" role="listbox"></div>
+    </div>
+    <div class="topbar-actions">
+      <a class="gh" href="https://github.com/isleap9/AkariOS" target="_blank" rel="noopener" aria-label="AkariOS on GitHub">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+        <span class="gh-label">GitHub</span><span class="stars" id="stars"></span>
+      </a>
+      <a class="btn-dl" href="https://github.com/isleap9/AkariOS/releases/latest" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+        <span>Download</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<div class="nav-scrim" id="navScrim"></div>
+
+<div class="wrap docs-layout">
+  <aside class="docs-sidebar" id="docsNav" aria-label="Documentation">
+    <a class="nav-home" href="../index.html"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Back to AkariOS home</a>
+    <nav>
+      <div class="nav-group">
+        <p class="nav-title">Get started</p>
+        <a class="nav-item" href="index.html">Overview</a>
+        <a class="nav-item" href="basics.html">Basics</a>
+        <a class="nav-item" href="one-click.html">One-click</a>
+        <a class="nav-item" href="native-app.html">Native app</a>
+        <a class="nav-item" href="guided-setup.html">Guided setup</a>
+      </div>
+      <div class="nav-group">
+        <p class="nav-title">Features</p>
+        <a class="nav-item" href="optimize.html">Optimize &amp; tweaks</a>
+        <a class="nav-item nav-sub" href="optimize.html#optimize">Gaming &amp; performance</a>
+        <a class="nav-item nav-sub" href="optimize.html#privacy">Privacy &amp; updates</a>
+        <a class="nav-item nav-sub" href="optimize.html#power">Power &amp; visual effects</a>
+        <a class="nav-item nav-sub" href="optimize.html#customize">Customize</a>
+        <a class="nav-item nav-sub" href="optimize.html#hardware">Hardware &amp; Advanced</a>
+        <a class="nav-item" href="quick-toggles.html">Quick toggles</a>
+        <a class="nav-item" href="downloads.html">Downloads</a>
+        <a class="nav-item" href="remove-apps.html">Remove apps</a>
+        <a class="nav-item" href="per-game-settings.html">Per-game settings</a>
+        <a class="nav-item" href="startup-services-tasks.html">Startup, services &amp; tasks</a>
+        <a class="nav-item" href="disk-space.html">Disk space</a>
+        <a class="nav-item" href="install-usb.html">Install USB</a>
+        <a class="nav-item" href="iso-builder.html">ISO Builder</a>
+        <a class="nav-item" href="import-export.html">Import / Export</a>
+      </div>
+      <div class="nav-group">
+        <p class="nav-title">Reference</p>
+        <a class="nav-item" href="settings-recovery.html">Settings, recovery &amp; undo</a>
+        <a class="nav-item" href="command-line.html">Command line &amp; presets</a>
+        <a class="nav-item" href="tweaks-internals.html">Tweaks &amp; internals</a>
+        <a class="nav-item" href="troubleshooting.html" aria-current="page">Troubleshooting</a>
+        <a class="nav-item" href="contributing.html">Development &amp; contributing</a>
+      </div>
+    </nav>
+  </aside>
+
+  <main class="docs-main" id="content">
+    <article class="docs-content">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Wiki</a><span class="sep">/</span><span>Troubleshooting</span></nav>
+      <h1>Troubleshooting, <span class="g">when something fails.</span></h1>
+      <p class="lead">Most problems leave a clear line in the log and can be fixed from the app. This page covers the common ones. For a bug report, save a support file first (see below).</p>
+      <h2 id="first-steps-for-any-problem">First steps for any problem</h2>
+      <ol>
+      <li><strong>Settings &gt; Recovery &gt; Save a support file</strong> saves a zip of the logs, state, settings, run record and <code>system.txt</code> with your names removed. Attach it to an issue: https://github.com/isleap9/AkariOS/issues</li>
+      <li>Find the log:</li>
+      <ul>
+      <li>PowerShell app: <code>%LOCALAPPDATA%\Akari\akari.log</code> (older half <code>akari.log.1</code>; Settings &gt; Recovery &gt; Logs opens the folder)</li>
+      <li>native app: <code>%LOCALAPPDATA%\AkariOS.Native\akari.log</code></li>
+      </ul>
+      <li>Note what you were doing and any error text on screen or in the log.</li>
+      <li>Ask in the <a href="https://discord.gg/px2W4VyQK4" target="_blank" rel="noopener">Discord</a> if you want to talk it through.</li>
+      </ul>
+      <h2 id="installation-and-startup">Installation and startup</h2>
+      <h3 id="windows-says-windows-protected-your-pc-or-smartscreen-blocks-it">Windows says &quot;Windows protected your PC&quot; or SmartScreen blocks it</h3>
+      <p><code>AkariOS.exe</code>, <code>AkariOS-Native-Setup.exe</code> and the native exe are not code-signed. Click <strong>More info</strong>, then <strong>Run anyway</strong>. If you downloaded the zip, right-click the zip &gt; <strong>Properties</strong> &gt; <strong>Unblock</strong> before extracting.</p>
+      <h3 id="my-antivirus-flags-akarios">My antivirus flags AkariOS</h3>
+      <p>Any tool that changes Windows settings, especially security settings, is often flagged. The source of both apps is in the repository; you can read every tweak file (it is plain PowerShell data). You can also use the <strong>Individual scripts</strong> zip to run one tweak at a time.</p>
+      <h3 id="akarios-says-it-is-already-running">AkariOS says it is already running</h3>
+      <p>Only one AkariOS can run at a time (it shares <code>run.json</code>, history and the restore point rule). Close the window or the console it opened behind it, then start again. Check Task Manager for a leftover <code>AkariOS-Native.exe</code> or <code>powershell.exe</code> window.</p>
+      <h3 id="the-powershell-app-starts-but-the-window-is-blank-or-closes">The PowerShell app starts but the window is blank or closes</h3>
+      <p>Run <code>Akari.ps1</code> from an elevated PowerShell to see the console errors, or read <code>%LOCALAPPDATA%\Akari\akari.log</code>. A crashed launch writes the error there (and shows a message box if WPF loaded). Common causes: missing <code>UI</code>/<code>Tweaks</code> folders after a partial extraction (extract the whole zip) or Windows PowerShell 5.1 not available.</p>
+      <h3 id="the-native-app-wont-start-or-closes-at-launch">The native app won't start or closes at launch</h3>
+      <p>Run it from a normal, elevated command prompt (<code>&quot;C:\Program Files\AkariOS\AkariOS-Native.exe&quot;</code>) and read <code>%LOCALAPPDATA%\AkariOS.Native\akari.log</code>. If it was installed over an old copy, reinstall <code>AkariOS-Native-Setup.exe</code>. The native app requires 64-bit Windows 10 or 11; the installer checks the version.</p>
+      <h3 id="my-update-fails-or-says-it-is-blocked">My update fails or says it is blocked</h3>
+      <ul>
+      <li><strong>Developer copy:</strong> a folder with <code>.git</code> (PowerShell app) or an unpublished native build can't self-update; use <code>git pull</code> or a release build.</li>
+      <li><strong>A Run in phases is saved:</strong> finish or clear <code>run.json</code> (finish the Run, or delete the file if the PC is already back to normal).</li>
+      <li><strong>Changes are running / waiting:</strong> wait for the job or Safe Mode changes to finish.</li>
+      <li><strong>GitHub errors:</strong> network or rate limit; the message says when the limit resets. Try again later, or run the one-liner again for the PowerShell app.</li>
+      <li><strong>Native app setup fails:</strong> run <code>AkariOS-Native-Setup.exe</code> by hand from <a href="https://github.com/isleap9/AkariOS/releases/latest" target="_blank" rel="noopener">Releases</a>.</li>
+      </ul>
+      <h2 id="restore-points-and-safety">Restore points and safety</h2>
+      <h3 id="a-restore-point-failed">A restore point failed</h3>
+      <p>The first-run offer and the per-session restore point show the failure reason. Common causes: System Protection couldn't be enabled, not enough disk space for shadow copies, or the System Restore service is disabled. Free some space on the system drive, then use <strong>Optimize &gt; Tools &gt; Setup &gt; Create restore point</strong> or Windows' System Restore to try again. You can choose <strong>Apply anyway</strong> when asked; changes still run, and the log records the failure.</p>
+      <h3 id="no-restore-point-was-made-before-a-change">No restore point was made before a change</h3>
+      <ul>
+      <li>Downloads (app installs) never make one.</li>
+      <li>A restore point is made once per session, or reused when an AkariOS restore point already exists. If you changed something after a failed restore point or chose to skip, later changes in the same session don't prompt again; use <strong>Create restore point</strong> in Tools.</li>
+      </ul>
+      <h3 id="system-protection-was-off">System Protection was off</h3>
+      <p>AkariOS turns System Protection on for the system drive when it creates its restore point. The first-run dialog and the restore point failure message tell you if it failed.</p>
+      <h2 id="changes-states-and-undo">Changes, States and Undo</h2>
+      <h3 id="a-change-failed">A change failed</h3>
+      <p>Open the log for the error. On Optimize, the card shows the failure and can be retried; in a Run, the result lists it under <strong>Needs attention</strong> with <strong>Open log</strong>. Typical causes:</p>
+      <ul>
+      <li>Antivirus or a Windows policy protected the key or file.</li>
+      <li>A service or feature was already removed by another change (it often counts as done).</li>
+      <li>The PC is not in the state the Tweak needs (for example a GPU vendor Tweak on another card, or a Windows 10/11-only Tweak).</li>
+      <li>A winget install failed (see app installs below).</li>
+      </ul>
+      <h3 id="my-setting-went-back-to-windows-default-after-an-update">My setting went back to Windows' default after an update</h3>
+      <p>Windows updates can reset some settings. Open <strong>Settings &gt; Recovery &gt; Check my setup</strong> (or click <strong>Review</strong> on Home's drift InfoBar). It finds settings AkariOS set that no longer match and opens Guided's Tweaks step with them ticked so you can re-apply them. Both apps keep their own <code>expected.json</code>.</p>
+      <h3 id="undo-the-last-run-says-nothing-can-be-undone">Undo the last run says nothing can be undone</h3>
+      <p>Undo covers settings from the last <strong>Guided Run</strong> or <strong>run in phases</strong> (One-click, CLI presets). Single changes made in Optimize are reverted from their own cards (turn the switch off or pick Windows default). Actions, app removals and installs can't be undone by Undo; the dialog lists them. If the last record was already undone, it is renamed <code>.undone</code> and the next Undo goes one record further back.</p>
+      <h3 id="i-want-my-original-values-back-for-one-tweak">I want my original values back for one Tweak</h3>
+      <p>Open the card's info button <strong>What it changes</strong>. If AkariOS saved the values from before it first changed the Tweak, <strong>Undo my change</strong> puts those values back. This is separate from Undo the last run and works even outside a Run.</p>
+      <h3 id="safe-mode-tweak-says-it-waits">Safe Mode Tweak says it waits</h3>
+      <p>In Optimize and Quick toggles, a Safe Mode Tweak can't run in normal Windows. It waits in the Safe Mode bar; choose <strong>Restart into Safe Mode</strong> to go there, apply the waiting changes and come back (asks first). During Guided or One-click the Safe Mode phase is handled automatically.</p>
+      <h3 id="a-safe-mode-run-stopped-or-the-pc-is-stuck-in-safe-mode">A Safe Mode run stopped or the PC is stuck in Safe Mode</h3>
+      <p>A failed change in Safe Mode stops the Run and turns Safe Mode off. If the PC still boots into Safe Mode after a crash or power loss, run <code>bcdedit /deletevalue {current} safeboot</code> in an administrator command prompt (Safe Mode's command prompt works) and restart. Then check <code>akari.log</code> for what happened.</p>
+      <h3 id="defender-uac-or-another-security-setting-wont-stay-changed">Defender, UAC or another security setting won't stay changed</h3>
+      <p>These keys are protected from a normal administrator; AkariOS writes them as TrustedInstaller and uses Safe Mode where needed (Defender settings in One-click). If an antivirus or Windows Tamper Protection blocks it, the change fails and the log says so. Turn off Tamper Protection/third-party protection or revert the change, and reboot once Windows asks.</p>
+      <h3 id="the-whole-one-click-run-stopped-after-a-restart">The whole one-click run stopped after a restart</h3>
+      <p>Uninterrupted runs resume by themselves. If you powered off mid-phase, Windows may not have run the RunOnce yet: start AkariOS again; if <code>run.json</code> exists, the PowerShell app can continue with <code>Akari.ps1 -Resume</code> (native: <code>AkariOS-Native.exe --resume</code>). Otherwise start the setup again. Check <code>akari.log</code> for the stop reason (a Safe Mode failure logs it).</p>
+      <h2 id="apps-and-store">Apps and Store</h2>
+      <h3 id="an-app-install-fails">An app install fails</h3>
+      <ol>
+      <li>Open <strong>Optimize &gt; Tools &gt; Fixes &gt; WinGet reinstall</strong> to reinstall/update App Installer. The app also tries <code>Install-AkariAppInstaller</code> automatically when winget doesn't work.</li>
+      <li>Make sure the Microsoft Store is registered for your account and you're online; <strong>Downloads</strong> tries the Store for <code>msstore</code> packages and <code>wsreset -i</code> as a last resort.</li>
+      <li>Some installers need a restart before the app works; the result says so.</li>
+      <li>Portable packages (CPU-Z, OCCT, O&amp;O ShutUp10++) are installed for all users automatically when run elevated. If an app still can't be found, install it normally from its website.</li>
+      <li>Read <code>akari.log</code> for winget's exact error.</li>
+      </ul>
+      <h3 id="a-removed-store-app-wont-come-back">A removed Store app won't come back</h3>
+      <p>Go to <strong>Downloads &gt; Windows apps</strong> (or <strong>Restore removed apps</strong> in Downloads), find the app marked <strong>Removed</strong>, and click <strong>Install</strong>. It needs the Microsoft Store and internet. Some apps are no longer on the Store or are installed by Windows on demand; <strong>Optimize &gt; Advanced &gt; Features</strong> or Windows' own Store handles those.</p>
+      <h3 id="a-feature-windows-feature-optional-feature-cant-be-removed-or-added">A feature (Windows feature / optional feature) can't be removed or added</h3>
+      <p>DISM may need a reboot (dism returns 3010) or the feature may be in use by another feature. <strong>Optimize &gt; Advanced &gt; Features</strong> handles the ones AkariOS supports turning on (.NET 3.5, Hyper-V, Windows Sandbox, WSL, Legacy Media, NFS, OpenSSH Server) and pulls missing payloads from the Windows ISO's <code>sources\sxs</code> if a drive with it is connected. Otherwise use Windows' <strong>Turn Windows features on or off</strong>.</p>
+      <h2 id="iso-builder-and-install-usb">ISO Builder and Install USB</h2>
+      <h3 id="iso-builder-refuses-an-iso-or-folder">ISO Builder refuses an ISO or folder</h3>
+      <ul>
+      <li>Only Windows 11 images (build 22000 and newer) are accepted.</li>
+      <li>The output folder must be on an <strong>NTFS</strong> drive with about <strong>25 GB free</strong>. Desktop and Documents may be blocked by Controlled Folder Access; use <code>C:\AkariISO</code>.</li>
+      <li>A mounted image left by a crashed build is discarded automatically on the next app launch.</li>
+      </ul>
+      <h3 id="the-iso-build-fails">The ISO build fails</h3>
+      <p>Open <strong>Open log</strong> and the <code>&lt;name&gt;.report.json</code> next to the output folder: it lists the failed stage, operation, error and timings. Common causes: no disk space, no internet for ADK or UUP Dump, an image with pending updates (Minimal refuses to prune it), or a feature/package DISM refused (removal groups skip items an image doesn't have, but an error stops the build). Close other DISM/Windows Setup tools and retry. Test the finished ISO in a VM first, especially Minimal.</p>
+      <h3 id="uup-dump-or-massgrave-download-problems">UUP Dump or Massgrave download problems</h3>
+      <ul>
+      <li>UUP Dump asks its API for the newest build; rate limits or outages show a message and can be retried later.</li>
+      <li>Massgrave opens its page in your browser (its download hosts block scripts). Download the ISO in the browser; AkariOS watches your Downloads folder for it and picks it up by name.</li>
+      <li>Microsoft's page: the browser downloads the ISO (pick the language there); AkariOS watches Downloads for a new <code>Win11*.iso</code>, checks its SHA-256 against Microsoft's table and uses it when it matches. If the table can't be read, the ISO is still used, with a note that it wasn't checked.</li>
+      </ul>
+      <h3 id="the-install-usb-file-doesnt-work">The Install USB file doesn't work</h3>
+      <ul>
+      <li>Make sure <code>autounattend.xml</code> is at the <strong>root</strong> of the Windows install USB, next to the <code>sources</code> folder.</li>
+      <li>Check the form's checks under the drive bar (one administrator, valid key, diskpart letters W: and S:, valid XML).</li>
+      <li>A generated Windows PE stage that partitions wipes the selected disk; make sure the target disk conditions/script pick the right disk.</li>
+      <li>The file is ASCII XML with the choices in a comment; don't edit the XML by hand if you want to reopen it in AkariOS (passwords are deliberately not in the comment).</li>
+      </ul>
+      <h2 id="graphics-drivers-ddu">Graphics drivers (DDU)</h2>
+      <p>One-click can remove your graphics and audio drivers in Safe Mode with Display Driver Uninstaller. After the run, Windows uses a basic display driver until you install a fresh graphics driver. Download or note where to get the driver <strong>before</strong> running One-click. On a laptop, leave <strong>Keep my drivers</strong> selected unless you know how to reinstall the vendor's drivers.</p>
+      <h2 id="native-app-specifics">Native app specifics</h2>
+      <ul>
+      <li><strong>No Legacy page:</strong> the old frozen AkariOS-Ultimate scripts are only in the PowerShell app.</li>
+      <li><strong>Graphics cards page shows no live numbers or tuning:</strong> NVIDIA's library (NVML) is needed for live numbers on NVIDIA cards; other makers show facts and profiles where supported. The app still works without it.</li>
+      <li><strong>One-click closes the window then opens a console:</strong> this is expected; the console runs the preset and closes when done. Collect <code>akari.log</code> if it fails.</li>
+      <li><strong>Competitive Mode didn't put things back:</strong> if the app closed or crashed during a session, the next launch offers to put the changed settings back and lists any notes in <code>akari.log</code>.</li>
+      </ul>
+      <h2 id="where-to-get-help">Where to get help</h2>
+      <ul>
+      <li><a href="https://github.com/isleap9/AkariOS/issues" target="_blank" rel="noopener">GitHub Issues</a>: attach the support file and say what you did.</li>
+      <li><a href="https://discord.gg/px2W4VyQK4" target="_blank" rel="noopener">Discord</a>: ask for help.</li>
+      <li><a href="https://github.com/isleap9/AkariOS/releases" target="_blank" rel="noopener">Releases</a>: changelog, older versions and checksums.</li>
+      </ul>
+<nav class="pager" aria-label="More pages">
+        <a class="pager-prev" href="tweaks-internals.html"><span>Previous</span>Tweaks &amp; internals</a>
+        <a class="pager-next" href="contributing.html"><span>Next</span>Development &amp; contributing</a>
+      </nav>
+    </article>
+  </main>
+
+  <aside class="docs-toc" aria-label="On this page">
+    <p class="toc-title">On this page</p>
+    <ul id="tocList"></ul>
+  </aside>
+</div>
+
+<footer class="footer">
+  <div class="wrap footer-grid">
+    <div>
+      <a class="brand" href="../index.html">
+        <svg viewBox="0 0 344 336" aria-hidden="true"><polygon fill="#F5F5F5" points="22,312 172,22 254,190 222,208 172,108 74,312"/><polygon fill="#E5262D" points="122,312 266,204 324,312 282,312 250,252 170,312"/></svg>
+        <span>AkariOS</span>
+      </a>
+      <p class="footer-version">These docs describe AkariOS <span class="ver">v2.4.0</span></p>
+    </div>
+    <ul class="footer-links">
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="index.html">Wiki</a></li>
+      <li><a href="https://github.com/isleap9/AkariOS/releases" target="_blank" rel="noopener">Releases</a></li>
+      <li><a href="https://github.com/isleap9/AkariOS" target="_blank" rel="noopener">GitHub</a></li>
+      <li><a href="https://discord.gg/px2W4VyQK4" target="_blank" rel="noopener">Discord</a></li>
+    </ul>
+    <p class="footer-made">MIT License · &copy; 2026 isleap9. AkariOS is an independent project and is not affiliated with or endorsed by Microsoft. Windows is a trademark of Microsoft Corporation.</p>
+  </div>
+</footer>
+
+<script src="wiki.js"></script>
+</body>
+</html>

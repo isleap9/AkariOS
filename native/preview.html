@@ -1,0 +1,1024 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AkariOS</title>
+<style>:root{--bg:#0A0A0C;--side:#0F0F12;--card:#131316;--raised:#222227;--line:#26262B;--off:#3F3F46;--red:#E11D2E;--fill:#C9182A;--redtext:#FF3B4A;--muted:#A1A1AA;--ease:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.34,1.56,.64,1)}
+*{box-sizing:border-box}
+body{margin:0;height:100vh;overflow:hidden;display:flex;flex-direction:column;background:var(--bg);color:#fff;font:14px Inter,"Segoe UI",sans-serif;user-select:none;color-scheme:dark}
+h1,h2,h3,p{margin:0}
+button,select,input{font:inherit;color:#fff}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#page:focus{outline:0}
+.titlebar{height:42px;flex:none;display:flex;align-items:center;justify-content:space-between;padding-left:16px;border-bottom:1px solid var(--line)}
+.titlebar i{font-style:normal;color:var(--redtext)}
+.winbtns button{width:46px;height:41px;transition:background .15s}
+.winbtns button:hover{background:var(--raised)}
+.winbtns button:last-child:hover{background:var(--red)}
+.shell{flex:1;display:flex;min-height:0}
+.side{width:232px;flex:none;display:flex;flex-direction:column;gap:18px;padding:18px 12px;background:var(--side);border-right:1px solid var(--line)}
+#nav{position:relative;display:flex;flex-direction:column;gap:4px}
+#nav button{position:relative;z-index:1;height:40px;text-align:left;padding:0 14px;border-radius:10px;color:var(--muted);font-weight:500;transition:color .25s,padding .25s var(--ease),background .2s}
+#nav button:hover{color:#fff;padding-left:19px}
+#nav button:not([aria-current]):hover{background:#17171B}
+#nav button[aria-current]{color:#fff}
+.pill{position:absolute;left:0;right:0;top:0;height:40px;border-radius:10px;background:var(--fill);box-shadow:0 6px 22px rgba(225,29,46,.4);transition:transform .45s var(--spring)}
+.restore{margin-top:auto;padding:12px;border:1px solid var(--line);border-radius:12px;color:var(--muted);font-size:12px}
+.restore b{display:block;color:#fff;margin-top:2px}
+#page{flex:1;min-width:0;overflow:auto;padding:28px 32px;scrollbar-width:thin;scrollbar-color:var(--off) transparent}
+@media (max-width:760px){.side{width:190px}#page{padding:16px}}
+</style>
+<style>.hero{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:22px 26px;margin-bottom:20px;border-radius:16px;border:1px solid rgba(225,29,46,.45);background:radial-gradient(500px 200px at 100% 0,rgba(225,29,46,.2),transparent),var(--card)}
+.hero h1{font:700 28px "Space Grotesk","Segoe UI",sans-serif}.hero h1 span{color:var(--redtext)}.hero p,.muted{color:var(--muted)}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px;transition:transform .3s var(--ease),border-color .3s,box-shadow .3s}
+.card:hover{transform:translateY(-3px);border-color:var(--red);box-shadow:0 14px 34px rgba(225,29,46,.18)}
+.rise{animation:rise .5s var(--ease) both;animation-delay:calc(var(--i,0)*35ms)}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.row.end{justify-content:flex-end}
+.card h3{font-size:15px}.card p{color:var(--muted);line-height:1.5;flex:1}
+.badge{font-size:11px;font-weight:600;padding:3px 9px;border-radius:99px;border:1px solid var(--off);color:var(--muted)}
+.badge.Caution{color:#fff;border-color:#fff}.badge.Advanced{color:var(--redtext);border-color:var(--red)}
+.btn{min-height:40px;padding:0 18px;border-radius:10px;background:var(--fill);font-weight:600;transition:transform .15s,background .2s,box-shadow .2s,opacity .2s}
+.btn:hover{background:var(--red);box-shadow:0 8px 22px rgba(225,29,46,.35)}.btn:active{transform:scale(.95)}
+.btn.ghost{background:var(--raised)}.btn:disabled{opacity:.5;cursor:default;box-shadow:none}
+.btn.busy::after{content:"";display:inline-block;width:12px;height:12px;margin-left:8px;border-radius:50%;border:2px solid #fff;border-right-color:transparent;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+.switch{flex:none;width:48px;height:28px;padding:3px;border-radius:99px;background:var(--off);transition:background .25s}
+.switch::before{content:"";display:block;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .35s var(--spring),width .15s}
+.switch:active::before{width:27px}.switch[aria-checked=true]{background:var(--red)}
+.switch[aria-checked=true]::before{transform:translateX(20px)}.switch[aria-checked=true]:active::before{transform:translateX(15px)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{height:34px;padding:0 14px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--muted);transition:all .25s var(--ease)}
+.chip:hover{color:#fff;transform:translateY(-1px)}.chip[aria-pressed=true]{background:var(--fill);border-color:var(--fill);color:#fff}
+.field{height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);transition:border-color .2s,box-shadow .2s}
+.field:focus{outline:0;border-color:var(--red);box-shadow:0 0 0 3px rgba(225,29,46,.25)}
+.check{display:flex;gap:10px;align-items:center;cursor:pointer}.check input{width:18px;height:18px;accent-color:var(--red)}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;width:100%;background:var(--red);transform-origin:left;transform:scaleX(var(--v,0));transition:transform .5s var(--ease)}
+.big{font:700 28px "Space Grotesk","Segoe UI",sans-serif}
+.spark{width:100%;height:150px}.spark polyline{fill:none;stroke:var(--redtext);stroke-width:2.5;vector-effect:non-scaling-stroke}
+.ring circle{fill:none;stroke-width:12}.ring .v{stroke:var(--red);stroke-linecap:round;transition:stroke-dashoffset .8s var(--ease)}
+.steps{display:flex;gap:8px;margin-bottom:18px}.steps span{flex:1;padding:10px 0;border-top:3px solid var(--line);color:var(--muted);transition:all .35s}
+.steps span.on{border-color:var(--red);color:#fff}
+pre{margin:0;height:170px;overflow:auto;padding:12px;border-radius:10px;background:#050506;color:var(--muted);font:12px Consolas,monospace;user-select:text}
+#toasts{position:fixed;right:20px;bottom:20px;display:flex;flex-direction:column;gap:8px;z-index:30}
+.toast{padding:12px 16px;border-radius:12px;background:var(--raised);border:1px solid var(--red);box-shadow:0 14px 34px #0009;animation:toast .45s var(--spring) both;transition:opacity .3s,transform .3s}
+.toast.out{opacity:0;transform:translateX(30px)}
+@keyframes toast{from{opacity:0;transform:translateX(60px)}}
+dialog{width:min(440px,90vw);padding:22px;border-radius:16px;border:1px solid var(--red);background:var(--card);color:#fff}
+dialog p{margin:10px 0 20px;color:var(--muted);line-height:1.5}
+dialog[open]{animation:pop .35s var(--spring)}dialog::backdrop{background:#000a;backdrop-filter:blur(4px)}
+@keyframes pop{from{opacity:0;transform:scale(.9)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>.account { position: relative; --ease: cubic-bezier(.2,.8,.2,1); --spring: cubic-bezier(.34,1.56,.64,1); animation: account-in .5s var(--ease) both; }
+.account button { font: inherit; color: #fff; cursor: pointer; border: 0; }
+.account button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+.account-card { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px; text-align: left;
+  border-radius: 14px; background: #131316; box-shadow: inset 0 0 0 1px #26262B;
+  transition: background-color .25s, box-shadow .25s, transform .15s; }
+.account-card:hover, .is-open .account-card { background: #18181C; box-shadow: inset 0 0 0 1px rgba(225,29,46,.7), 0 8px 24px rgba(225,29,46,.18); }
+.account-card:active { transform: scale(.97); }
+
+.account-avatar { position: relative; flex: none; width: 40px; height: 40px; border-radius: 50%; }
+.account-avatar::before { content: ""; position: absolute; inset: -2px; border-radius: 50%;
+  background: conic-gradient(#E11D2E, #fff, #E11D2E 55%, #3F3F46, #E11D2E); transition: transform .8s var(--ease); }
+.account-card:hover .account-avatar::before { transform: rotate(360deg); }
+.account-face { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; border-radius: 50%;
+  border: 2px solid #131316; box-sizing: border-box; background: #222227; font-weight: 600; }
+.account-face img { width: 100%; height: 100%; object-fit: cover; animation: account-fade .4s ease-out both; }
+.account-dot { position: absolute; right: -1px; bottom: -1px; width: 9px; height: 9px; border-radius: 50%; background: #E11D2E; border: 2px solid #131316; }
+
+.account-text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.account-name, .account-kind { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.account-name { font-weight: 600; font-size: 14px; }
+.account-kind { font-size: 12px; color: #A1A1AA; }
+.account-chevron { flex: none; color: #A1A1AA; transition: transform .35s var(--spring); }
+.is-open .account-chevron { transform: rotate(180deg); }
+
+.account-menu { position: absolute; z-index: 20; top: calc(100% + 8px); left: 0; right: 0; padding: 6px; display: flex; flex-direction: column; gap: 2px;
+  border-radius: 14px; background: #18181C; box-shadow: inset 0 0 0 1px #2E2E34, 0 18px 40px rgba(0,0,0,.6);
+  opacity: 0; visibility: hidden; transform: translateY(-8px) scale(.96); transform-origin: top center;
+  transition: opacity .18s, transform .32s var(--spring), visibility 0s .32s; }
+.is-open .account-menu { opacity: 1; visibility: visible; transform: none; transition: opacity .18s, transform .32s var(--spring), visibility 0s; }
+.account-menu button { height: 38px; padding: 0 12px; text-align: left; font-size: 13px; border-radius: 9px; background: transparent;
+  opacity: 0; transform: translateY(-6px); transition: background-color .15s, opacity .2s, transform .3s var(--ease); }
+.account-menu button:hover { background: #C9182A; }
+.is-open .account-menu button { opacity: 1; transform: none; }
+.is-open .account-menu button:nth-child(2) { transition-delay: 0s, .05s, .05s; }
+
+.is-loading .account-face, .is-loading .account-name, .is-loading .account-kind {
+  background: linear-gradient(100deg, #222227 30%, #34343B 50%, #222227 70%) 0 0 / 200% 100%; animation: account-shimmer 1.2s linear infinite; }
+.is-loading .account-name, .is-loading .account-kind { border-radius: 4px; height: 12px; }
+.is-loading .account-kind { width: 60%; }
+
+@keyframes account-in { from { opacity: 0; transform: translateY(12px); } }
+@keyframes account-fade { from { opacity: 0; transform: scale(1.15); } }
+@keyframes account-shimmer { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .account, .account * , .account *::before { animation: none !important; transition: none !important; } }
+</style>
+<style>body{background:radial-gradient(900px 500px at 85% -10%,rgba(225,29,46,.16),transparent),radial-gradient(700px 500px at 10% 110%,rgba(225,29,46,.10),transparent),#08080A}
+.titlebar{border:0}
+.side{width:248px;gap:14px;margin:0 0 12px 12px;padding:14px 10px;border:1px solid var(--line);border-radius:20px;background:rgba(17,17,20,.85);overflow-y:auto;scrollbar-width:none}
+.side>*{flex:none}
+#account .account-card{flex-direction:column;text-align:center;padding:18px 10px 12px;background:linear-gradient(160deg,rgba(225,29,46,.22),#131316 65%)}
+#account .account-avatar{width:68px;height:68px}
+#account .account-face{font-size:24px}
+#account .account-text{align-items:center;width:100%;flex:none}
+#account .account-chevron{display:none}
+#account .account-dot{width:12px;height:12px;right:3px;bottom:3px}
+#nav small{font-size:11px;font-weight:600;color:#8B8B94;padding:10px 12px 2px}
+#nav button{display:flex;align-items:center;gap:12px;height:38px;flex:none}
+.pill{height:38px;background:linear-gradient(90deg,#C9182A,#8E0F1C)}
+svg[viewBox="0 0 24 24"]{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hero{position:relative;overflow:hidden;justify-content:flex-start;padding:24px;border-color:var(--red);box-shadow:0 0 34px rgba(225,29,46,.2),inset 0 0 40px rgba(225,29,46,.08)}
+.hero>div{flex:1}
+.hero::after{content:"";position:absolute;right:-30px;top:-60px;width:220px;height:220px;border:26px solid rgba(225,29,46,.13);border-right:0;border-bottom:0;transform:rotate(45deg);pointer-events:none}
+.hero>.btn,.hero>.field{position:relative;z-index:1}
+.hero-icon{display:grid;place-items:center;width:58px;height:58px;border-radius:16px;background:linear-gradient(145deg,#E11D2E,#6E0A14);box-shadow:0 10px 26px rgba(225,29,46,.4)}
+.hero .hero-icon svg{width:30px;height:30px}
+.card{position:relative;background:linear-gradient(165deg,#18181C,#0F0F12);border-radius:18px}
+.badge{border:0;padding:0;background:none!important}.badge::before{content:"●";margin-right:6px;color:var(--red)}.badge.Safe::before{color:#fff}
+.switch[aria-checked=true]{box-shadow:0 0 16px rgba(225,29,46,.6)}
+.spark polyline{filter:drop-shadow(0 4px 8px rgba(225,29,46,.8))}
+.liquid{position:relative;align-self:center;flex:none;width:160px;height:160px;border-radius:50%;overflow:hidden;background:#050506}
+.level{position:absolute;inset:0;transform:translateY(100%);transition:transform 1.2s var(--ease)}
+.level svg{position:absolute;left:0;top:-9px;width:480px;height:180px;overflow:visible}
+.level path{fill:var(--red);animation:wave 3s linear infinite}
+.level .back{opacity:.45;animation-duration:5s;animation-direction:reverse}
+.read{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-shadow:0 1px 6px #000}
+.read b{font:700 30px "Space Grotesk","Segoe UI",sans-serif}.read span{font-size:12px;font-weight:600}
+@keyframes wave{to{transform:translateX(-160px)}}
+#account .account-card,#account .account-card:hover,#account.is-open .account-card{background:none;box-shadow:none}
+#account .account-card:hover .account-name{color:var(--redtext)}
+#account .account-avatar::before,#account .account-dot,#account .account-kind{display:none}
+#account .account-face{border:0}
+</style>
+</head>
+<body>
+<header class="titlebar" data-tauri-drag-region>
+  <b data-tauri-drag-region>Akari<i>OS</i></b>
+  <div class="winbtns">
+    <button data-win="minimize" aria-label="Minimize">&#8211;</button>
+    <button data-win="toggleMaximize" aria-label="Maximize">&#9633;</button>
+    <button data-win="close" aria-label="Close">&#10005;</button>
+  </div>
+</header>
+<div class="shell">
+  <aside class="side">
+    <div id="account"></div>
+    <nav id="nav" aria-label="Main"><span class="pill"></span></nav>
+    <div class="restore" id="restore">Restore point<b>Not created yet</b></div>
+  </aside>
+  <main id="page" tabindex="-1"></main>
+</div>
+<div id="toasts" aria-live="polite"></div>
+<dialog id="confirm"><h2></h2><p></p><div class="row end"><button class="btn ghost" value="no">Cancel</button><button class="btn" value="yes">Continue</button></div></dialog>
+<script>// Generated from the AkariOS tweak files. Sample data for the preview.
+window.DATA = {"tweaks":[{"id":"display-composed-independent-flip","n":"Hardware composed independent flip","s":"Advanced","c":"Display","k":"Toggle","r":"Caution","d":"Windowed games flip right away (ForceFlipTrueImmediateMode) instead of the default hardware independent flip."},
+{"id":"display-fullscreen-exclusive","n":"Fullscreen exclusive (hardware legacy flip)","s":"Advanced","c":"Display","k":"Toggle","r":"Caution","d":"Fullscreen games run in real exclusive mode instead of fullscreen optimizations. Alt-Tab gets slower."},
+{"id":"display-mpo-off","n":"Turn off multiplane overlay (MPO)","s":"Advanced","c":"Display","k":"Toggle","r":"Caution","d":"Turns off Multiplane Overlay (MPO) on every display, which can stop flicker, black screens and stutter on some GPUs at a small cost in GPU power..."},
+{"id":"display-overlay-min-fps-off","n":"MPO without a minimum frame rate","s":"Advanced","c":"Display","k":"Toggle","r":"Caution","d":"Windows puts a game on an overlay plane (MPO) only while it runs fast enough. Off lets slow ones use it too, which some players use against..."},
+{"id":"display-overlays-off","n":"Hardware overlays off","s":"Advanced","c":"Display","k":"Toggle","r":"Caution","d":"Turns off every hardware overlay, not only multiplane ones: can fix flicker and black screens on some GPUs, but costs a little performance and..."},
+{"id":"features-dotnet35","n":".NET Framework 3.5","s":"Advanced","c":"Features","k":"Toggle","r":"Safe","d":"Turns on .NET Framework 3.5 (with 2.0 and 3.0), which older apps and games need. Its files come from a mounted Windows ISO or USB stick when one..."},
+{"id":"features-f8-recovery","n":"Legacy F8 boot recovery","s":"Advanced","c":"Features","k":"Toggle","r":"Safe","d":"Pressing F8 while Windows starts opens the Advanced Boot Options screen (Safe Mode, last known good settings), as on Windows 7. Starting up waits..."},
+{"id":"features-hyperv","n":"Hyper-V","s":"Advanced","c":"Features","k":"Toggle","r":"Caution","d":"Turns on Hyper-V, for running virtual machines. It also turns on the hypervisor, which costs some gaming performance and trips a few anti-cheats."},
+{"id":"features-legacy-media","n":"Legacy media (WMP, DirectPlay)","s":"Advanced","c":"Features","k":"Toggle","r":"Safe","d":"Turns on Windows Media Player Legacy, Media Features, DirectPlay and Legacy Components, which old games and programs need. Revert leaves Windows..."},
+{"id":"features-nfs","n":"NFS client","s":"Advanced","c":"Features","k":"Toggle","r":"Caution","d":"Turns on the Network File System client feature, so File Explorer can open shares on Linux servers and NAS devices that use NFS."},
+{"id":"features-openssh-server","n":"OpenSSH Server","s":"Advanced","c":"Features","k":"Toggle","r":"Caution","d":"Lets you sign in to this PC from another one with ssh (port 22). An administrator's public keys go in..."},
+{"id":"features-registry-backup","n":"Daily registry backup","s":"Advanced","c":"Features","k":"Toggle","r":"Safe","d":"Backs up the registry every day at 00:30 into Windows\\System32\\config\\RegBack (two copies kept), as Windows did before 1803. Useful when Windows..."},
+{"id":"features-sandbox","n":"Windows Sandbox","s":"Advanced","c":"Features","k":"Toggle","r":"Caution","d":"Turns on Windows Sandbox, a throwaway desktop for running programs you dont trust. It also turns on the hypervisor, which costs some gaming..."},
+{"id":"features-wsl","n":"Windows Subsystem for Linux","s":"Advanced","c":"Features","k":"Toggle","r":"Caution","d":"Turns on WSL and the Virtual Machine Platform, for running Linux programs. Afterwards, install a distro with \"wsl --install\". It also turns on the..."},
+{"id":"advanced-remove-scheduled-tasks","n":"Remove all scheduled tasks","s":"Advanced","c":"Scheduled tasks","k":"Action","r":"Advanced","d":"Deletes every scheduled task: Windows Update, Defender scans, maintenance, telemetry and your apps' updaters. Only text input (MsCtfMonitor) and...","cf":"This deletes every scheduled task on this PC, including Windows Update, Defender and app updaters. It can't be undone. Continue?"},
+{"id":"security-dep-off","n":"Turn off Data Execution Prevention","s":"Advanced","c":"Security","k":"Toggle","r":"Advanced","d":"Disables Data Execution Prevention for every program (AlwaysOff). A few very old games need this to run, but Windows is more open to memory-based..."},
+{"id":"security-defender-off","n":"Microsoft Defender off completely","s":"Advanced","c":"Security","k":"Toggle","r":"Advanced","d":"Real-time protection, the Defender services and drivers, SmartScreen, its right-click entry and the Windows Security tray icon off: no antivirus...","cf":"This turns Microsoft Defender off completely: the PC has no antivirus until you revert it or install another one. Select it anyway?"},
+{"id":"security-defender-settings","n":"Windows Security: protections and notifications off","s":"Advanced","c":"Security","k":"Toggle","r":"Advanced","d":"Tamper, cloud and ransomware protection, Smart App Control, SmartScreen, phishing protection, exploit protection, memory integrity, LSA protection..."},
+{"id":"security-defender-tasks-off","n":"No Defender scheduled scans, no SmartScreen for apps","s":"Advanced","c":"Security","k":"Toggle","r":"Caution","d":"Defender's scheduled scan, cleanup, verification and cache tasks off; SmartScreen off for Edge and Store apps."},
+{"id":"security-download-warning-off","n":"No security warning on downloaded files","s":"Advanced","c":"Security","k":"Toggle","r":"Caution","d":"Files downloaded from the internet open without the \"Open File - Security Warning\" prompt that normally asks whether to run them. Only turn it off..."},
+{"id":"security-fault-tolerant-heap-off","n":"Turn off the fault tolerant heap","s":"Advanced","c":"Security","k":"Toggle","r":"Advanced","d":"Windows stops patching the memory handling of programs that crashed before. A program with a heap bug then crashes again instead of running slower."},
+{"id":"security-firewall-off","n":"Turn off Windows Firewall","s":"Advanced","c":"Security","k":"Toggle","r":"Advanced","d":"Turns off Windows Firewall for private, domain and public networks so nothing blocks local connections. Only safe behind a router you trust; other..."},
+{"id":"security-open-core-isolation","n":"Core isolation and System Information","s":"Advanced","c":"Security","k":"Action","r":"Safe","d":"Opens Windows Security > Core isolation, and System Information (to see whether virtualization-based security runs)."},
+{"id":"security-prevent-device-encryption","n":"No automatic device encryption","s":"Advanced","c":"Security","k":"Toggle","r":"Caution","d":"Windows no longer encrypts the system drive on its own (device encryption on sign-in with a Microsoft account). A drive that is already encrypted..."},
+{"id":"security-rdp-unsigned-warning","n":"No warning on unsigned Remote Desktop files","s":"Advanced","c":"Security","k":"Toggle","r":"Caution","d":"Remote Desktop opens .rdp files without the unsigned-publisher and redirection warnings. Only for .rdp files you trust."},
+{"id":"security-spectre-meltdown-off","n":"Turn off Spectre and Meltdown protection","s":"Advanced","c":"Security","k":"Toggle","r":"Advanced","d":"Turns off the CPU mitigations for Meltdown, Spectre and similar side-channel attacks. Can speed up older CPUs noticeably, but leaves the PC less..."},
+{"id":"security-uac-off","n":"Turn off User Account Control","s":"Advanced","c":"Security","k":"Toggle","r":"Advanced","d":"No UAC prompts: every program you start as an administrator runs elevated without asking. Store apps still work."},
+{"id":"security-uac-no-prompts","n":"Elevate administrators without asking","s":"Advanced","c":"Security","k":"Toggle","r":"Advanced","d":"UAC stays on, but an administrator's programs elevate silently and the secure desktop never dims the screen. Anything you run can take full control."},
+{"id":"security-vbs-off","n":"Turn off virtualization-based security","s":"Advanced","c":"Security","k":"Toggle","r":"Advanced","d":"Turns off VBS, Credential Guard and kernel shadow stacks by policy: a little less overhead in games, much less protection against kernel attacks...."},
+{"id":"security-whql-secure-boot-bypass","n":"Allow non-WHQL drivers with Secure Boot","s":"Advanced","c":"Security","k":"Toggle","r":"Advanced","d":"Lets drivers without Microsoft WHQL signing load while Secure Boot is on (modded or beta GPU drivers)."},
+{"id":"services-bluetooth-off","n":"Bluetooth off","s":"Advanced","c":"Services","k":"Toggle","r":"Caution","d":"Stops Bluetooth services from running and turns off Bluetooth, for a desktop PC that never uses wireless accessories.","cf":"Bluetooth mice, keyboards, controllers and headphones stop working until you switch this back. Turn Bluetooth off?"},
+{"id":"services-printing-off","n":"Printing off","s":"Advanced","c":"Services","k":"Toggle","r":"Caution","d":"Turns off the Print Spooler service: no printers, no Print to PDF, no XPS printing. Removes a print-spooler exploit surface from a PC that never...","cf":"Printing stops until you switch this back, Microsoft Print to PDF too. Turn printing off?"},
+{"id":"advanced-services-all-off","n":"Most services off (FR33THY)","s":"Advanced","c":"Services","k":"Toggle","r":"Advanced","d":"FR33THY's \"Services: Off\": 216 services disabled or set to manual, among them Windows Update, Wi-Fi, Bluetooth, printing, file sharing, the...","cf":"This turns off Windows Update, Wi-Fi, Bluetooth, printing, file sharing and the firewall, among 216 services. Things that need them stop working until you switch it back. Akari restarts into Safe Mode and back to apply it. Select it anyway?"},
+{"id":"advanced-services-off","n":"Windows services","s":"Advanced","c":"Services","k":"Choice","r":"Advanced","d":"AkariOS: as One-click (Connected Devices Platform off, every other service left as it is) with the print spooler on Manual; undoes Light, Manual...","cf":"This sets the start types of Windows services. AkariOS only sets the print spooler to Manual and turns off Connected Devices Platform, as One-click, and undoes the other lists. Light turns off Bluetooth and printing; Manual sets 38 services to start only when needed. Select it anyway?"},
+{"id":"services-vpn-off","n":"Windows VPN off","s":"Advanced","c":"Services","k":"Toggle","r":"Caution","d":"Turns off the services behind Windows' own VPN and dial-up connections. VPN apps with a driver of their own keep working.","cf":"VPN and dial-up connections made in Windows Settings stop working until you switch this back. Turn them off?"},
+{"id":"services-wifi-off","n":"Wi-Fi off","s":"Advanced","c":"Services","k":"Toggle","r":"Caution","d":"Turns off the WLAN AutoConfig service and Wi-Fi, for a desktop PC connected by an Ethernet cable.","cf":"Wi-Fi stops right away. If this PC is online over Wi-Fi it goes offline, and stays so until you switch this back. Turn Wi-Fi off?"},
+{"id":"system-keyboard-shortcuts-off","n":"Turn off Windows and Alt key shortcuts","s":"Advanced","c":"System","k":"Toggle","r":"Safe","d":"No Win key, Win+ shortcuts, Alt keys or media keys, so nothing pulls you out of a game. Esc moves to the = key."},
+{"id":"system-mmagent-off","n":"Turn off prefetch and app prelaunch","s":"Advanced","c":"System","k":"Toggle","r":"Caution","d":"Turns off Prefetcher, app launch prefetching, app prelaunch, the operation recorder and page combining. Apps may start slower."},
+{"id":"system-nvme-native-driver","n":"Faster native NVMe driver","s":"Advanced","c":"System","k":"Toggle","r":"Advanced","d":"Turns on the new Windows Server NVMe driver (lower latency). Some disk tools and drivers do not support it yet."},
+{"id":"system-reserved-storage-off","n":"Reserved storage off","s":"Advanced","c":"System","k":"Toggle","r":"Caution","d":"Gives back the space (around 7 GB) Windows keeps for updates. With a nearly full drive, updates may then fail. DISM refuses while an update is in..."},
+{"id":"system-start-search-shell-off","n":"Remove Start menu, Search and Shell hosts","s":"Advanced","c":"System","k":"Toggle","r":"Advanced","d":"Stops the Start menu, Windows Search, Action Center and Sync Center from ever running. The Start button stops working; use Open-Shell or similar."},
+{"id":"system-skip-win11-requirements","n":"Skip Windows 11's hardware checks for upgrades","s":"Advanced","c":"System","k":"Toggle","r":"Caution","d":"Setup and feature updates skip the TPM, Secure Boot, CPU, RAM and storage checks, and the \"unsupported hardware\" watermark goes. Microsoft may not..."},
+{"id":"svchost-split-threshold","n":"SvcHost split threshold","s":"Advanced","c":"Tuning","k":"Choice","r":"Safe","d":"How many svchost.exe processes Windows creates. Merging them saves memory, but one crash takes more services down."},
+{"id":"win32-priority-separation","n":"Win32 Priority Separation","s":"Advanced","c":"Tuning","k":"Choice","r":"Safe","d":"Sets Win32PrioritySeparation to 0x26: short variable CPU quanta with a 3:1 priority boost for the foreground program, which can help..."},
+{"id":"accessibility-filter-keys-no-delay","n":"Filter Keys accepts keys at once","s":"Customize","c":"Accessibility","k":"Toggle","r":"Safe","d":"If Filter Keys gets turned on, a key press counts right away instead of after being held for a second."},
+{"id":"accessibility-narrator-no-script-check","n":"Narrator doesn't check for scripts","s":"Customize","c":"Accessibility","k":"Toggle","r":"Safe","d":"Stops Narrator from checking online for new scripts when it starts. Narrator still reads the screen; it just doesn't download script updates..."},
+{"id":"accessibility-scrollbars-visible","n":"Scroll bars always visible","s":"Customize","c":"Accessibility","k":"Toggle","r":"Safe","d":"Scroll bars in Settings, the Store and other modern apps stay full size instead of shrinking to a thin line."},
+{"id":"accessibility-shortcuts-off","n":"No accessibility shortcuts and Narrator extras","s":"Customize","c":"Accessibility","k":"Toggle","r":"Safe","d":"Pressing Shift five times, Num Lock or Win+Ctrl+Enter no longer turns on Sticky Keys, Toggle Keys, Narrator or the rest; no accessibility sounds;..."},
+{"id":"apps-app-actions-off","n":"No app actions","s":"Customize","c":"Apps","k":"Toggle","r":"Safe","d":"Turns off the Actions feature under Settings > Apps: Paint, Photos and other apps stop offering \"Actions\" suggestions for files in context menus..."},
+{"id":"apps-brave-debloat","n":"Brave: no Rewards, Wallet, VPN, Leo, News or stats","s":"Customize","c":"Apps","k":"Toggle","r":"Safe","d":"Group policies turn off Brave's Rewards, Wallet, VPN, Leo AI chat, News, Talk and Tor windows, and its usage pings and metrics."},
+{"id":"apps-chrome-ai-off","n":"Google Chrome: no AI features","s":"Customize","c":"Apps","k":"Toggle","r":"Safe","d":"For an installed Chrome, group policies switch its AI features off: AI mode, autofill predictions, tab and search suggestions, AI themes, DevTools..."},
+{"id":"apps-classic-outlook","n":"Outlook: stay on classic","s":"Customize","c":"Apps","k":"Toggle","r":"Safe","d":"Classic Outlook (Microsoft 365, Office 2016 and later) stays: no \"Try the new Outlook\" switch and no automatic move to the new one."},
+{"id":"apps-edge-ai-off","n":"Microsoft Edge: no AI features","s":"Customize","c":"Apps","k":"Toggle","r":"Safe","d":"For a kept Edge, group policies: no AI search in the history, no AI themes, no built-in AI for websites, Copilot does not read the page, no AI..."},
+{"id":"apps-edge-debloat","n":"Microsoft Edge: no shopping, rewards, first run or tracking","s":"Customize","c":"Apps","k":"Toggle","r":"Safe","d":"For a kept Edge: group policies turn off the shopping assistant, Rewards, Collections, the first-run pages, recommendations, feedback and..."},
+{"id":"apps-edge-settings","n":"Microsoft Edge: uBlock Origin, no background running","s":"Customize","c":"Apps","k":"Toggle","r":"Safe","d":"For a kept Edge: installs uBlock Origin, and stops Edge running in the background or preloading at sign-in. Hardware acceleration off."},
+{"id":"apps-edge-sidebar-off","n":"Microsoft Edge: no sidebar","s":"Customize","c":"Apps","k":"Toggle","r":"Safe","d":"For a kept Microsoft Edge, a group policy removes the sidebar on the right of the window, including its search, shopping and tools pane."},
+{"id":"apps-notepad-no-new-badges","n":"Notepad: no \"New\" badges","s":"Customize","c":"Apps","k":"Toggle","r":"Safe","d":"Notepad stops placing \"New\" badges on features it wants you to try. Close all Notepad windows before applying so the change can show."},
+{"id":"apps-notepad-settings","n":"Notepad: new window, no session restore, no AI rewrite","s":"Customize","c":"Apps","k":"Toggle","r":"Safe","d":"Files open in a new window instead of a tab, Notepad doesn't reopen your last session, and the Copilot rewrite is off."},
+{"id":"apps-photos-no-delete-warning","n":"Photos: no question before deleting","s":"Customize","c":"Apps","k":"Toggle","r":"Safe","d":"Deleting a picture in the Photos app sends it to the Recycle Bin without asking first. Close Photos before changing this."},
+{"id":"apps-store-no-search-ads","n":"Microsoft Store: no recommended search results","s":"Customize","c":"Apps","k":"Toggle","r":"Caution","d":"Start and taskbar search stop showing Microsoft Store app suggestions: the Store's search database is locked for the real user. Needs the Store..."},
+{"id":"apps-store-settings","n":"Microsoft Store: no autoplay, install toasts or personalization","s":"Customize","c":"Apps","k":"Toggle","r":"Safe","d":"Microsoft Store settings: turns off video autoplay, app install notifications and personalized recommendations in the Store."},
+{"id":"apps-terminal-no-close-tabs-warning","n":"Windows Terminal: no warning when closing tabs","s":"Customize","c":"Apps","k":"Toggle","r":"Safe","d":"Closing a Windows Terminal window that has several tabs open no longer asks for confirmation first. Changes are still saved by Terminal."},
+{"id":"explorer-classic-context-menu","n":"Classic right-click menu","s":"Customize","c":"Context menu","k":"Toggle","r":"Safe","d":"Right-click shows the complete Windows context menu at once instead of hiding most commands behind \"Show more options\"."},
+{"id":"explorer-trim-context-menu","n":"Trim the right-click menu","s":"Customize","c":"Context menu","k":"Toggle","r":"Safe","d":"Removes Customize this folder, Pin to Quick access, Add to Favorites, Troubleshoot compatibility, Open in Terminal, Scan with Defender, Give..."},
+{"id":"context-add-cab-install","n":"Add Install to the .cab menu","s":"Customize","c":"Context menu","k":"Toggle","r":"Safe","d":"Right-clicking an update package (.cab) shows Install, which adds it to Windows with DISM as administrator."},
+{"id":"context-add-delete-permanently","n":"Add Delete Permanently to files","s":"Customize","c":"Context menu","k":"Toggle","r":"Caution","d":"Right-clicking a file shows Delete Permanently, which deletes it at once: no question, no Recycle Bin."},
+{"id":"context-add-empty-recycle-bin","n":"Add Empty Recycle Bin to the desktop menu","s":"Customize","c":"Context menu","k":"Toggle","r":"Safe","d":"Adds Empty Recycle Bin to the desktop right-click menu; it is greyed out while the Recycle Bin is already empty."},
+{"id":"context-add-kill-not-responding","n":"Add Kill not responding tasks to the desktop menu","s":"Customize","c":"Context menu","k":"Toggle","r":"Safe","d":"Right-clicking the desktop shows Kill not responding tasks, which force-closes every program that has stopped responding."},
+{"id":"context-add-legacy-settings","n":"Add Legacy settings to the desktop menu","s":"Customize","c":"Context menu","k":"Toggle","r":"Safe","d":"Right-clicking the desktop shows a Legacy settings submenu: the old Sound, Power Options, Mouse, System Properties and Desktop Icon Settings windows."},
+{"id":"context-add-msi-extract","n":"Add Extract to the .msi menu","s":"Customize","c":"Context menu","k":"Toggle","r":"Safe","d":"Right-clicking an installer (.msi) shows Extract, which unpacks its files into a folder next to it without installing."},
+{"id":"context-add-new-files","n":"Add batch, PowerShell and registry files to New","s":"Customize","c":"Context menu","k":"Toggle","r":"Safe","d":"Adds empty .bat, .ps1 and .reg file templates to the New submenu when you right-click a folder's background."},
+{"id":"context-add-powershell-cmd","n":"Add elevated Command Prompt and PowerShell to folders","s":"Customize","c":"Context menu","k":"Toggle","r":"Safe","d":"Right-clicking a folder, a folder's background, a drive or a library shows Command Prompt (Administrator) and Windows PowerShell (Run as..."},
+{"id":"context-add-ps1-options","n":"Add Run or modify to .ps1 files","s":"Customize","c":"Context menu","k":"Toggle","r":"Safe","d":"Right-clicking a PowerShell script shows a Run or modify submenu: run it (also as administrator), or open it in PowerShell ISE or Notepad (also as..."},
+{"id":"context-add-restart-explorer","n":"Add Restart Explorer to the desktop menu","s":"Customize","c":"Context menu","k":"Toggle","r":"Safe","d":"Right-clicking the desktop shows Restart Explorer, which restarts the taskbar and File Explorer when they hang."},
+{"id":"context-add-restart-to-bios","n":"Add Restart to BIOS to the desktop menu","s":"Customize","c":"Context menu","k":"Toggle","r":"Safe","d":"Right-clicking the desktop shows Restart to BIOS, which restarts straight into the UEFI firmware settings."},
+{"id":"context-add-run-as-admin","n":"Add Run as administrator to .ps1, .msi and .vbs files","s":"Customize","c":"Context menu","k":"Toggle","r":"Safe","d":"Adds Run as administrator to the right-click menu of PowerShell scripts, installer packages (.msi) and VBScript files."},
+{"id":"context-add-shutdown","n":"Add Shut down and Restart to the desktop menu","s":"Customize","c":"Context menu","k":"Toggle","r":"Safe","d":"Right-clicking the desktop shows a Shut Down submenu: shut down or restart, right away or with the usual warning."},
+{"id":"context-add-snipping-tool","n":"Add Snipping Tool to the desktop menu","s":"Customize","c":"Context menu","k":"Toggle","r":"Safe","d":"Right-clicking the desktop shows a Snipping Tool submenu: take a screen snip or open the Snipping Tool."},
+{"id":"context-add-take-ownership","n":"Add Take Ownership to files and folders","s":"Customize","c":"Context menu","k":"Toggle","r":"Caution","d":"Right-clicking a file or folder shows Take Ownership, which makes the administrators group its owner with full control (a folder: everything in it..."},
+{"id":"context-battery-report","n":"Add Battery report to the desktop menu","s":"Customize","c":"Context menu","k":"Toggle","r":"Safe","d":"Right-clicking the desktop shows Battery report: Windows writes the battery's history and health to a page in the temporary folder and opens it...."},
+{"id":"context-chkdsk","n":"Add CHKDSK to the desktop menu","s":"Customize","c":"Context menu","k":"Toggle","r":"Safe","d":"Right-clicking the desktop shows a CHKDSK submenu for the system drive: check it, fix its errors (/F, which usually runs at the next start), or..."},
+{"id":"context-restore-point","n":"Add Create restore point to the desktop menu","s":"Customize","c":"Context menu","k":"Toggle","r":"Safe","d":"Right-clicking the desktop shows Create restore point, which makes one before the next change, asking for the administrator's consent. System..."},
+{"id":"context-disk-cleanup","n":"Add Disk Cleanup to the desktop menu","s":"Customize","c":"Context menu","k":"Toggle","r":"Safe","d":"Right-clicking the desktop shows a Disk Cleanup submenu: Windows' own cleanup with every category it offers, or one click that empties this..."},
+{"id":"context-dism","n":"Add DISM to the desktop menu","s":"Customize","c":"Context menu","k":"Toggle","r":"Safe","d":"Right-clicking the desktop shows a DISM submenu: CheckHealth (is anything wrong), ScanHealth (a deeper scan), RestoreHealth (repairs the image..."},
+{"id":"context-memory-diagnostic","n":"Add Memory Diagnostic to the desktop menu","s":"Customize","c":"Context menu","k":"Toggle","r":"Safe","d":"Right-clicking the desktop shows Memory Diagnostic, which tests the RAM at the next start and reports what it finds, for a PC that crashes or..."},
+{"id":"context-optimize-drives","n":"Add Optimize drives to the desktop menu","s":"Customize","c":"Context menu","k":"Toggle","r":"Safe","d":"Right-clicking the desktop shows Optimize drives, the window that trims an SSD and defragments a hard disk, with the schedule Windows keeps."},
+{"id":"context-icon-cache","n":"Add Rebuild icon cache to the desktop menu","s":"Customize","c":"Context menu","k":"Toggle","r":"Safe","d":"Right-clicking the desktop shows Rebuild icon cache: it restarts Explorer and deletes the icon database, for icons that show the wrong picture or..."},
+{"id":"context-reliability-monitor","n":"Add Reliability Monitor to the desktop menu","s":"Customize","c":"Context menu","k":"Toggle","r":"Safe","d":"Right-clicking the desktop shows Reliability Monitor, a day-by-day graph of the crashes, failed installs and errors this PC logged, with the..."},
+{"id":"context-remove-cast-to-device","n":"Remove Cast to Device","s":"Customize","c":"Context menu","k":"Toggle","r":"Safe","d":"Removes Cast to Device from the right-click menu of pictures, videos and music; other sharing commands stay."},
+{"id":"context-remove-display","n":"Remove Display settings from the desktop menu","s":"Customize","c":"Context menu","k":"Toggle","r":"Safe","d":"Right-clicking the desktop no longer shows Display settings (Settings > System > Display still opens it)."},
+{"id":"context-remove-extract-all","n":"Remove Extract All from archives","s":"Customize","c":"Context menu","k":"Toggle","r":"Safe","d":"Removes Extract All from the right-click menu of .zip archives and other archives Windows opens; opening with an archive app still works."},
+{"id":"context-remove-personalize","n":"Remove Personalize from the desktop menu","s":"Customize","c":"Context menu","k":"Toggle","r":"Safe","d":"Removes Personalize from the desktop right-click menu. Settings > Personalization still opens the same page."},
+{"id":"context-remove-print","n":"Remove Print from files","s":"Customize","c":"Context menu","k":"Toggle","r":"Safe","d":"Removes Print from the right-click menu of pictures, documents, fonts and scripts; apps still have their own Print command."},
+{"id":"context-repair-windows","n":"Add Repair Windows to the desktop menu","s":"Customize","c":"Context menu","k":"Toggle","r":"Safe","d":"Right-clicking the desktop shows Repair Windows, which runs DISM's RestoreHealth and then SFC in one console, asking for the administrator's..."},
+{"id":"context-sfc","n":"Add SFC /scannow to the desktop menu","s":"Customize","c":"Context menu","k":"Toggle","r":"Safe","d":"Right-clicking the desktop shows SFC /scannow, which checks the protected Windows files and repairs the broken ones, in a console of its own...."},
+{"id":"explorer-alt-tab-all-desktops","n":"Alt+Tab shows windows from every desktop","s":"Customize","c":"Explorer","k":"Toggle","r":"Safe","d":"Alt+Tab lists windows from every virtual desktop, not only the one currently in view. For Windows 11 26H2 and newer."},
+{"id":"explorer-check-boxes","n":"Check boxes to select files","s":"Customize","c":"Explorer","k":"Toggle","r":"Safe","d":"Shows a check box beside every file and folder in File Explorer so several items can be selected without holding Ctrl or Shift."},
+{"id":"explorer-compact-view","n":"Compact view","s":"Customize","c":"Explorer","k":"Toggle","r":"Safe","d":"Less space between files and folders in File Explorer, as in Windows 10: more of them fit on screen."},
+{"id":"explorer-desktop-control-panel","n":"Show the Control Panel icon on the desktop","s":"Customize","c":"Explorer","k":"Toggle","r":"Safe","d":"Shows the Control Panel icon on the desktop again. The standard HideDesktopIcons entries are reset so it stays visible."},
+{"id":"explorer-desktop-recycle-bin","n":"Recycle Bin on the desktop","s":"Customize","c":"Explorer","k":"Toggle","r":"Safe","d":"Keeps the Recycle Bin icon visible on the desktop by resetting its HideDesktopIcons entries for classic and modern Start layouts."},
+{"id":"explorer-detailed-transfer-dialog","n":"Detailed copy and move dialog","s":"Customize","c":"Explorer","k":"Toggle","r":"Safe","d":"The file copy and move dialog opens with \"More details\" (the speed graph) already shown, not collapsed."},
+{"id":"explorer-do-for-all-items","n":"Tick \"Do this for all items\" by default","s":"Customize","c":"Explorer","k":"Toggle","r":"Safe","d":"When copying or moving many files runs into conflicts, \"Do this for all conflicts\" is already ticked."},
+{"id":"explorer-downloads-no-grouping","n":"Downloads not grouped by date","s":"Customize","c":"Explorer","k":"Toggle","r":"Safe","d":"The Downloads folder lists files by name and date as plain rows instead of grouping them under Today, Yesterday, Last week and other headings."},
+{"id":"explorer-drive-letters","n":"Drive letters in This PC","s":"Customize","c":"Explorer","k":"Choice","r":"Safe","d":"Where File Explorer shows a drive's letter: after its name (Windows' default), before it, only network drives first, or not at all."},
+{"id":"explorer-encrypted-compressed-color","n":"Colour encrypted and compressed files","s":"Customize","c":"Explorer","k":"Toggle","r":"Safe","d":"Shows encrypted NTFS files in green and compressed files and folders in blue in File Explorer."},
+{"id":"explorer-nav-expand-current","n":"Navigation pane follows the open folder","s":"Customize","c":"Explorer","k":"Toggle","r":"Safe","d":"Expands the File Explorer navigation pane down to the current folder, so its path is always visible on the left."},
+{"id":"explorer-folder-options","n":"Quieter File Explorer","s":"Customize","c":"Explorer","k":"Toggle","r":"Safe","d":"No pop-up tips on files and folders, no folder size tips, no status bar, no preview handlers, no OneDrive ads, no sharing wizard."},
+{"id":"explorer-full-path-title","n":"Full path in the title","s":"Customize","c":"Explorer","k":"Toggle","r":"Safe","d":"Shows the complete path of the open folder in File Explorer's title bar and tab instead of just the folder name."},
+{"id":"explorer-hide-3d-objects","n":"Hide 3D Objects","s":"Customize","c":"Explorer","k":"Toggle","r":"Safe","d":"Removes the 3D Objects folder from This PC. The folder remains on disk and can still be opened by its path."},
+{"id":"explorer-hide-frequent-folders","n":"Hide frequent folders","s":"Customize","c":"Explorer","k":"Toggle","r":"Safe","d":"Stops Home / Quick access from listing the folders you open most often. Recent files and pinned folders are unaffected."},
+{"id":"explorer-hide-gallery","n":"Hide Gallery","s":"Customize","c":"Explorer","k":"Toggle","r":"Safe","d":"Removes Gallery from the File Explorer navigation pane. Photos are still available under Pictures and OneDrive."},
+{"id":"explorer-hide-home","n":"Hide Home / Quick access","s":"Customize","c":"Explorer","k":"Toggle","r":"Safe","d":"Removes Home (Quick access on Windows 10) from the File Explorer navigation pane. Pair it with Open File Explorer to This PC."},
+{"id":"explorer-hide-music","n":"Hide Music","s":"Customize","c":"Explorer","k":"Toggle","r":"Safe","d":"Removes the Music folder from This PC. The folder remains on disk and can still be opened by its path."},
+{"id":"explorer-hide-network","n":"Hide Network","s":"Customize","c":"Explorer","k":"Toggle","r":"Safe","d":"Removes Network from the File Explorer navigation pane. Network shares can still be opened by address."},
+{"id":"explorer-hide-office-files","n":"No files from Office.com","s":"Customize","c":"Explorer","k":"Toggle","r":"Safe","d":"Stops Home / Quick access from showing Office.com files and recent documents tied to your Microsoft account."},
+{"id":"explorer-hide-removable-drives","n":"Hide the separate removable drives entries","s":"Customize","c":"Explorer","k":"Toggle","r":"Safe","d":"USB sticks and other removable drives show only under This PC, not a second time on their own in the navigation pane."},
+{"id":"explorer-show-merge-conflicts","n":"Ask about folder merge conflicts","s":"Customize","c":"Explorer","k":"Toggle","r":"Safe","d":"Copying a folder onto one with the same name asks about each file that is in both, instead of merging the folders without asking."},
+{"id":"explorer-nav-recycle-bin","n":"Show Recycle Bin in the navigation pane","s":"Customize","c":"Explorer","k":"Toggle","r":"Safe","d":"Pins the Recycle Bin to the top of the File Explorer navigation pane so it is always one click away."},
+{"id":"explorer-nav-show-all-folders","n":"Show all folders in the navigation pane","s":"Customize","c":"Explorer","k":"Toggle","r":"Safe","d":"Shows every folder, including system folders, as its own tree in the File Explorer navigation pane."},
+{"id":"explorer-nav-show-libraries","n":"Show Libraries in the navigation pane","s":"Customize","c":"Explorer","k":"Toggle","r":"Safe","d":"Pins Libraries as a top-level item in the File Explorer navigation pane, with Documents, Pictures, Music and Videos inside."},
+{"id":"explorer-desktop-network","n":"Show the Network icon on the desktop","s":"Customize","c":"Explorer","k":"Toggle","r":"Safe","d":"Shows the Network icon on the desktop so shared folders and nearby PCs open in one double-click."},
+{"id":"explorer-no-auto-folder-type","n":"No automatic folder type","s":"Customize","c":"Explorer","k":"Toggle","r":"Safe","d":"File Explorer stops guessing a folder's type (Pictures, Music, Videos) from its files, so big folders open faster and keep the same columns."},
+{"id":"explorer-no-new-tab","n":"Open folders in a new window, not a tab","s":"Customize","c":"Explorer","k":"Toggle","r":"Safe","d":"Folders opened from the desktop or from a link get their own File Explorer window instead of a new tab in the open one."},
+{"id":"explorer-no-8dot3-names","n":"No 8.3 short file names","s":"Customize","c":"Explorer","k":"Toggle","r":"Safe","d":"Stops NTFS from creating legacy 8.3 (MS-DOS-style) short names for new files and folders on every local volume."},
+{"id":"explorer-no-shortcut-suffix","n":"No \"- Shortcut\" suffix on new shortcuts","s":"Customize","c":"Explorer","k":"Toggle","r":"Safe","d":"A new shortcut takes the target's name with no \"- Shortcut\" added. Shortcuts already made keep their names."},
+{"id":"explorer-no-store-open-with","n":"No \"Look in the Store\" in Open with","s":"Customize","c":"Explorer","k":"Toggle","r":"Safe","d":"The \"Look for an app in the Microsoft Store\" option is removed from the Open with dialog, so unknown file types don't send you to the Store."},
+{"id":"explorer-no-synced-delete-warning","n":"No warning when deleting synced files","s":"Customize","c":"Explorer","k":"Toggle","r":"Safe","d":"Deleting a file in a synced folder (OneDrive and the like) no longer warns that it is deleted everywhere."},
+{"id":"explorer-no-type-overlay","n":"No file icon on thumbnails","s":"Customize","c":"Explorer","k":"Toggle","r":"Safe","d":"Removes the small app icon overlay from picture and video thumbnails in File Explorer. Double-click still opens the file in its app."},
+{"id":"explorer-no-uninstall-dialog","n":"No \"uninstall this app\" question","s":"Customize","c":"Explorer","k":"Toggle","r":"Safe","d":"Uninstall from the Start menu or search starts right away, without asking whether this app and its info will be uninstalled."},
+{"id":"explorer-open-apps-maximized","n":"Open apps maximized","s":"Customize","c":"Explorer","k":"Toggle","r":"Safe","d":"Makes newly opened app windows start maximized so they fill the screen immediately. Apps that remember their own size can still change it. Windows..."},
+{"id":"explorer-open-this-pc","n":"Open File Explorer to This PC","s":"Customize","c":"Explorer","k":"Toggle","r":"Safe","d":"File Explorer opens directly to This PC instead of the Home / Quick access page with recent files and pinned folders."},
+{"id":"explorer-prelaunch","n":"Preload File Explorer","s":"Customize","c":"Explorer","k":"Toggle","r":"Safe","d":"Windows keeps File Explorer loaded in the background so its windows open faster, for a little more memory. Recent Windows 11 builds only."},
+{"id":"explorer-recycle-bin-no-name","n":"Recycle Bin icon without its name","s":"Customize","c":"Explorer","k":"Toggle","r":"Safe","d":"Shows only the Recycle Bin icon on the desktop without the \"Recycle Bin\" label underneath; a blank label keeps the icon width."},
+{"id":"explorer-restore-folders","n":"Reopen folder windows at sign-in","s":"Customize","c":"Explorer","k":"Toggle","r":"Safe","d":"Reopens the File Explorer windows that were left open when you signed out or restarted at the next sign-in."},
+{"id":"explorer-separate-process","n":"Open folder windows in a separate process","s":"Customize","c":"Explorer","k":"Toggle","r":"Safe","d":"Each File Explorer window runs apart from the taskbar and desktop, so a folder window that hangs does not take them with it. Uses a little more..."},
+{"id":"explorer-show-extensions","n":"Show file extensions","s":"Customize","c":"Explorer","k":"Toggle","r":"Safe","d":"Shows file extensions such as .exe, .txt and .jpg after file names so you can tell what a file really is."},
+{"id":"explorer-show-hidden-files","n":"Show hidden files","s":"Customize","c":"Explorer","k":"Toggle","r":"Safe","d":"Shows hidden files, folders and drives (dimmed). Protected operating-system files stay hidden."},
+{"id":"explorer-show-lnk-extension","n":"Show .lnk on shortcuts","s":"Customize","c":"Explorer","k":"Toggle","r":"Safe","d":"With file extensions shown, shortcuts show theirs too (Game.lnk), so a shortcut can't pass for the program itself. Desktop and Start menu..."},
+{"id":"explorer-show-protected-files","n":"Show protected system files","s":"Customize","c":"Explorer","k":"Toggle","r":"Caution","d":"Shows Windows' own protected files (desktop.ini, pagefile.sys and the rest) in File Explorer. Deleting or moving one can break Windows."},
+{"id":"explorer-taskbar-all-desktops","n":"Show windows from every desktop on the taskbar","s":"Customize","c":"Explorer","k":"Toggle","r":"Safe","d":"The taskbar shows windows from every virtual desktop, not only the desktop currently in view. Windows 11 26H2."},
+{"id":"explorer-desktop-this-pc","n":"Show the This PC icon on the desktop","s":"Customize","c":"Explorer","k":"Toggle","r":"Safe","d":"Shows the This PC icon on the desktop by resetting its desktop icon visibility entries."},
+{"id":"explorer-keep-thumbnail-cache","n":"Keep the thumbnail cache","s":"Customize","c":"Explorer","k":"Toggle","r":"Safe","d":"Windows' automatic maintenance no longer empties the thumbnail cache, so big picture and video folders don't have to make their previews again...."},
+{"id":"explorer-typing-behavior","n":"Typing in a folder view","s":"Customize","c":"Explorer","k":"Choice","r":"Safe","d":"Chooses whether typing in a folder jumps to the matching file or folder, or moves your text into the search box."},
+{"id":"explorer-desktop-user-files","n":"Show the user files icon on the desktop","s":"Customize","c":"Explorer","k":"Toggle","r":"Safe","d":"Shows the user files folder icon on the desktop; your personal folders stay in the same place on disk."},
+{"id":"explorer-windows10-ribbon","n":"Windows 10 File Explorer (ribbon)","s":"Customize","c":"Explorer","k":"Toggle","r":"Caution","d":"File Explorer opens with Windows 10's ribbon and toolbar instead of the Windows 11 command bar and tabs. A Windows update may stop it working."},
+{"id":"input-clipboard-history","n":"Clipboard history (Win+V)","s":"Customize","c":"Input","k":"Toggle","r":"Safe","d":"Turns on clipboard history, so Win+V lists things you copied earlier. Enabled now and kept on for the user; it is off by default in a fresh..."},
+{"id":"input-no-cursor-scheme","n":"Plain mouse pointers","s":"Customize","c":"Input","k":"Toggle","r":"Safe","d":"Applies the \"None\" mouse pointer scheme: the basic Windows arrows and text cursor, with no extra touch or pen feedback."},
+{"id":"input-short-repeat-delay","n":"Shortest key repeat delay","s":"Customize","c":"Input","k":"Toggle","r":"Safe","d":"A held key starts repeating after the shortest wait Windows allows (about 250 ms instead of 500). Takes effect after signing in again."},
+{"id":"input-language-bar","n":"Language bar and hotkeys","s":"Customize","c":"Input","k":"Toggle","r":"Safe","d":"Hides the language bar extras; switch input language with left Alt+Shift, keyboard layout with Ctrl+Shift."},
+{"id":"input-mouse-hover-time","n":"Tooltip delay","s":"Customize","c":"Input","k":"Choice","r":"Safe","d":"How long the pointer rests on a button before its tooltip appears. Instant feels best with a tooltip-driven app such as a launcher; Windows..."},
+{"id":"input-no-autocorrect","n":"No autocorrect","s":"Customize","c":"Input","k":"Toggle","r":"Safe","d":"Windows stops correcting misspelled words as you type with the touch keyboard or a hardware keyboard's text suggestions."},
+{"id":"input-numlock-on","n":"Num Lock on at startup","s":"Customize","c":"Input","k":"Toggle","r":"Safe","d":"Turns Num Lock on at the sign-in screen and after signing in, so the number pad types digits instead of moving the cursor."},
+{"id":"input-open-pointer-options","n":"Mouse pointer options","s":"Customize","c":"Input","k":"Action","r":"Safe","d":"Opens the classic Mouse Properties dialog on the Pointer Options tab, with pointer speed, Enhance pointer precision and pointer trails."},
+{"id":"input-pointer-precision-off","n":"Enhance pointer precision off","s":"Customize","c":"Input","k":"Toggle","r":"Safe","d":"Turns off Enhance pointer precision (mouse acceleration), so the pointer moves exactly as far as the mouse moves, also on the sign-in screen."},
+{"id":"input-no-print-screen-snipping","n":"Print Screen copies the screen","s":"Customize","c":"Input","k":"Toggle","r":"Safe","d":"Makes the Print Screen key copy the whole screen to the clipboard again instead of opening the Snipping Tool. Win+Shift+S still takes a snip."},
+{"id":"input-touch-keyboard","n":"No touch keyboard","s":"Customize","c":"Input","k":"Toggle","r":"Safe","d":"Turns off the touch keyboard and its taskbar button, so it never pops up automatically on a PC with a physical keyboard."},
+{"id":"input-typing","n":"Plain typing","s":"Customize","c":"Input","k":"Toggle","r":"Safe","d":"No voice typing key, auto-capitals, key sounds, double-space period, typing insights, key background or touch inking."},
+{"id":"notifications-no-auto-dnd","n":"Do not disturb never turns on by itself","s":"Customize","c":"Notifications","k":"Toggle","r":"Safe","d":"Do not disturb no longer turns on during games, full screen apps, presentations or after an update, and focus sessions keep the default theme."},
+{"id":"notifications-big-clock","n":"Big clock in the notification center","s":"Customize","c":"Notifications","k":"Toggle","r":"Safe","d":"The notification center shows the time, with seconds, above the calendar. Recent Windows 11 builds only."},
+{"id":"notifications-no-center","n":"No notification center and calendar","s":"Customize","c":"Notifications","k":"Toggle","r":"Caution","d":"Group policy removes the notification center and the calendar flyout from the taskbar clock. Notifications you miss are gone."},
+{"id":"notifications-no-toasts-policy","n":"Block app notifications by policy","s":"Customize","c":"Notifications","k":"Toggle","r":"Safe","d":"Apps can't show notification pop-ups, and Settings can't turn them back on. Windows' own alerts still show. Pro and up."},
+{"id":"notifications-off","n":"Notifications off","s":"Customize","c":"Notifications","k":"Toggle","r":"Caution","d":"Turns off notification banners and sounds from apps and Windows. The notification center still collects notifications you can read later."},
+{"id":"notifications-priority-list-empty","n":"Empty the priority notifications list","s":"Customize","c":"Notifications","k":"Action","r":"Safe","d":"Do not disturb lets no app's notifications through (Settings > Notifications > Set priority notifications)."},
+{"id":"notifications-quiet-system","n":"Fewer Windows notifications","s":"Customize","c":"Notifications","k":"Toggle","r":"Safe","d":"Turns off notifications from new startup apps, the Snipping Tool, the keyboard layout switch, account health, Windows Backup and its reminders,..."},
+{"id":"notifications-quiet","n":"Quieter notifications","s":"Customize","c":"Notifications","k":"Toggle","r":"Safe","d":"No notification sounds, none on the lock screen, none from OneDrive, AutoPlay, Security and Maintenance, Settings, app permissions, clock changes..."},
+{"id":"notifications-always-show-bell","n":"Always show the notification bell","s":"Customize","c":"Notifications","k":"Toggle","r":"Safe","d":"The bell next to the clock stays on the taskbar, even with no new notifications. Takes effect after a restart."},
+{"id":"notifications-no-suggestions","n":"No suggested actions","s":"Customize","c":"Notifications","k":"Toggle","r":"Safe","d":"Turns off suggestion pop-ups and the quick actions Windows offers when you copy a date, time or phone number."},
+{"id":"region-set-time-zone-automatically","n":"Set time zone automatically","s":"Customize","c":"Region","k":"Toggle","r":"Safe","d":"Lets Windows detect and change the time zone from your location when you travel. Requires location services."},
+{"id":"region-clock-24h","n":"24-hour clock","s":"Customize","c":"Region","k":"Toggle","r":"Safe","d":"The taskbar clock and the dates in Explorer read 18:42 instead of 6:42 PM. Off puts this region's own time format back."},
+{"id":"region-currency-decimal","n":"Decimal symbol for currency","s":"Customize","c":"Region","k":"Choice","r":"Safe","d":"Sets the decimal separator used when formatting currency, such as 12.34 or 12,34 in the Region dialog."},
+{"id":"region-decimal","n":"Decimal symbol","s":"Customize","c":"Region","k":"Choice","r":"Safe","d":"The character that separates whole numbers from their fraction in every app: 3,14 or 3.14. Windows default follows this region."},
+{"id":"region-first-day","n":"First day of the week","s":"Customize","c":"Region","k":"Choice","r":"Safe","d":"Which day starts the week in the calendar and in the date pickers. Windows default follows this region: Monday for most of Europe, Sunday for the US."},
+{"id":"region-list-separator","n":"List separator","s":"Customize","c":"Region","k":"Choice","r":"Safe","d":"What separates the fields of a list: the CSV files Excel and Windows save and open. A half-comma import is usually this setting."},
+{"id":"region-measurement-system","n":"Measurement system","s":"Customize","c":"Region","k":"Choice","r":"Safe","d":"Chooses whether Windows regional formatting follows the metric system (meters, Celsius) or U.S. customary units (feet, Fahrenheit)."},
+{"id":"region-short-date","n":"Short date format","s":"Customize","c":"Region","k":"Choice","r":"Safe","d":"How Explorer and the taskbar show a date. ISO (2026-12-10) sorts by name; day first is 10/12/2026, month first is 12/10/2026."},
+{"id":"sound-communications-do-nothing","n":"Calls don't lower other sounds","s":"Customize","c":"Sound","k":"Toggle","r":"Safe","d":"Windows normally lowers other sounds by 80% when a call or voice chat is active. This keeps music and game volume at full level during calls."},
+{"id":"sound-loudness-eq-tab","n":"Show the Enhancements tab (loudness equalization)","s":"Customize","c":"Sound","k":"Action","r":"Caution","d":"Unhides Enhancements in each playback device's properties (mmsys.cpl), where Loudness Equalization lives. Audio stops for a moment. If it..."},
+{"id":"sound-no-scheme","n":"No Windows sounds","s":"Customize","c":"Sound","k":"Toggle","r":"Safe","d":"Applies the \"No Sounds\" sound scheme: no beeps and chimes for errors, notifications, devices, startup or User Account Control."},
+{"id":"sound-no-startup-sound","n":"No startup sound","s":"Customize","c":"Sound","k":"Toggle","r":"Safe","d":"Turns off the Windows startup sound, so the PC signs in silently."},
+{"id":"sound-open-classic-panel","n":"Classic Sound panel","s":"Customize","c":"Sound","k":"Action","r":"Safe","d":"Opens the classic Sound control panel, with playback and recording devices, audio formats, exclusive mode and the Communications tab."},
+{"id":"start-akarios-pins","n":"AkariOS Start pins","s":"Customize","c":"Start","k":"Toggle","r":"Caution","d":"Replaces the Start pins with just Settings and File Explorer (Windows 10: no tiles), for a clean menu to pin your own apps to. Unchecking it..."},
+{"id":"start-akarios-shortcuts","n":"AkariOS Start shortcuts","s":"Customize","c":"Start","k":"Action","r":"Safe","d":"Adds Recycle Bin, both Start menu folders and both Startup folders to All apps, to tidy Start and startup apps quickly."},
+{"id":"start-all-apps-view","n":"All apps view","s":"Customize","c":"Start","k":"Choice","r":"Safe","d":"How the All apps list in Start shows: the categories Windows 11 25H2 starts with, a grid of icons, or a plain A to Z list."},
+{"id":"start-hide-accessibility-folders","n":"Hide Accessibility and Accessories in Start","s":"Customize","c":"Start","k":"Toggle","r":"Safe","d":"Hides the Accessibility and Windows Accessories folders (and everything in them) from All apps. The tools still work from search."},
+{"id":"start-hide-account-info","n":"Hide account name and picture in Start","s":"Customize","c":"Start","k":"Toggle","r":"Safe","d":"Start no longer shows your account name and picture. This is the Windows 11 24H2 and newer Start setting that replaces the old HideUserTile policy."},
+{"id":"start-hide-account-notifications","n":"No account notifications in Start","s":"Customize","c":"Start","k":"Toggle","r":"Safe","d":"Stops Start from showing badge bubbles on your account picture for backing up your PC, signing in with a Microsoft account and similar prompts."},
+{"id":"start-hide-all-apps-section","n":"Hide the All apps section in Start","s":"Customize","c":"Start","k":"Toggle","r":"Safe","d":"Hides the All apps list in the Start menu. Pair it with the Pinned section and Recent section switches for any layout."},
+{"id":"start-hide-browsing-sites","n":"No websites from your browsing history in Start","s":"Customize","c":"Start","k":"Toggle","r":"Safe","d":"Stops Start's Recommended section from suggesting websites you recently visited in Edge."},
+{"id":"start-hide-most-used","n":"Hide most used apps in Start","s":"Customize","c":"Start","k":"Toggle","r":"Safe","d":"Hides the most-used apps list in Start with the ShowOrHideMostUsedApps policy and turns off the ShowFrequentList setting for this user."},
+{"id":"start-hide-pinned-section","n":"Hide the pinned section in Start","s":"Customize","c":"Start","k":"Toggle","r":"Safe","d":"Hides the Pinned section of Start, so your pinned apps disappear from the Start page while All apps and Recent stay if their switches are on. Pair..."},
+{"id":"start-hide-recent-items","n":"Hide recent files and recommended items","s":"Customize","c":"Start","k":"Toggle","r":"Safe","d":"No recently opened files in Start, in jump lists, or in File Explorer, including the new Recommended files list on Windows 11 24H2 and newer."},
+{"id":"start-hide-recent-section","n":"Hide the Recent section in Start","s":"Customize","c":"Start","k":"Toggle","r":"Safe","d":"Hides the Recent section of the Start menu (recently used files and apps). Pair it with the Pinned section and All apps section switches for any..."},
+{"id":"start-hide-recently-added","n":"Hide recently added apps in Start","s":"Customize","c":"Start","k":"Toggle","r":"Safe","d":"Stops Start from putting recently installed apps at the top of the All apps list."},
+{"id":"start-hide-recommended","n":"Hide Recommended in Start","s":"Customize","c":"Start","k":"Toggle","r":"Safe","d":"Removes the Recommended section (recent files and suggested apps) from Start, using the Start policy and its Device policy entry. On Home the..."},
+{"id":"start-hide-suggestions","n":"No tips and suggested apps in Start","s":"Customize","c":"Start","k":"Toggle","r":"Safe","d":"Stops Start from showing tips, shortcuts and suggestions for new Store apps. Existing recent items are unaffected."},
+{"id":"start-menu-size","n":"Start menu size","s":"Customize","c":"Start","k":"Choice","r":"Safe","d":"Sets how large the Start menu opens: Automatic (Windows picks a size for the screen), Small or Large. Windows 11 24H2 and newer."},
+{"id":"start-more-pins","n":"More pins in Start","s":"Customize","c":"Start","k":"Toggle","r":"Safe","d":"Lets the Start menu show an extra row of pinned apps. Windows 11 builds from 22H2 through 24H2 support this Start_Layout value; newer builds..."},
+{"id":"start-new-menu","n":"New Start menu","s":"Customize","c":"Start","k":"Toggle","r":"Caution","d":"The redesigned Start menu (one scrolling page, All apps below the pins) on builds that have it but hide it. Needs a recent Windows 11 build."},
+{"id":"start-no-app-launch-tracking","n":"Don't track app launches","s":"Customize","c":"Start","k":"Toggle","r":"Safe","d":"Turns off \"Let Windows improve Start and search results by tracking app launches\", so Start stops ranking apps by how often you open them."},
+{"id":"start-recommendations-policy","n":"No app tracking or recommended sites in Start (policy)","s":"Customize","c":"Start","k":"Toggle","r":"Safe","d":"Group policies that turn off the most-used apps list, Windows' tracking of the programs you open, and recommended websites in Start, for every user."},
+{"id":"start-shut-down-dialog-default","n":"Default choice in the Alt+F4 dialog","s":"Customize","c":"Start","k":"Choice","r":"Safe","d":"Which action is preselected in the classic Shut Down Windows dialog when you press Alt+F4 on the desktop."},
+{"id":"system-aero-shake-off","n":"Turn off shake-to-minimize","s":"Customize","c":"System","k":"Toggle","r":"Safe","d":"Turns off Aero Shake: dragging a window by its title bar and shaking it no longer minimizes every other open window."},
+{"id":"system-alt-tab","n":"Alt+Tab shows","s":"Customize","c":"System","k":"Choice","r":"Safe","d":"What Alt+Tab lists besides the open windows: the most recent Edge tabs (3, 5 or 20) or nothing but windows."},
+{"id":"system-black-console","n":"Black PowerShell console","s":"Customize","c":"System","k":"Toggle","r":"Safe","d":"Makes Windows PowerShell open with a black background and light text instead of the stock blue console background."},
+{"id":"system-black-console-colors","n":"Pure black consoles","s":"Customize","c":"System","k":"Toggle","r":"Safe","d":"Windows PowerShell and Command Prompt use pure black behind pure white text, instead of the near-black and grey of the console palette."},
+{"id":"system-bsod-details","n":"Details on blue screens","s":"Customize","c":"System","k":"Toggle","r":"Safe","d":"Blue screens show the technical stop code and faulting driver details instead of only the sad face and a short message."},
+{"id":"system-terminal-not-default","n":"Console windows instead of Terminal","s":"Customize","c":"System","k":"Toggle","r":"Safe","d":"Opens Command Prompt and Windows PowerShell in the classic Console Host window instead of Windows Terminal by default."},
+{"id":"system-control-panel-icons","n":"Open Control Panel with large icons","s":"Customize","c":"System","k":"Toggle","r":"Safe","d":"Opens Control Panel with all items shown as large icons instead of the default Category view."},
+{"id":"system-no-cross-device","n":"No phone link and cross-device features","s":"Customize","c":"System","k":"Toggle","r":"Safe","d":"No phone companion in Start, no resuming phone or OneDrive activity, no drag tray, no nearby sharing between your devices."},
+{"id":"system-default-printer","n":"Windows doesn't pick the default printer","s":"Customize","c":"System","k":"Toggle","r":"Safe","d":"Windows keeps the printer you chose as the default instead of changing it to whichever printer was used most recently."},
+{"id":"system-no-dynamic-lighting","n":"Dynamic Lighting off","s":"Customize","c":"System","k":"Toggle","r":"Safe","d":"Turns off Windows Dynamic Lighting, so Windows leaves RGB lighting control to each device's own app."},
+{"id":"system-fast-shutdown","n":"Faster shut down and restart","s":"Customize","c":"System","k":"Toggle","r":"Caution","d":"At shut down, apps and services that don't close get 1.5 seconds instead of 5 or more, then are ended. Unsaved work in an app that hangs is lost."},
+{"id":"system-long-paths","n":"Long file paths","s":"Customize","c":"System","k":"Toggle","r":"Safe","d":"Enables Win32 long paths, so apps and tools that support it can use paths longer than the old 260-character limit."},
+{"id":"system-no-low-disk-warning","n":"No low disk space warnings","s":"Customize","c":"System","k":"Toggle","r":"Safe","d":"Stops Explorer from checking free space and showing \"low disk space\" warnings. Low-space bars still appear in the drives list."},
+{"id":"system-menu-show-delay","n":"Menus open at once","s":"Customize","c":"System","k":"Toggle","r":"Safe","d":"Removes the 0.4-second hover delay before menus and submenus open, so they appear immediately."},
+{"id":"system-msconfig-no-restart-prompt","n":"No restart prompt in System Configuration","s":"Customize","c":"System","k":"Toggle","r":"Safe","d":"Stops System Configuration (msconfig) from asking to restart when closed after a change; restart yourself when ready."},
+{"id":"system-no-autoplay","n":"AutoPlay off","s":"Customize","c":"System","k":"Toggle","r":"Safe","d":"Stops AutoPlay and AutoRun from opening or running anything when you plug in a drive, phone, disc or other media."},
+{"id":"system-no-boot-ui","n":"No boot animation","s":"Customize","c":"System","k":"Toggle","r":"Safe","d":"Hides the spinning dots and Windows logo during startup; the screen stays black until the sign-in screen appears."},
+{"id":"system-no-f1-help","n":"F1 doesn't open help","s":"Customize","c":"System","k":"Toggle","r":"Safe","d":"Pressing F1 on the desktop or in File Explorer no longer opens a \"get help\" web search in the browser."},
+{"id":"system-no-share-suggestions","n":"No suggested apps in the share window","s":"Customize","c":"System","k":"Toggle","r":"Safe","d":"The Windows share window lists only apps and devices you already have, without suggesting Store apps to share to."},
+{"id":"system-open-date-time","n":"Date, language, region and time","s":"Customize","c":"System","k":"Action","r":"Safe","d":"Opens Settings > Time & language > Date & time, where the clock, automatic time and time zone are set."},
+{"id":"system-open-display-scaling","n":"Advanced display scaling","s":"Customize","c":"System","k":"Action","r":"Safe","d":"Opens Settings > Display > Advanced display, with custom scaling, refresh rate and colour settings."},
+{"id":"system-no-reopen-apps","n":"Don't reopen apps after signing in","s":"Customize","c":"System","k":"Toggle","r":"Safe","d":"Prevents Windows from reopening the apps that were running when you signed out or restarted."},
+{"id":"system-100-percent-scaling","n":"100% display scaling","s":"Customize","c":"System","k":"Toggle","r":"Caution","d":"Sets display scaling to 100% (96 DPI) on every screen. Text and apps look small on high-resolution displays."},
+{"id":"system-settings-hide-home","n":"No Home page in Settings","s":"Customize","c":"System","k":"Toggle","r":"Safe","d":"Hides the Home page in Settings and opens Settings on its System page instead."},
+{"id":"system-password-sign-in","n":"Password sign-in, no automatic sign-in","s":"Customize","c":"System","k":"Toggle","r":"Safe","d":"The password option stays available next to Windows Hello; no automatic sign-in after an update; no dynamic lock."},
+{"id":"system-snap","n":"Snap without the extras","s":"Customize","c":"System","k":"Toggle","r":"Safe","d":"Snap keeps the layouts on the maximize button and snap suggestions, without the bar at the top of the screen or auto-filling the space."},
+{"id":"system-snap-off","n":"Window snapping off","s":"Customize","c":"System","k":"Toggle","r":"Safe","d":"Turns off window snapping: dragging a window to an edge or corner no longer resizes it, and Win+arrow keys leave windows where they are."},
+{"id":"system-time-server","n":"Sync the clock with pool.ntp.org","s":"Customize","c":"System","k":"Toggle","r":"Safe","d":"Configures Windows Time to sync with pool.ntp.org servers instead of time.windows.com."},
+{"id":"system-no-troubleshooters","n":"No automatic troubleshooters","s":"Customize","c":"System","k":"Toggle","r":"Safe","d":"Stops Windows from running automatic troubleshooters and showing suggested fixes when something goes wrong."},
+{"id":"system-utc-clock","n":"Hardware clock in UTC","s":"Customize","c":"System","k":"Toggle","r":"Advanced","d":"Windows reads the PC's hardware clock as UTC, as Linux does, so the time stays right when you dual boot. Only for dual boot."},
+{"id":"system-verbose-logon","n":"Detailed status at sign-in and shutdown","s":"Customize","c":"System","k":"Toggle","r":"Safe","d":"Signing in, out and shutting down say what Windows is doing (services, group policy) instead of \"Please wait\"."},
+{"id":"system-no-web-services","n":"No Internet file associations and publishing wizards","s":"Customize","c":"System","k":"Toggle","r":"Safe","d":"Stops File Explorer from looking up unknown file types online and turns off the old web publishing and online-storage wizards."},
+{"id":"system-no-windows-backup","n":"No Windows Backup and settings sync","s":"Customize","c":"System","k":"Toggle","r":"Safe","d":"Turns off Windows Backup, sync of Windows settings and Microsoft Store app data, and the account sign-in backup prompts."},
+{"id":"system-no-wpbt","n":"No software from the firmware","s":"Customize","c":"System","k":"Toggle","r":"Safe","d":"Windows doesn't run programs the motherboard firmware asks it to install (WPBT, used by some vendors' utilities)."},
+{"id":"taskbar-align-left","n":"Align the taskbar left","s":"Customize","c":"Taskbar","k":"Toggle","r":"Safe","d":"Aligns the Start button and taskbar icons to the left, as in Windows 10, instead of centring them."},
+{"id":"taskbar-battery-percentage","n":"Battery percentage on the taskbar","s":"Customize","c":"Taskbar","k":"Toggle","r":"Safe","d":"Shows the remaining battery charge as a percentage on the taskbar battery icon."},
+{"id":"taskbar-clock-seconds","n":"Seconds in the taskbar clock","s":"Customize","c":"Taskbar","k":"Toggle","r":"Safe","d":"Shows seconds in the taskbar clock and in the date and time flyout. Uses slightly more power."},
+{"id":"taskbar-combine-buttons","n":"Combine taskbar buttons","s":"Customize","c":"Taskbar","k":"Choice","r":"Safe","d":"When the taskbar joins an app's windows into one button and hides their labels. Windows always does."},
+{"id":"taskbar-combine-other-displays","n":"Combine buttons on other displays","s":"Customize","c":"Taskbar","k":"Choice","r":"Safe","d":"Chooses whether taskbar buttons on your other displays are always combined, combined only when the taskbar is full, or never combined. Only..."},
+{"id":"taskbar-disable-news-interests","n":"Turn off News and interests","s":"Customize","c":"Taskbar","k":"Toggle","r":"Safe","d":"Removes the weather and news panel from the taskbar and turns off its feed policy where needed."},
+{"id":"taskbar-disable-widgets","n":"Turn off Widgets","s":"Customize","c":"Taskbar","k":"Toggle","r":"Safe","d":"Removes the Widgets button and board (weather, news, finance) and stops the widgets experience running in the background."},
+{"id":"taskbar-end-task","n":"End task in the taskbar menu","s":"Customize","c":"Taskbar","k":"Toggle","r":"Safe","d":"Adds End task to the taskbar right-click menu, so a pinned or running app can be closed even when its window hangs."},
+{"id":"taskbar-far-corner-desktop","n":"Far corner shows the desktop","s":"Customize","c":"Taskbar","k":"Toggle","r":"Safe","d":"Lets a click on the far right edge of the taskbar show the desktop and minimize open windows, as older Windows versions did."},
+{"id":"taskbar-hide-chat","n":"Hide Chat on the taskbar","s":"Customize","c":"Taskbar","k":"Toggle","r":"Safe","d":"Removes the Teams Chat button from the taskbar. It mainly appears on early Windows 11 builds where Chat was a taskbar icon."},
+{"id":"taskbar-hide-copilot","n":"Hide Copilot on the taskbar","s":"Customize","c":"Taskbar","k":"Toggle","r":"Safe","d":"Removes the Copilot button from the taskbar. Copilot can still be opened from its app if installed."},
+{"id":"taskbar-hide-meet-now","n":"Hide Meet Now","s":"Customize","c":"Taskbar","k":"Toggle","r":"Safe","d":"Removes the Skype Meet Now icon from the notification area on the Windows 11 builds that still show it."},
+{"id":"taskbar-hide-resume","n":"No Resume suggestions on the taskbar","s":"Customize","c":"Taskbar","k":"Toggle","r":"Safe","d":"Stops the taskbar from offering to resume on this PC the app, file or web page you were using on your phone (Cross Device Resume)."},
+{"id":"taskbar-hide-search","n":"Hide Search on the taskbar","s":"Customize","c":"Taskbar","k":"Toggle","r":"Safe","d":"Hides the search box or search icon from the taskbar. Pressing Windows and typing still opens Start search."},
+{"id":"taskbar-hide-security-icon","n":"Hide the Windows Security icon","s":"Customize","c":"Taskbar","k":"Toggle","r":"Safe","d":"The shield icon no longer starts with Windows. Windows Security still protects the PC and opens from Settings."},
+{"id":"taskbar-hide-task-view","n":"Hide Task view on the taskbar","s":"Customize","c":"Taskbar","k":"Toggle","r":"Safe","d":"Removes the Task View button from the taskbar. Win+Tab and the taskbar's desktop view still work."},
+{"id":"taskbar-hide-tray-arrow","n":"Hide the hidden-icons arrow","s":"Customize","c":"Taskbar","k":"Toggle","r":"Safe","d":"Removes the ^ arrow next to the clock. Icons left in the overflow menu can then only be reached from Settings: pair it with Show all tray icons."},
+{"id":"taskbar-extended-hover-time","n":"Auto-hide reveal delay","s":"Customize","c":"Taskbar","k":"Choice","r":"Safe","d":"Sets how long the pointer must stay at a screen edge before an auto-hidden taskbar slides into view. Values range from 1 ms to 400 ms."},
+{"id":"taskbar-last-active-click","n":"Click opens the last used window","s":"Customize","c":"Taskbar","k":"Toggle","r":"Safe","d":"Clicking an app with several windows on the taskbar switches straight to the one you used last, instead of showing the thumbnails."},
+{"id":"taskbar-lock-position-size","n":"Lock taskbar position and size","s":"Customize","c":"Taskbar","k":"Toggle","r":"Safe","d":"Locks the taskbar to the bottom at its default size and disables the position and size options. Windows 11 26H2."},
+{"id":"taskbar-multi-display","n":"Taskbar on every display","s":"Customize","c":"Taskbar","k":"Toggle","r":"Safe","d":"Shows a taskbar on every connected monitor instead of only the primary display."},
+{"id":"taskbar-never-small-icons","n":"Never shrink taskbar icons","s":"Customize","c":"Taskbar","k":"Choice","r":"Safe","d":"Taskbar icons stay full size even when the taskbar is full (or are always small, ZOICWARE's pick). Windows shrinks them only when the taskbar is..."},
+{"id":"taskbar-no-badges","n":"No taskbar app badges","s":"Customize","c":"Taskbar","k":"Toggle","r":"Safe","d":"Stops taskbar app icons from showing notification count badges on top of the icon."},
+{"id":"taskbar-no-copilot-pwa-pin","n":"No pinned Copilot web app","s":"Customize","c":"Taskbar","k":"Toggle","r":"Safe","d":"Hides the pinned Copilot web app shortcut from the taskbar, including on builds where Windows pins it automatically."},
+{"id":"taskbar-no-flashing","n":"No flashing taskbar buttons","s":"Customize","c":"Taskbar","k":"Toggle","r":"Safe","d":"Stops taskbar buttons from flashing or highlighting when an app asks for attention; the app still gets your attention in its own window."},
+{"id":"taskbar-no-jump-list-hover","n":"No jump list on hover","s":"Customize","c":"Taskbar","k":"Toggle","r":"Safe","d":"Hovering a pinned app that isn't running no longer pops up its jump list; right-click still shows it."},
+{"id":"taskbar-no-recall-pin","n":"No pinned Recall taskbar button","s":"Customize","c":"Taskbar","k":"Toggle","r":"Safe","d":"Hides the pinned Recall shortcut from the taskbar on PCs where the Recall app is available."},
+{"id":"taskbar-no-share-window","n":"No \"Share this window\" on the taskbar","s":"Customize","c":"Taskbar","k":"Toggle","r":"Safe","d":"Hides the Teams \"Share this window\" button that appears when you hover a taskbar app during a call."},
+{"id":"taskbar-other-displays-apps","n":"Show taskbar apps on","s":"Customize","c":"Taskbar","k":"Choice","r":"Safe","d":"Chooses which taskbars show an app's button when you have more than one display: all taskbars, the main one plus the app's display, or only the..."},
+{"id":"taskbar-position","n":"Taskbar edge","s":"Customize","c":"Taskbar","k":"Choice","r":"Safe","d":"Which edge of the screen holds the taskbar: bottom, top, left or right. Windows 11 24H2 and newer builds can move it."},
+{"id":"taskbar-quick-settings-unpin","n":"Fewer quick settings tiles","s":"Customize","c":"Taskbar","k":"Toggle","r":"Safe","d":"Unpins Night light, Accessibility, Nearby sharing, Cast and Project from the network and sound flyout. Pin them back from the flyout's edit button."},
+{"id":"taskbar-show-all-tray-icons","n":"Show all tray icons","s":"Customize","c":"Taskbar","k":"Toggle","r":"Safe","d":"Every notification area icon sits on the taskbar instead of in the overflow menu. On Windows 11 this covers the icons Windows knows so far."},
+{"id":"taskbar-simple-quick-settings","n":"Simple Quick Settings","s":"Customize","c":"Taskbar","k":"Toggle","r":"Safe","d":"The Quick Settings panel (network, volume, battery in the taskbar) shows only the basic tiles and can't be edited. Windows 11 24H2 and later."},
+{"id":"taskbar-size","n":"Small taskbar","s":"Customize","c":"Taskbar","k":"Toggle","r":"Safe","d":"Makes the Windows 11 taskbar shorter by using smaller icons and buttons. Available on Windows 11 24H2 and newer."},
+{"id":"taskbar-unpin-all","n":"Unpin all taskbar apps","s":"Customize","c":"Taskbar","k":"Action","r":"Caution","d":"Removes every pinned shortcut from the taskbar, including Edge, Store and File Explorer. Pin your own apps again afterwards."},
+{"id":"theme-akarios-wallpaper","n":"AkariOS wallpaper","s":"Customize","c":"Theme","k":"Toggle","r":"Safe","d":"Sets the AkariOS wallpaper on the desktop (an older AkariOS wallpaper is replaced with the current one)."},
+{"id":"theme-black-accent","n":"Black accent color","s":"Customize","c":"Theme","k":"Toggle","r":"Safe","d":"Sets a near-black Windows accent palette for Start, the taskbar, title bars and window borders with matching DWM colourization values instead of..."},
+{"id":"theme-black-account-pictures","n":"Black account pictures","s":"Customize","c":"Theme","k":"Toggle","r":"Safe","d":"The default account picture (Start, sign-in screen, Settings) turns black. A picture you chose yourself stays."},
+{"id":"theme-black-lock-screen","n":"Black lock screen","s":"Customize","c":"Theme","k":"Toggle","r":"Safe","d":"Replaces the lock screen and sign-in background with a plain black image through the lock screen policy, so Spotlight pictures no longer show there."},
+{"id":"theme-black-wallpaper","n":"Black wallpaper","s":"Customize","c":"Theme","k":"Toggle","r":"Safe","d":"Sets a plain black picture, sized to the primary display, as the desktop wallpaper and refreshes the desktop."},
+{"id":"theme-dark-mode","n":"Dark mode","s":"Customize","c":"Theme","k":"Toggle","r":"Safe","d":"Turns on dark mode for Windows and apps together: both AppsUseLightTheme and SystemUsesLightTheme are set to dark."},
+{"id":"theme-no-desktop-icon-changes","n":"Themes keep the desktop icons","s":"Customize","c":"Theme","k":"Toggle","r":"Safe","d":"Switching themes no longer swaps the desktop icons (This PC, Recycle Bin and the rest) for the theme's own."},
+{"id":"theme-no-desktop-spotlight","n":"No Windows spotlight on the desktop","s":"Customize","c":"Theme","k":"Toggle","r":"Safe","d":"Stops Windows Spotlight from cycling Bing pictures on the desktop and removes the \"Learn about this picture\" spotlight icon."},
+{"id":"theme-no-lock-screen","n":"No lock screen","s":"Customize","c":"Theme","k":"Toggle","r":"Safe","d":"Group policy skips the lock screen: the PC goes straight to the sign-in screen. Home ignores the policy."},
+{"id":"theme-no-lock-screen-widgets","n":"No widgets on the lock screen","s":"Customize","c":"Theme","k":"Toggle","r":"Safe","d":"Stops the lock screen from showing weather, stocks, sports and other widgets, while keeping the lock screen itself."},
+{"id":"theme-no-sign-in-image","n":"Plain colour sign-in screen","s":"Customize","c":"Theme","k":"Toggle","r":"Safe","d":"Turns off the lock screen picture on the sign-in screen, so the sign-in screen uses the accent colour background instead."},
+{"id":"theme-no-signin-blur","n":"No blur on the sign-in screen","s":"Customize","c":"Theme","k":"Toggle","r":"Safe","d":"Disables the acrylic blur behind the sign-in screen background, so the picture shows sharp instead of blurred."},
+{"id":"theme-no-transparency","n":"No transparency","s":"Customize","c":"Theme","k":"Toggle","r":"Safe","d":"Turns off transparency effects on the taskbar, Start menu, windows and other surfaces so they are solid instead of see-through."},
+{"id":"graphics-amd-settings","n":"AMD settings","s":"Hardware","c":"Graphics","k":"Toggle","r":"Caution","d":"FR33THY's AMD Software setup: Anti-Lag on, VSync off, performance texture filtering, tessellation off, Vari-Bright off; no overlay, hotkeys, ads,..."},
+{"id":"graphics-amd-ulps-off","n":"Turn off AMD ULPS","s":"Hardware","c":"Graphics","k":"Toggle","r":"Caution","d":"Stops AMD's Ultra Low Power State, which can cause stutter, black screens and wake problems (more idle power)."},
+{"id":"graphics-hdcp-off","n":"Turn off HDCP (NVIDIA)","s":"Hardware","c":"Graphics","k":"Toggle","r":"Caution","d":"Turns off HDCP copy protection on the GPU. Protected video (Netflix and other streaming apps) may stop playing."},
+{"id":"graphics-intel-settings","n":"Intel graphics: VSync off, low latency on","s":"Hardware","c":"Graphics","k":"Toggle","r":"Safe","d":"Intel Graphics Command Center: frame synchronization off (async flip) and low latency mode on, for every game."},
+{"id":"graphics-msi-mode","n":"MSI mode for the GPU","s":"Hardware","c":"Graphics","k":"Toggle","r":"Safe","d":"The GPU uses message-signaled interrupts instead of shared line interrupts: lower, steadier latency."},
+{"id":"nvidia-legacy-sharpen","n":"NVIDIA: legacy image sharpening","s":"Hardware","c":"Graphics","k":"Toggle","r":"Safe","d":"Brings back the old Image Sharpening setting (sharpen and film grain sliders) in the NVIDIA Control Panel, instead of the newer NIS scaling option."},
+{"id":"graphics-nvidia-settings","n":"NVIDIA settings","s":"Hardware","c":"Graphics","k":"Toggle","r":"Caution","d":"FR33THY's NVIDIA profile: low latency on, VSync and G-SYNC off, max performance power, quality filtering off; PhysX on the GPU, no tray icon...."},
+{"id":"graphics-open-display","n":"Resolution and refresh rate","s":"Hardware","c":"Graphics","k":"Action","r":"Safe","d":"Opens Settings > Display so you can set each monitor to its native resolution and highest refresh rate."},
+{"id":"graphics-p0-state","n":"Keep the GPU at full clocks (P0 state)","s":"Hardware","c":"Graphics","k":"Toggle","r":"Caution","d":"Forces the GPU to stay in its maximum performance state (P0), so clocks never drop at idle. Gives steadier frame times at the cost of more idle..."},
+{"id":"graphics-nvidia-rebar-force","n":"Force Resizable BAR on (NVIDIA)","s":"Hardware","c":"Graphics","k":"Toggle","r":"Advanced","d":"Resizable BAR for every game, not just the ones NVIDIA's driver lists. Turn it on in the BIOS first (Tools > Check: BIOS check; GPU-Z shows it)...."},
+{"id":"input-background-polling-uncapped","n":"No mouse polling cap in background windows","s":"Hardware","c":"Input","k":"Choice","r":"Safe","d":"Windows 11 caps raw mouse input to 125 Hz for windows in the background; this lifts the cap (or lowers it to 50 Hz, ZOICWARE's pick, for less CPU..."},
+{"id":"gaming-auto-color-management","n":"Automatically manage color for apps","s":"Optimize","c":"Gaming","k":"Toggle","r":"Safe","d":"Windows corrects the colours of apps that are not colour managed, so they look right on wide-gamut and HDR displays. Some games can look different..."},
+{"id":"gaming-auto-hdr","n":"Auto HDR","s":"Optimize","c":"Gaming","k":"Toggle","r":"Safe","d":"DirectX 11 and 12 games made for normal (SDR) displays are shown in HDR on an HDR display. It costs a little GPU time; it does nothing without HDR..."},
+{"id":"gaming-capture-off","n":"Game Bar captures off","s":"Optimize","c":"Gaming","k":"Toggle","r":"Safe","d":"No background recording, no capture shortcuts (Win+Alt+R and the rest), no microphone or cursor in captures."},
+{"id":"gaming-game-bar-tips-off","n":"No Game Bar tips","s":"Optimize","c":"Gaming","k":"Toggle","r":"Safe","d":"Stops the Xbox Game Bar from showing its tips and welcome panel when a game starts."},
+{"id":"disable-game-dvr","n":"Disable Game DVR","s":"Optimize","c":"Gaming","k":"Toggle","r":"Safe","d":"Turns off Game DVR background recording so games are not recorded in the background; Game Bar screenshots and recording can still be enabled."},
+{"id":"gaming-dvr-policy-off","n":"Block game recording by policy","s":"Optimize","c":"Gaming","k":"Toggle","r":"Safe","d":"Group policy turns off Windows game recording and broadcasting for every user, so Game Bar captures can't be switched back on."},
+{"id":"gaming-game-mode","n":"Game Mode on","s":"Optimize","c":"Gaming","k":"Toggle","r":"Safe","d":"Turns on Windows Game Mode, which gives the running game priority and pauses Windows Update and other background work while you play."},
+{"id":"gaming-games-priority","n":"Higher priority for games","s":"Optimize","c":"Gaming","k":"Toggle","r":"Safe","d":"The Multimedia Class Scheduler favours games that ask it for CPU time and disk access. Games that never ask are not affected."},
+{"id":"gaming-hags","n":"Hardware-accelerated GPU scheduling","s":"Optimize","c":"Gaming","k":"Toggle","r":"Safe","d":"Enables Hardware-Accelerated GPU Scheduling (HAGS), letting the graphics card manage its own scheduling for lower latency on supported GPUs and..."},
+{"id":"gaming-no-xbox-full-screen","n":"No Xbox full screen experience","s":"Optimize","c":"Gaming","k":"Toggle","r":"Safe","d":"The Xbox app isn't used as a full screen home for games (the handheld \"Xbox mode\"), so Windows boots to the normal desktop."},
+{"id":"gaming-open-game-mode","n":"Game Mode settings","s":"Optimize","c":"Gaming","k":"Action","r":"Safe","d":"Opens Settings > Gaming > Game Mode so you can turn Game Mode on or off in Windows."},
+{"id":"gaming-presence-writer-off","n":"Game Bar presence writer off","s":"Optimize","c":"Gaming","k":"Toggle","r":"Safe","d":"Stops GameBarPresenceWriter.exe from starting with every game to report which game you are playing to Xbox services."},
+{"id":"gaming-vrr-optimizations-off","n":"No VRR optimizations for older games","s":"Optimize","c":"Gaming","k":"Toggle","r":"Safe","d":"Windows no longer forces variable refresh rate (G-SYNC, FreeSync) onto older DirectX 10 and 11 games; each game uses it as it sets it. Fewer games..."},
+{"id":"gaming-windowed-optimizations","n":"Optimizations for windowed games","s":"Optimize","c":"Gaming","k":"Toggle","r":"Safe","d":"Windowed and borderless games present like fullscreen ones (lower latency). The other graphics settings in the same value, such as Auto HDR, stay..."},
+{"id":"gaming-xbox-controller-no-game-bar","n":"Controller Xbox button doesn't open Game Bar","s":"Optimize","c":"Gaming","k":"Toggle","r":"Safe","d":"The Xbox button and View + Menu no longer open Game Bar, and no \"get an app\" pop-up appears when the Xbox apps are removed."},
+{"id":"network-block-razer-asus","n":"Block Razer and ASUS download servers","s":"Optimize","c":"Network","k":"Toggle","r":"Caution","d":"Razer Synapse and ASUS Armoury Crate can't download their apps, updates or ads, or sign in, so their installers (also the ones a new Razer or ASUS..."},
+{"id":"network-dns","n":"DNS server","s":"Optimize","c":"Network","k":"Choice","r":"Caution","d":"The DNS servers of every network adapter (Ethernet and Wi-Fi), IPv4 and IPv6. On Windows 11 the lookups are also encrypted (DNS over HTTPS)...."},
+{"id":"network-ipv4-only","n":"IPv4 only","s":"Optimize","c":"Network","k":"Toggle","r":"Caution","d":"Adapters keep only IPv4: no IPv6, file and printer sharing, network discovery or QoS. Shared folders on this PC and others stop working."},
+{"id":"network-no-ics-control","n":"Others can't control a shared connection","s":"Optimize","c":"Network","k":"Toggle","r":"Safe","d":"Turns off Internet Connection Sharing's ability for other network users to change or stop a connection you are sharing."},
+{"id":"network-ipv6-preference","n":"IPv6 preference","s":"Optimize","c":"Network","k":"Choice","r":"Caution","d":"Whether Windows tries IPv4 before IPv6, and whether the IPv6 tunnels (Teredo, 6to4, ISATAP) stay on. IPv6 itself keeps working. Needs a restart."},
+{"id":"network-no-throttling","n":"No network throttling during media playback","s":"Optimize","c":"Network","k":"Toggle","r":"Caution","d":"Windows stops limiting other network traffic while audio or video plays. Mostly matters on older or busy systems."},
+{"id":"network-no-nagle","n":"No Nagle and no delayed ACKs","s":"Optimize","c":"Network","k":"Toggle","r":"Advanced","d":"Sends small packets at once instead of waiting to fill one, for a game whose ping feels behind what it should be. It costs a little bandwidth and..."},
+{"id":"performance-background-apps-off","n":"Background apps off","s":"Optimize","c":"Performance","k":"Toggle","r":"Safe","d":"Store apps don't run in the background (they still notify when open); the Widgets board and touch keyboard don't preload."},
+{"id":"performance-bitlocker-off","n":"Decrypt BitLocker drives","s":"Optimize","c":"Performance","k":"Action","r":"Caution","d":"Turns BitLocker off and decrypts every encrypted drive in the background (faster disk access). Turn it back on in BitLocker settings."},
+{"id":"performance-clean-temp","n":"Clean temporary files","s":"Optimize","c":"Performance","k":"Action","r":"Safe","d":"Empties the temp folders and the Windows Update download cache, deletes Windows.old, PerfLogs and crash logs, then runs Disk Cleanup."},
+{"id":"performance-defrag-schedule-off","n":"No scheduled drive optimization","s":"Optimize","c":"Performance","k":"Toggle","r":"Safe","d":"Turns off Windows' automatic scheduled drive optimization, so you optimize drives yourself from Optimize Drives."},
+{"id":"performance-icon-cache","n":"Bigger icon cache","s":"Optimize","c":"Performance","k":"Toggle","r":"Safe","d":"Explorer keeps up to 4096 icons in memory instead of 500, so folders with many files show their icons faster."},
+{"id":"performance-last-access-off","n":"Don't update last access times","s":"Optimize","c":"Performance","k":"Toggle","r":"Safe","d":"NTFS stops writing the \"last accessed\" date every time a file is read: fewer disk writes. Few programs use that date."},
+{"id":"performance-maintenance-off","n":"Automatic maintenance off","s":"Optimize","c":"Performance","k":"Toggle","r":"Safe","d":"Turns off automatic maintenance (defrag, diagnostics, disk scans and other idle tasks) so it no longer wakes the PC or runs while you play."},
+{"id":"disable-memory-compression","n":"Disable Memory Compression","s":"Optimize","c":"Performance","k":"Toggle","r":"Caution","d":"Stops Windows from compressing inactive memory pages in RAM. Frees CPU time, but programs use more RAM and a low-memory PC may slow down."},
+{"id":"performance-no-first-logon-animation","n":"Skip the first sign-in animation","s":"Optimize","c":"Performance","k":"Toggle","r":"Safe","d":"A new user account goes straight to the desktop instead of the \"Hi / We're getting things ready for you\" animation on its first sign-in."},
+{"id":"performance-open-startup-apps","n":"Startup apps (Settings)","s":"Optimize","c":"Performance","k":"Action","r":"Safe","d":"Opens Settings > Apps > Startup so you can turn off apps that start automatically when you sign in."},
+{"id":"performance-open-startup-taskmgr","n":"Startup apps (Task Manager)","s":"Optimize","c":"Performance","k":"Action","r":"Safe","d":"Opens Task Manager on its Startup apps tab, which also shows what each startup entry does and its startup impact."},
+{"id":"performance-startup-delay-off","n":"No wait before startup apps","s":"Optimize","c":"Performance","k":"Toggle","r":"Safe","d":"Apps that start with Windows open right after you sign in instead of a few seconds later. They then compete with the desktop while it loads."},
+{"id":"performance-storage-sense-off","n":"Storage Sense off","s":"Optimize","c":"Performance","k":"Toggle","r":"Safe","d":"Turns off Storage Sense and its policies, so Windows does not delete temp files and old downloads automatically to free space."},
+{"id":"performance-system-responsiveness","n":"Give games more CPU time over background tasks","s":"Optimize","c":"Performance","k":"Toggle","r":"Caution","d":"The multimedia scheduler keeps 10% of the CPU for background work instead of 20%, leaving more for games and audio."},
+{"id":"performance-timer-resolution","n":"Timer resolution service","s":"Optimize","c":"Performance","k":"Toggle","r":"Caution","d":"A service keeps the Windows timer at its finest step (about 0.5 ms) for smoother frame pacing and lower input latency. Uses a little more power."},
+{"id":"performance-write-cache-flushing-off","n":"Write-cache buffer flushing off","s":"Optimize","c":"Performance","k":"Toggle","r":"Advanced","d":"Disks don't flush their write cache on every write (faster writes). A power cut can lose or corrupt recent data: use it with a UPS or a laptop..."},
+{"id":"power-boost-mode","n":"Processor boost mode","s":"Optimize","c":"Power plan","k":"Choice","r":"Safe","d":"Sets how the processor boosts above its base speed: disabled, enabled or aggressive. Applies to the current power plan, plugged in and on battery."},
+{"id":"power-critical-battery-action","n":"Critical battery action","s":"Optimize","c":"Power plan","k":"Choice","r":"Caution","d":"What the laptop does when the battery is nearly empty. Do nothing lets it run out, and unsaved work is lost. Current power plan, plugged in and on..."},
+{"id":"power-critical-battery-level","n":"Critical battery level","s":"Optimize","c":"Power plan","k":"Choice","r":"Caution","d":"The charge at which Windows takes its critical battery action. 0% lets the battery run out. Current power plan, plugged in and on battery."},
+{"id":"power-critical-battery-notification","n":"Critical battery notification","s":"Optimize","c":"Power plan","k":"Choice","r":"Safe","d":"Whether Windows tells you when the battery is nearly empty. Current power plan, plugged in and on battery."},
+{"id":"power-decrease-policy","n":"Processor slow-down policy","s":"Optimize","c":"Power plan","k":"Choice","r":"Safe","d":"How fast the processor slows down when it gets idle. Single step slows it gently. Current power plan, plugged in and on battery."},
+{"id":"power-decrease-threshold","n":"Processor slow-down threshold","s":"Optimize","c":"Power plan","k":"Choice","r":"Safe","d":"How idle the processor must be before it slows down. Lower holds its speed longer. Current power plan, plugged in and on battery."},
+{"id":"power-disk-timeout","n":"Turn off hard disks after","s":"Optimize","c":"Power plan","k":"Choice","r":"Safe","d":"How long a hard disk sits idle before it spins down. Never avoids the wait when a game reads from it again. Current power plan, plugged in and on..."},
+{"id":"power-display-timeout","n":"Turn off the display after","s":"Optimize","c":"Power plan","k":"Choice","r":"Safe","d":"How long the PC sits idle before the screen turns off. Current power plan, plugged in and on battery."},
+{"id":"power-hibernate-timeout","n":"Hibernate after","s":"Optimize","c":"Power plan","k":"Choice","r":"Safe","d":"How long the PC sleeps before it hibernates. Only matters with hibernation on. Current power plan, plugged in and on battery."},
+{"id":"power-hybrid-sleep","n":"Hybrid sleep","s":"Optimize","c":"Power plan","k":"Choice","r":"Safe","d":"Sleep also writes memory to disk, so nothing is lost if the power goes. Slower to go to sleep. Current power plan, plugged in and on battery."},
+{"id":"power-increase-policy","n":"Processor speed-up policy","s":"Optimize","c":"Power plan","k":"Choice","r":"Safe","d":"How fast the processor speeds up when it gets busy. Rocket goes straight to full speed. Current power plan, plugged in and on battery."},
+{"id":"power-increase-threshold","n":"Processor speed-up threshold","s":"Optimize","c":"Power plan","k":"Choice","r":"Safe","d":"How busy the processor must be before it speeds up. Lower reacts sooner. Current power plan, plugged in and on battery."},
+{"id":"power-lid-action","n":"Closing the lid","s":"Optimize","c":"Power plan","k":"Choice","r":"Safe","d":"What closing a laptops lid does. Do nothing keeps it running on an external display. Current power plan, plugged in and on battery."},
+{"id":"power-low-battery-action","n":"Low battery action","s":"Optimize","c":"Power plan","k":"Choice","r":"Safe","d":"Sets what the PC does when the battery reaches its low level: do nothing, sleep, hibernate or shut down. Current power plan, plugged in and on..."},
+{"id":"power-low-battery-level","n":"Low battery level","s":"Optimize","c":"Power plan","k":"Choice","r":"Safe","d":"Sets the battery percentage at which Windows calls the battery low. Current power plan, plugged in and on battery."},
+{"id":"power-low-battery-notification","n":"Low battery notification","s":"Optimize","c":"Power plan","k":"Choice","r":"Safe","d":"Turns the low-battery warning notification on or off. Current power plan, plugged in and on battery."},
+{"id":"power-pcie-link-state","n":"PCI Express power saving","s":"Optimize","c":"Power plan","k":"Choice","r":"Safe","d":"Power saving on the PCI Express links to the graphics card and NVMe drives. Off avoids the delay as they wake. Current power plan, plugged in and..."},
+{"id":"power-button-action","n":"Power button","s":"Optimize","c":"Power plan","k":"Choice","r":"Safe","d":"Sets what pressing the PC's physical power button does: sleep, shut down, hibernate or do nothing. Current power plan, plugged in and on battery."},
+{"id":"power-processor-epp","n":"Processor energy preference","s":"Optimize","c":"Power plan","k":"Choice","r":"Safe","d":"On processors that pick their own speed: 0% favours performance, 100% saving energy. Current power plan, plugged in and on battery."},
+{"id":"power-processor-max","n":"Maximum processor state","s":"Optimize","c":"Power plan","k":"Choice","r":"Safe","d":"The highest speed the processor may reach. 99% turns boost off on many processors: cooler, but slower. Current power plan, plugged in and on battery."},
+{"id":"power-processor-min","n":"Minimum processor state","s":"Optimize","c":"Power plan","k":"Choice","r":"Safe","d":"The lowest speed the processor drops to, as a share of its full speed. 100% keeps it ready, at the cost of more power and heat. Current power..."},
+{"id":"power-reserve-battery-level","n":"Reserve battery level","s":"Optimize","c":"Power plan","k":"Choice","r":"Safe","d":"The charge at which Windows warns you that the battery is about to run out. Current power plan, plugged in and on battery."},
+{"id":"power-sleep-button-action","n":"Sleep button","s":"Optimize","c":"Power plan","k":"Choice","r":"Safe","d":"What a keyboards sleep key does. Do nothing stops it from ending a game by mistake. Current power plan, plugged in and on battery."},
+{"id":"power-sleep-timeout","n":"Sleep after","s":"Optimize","c":"Power plan","k":"Choice","r":"Safe","d":"How long the PC sits idle before it goes to sleep. Never keeps downloads and game servers running. Current power plan, plugged in and on battery."},
+{"id":"power-usb-selective-suspend","n":"USB selective suspend","s":"Optimize","c":"Power plan","k":"Choice","r":"Safe","d":"Windows powers down idle USB devices. Off avoids mice, keyboards and headsets dropping out or lagging when they wake. Current power plan, plugged..."},
+{"id":"power-wake-timers","n":"Wake timers","s":"Optimize","c":"Power plan","k":"Choice","r":"Safe","d":"Whether scheduled tasks, such as Windows Update, can wake the PC from sleep. Current power plan, plugged in and on battery."},
+{"id":"power-device-power-saving-off","n":"Device power saving and wake off","s":"Optimize","c":"Power","k":"Toggle","r":"Caution","d":"Devices (mouse, keyboard, USB, PCI) never power down to save energy and can't wake the PC. Wake by the power button only."},
+{"id":"power-fast-startup-off","n":"Fast startup off","s":"Optimize","c":"Power","k":"Toggle","r":"Safe","d":"Turns off Fast Startup (hybrid shutdown), so Shut down closes the kernel and drivers cleanly and the next startup starts everything fresh."},
+{"id":"power-hibernate-off","n":"Hibernate off","s":"Optimize","c":"Power","k":"Toggle","r":"Safe","d":"No hibernation: frees the disk space of hiberfil.sys (the size of your RAM). Also turns off fast startup."},
+{"id":"power-hide-lock-sleep","n":"No Lock and Sleep in the power menu","s":"Optimize","c":"Power","k":"Toggle","r":"Safe","d":"Removes Sleep, Hibernate and Lock from the Start power menu, leaving only Shut down and Restart."},
+{"id":"power-network-adapter-power-saving-off","n":"Network adapter power saving and wake off","s":"Optimize","c":"Power","k":"Toggle","r":"Safe","d":"Disables power saving on network adapters: no Energy-Efficient Ethernet, green Ethernet, ARP/NS offload or Wake-on-LAN power management, which can..."},
+{"id":"power-mode-best-performance","n":"Power mode: best performance","s":"Optimize","c":"Power","k":"Toggle","r":"Safe","d":"Sets Settings > Power > Power mode to \"Best performance\". It only changes something while the Balanced power plan is active: with the Ultimate..."},
+{"id":"power-throttling-off","n":"Power throttling off","s":"Optimize","c":"Power","k":"Toggle","r":"Safe","d":"Turns off Power Throttling, so Windows does not slow down background programs to save battery or power."},
+{"id":"power-s3-sleep","n":"Classic S3 sleep instead of Modern Standby","s":"Optimize","c":"Power","k":"Toggle","r":"Advanced","d":"Turns Modern Standby off so the PC sleeps the classic way (S3): fully asleep, no wake-ups in a bag. Without S3 in the firmware the PC can't sleep..."},
+{"id":"power-no-sign-in-after-sleep","n":"No sign-in after sleep","s":"Optimize","c":"Power","k":"Toggle","r":"Caution","d":"Waking the PC from sleep or the screen turning back on doesn't ask for your password (current power plan)."},
+{"id":"power-sleep-study-off","n":"No sleep study logging","s":"Optimize","c":"Power","k":"Toggle","r":"Safe","d":"Turns off the sleep study diagnostic provider's recording of what keeps the PC awake during Modern Standby. The sleep study report then has no new..."},
+{"id":"power-standby-no-network","n":"No network during Modern Standby","s":"Optimize","c":"Power","k":"Toggle","r":"Caution","d":"On PCs with Modern Standby (S0), the network goes off while the PC sleeps: less battery drain and fewer wake-ups, but no mail or downloads while..."},
+{"id":"power-ultimate-plan","n":"Ultimate Performance power plan","s":"Optimize","c":"Power","k":"Toggle","r":"Caution","d":"No sleep, no USB or PCIe power saving, CPU always at 100%, display off after 10 minutes; battery warnings off on laptops. Your other power plans..."},
+{"id":"power-video-on-battery","n":"Full video quality on battery","s":"Optimize","c":"Power","k":"Toggle","r":"Safe","d":"Lets videos play at full quality on battery instead of switching to the lower-quality power-saving mode."},
+{"id":"privacy-ads","n":"No ads and suggestions","s":"Optimize","c":"Privacy","k":"Toggle","r":"Safe","d":"No ads, tips, suggested apps installed silently, consumer feature promotions or account promotions: every ContentDeliveryManager slot and the..."},
+{"id":"privacy-advertising-id-off","n":"No advertising ID","s":"Optimize","c":"Privacy","k":"Toggle","r":"Safe","d":"Group policy: Windows gives apps no advertising ID, so they cannot use it to show you personalised ads, for every user."},
+{"id":"privacy-ai-agents-off","n":"AI agent connectors off","s":"Optimize","c":"Privacy","k":"Toggle","r":"Safe","d":"Turns off the connectors and workspaces an AI agent uses to reach your apps and files, and the remote connectors that reach beyond this PC. Group..."},
+{"id":"privacy-app-permissions","n":"Block app permissions","s":"Optimize","c":"Privacy","k":"Toggle","r":"Caution","d":"Apps can't read your contacts, calendar, call history, email, messages, documents, pictures, music, videos or files, or use radios and Windows AI..."},
+{"id":"privacy-camera-deny","n":"Block apps from the camera","s":"Optimize","c":"Privacy","k":"Toggle","r":"Caution","d":"Turns off camera access for every app (Settings > Privacy > Camera). Video calls, streaming and Windows Hello face sign-in stop working until you..."},
+{"id":"privacy-copilot-ai","n":"Copilot and AI off","s":"Optimize","c":"Privacy","k":"Toggle","r":"Safe","d":"Turns off Copilot, Recall, Click to Do and the AI features in Paint and Notepad using Windows policies; Copilot can no longer be brought back..."},
+{"id":"privacy-copilot-key-off","n":"Copilot key and taskbar companion off","s":"Optimize","c":"Privacy","k":"Toggle","r":"Safe","d":"Disables the Copilot key on newer keyboards and hides the taskbar AI companion launchers so pressing it does nothing."},
+{"id":"privacy-copilot-limits","n":"Copilot app: no browsing, no actions","s":"Optimize","c":"Privacy","k":"Toggle","r":"Safe","d":"For a kept Copilot app, group policies: it opens pages in your browser instead of inside itself, and takes no actions for you."},
+{"id":"privacy-copilot-microphone-deny","n":"Copilot may not use the microphone","s":"Optimize","c":"Privacy","k":"Toggle","r":"Safe","d":"Denies Copilot and the Microsoft 365 app the microphone, so a Copilot window or a meeting in Teams can't listen in. The microphone stays on for..."},
+{"id":"privacy-copilot-runtime-off","n":"Copilot runtime off","s":"Optimize","c":"Privacy","k":"Toggle","r":"Safe","d":"What Copilot and AI off (privacy-copilot-ai) leaves: the runtime apps load to run Copilot on this PC, Copilot itself in the shell and the prompts..."},
+{"id":"privacy-cortana-off","n":"Cortana off","s":"Optimize","c":"Privacy","k":"Toggle","r":"Safe","d":"Group policy: Cortana is not allowed, and its consent to use search data stays off. Windows Search keeps working on this PC."},
+{"id":"privacy-device-usage-off","n":"Forget how you use this PC","s":"Optimize","c":"Privacy","k":"Toggle","r":"Advanced","d":"Clears the \"device usage\" answers from setup (gaming, school, creativity, business and more) that Windows uses for tips, ads and suggestions."},
+{"id":"privacy-no-document-history","n":"Don't keep a list of recent documents","s":"Optimize","c":"Privacy","k":"Toggle","r":"Safe","d":"Group policy stops Windows from keeping your recently opened files (Recent folder, jump lists) and clears the list when you sign out."},
+{"id":"privacy-find-my-device","n":"Find my device off","s":"Optimize","c":"Privacy","k":"Toggle","r":"Safe","d":"Turns off Find My Device, so this PC no longer reports its location to your Microsoft account and can't be located from account.microsoft.com."},
+{"id":"privacy-inking-typing","n":"No inking and typing data","s":"Optimize","c":"Privacy","k":"Toggle","r":"Safe","d":"Stops Windows from learning your typing and handwriting, keeps an ink/typing personalization dictionary from being built and doesn't collect your..."},
+{"id":"privacy-location","n":"Location off","s":"Optimize","c":"Privacy","k":"Toggle","r":"Safe","d":"Turns off location access and location services for Windows and apps, and stops location permission prompts. Existing history is not erased."},
+{"id":"privacy-office-optional-experiences-off","n":"Office: no connected experiences or content analysis","s":"Optimize","c":"Privacy","k":"Toggle","r":"Caution","d":"Group policy for Microsoft 365 Apps: optional online features are off, nothing sends documents to Microsoft to be analysed, and Copilot in Word,..."},
+{"id":"privacy-onedrive-no-folder-backup","n":"OneDrive leaves your folders alone","s":"Optimize","c":"Privacy","k":"Toggle","r":"Safe","d":"For a kept OneDrive, a group policy: it no longer asks to back up Desktop, Documents and Pictures, or moves them into OneDrive. Folders already..."},
+{"id":"privacy-online-speech-off","n":"No online speech recognition","s":"Optimize","c":"Privacy","k":"Toggle","r":"Safe","d":"Group policy: speech is not sent to Microsoft for recognition. Voice typing and dictation that need the cloud stop working."},
+{"id":"privacy-powershell-telemetry","n":"PowerShell 7 telemetry off","s":"Optimize","c":"Privacy","k":"Toggle","r":"Safe","d":"Sets POWERSHELL_TELEMETRY_OPTOUT for every user, so PowerShell 7 sends no usage data. Programs started afterwards see it."},
+{"id":"privacy-no-publishing-wizard","n":"No \"publish to the web\" in Explorer","s":"Optimize","c":"Privacy","k":"Toggle","r":"Safe","d":"Turns off the old web publishing wizards (Online Pictures, Publish to the Web and similar) that uploaded files and photos from File Explorer."},
+{"id":"privacy-remote-assistance","n":"Remote Assistance off","s":"Optimize","c":"Privacy","k":"Toggle","r":"Safe","d":"Turns off Remote Assistance, so nobody can be invited to view or control this PC through it or send help invitations from other PCs."},
+{"id":"privacy-search-highlights","n":"No search highlights and cloud search","s":"Optimize","c":"Privacy","k":"Toggle","r":"Safe","d":"No trending searches, holidays or weather in the search box, no cloud content from your accounts, no search history, no SafeSearch filtering."},
+{"id":"privacy-settings-agent-off","n":"No AI agent in Settings search","s":"Optimize","c":"Privacy","k":"Toggle","r":"Safe","d":"Group policy: the search box in Settings does not use the AI agent. Windows reads it on Enterprise and Education, in newer builds."},
+{"id":"privacy-telemetry","n":"Telemetry and feedback off","s":"Optimize","c":"Privacy","k":"Toggle","r":"Safe","d":"Least diagnostic data (policy), no feedback prompts, no tailored experiences, no error reports, no app launch tracking."},
+{"id":"privacy-voice-activation","n":"Voice activation off","s":"Optimize","c":"Privacy","k":"Toggle","r":"Safe","d":"Disables voice activation so apps and Windows can't listen for a wake word in the background. Apps still use the microphone when you start them."},
+{"id":"privacy-web-search","n":"No web results in search","s":"Optimize","c":"Privacy","k":"Toggle","r":"Safe","d":"Start and taskbar search look only on this PC: no Bing results, no web search and no suggestions, for every user."},
+{"id":"update-mode","n":"Windows Update","s":"Optimize","c":"Update","k":"Choice","r":"Caution","d":"How Windows Update behaves, in one place. Paused (AkariOS): updates wait for a year. Security updates only: the monthly security fixes come,..."},
+{"id":"update-no-app-archiving","n":"No app archiving","s":"Optimize","c":"Update","k":"Toggle","r":"Safe","d":"Turns off automatic app archiving, so Windows does not archive rarely used Store apps to save space; they stay installed as they are."},
+{"id":"update-block-logitech-assistant","n":"Block the Logitech Download Assistant","s":"Optimize","c":"Update","k":"Toggle","r":"Safe","d":"Windows Update keeps installing the Logi Download Assistant with Logitech drivers; its folder is emptied and locked so it can't come back...."},
+{"id":"update-defer-policy","n":"Defer feature and quality updates","s":"Optimize","c":"Update","k":"Toggle","r":"Advanced","d":"Feature and quality updates wait 730 days, and critical, definition, driver, feature pack, tool and rollup updates are left out. Security fixes..."},
+{"id":"update-delivery-optimization","n":"Delivery Optimization","s":"Optimize","c":"Update","k":"Choice","r":"Safe","d":"Whether Windows shares downloaded updates with other PCs. No sharing (AkariOS): Windows downloads only from Microsoft, never from or to other PCs...."},
+{"id":"update-driver-coinstallers","n":"No vendor installers with new devices","s":"Optimize","c":"Update","k":"Toggle","r":"Safe","d":"Plugging in a mouse, headset or controller installs only its driver, not the vendor's companion app (Razer Synapse, Logitech and the like)."},
+{"id":"update-no-driver-updates","n":"No drivers from Windows Update","s":"Optimize","c":"Update","k":"Toggle","r":"Caution","d":"Windows Update stops replacing your drivers (keep the GPU driver you installed). The Device Metadata and DriverSearching values work on Home and..."},
+{"id":"update-hide-shutdown-option","n":"No Update and shut down in the power menu","s":"Optimize","c":"Update","k":"Toggle","r":"Safe","d":"The power menu keeps plain Shut down and Restart while an update waits, so a click never starts a long update by mistake. The update still..."},
+{"id":"update-latest-early","n":"Get the latest updates early","s":"Optimize","c":"Update","k":"Toggle","r":"Caution","d":"This PC gets new features and non-security fixes before the general rollout, the faulty ones included. Settings > Windows Update has the same switch."},
+{"id":"update-maps-auto-update","n":"No automatic map updates","s":"Optimize","c":"Update","k":"Toggle","r":"Safe","d":"Stops offline maps from updating automatically in the background; update them yourself from Maps when needed."},
+{"id":"update-metered-downloads","n":"Download updates over metered connections","s":"Optimize","c":"Update","k":"Toggle","r":"Caution","d":"Windows downloads updates also on a connection marked as metered, such as a phone hotspot, which can use up a data plan. Off, a PC that is only..."},
+{"id":"update-no-restart-signed-in","n":"No automatic restart while signed in","s":"Optimize","c":"Update","k":"Toggle","r":"Safe","d":"Windows waits for you to restart after an update instead of restarting on its own while someone is signed in, also in the middle of a game. The..."},
+{"id":"update-notification-level","n":"Update notifications","s":"Optimize","c":"Update","k":"Choice","r":"Safe","d":"How much Windows tells you about updates: show every notification (Windows default), hide all but restart warnings, or hide every update..."},
+{"id":"update-other-products","n":"Updates for other Microsoft products","s":"Optimize","c":"Update","k":"Toggle","r":"Safe","d":"Windows Update also brings updates for other Microsoft software, such as Office and some Microsoft drivers. Off, each of them updates itself, or..."},
+{"id":"update-prevent-os-upgrade","n":"Stay on this Windows version (group policy)","s":"Optimize","c":"Update","k":"Toggle","r":"Caution","d":"Windows Update keeps this PC on the Windows version it runs now (say 24H2): no upgrade to the next version or from Windows 10 to 11. Monthly..."},
+{"id":"update-restart-asap","n":"Restart as soon as possible for updates","s":"Optimize","c":"Update","k":"Toggle","r":"Caution","d":"Windows restarts as soon as it can to finish an update, even during active hours, after warning you. Could restart in the middle of a game."},
+{"id":"update-restart-notification","n":"Tell me when a restart is needed","s":"Optimize","c":"Update","k":"Toggle","r":"Safe","d":"Windows Update shows a notification when it needs a restart to finish an update, so it never surprises you."},
+{"id":"update-store-auto-update","n":"No automatic Store app updates","s":"Optimize","c":"Update","k":"Toggle","r":"Safe","d":"Microsoft Store apps update only when you ask. Writes the Store setting and its policy (the policy locks the switch on Pro)."},
+{"id":"performance-visual-effects","n":"Visual effects","s":"Optimize","c":"Visual effects","k":"Choice","r":"Safe","d":"All of Windows' visual effects at once, as in Performance Options. AkariOS: animations, fades and shadows off, window contents not drawn while..."},
+{"id":"visual-animate-controls-off","n":"No animations inside windows","s":"Optimize","c":"Visual effects","k":"Toggle","r":"Safe","d":"Buttons, scroll bars and other controls inside windows change at once instead of fading. Some web pages and apps scroll less smoothly without it,..."},
+{"id":"visual-combo-animation-off","n":"Drop-down lists open at once","s":"Optimize","c":"Visual effects","k":"Toggle","r":"Safe","d":"Drop-down lists appear at once instead of sliding open. Takes effect after you sign out and back in."},
+{"id":"visual-cursor-shadow-off","n":"No pointer shadow","s":"Optimize","c":"Visual effects","k":"Toggle","r":"Safe","d":"Turns off the mouse pointer drop shadow. The pointer is drawn flatter without a shadow; takes effect after you sign out and back in."},
+{"id":"visual-drag-contents-off","n":"Outline while dragging windows","s":"Optimize","c":"Visual effects","k":"Toggle","r":"Safe","d":"Moving or resizing a window drags its outline; the window is drawn again where you let go. Takes effect after you sign out and back in."},
+{"id":"visual-font-smoothing-off","n":"No font smoothing","s":"Optimize","c":"Visual effects","k":"Toggle","r":"Caution","d":"Text is drawn without ClearType's smoothing: sharp, jagged edges, hard to read on most screens. AkariOS keeps it on. Takes effect after you sign..."},
+{"id":"visual-icon-shadows-off","n":"No shadows under desktop icon names","s":"Optimize","c":"Visual effects","k":"Toggle","r":"Safe","d":"Turns off the drop shadow behind desktop icon names, so labels are drawn flat without a shadow."},
+{"id":"explorer-icons-only","n":"Icons, never thumbnails","s":"Optimize","c":"Visual effects","k":"Toggle","r":"Safe","d":"File Explorer shows each file's icon instead of a picture or video preview: faster in big folders, no thumbnails made."},
+{"id":"visual-menu-animation-off","n":"Menus open at once","s":"Optimize","c":"Visual effects","k":"Toggle","r":"Safe","d":"Turns off menu fade and slide animations, so menus appear at once. Takes effect after you sign out and back in."},
+{"id":"visual-menu-fade-off","n":"Menus close at once","s":"Optimize","c":"Visual effects","k":"Toggle","r":"Safe","d":"A menu disappears at once after a click instead of fading out. Takes effect after you sign out and back in."},
+{"id":"visual-minimize-animation-off","n":"No minimize and maximize animation","s":"Optimize","c":"Visual effects","k":"Toggle","r":"Safe","d":"Windows open, minimize and maximize at once instead of zooming. Takes effect after you sign out and back in."},
+{"id":"visual-peek-off","n":"Peek off","s":"Optimize","c":"Visual effects","k":"Toggle","r":"Safe","d":"Pointing at the far right of the taskbar or at a window's thumbnail no longer turns the other windows see-through."},
+{"id":"visual-save-thumbnails","n":"Save taskbar thumbnail previews","s":"Optimize","c":"Visual effects","k":"Toggle","r":"Safe","d":"Keeps the last picture of a minimized window for its taskbar thumbnail, at the cost of some memory. Windows leaves it off, as AkariOS does."},
+{"id":"visual-selection-rectangle-off","n":"Plain selection rectangle","s":"Optimize","c":"Visual effects","k":"Toggle","r":"Safe","d":"Makes the mouse selection rectangle in File Explorer a dotted outline instead of the translucent blue box."},
+{"id":"visual-smooth-scroll-off","n":"No smooth scrolling in lists","s":"Optimize","c":"Visual effects","k":"Toggle","r":"Safe","d":"Lists jump by whole lines when scrolled instead of gliding. Takes effect after you sign out and back in."},
+{"id":"visual-taskbar-animations-off","n":"No taskbar animations","s":"Optimize","c":"Visual effects","k":"Toggle","r":"Safe","d":"Turns off taskbar animations, so taskbar buttons, thumbnails and previews appear at once instead of sliding and fading."},
+{"id":"visual-tooltip-animation-off","n":"Tooltips show at once","s":"Optimize","c":"Visual effects","k":"Toggle","r":"Safe","d":"Tooltips appear at once instead of fading or sliding in. Takes effect after you sign out and back in."},
+{"id":"visual-window-shadows-off","n":"No window shadows","s":"Optimize","c":"Visual effects","k":"Toggle","r":"Safe","d":"Windows and menus are drawn without the shadow around their edges. Takes effect after you sign out and back in."},
+{"id":"tools-autoruns","n":"Startup apps and tasks check (Autoruns)","s":"Tools","c":"Check","k":"Action","r":"Safe","d":"Opens Sysinternals Autoruns (installed first if missing): everything that starts with Windows, to untick what you don't need."},
+{"id":"tools-bios-check","n":"BIOS check","s":"Tools","c":"Check","k":"Action","r":"Safe","d":"Shows your motherboard and BIOS version in the console, searches the web for its latest BIOS, and lists the BIOS settings worth changing."},
+{"id":"tools-bufferbloat-test","n":"Network bufferbloat test","s":"Tools","c":"Check","k":"Action","r":"Safe","d":"Opens Waveform's Bufferbloat test in the browser to measure how much ping rises while your connection is busy and whether Smart Queue helps."},
+{"id":"tools-controller-polling-test","n":"Controller polling rate test","s":"Tools","c":"Check","k":"Action","r":"Safe","d":"Opens Gamepadla's Polling (downloaded the first time, with a Start-menu shortcut): measures your controller's real polling rate."},
+{"id":"tools-furmark","n":"GPU test (FurMark)","s":"Tools","c":"Check","k":"Action","r":"Safe","d":"Opens FurMark 2 (installed first if missing) to stress-test the graphics card and check its temperatures."},
+{"id":"tools-gpu-check","n":"GPU check (GPU-Z)","s":"Tools","c":"Check","k":"Action","r":"Safe","d":"Opens GPU-Z (installed first if missing): PCIe link speed, Resizable BAR, driver version and clocks."},
+{"id":"tools-installed-programs","n":"Installed programs","s":"Tools","c":"Check","k":"Action","r":"Safe","d":"Opens Programs and Features, to check what is still installed after a debloat and uninstall the rest."},
+{"id":"tools-monitor-test","n":"Monitor test (TestUFO)","s":"Tools","c":"Check","k":"Action","r":"Safe","d":"Opens TestUFO to check motion clarity while you tune the monitor's own menu; the console lists what to change."},
+{"id":"tools-mouse-polling-test","n":"Mouse polling rate test","s":"Tools","c":"Check","k":"Action","r":"Safe","d":"Opens Mouse Movement Recorder (downloaded the first time, with a Start-menu shortcut): move the mouse fast to see its real polling rate."},
+{"id":"tools-occt","n":"Storage, RAM and CPU test (OCCT)","s":"Tools","c":"Check","k":"Action","r":"Safe","d":"Opens OCCT (installed first from winget if missing) for CPU, memory, GPU and power-supply stress tests and stability checks with temperature graphs."},
+{"id":"tools-oosu10","n":"O&O ShutUp10++","s":"Tools","c":"Check","k":"Action","r":"Safe","d":"Opens O&O ShutUp10++ (installed first if missing): every Windows privacy setting in one list, to check what is still on."},
+{"id":"tools-optional-features","n":"Optional features","s":"Tools","c":"Check","k":"Action","r":"Safe","d":"Opens Settings > System > Optional features, to check or add back an optional feature (capability) the debloat removed."},
+{"id":"tools-ram-check","n":"RAM check (CPU-Z)","s":"Tools","c":"Check","k":"Action","r":"Safe","d":"Opens CPU-Z (installed first if missing). Memory and SPD tabs: is the RAM running at its rated speed, in dual channel?"},
+{"id":"tools-storage-check","n":"Storage check","s":"Tools","c":"Check","k":"Action","r":"Safe","d":"Shows each drive's free space in the console and opens This PC. Keep SSDs at least 10% free; put Windows and games on an internal SSD, not a hard..."},
+{"id":"tools-windows-features","n":"Windows features","s":"Tools","c":"Check","k":"Action","r":"Safe","d":"Opens the classic Turn Windows features on or off dialog so you can check, enable or remove optional Windows components."},
+{"id":"tools-component-cleanup","n":"Component store cleanup","s":"Tools","c":"Cleanup","k":"Action","r":"Caution","d":"DISM removes the old versions of Windows components that updates replaced (WinSxS), often several GB. It can take a long while.","cf":"Clean up the component store now? Installed updates can't be uninstalled afterwards, and it may take a long while."},
+{"id":"cleanup-disk-cleanup","n":"Run Disk Cleanup","s":"Tools","c":"Cleanup","k":"Action","r":"Caution","d":"Runs Disk Cleanup on its own with every category but the Recycle Bin and the reset files: update leftovers, old Windows installations, caches,...","cf":"Run Disk Cleanup now? It deletes update leftovers and previous Windows installations (no going back to them) and may take several minutes."},
+{"id":"cleanup-event-logs","n":"Clear the event logs","s":"Tools","c":"Cleanup","k":"Action","r":"Caution","d":"Empties every Event Viewer log (Application, System, Security and the rest). Useful before tracking down a new problem; the old events are gone.","cf":"Clear every event log? The events in them are deleted for good."},
+{"id":"cleanup-nvidia-shader-cache","n":"Delete the NVIDIA shader cache","s":"Tools","c":"Cleanup","k":"Action","r":"Safe","d":"Deletes the NVIDIA driver's OpenGL and DirectX shader caches. Games build them again (expect some stutter the first time); worth it after a driver...","cf":"Delete the NVIDIA shader cache? Games will rebuild it, with some stutter at first."},
+{"id":"cleanup-old-drivers","n":"Delete old duplicate drivers","s":"Tools","c":"Cleanup","k":"Action","r":"Caution","d":"Deletes older versions of drivers that have a newer version in the driver store (old GPU drivers take gigabytes). Drivers a device still uses are...","cf":"Delete old versions of drivers that have a newer version installed? Rolling a device back to them is no longer possible."},
+{"id":"cleanup-temp-files","n":"Delete temporary files","s":"Tools","c":"Cleanup","k":"Action","r":"Safe","d":"Empties the Windows Temp folder and the current user's Temp folder. Files still open in a program are skipped so running apps keep working.","cf":"Delete everything in the Windows and user Temp folders? Close running installers first."},
+{"id":"cleanup-windows-logs","n":"Delete Windows log files","s":"Tools","c":"Cleanup","k":"Action","r":"Caution","d":"Deletes Windows' setup, update, servicing (CBS, DISM), driver install and diagnostic log files. Logs Windows has open stay.","cf":"Delete Windows' log files? They help when tracking down setup or update problems."},
+{"id":"cleanup-windows-old","n":"Delete Windows.old","s":"Tools","c":"Cleanup","k":"Action","r":"Caution","d":"Deletes the previous Windows that an upgrade or reinstall kept in C:\\Windows.old (often 10 GB or more). Going back to that Windows is no longer...","cf":"Delete Windows.old? You can no longer go back to the previous Windows or copy files out of it."},
+{"id":"tools-controller-overclock","n":"Controller overclock (hidusbf)","s":"Tools","c":"Drivers","k":"Action","r":"Advanced","d":"Installs hidusbf, a filter driver that raises a USB controller's or mouse's polling rate, and opens its Setup to pick the device and rate (Start..."},
+{"id":"tools-ddu-clean","n":"Clean GPU and audio drivers (DDU)","s":"Tools","c":"Drivers","k":"Action","r":"Advanced","d":"Restarts into Safe Mode, where Display Driver Uninstaller removes every GPU driver (NVIDIA, AMD, Intel) and the Realtek / Sound Blaster audio..."},
+{"id":"tools-ddu-manual","n":"DDU in Safe Mode (manual)","s":"Tools","c":"Drivers","k":"Action","r":"Advanced","d":"Restarts into Safe Mode and opens Display Driver Uninstaller, to pick what it removes. Close DDU when done (or use its own restart button) and..."},
+{"id":"tools-driver-amd","n":"Install latest AMD driver","s":"Tools","c":"Drivers","k":"Action","r":"Safe","d":"Downloads AMD Software: Adrenalin Edition's setup from AMD's driver page and starts it (it finds your GPU's driver). Then apply AMD settings..."},
+{"id":"tools-driver-amd-debloat","n":"Install latest AMD driver, debloated","s":"Tools","c":"Drivers","k":"Action","r":"Caution","d":"Installs the newest full Adrenalin package in your Downloads folder (download it from AMD first) with its extras off, then removes Crash Defender,..."},
+{"id":"tools-driver-intel","n":"Install latest Intel driver","s":"Tools","c":"Drivers","k":"Action","r":"Safe","d":"Opens Intel's driver downloads, newest first: get the graphics driver for your GPU and run it. Then apply the Intel graphics settings (Graphics &..."},
+{"id":"tools-driver-intel-debloat","n":"Install latest Intel driver, debloated","s":"Tools","c":"Drivers","k":"Action","r":"Caution","d":"Installs the newest Intel graphics package (gfx_win_*.exe) in your Downloads folder with no extras, adds Intel Graphics Software without its..."},
+{"id":"tools-driver-nvidia","n":"Install latest NVIDIA driver","s":"Tools","c":"Drivers","k":"Action","r":"Safe","d":"Downloads the latest WHQL GeForce driver from NVIDIA and starts its installer. Then apply NVIDIA settings (Graphics & Hardware). In NVIDIA App,..."},
+{"id":"tools-driver-nvidia-debloat","n":"Install latest NVIDIA driver, debloated","s":"Tools","c":"Drivers","k":"Action","r":"Caution","d":"Downloads the latest GeForce driver, strips NVIDIA App, telemetry, ShadowPlay, PhysX, HD Audio and the rest, installs the driver silently and adds..."},
+{"id":"tools-autologon","n":"AutoLogon","s":"Tools","c":"Fixes","k":"Action","r":"Caution","d":"Opens Sysinternals Autologon (installed first if missing): signs Windows in to your account by itself at startup. The password is stored encrypted..."},
+{"id":"tools-fix-network","n":"Network reset","s":"Tools","c":"Fixes","k":"Action","r":"Caution","d":"Resets Winsock and the TCP/IP stack, for a connection that stopped working (netsh winsock reset, netsh int ip reset).","cf":"This resets Winsock and the TCP/IP stack. VPN and firewall programs may need setting up again afterwards. Restart Windows to finish."},
+{"id":"tools-system-repair","n":"System corruption scan","s":"Tools","c":"Fixes","k":"Action","r":"Safe","d":"Checks the disk (chkdsk /scan), then repairs Windows' files (sfc /scannow) and its image (DISM /RestoreHealth). Takes 20 to 40 minutes."},
+{"id":"tools-fix-windows-update","n":"Windows Update reset","s":"Tools","c":"Fixes","k":"Action","r":"Caution","d":"Repairs a stuck Windows Update: stops its services, clears the download cache and BITS jobs, registers its DLLs again, clears the update policies,...","cf":"This resets Windows Update: its download cache, DLLs, network stack and update policies (AkariOS' Update settings go back to Windows' default). Restart Windows to finish."},
+{"id":"tools-fix-winget","n":"WinGet reinstall","s":"Tools","c":"Fixes","k":"Action","r":"Safe","d":"Installs App Installer (winget) with its dependencies from Microsoft's winget-cli release: for a winget that is broken or won't install apps, or..."},
+{"id":"tools-panel-computer-management","n":"Computer Management","s":"Tools","c":"Panels","k":"Action","r":"Safe","d":"Opens Computer Management: Device Manager, disks, event logs, services, local users and shared folders in one window."},
+{"id":"tools-panel-control","n":"Control Panel","s":"Tools","c":"Panels","k":"Action","r":"Safe","d":"Opens the classic Control Panel window with all Control Panel applets."},
+{"id":"tools-panel-date-time","n":"Date and Time","s":"Tools","c":"Panels","k":"Action","r":"Safe","d":"Opens the classic Date and Time dialog for the time zone, additional clocks and Internet time settings."},
+{"id":"tools-panel-firewall","n":"Windows Defender Firewall","s":"Tools","c":"Panels","k":"Action","r":"Safe","d":"Opens the classic Windows Defender Firewall panel: on / off per network, allowed apps, advanced rules."},
+{"id":"tools-panel-network","n":"Network Connections","s":"Tools","c":"Panels","k":"Action","r":"Safe","d":"Opens Network Connections, listing every network adapter with its properties, IP address and DNS settings."},
+{"id":"tools-panel-power","n":"Power Options","s":"Tools","c":"Panels","k":"Action","r":"Safe","d":"Opens the classic Power Options control panel, with power plans, sleep settings and advanced power settings."},
+{"id":"tools-panel-printers","n":"Printers","s":"Tools","c":"Panels","k":"Action","r":"Safe","d":"Opens the classic Printers folder, which shows installed printers, the default printer and print jobs."},
+{"id":"tools-panel-region","n":"Region","s":"Tools","c":"Panels","k":"Action","r":"Safe","d":"Opens the classic Region dialog, with regional formats, Home location, administrative language settings and the non-Unicode program locale."},
+{"id":"tools-panel-security","n":"Security and Maintenance","s":"Tools","c":"Panels","k":"Action","r":"Safe","d":"Opens Security and Maintenance, showing Windows' security and maintenance messages, reliability history and automatic maintenance settings."},
+{"id":"tools-panel-system","n":"System Properties","s":"Tools","c":"Panels","k":"Action","r":"Safe","d":"Opens System Properties: the PC's name, performance options and virtual memory, System Protection, remote access."},
+{"id":"tools-factory-reset","n":"Factory reset","s":"Tools","c":"Refresh","k":"Action","r":"Safe","d":"Opens Settings > System > Recovery, where Reset this PC lets you reinstall Windows and choose whether to keep files."},
+{"id":"tools-gaming-repair","n":"Repair Gaming Services","s":"Tools","c":"Refresh","k":"Action","r":"Safe","d":"Downloads and starts Microsoft's gaming repair tool, which reinstalls Gaming Services (Xbox app, Game Pass and Store games need them)."},
+{"id":"tools-local-account","n":"Local account and sign-in","s":"Tools","c":"Refresh","k":"Action","r":"Safe","d":"Opens the classic User Accounts window (netplwiz): add a local account, or sign in without typing a password."},
+{"id":"tools-network-driver","n":"Network driver","s":"Tools","c":"Refresh","k":"Action","r":"Safe","d":"Searches the web for your motherboard's network driver: keep it on a USB stick before a reinstall, as a fresh Windows may have none."},
+{"id":"tools-reinstall-windows-10","n":"Reinstall Windows 10","s":"Tools","c":"Refresh","k":"Action","r":"Safe","d":"Downloads and starts Microsoft's Media Creation Tool for Windows 10: upgrade this PC or make an install USB."},
+{"id":"tools-reinstall-windows-11","n":"Reinstall Windows 11","s":"Tools","c":"Refresh","k":"Action","r":"Safe","d":"Downloads and runs Microsoft's Media Creation Tool for Windows 11, for making a Windows 11 install USB drive or ISO file."},
+{"id":"tools-restart-to-bios","n":"Restart to BIOS","s":"Tools","c":"Refresh","k":"Action","r":"Caution","d":"Makes the PC restart directly into its BIOS/UEFI setup screen on UEFI hardware; on older BIOS PCs it simply restarts.","cf":"The PC restarts straight into its BIOS (UEFI) settings. Save your work first. Restart now?"},
+{"id":"tools-activation","n":"Activation","s":"Tools","c":"Setup","k":"Action","r":"Safe","d":"Opens Settings > System > Activation, where you can check whether Windows is activated or enter a product key."},
+{"id":"tools-home-to-pro","n":"Upgrade Home to Pro","s":"Tools","c":"Setup","k":"Action","r":"Caution","d":"Copies Microsoft's generic Pro key and opens \"Change product key\": paste it to switch to Pro. You need a Pro license to activate it; going back to..."},
+{"id":"oneclick-restore-point","n":"Create a restore point","s":"Tools","c":"Setup","k":"Action","r":"Safe","d":"Creates an \"AkariOS setup\" System Restore point now (System Protection is turned on if needed). Restore it from the menu (System Restore)."},
+{"id":"tools-update-apps","n":"Update all apps","s":"Tools","c":"Setup","k":"Action","r":"Safe","d":"Updates every app winget knows a newer version of, from every source (winget and the Microsoft Store), in one go. Pinned apps are left alone. An...","cf":"Update every app winget can update? This can take a while and some apps may close."},
+{"id":"oneclick-startup-cleanup","n":"Remove third-party startup entries and tasks","s":"Tools","c":"Startup","k":"Action","r":"Advanced","d":"Empties the Run / RunOnce keys and the Startup folders, and deletes every scheduled task outside \\Microsoft (other programs' updaters and..."}],"apps":[["install-1password","1Password","Install","Utilities"],["install-7-zip","7-Zip","Install","Utilities"],["install-ab-download-manager","AB Download Manager","Install","Utilities"],["install-adobe-reader","Adobe Acrobat Reader","Install","Documents"],["install-advanced-ip-scanner","Advanced IP Scanner","Install","Network & remote"],["install-advanced-renamer","Advanced Renamer","Install","Files & disks"],["install-adwcleaner","AdwCleaner","Install","Security"],["install-aimp","AIMP","Install","Media"],["install-angry-ip-scanner","Angry IP Scanner","Install","Network & remote"],["install-anyburn","AnyBurn","Install","Files & disks"],["install-anydesk","AnyDesk","Install","Network & remote"],["install-arc","Arc","Install","Browsers"],["install-audacity","Audacity","Install","Media"],["install-autohotkey","AutoHotkey","Install","Utilities"],["install-battle-net","Battle.net","Install","Game launchers"],["install-betterbird","Betterbird","Install","Communication"],["install-bitwarden","Bitwarden","Install","Utilities"],["install-blender","Blender","Install","Media"],["install-brave","Brave","Install","Browsers"],["install-bruno","Bruno","Install","Dev tools"],["install-bulk-crap-uninstaller","Bulk Crap Uninstaller","Install","Utilities"],["install-bulk-rename-utility","Bulk Rename Utility","Install","Files & disks"],["install-cmake","CMake","Install","Languages & SDKs"],["install-calibre","Calibre","Install","Media"],["install-capframex","CapFrameX","Install","Gaming & hardware"],["install-capcut","CapCut","Install","Media"],["install-cemu","Cemu","Install","Game launchers"],["install-chatgpt","ChatGPT","Install","Dev tools"],["install-chatterino","Chatterino","Install","Communication"],["install-cherrytree","CherryTree","Install","Documents"],["install-chrome-remote-desktop","Chrome Remote Desktop Host","Install","Network & remote"],["install-cinebench-r23","Cinebench R23","Install","Gaming & hardware"],["install-claude-code","Claude Code","Install","Dev tools"],["install-claude-desktop","Claude","Install","Dev tools"],["install-codex","Codex","Install","Dev tools"],["install-corretto-21","Amazon Corretto 21","Install","Languages & SDKs"],["install-corretto-25","Amazon Corretto 25","Install","Languages & SDKs"],["install-corretto-8","Amazon Corretto 8","Install","Languages & SDKs"],["install-cpu-z","CPU-Z","Install","Gaming & hardware"],["install-crystaldiskinfo","CrystalDiskInfo","Install","System tools"],["install-crystaldiskmark","CrystalDiskMark","Install","System tools"],["install-cursor","Cursor","Install","Dev tools"],["install-custom-resolution-utility","Custom Resolution Utility","Install","Gaming & hardware"],["install-deskflow","Deskflow","Install","Utilities"],["install-directx","DirectX End-User Runtime","Install","Runtimes"],["install-discord","Discord","Install","Communication"],["install-dismtools","DISMTools","Install","System tools"],["install-docker-desktop","Docker Desktop","Install","Dev tools"],["install-dorion","Dorion","Install","Communication"],["install-dotnet-desktop",".NET Desktop Runtimes","Install","Runtimes"],["install-dropbox","Dropbox","Install","Utilities"],["install-duckduckgo","DuckDuckGo","Install","Browsers"],["install-eartrumpet","EarTrumpet","Install","Media"],["install-eclipse-java","Eclipse IDE for Java","Install","Dev tools"],["install-electronic-arts","EA app","Install","Game launchers"],["install-element","Element","Install","Communication"],["install-em-client","eM Client","Install","Communication"],["install-emulationstation","EmulationStation Desktop Edition","Install","Game launchers"],["install-ente-auth","Ente Auth","Install","Utilities"],["install-epic-games","Epic Games Launcher","Install","Game launchers"],["install-evernote","Evernote","Install","Documents"],["install-everything","Everything","Install","Utilities"],["install-explorerpatcher","ExplorerPatcher","Install","Customization"],["install-faststone-viewer","FastStone Image Viewer","Install","Media"],["install-file-converter","File Converter","Install","Media"],["install-files","Files","Install","Utilities"],["install-firefox","Firefox","Install","Browsers"],["install-flameshot","Flameshot","Install","Media"],["install-floorp","Floorp","Install","Browsers"],["install-flux","f.lux","Install","Utilities"],["install-fnm","fnm","Install","Languages & SDKs"],["install-foobar2000","foobar2000","Install","Media"],["install-foxit-reader","Foxit PDF Reader","Install","Documents"],["install-frame-view","NVIDIA FrameView","Install","Gaming & hardware"],["install-fxsound","FxSound","Install","Media"],["install-geforce-now","GeForce NOW","Install","Game launchers"],["install-gimp","GIMP","Install","Media"],["install-git","Git","Install","Dev tools"],["install-git-extensions","Git Extensions","Install","Dev tools"],["install-github-cli","GitHub CLI","Install","Dev tools"],["install-github-desktop","GitHub Desktop","Install","Dev tools"],["install-glazewm","GlazeWM","Install","Utilities"],["install-go","Go","Install","Languages & SDKs"],["install-gog-launcher","GOG GALAXY","Install","Game launchers"],["install-gom-player","GOM Player","Install","Media"],["install-google-chrome","Google Chrome","Install","Browsers"],["install-google-drive","Google Drive","Install","Utilities"],["install-gpu-z","GPU-Z","Install","Gaming & hardware"],["install-greenshot","Greenshot","Install","Media"],["install-gsudo","gsudo","Install","System tools"],["install-hwmonitor","HWMonitor","Install","Gaming & hardware"],["install-hwinfo","HWiNFO","Install","Gaming & hardware"],["install-handbrake","HandBrake","Install","Media"],["install-helium","Helium","Install","Browsers"],["install-heroic-games","Heroic Games Launcher","Install","Game launchers"],["install-hibit-uninstaller","HiBit Uninstaller","Install","System tools"],["install-hugo","Hugo","Install","Dev tools"],["install-hxd","HxD","Install","Utilities"],["install-itunes","iTunes","Install","Media"],["install-imageglass","ImageGlass","Install","Media"],["install-imgburn","ImgBurn","Install","Files & disks"],["install-inkscape","Inkscape","Install","Media"],["install-input-leap","Input Leap","Install","Network & remote"],["install-internet-download-manager","Internet Download Manager","Install","Utilities"],["install-irfanview","IrfanView","Install","Media"],["install-itch-io","itch.io","Install","Game launchers"],["install-java","Java (Temurin 21 JRE)","Install","Runtimes"],["install-jellyfin-media-player","Jellyfin Media Player","Install","Home server & streaming"],["install-jellyfin-server","Jellyfin Server","Install","Home server & streaming"],["install-jetbrains-toolbox","JetBrains Toolbox","Install","Dev tools"],["install-johns-background-switcher","John's Background Switcher","Install","Customization"],["install-joplin","Joplin","Install","Documents"],["install-jpegview","JPEGView","Install","Media"],["install-k-lite-codecs","K-Lite Codec Pack Standard","Install","Media"],["install-kdenlive","Kdenlive","Install","Media"],["install-keepassxc","KeePassXC","Install","Utilities"],["install-kodi","Kodi","Install","Home server & streaming"],["install-krita","Krita","Install","Media"],["install-lazygit","lazygit","Install","Dev tools"],["install-libreoffice","LibreOffice","Install","Documents"],["install-librewolf","LibreWolf","Install","Browsers"],["install-lively-wallpaper","Lively Wallpaper","Install","Customization"],["install-localsend","LocalSend","Install","Home server & streaming"],["install-losslesscut","LosslessCut","Install","Media"],["install-lua","Lua for Windows","Install","Languages & SDKs"],["install-makemkv","MakeMKV","Install","Files & disks"],["install-malwarebytes","Malwarebytes","Install","Security"],["install-mediainfo","MediaInfo","Install","Media"],["install-mediamonkey","MediaMonkey","Install","Media"],["install-meld","Meld","Install","Dev tools"],["install-microsoft-365","Microsoft 365 Apps","Install","Documents"],["install-microsoft-edge","Microsoft Edge","Install","Browsers"],["install-microsoft-store","Microsoft Store","Install","Restore removed apps"],["install-modrinth-app","Modrinth App","Install","Game launchers"],["install-moonlight","Moonlight","Install","Home server & streaming"],["install-more-clock-tool","More Clock Tool","Install","Gaming & hardware"],["install-mpc-be","MPC-BE","Install","Media"],["install-mpc-hc","MPC-HC","Install","Media"],["install-mpc-qt","mpc-qt","Install","Media"],["install-mpv","mpv","Install","Media"],["msi-afterburner","MSI Afterburner","Install","Gaming & hardware"],["install-mullvad-browser","Mullvad Browser","Install","Browsers"],["install-mullvad-vpn","Mullvad VPN","Install","Network & remote"],["install-nanazip","NanaZip","Install","Utilities"],["install-naps2","NAPS2","Install","Documents"],["install-neovim","Neovim","Install","Dev tools"],["install-netbird","NetBird","Install","Network & remote"],["install-nextcloud-desktop","Nextcloud Desktop","Install","Home server & streaming"],["install-nilesoft-shell","Nilesoft Shell","Install","Customization"],["install-nmap","Nmap","Install","Network & remote"],["install-nodejs","Node.js LTS","Install","Languages & SDKs"],["install-nomacs","nomacs","Install","Media"],["install-notepad","Notepad++","Install","Utilities"],["install-ntlite","NTLite","Install","System tools"],["install-nuget","NuGet","Install","Languages & SDKs"],["install-nvidia-app","NVIDIA App","Install","Gaming & hardware"],["install-nvidia-profile-inspector","NVIDIA Profile Inspector","Install","Gaming & hardware"],["install-obs-studio","OBS Studio","Install","Media"],["install-obsidian","Obsidian","Install","Documents"],["install-occt","OCCT","Install","Gaming & hardware"],["install-oh-my-posh","Oh My Posh","Install","Dev tools"],["install-okular","Okular","Install","Documents"],["install-onboard-memory-manager","Logitech Onboard Memory Manager","Install","Gaming & hardware"],["install-onedrive","OneDrive","Install","Restore removed apps"],["install-onionshare","OnionShare","Install","Security"],["install-onlyoffice","ONLYOFFICE","Install","Documents"],["install-openrgb","OpenRGB","Install","Gaming & hardware"],["install-open-shell","Open-Shell","Install","Customization"],["install-openvpn-connect","OpenVPN Connect","Install","Network & remote"],["install-openaudible","OpenAudible","Install","Media"],["install-openoffice","Apache OpenOffice","Install","Documents"],["install-opera","Opera","Install","Browsers"],["install-opera-gx","Opera GX","Install","Browsers"],["install-paint-dot-net","Paint.NET","Install","Media"],["install-pale-moon","Pale Moon","Install","Browsers"],["install-parsec","Parsec","Install","Gaming & hardware"],["install-pdf24","PDF24 Creator","Install","Documents"],["install-pdfgear","PDFgear","Install","Documents"],["install-pdfsam","PDFsam Basic","Install","Documents"],["install-pdf-xchange","PDF-XChange Editor","Install","Documents"],["install-peazip","PeaZip","Install","Utilities"],["install-pidgin","Pidgin","Install","Communication"],["install-playnite","Playnite","Install","Game launchers"],["install-plex-desktop","Plex Desktop","Install","Home server & streaming"],["install-plex-media-server","Plex Media Server","Install","Home server & streaming"],["install-pnpm","pnpm","Install","Languages & SDKs"],["install-policy-plus","Policy Plus","Install","System tools"],["install-postman","Postman","Install","Dev tools"],["install-pot-player","PotPlayer","Install","Media"],["install-powershell","PowerShell 7","Install","System tools"],["install-powertoys","PowerToys","Install","Utilities"],["install-prism-launcher","Prism Launcher","Install","Game launchers"],["install-process-explorer","Process Explorer","Install","System tools"],["install-process-lasso","Process Lasso","Install","Gaming & hardware"],["install-process-monitor","Process Monitor","Install","System tools"],["install-proton-authenticator","Proton Authenticator","Install","Utilities"],["install-proton-drive","Proton Drive","Install","Utilities"],["install-proton-mail","Proton Mail","Install","Communication"],["install-proton-pass","Proton Pass","Install","Utilities"],["install-proton-vpn","Proton VPN","Install","Network & remote"],["install-putty","PuTTY","Install","Network & remote"],["install-python","Python 3","Install","Languages & SDKs"],["install-qbittorrent","qBittorrent","Install","Utilities"],["install-qownnotes","QOwnNotes","Install","Documents"],["install-qtox","qTox","Install","Communication"],["install-rainmeter","Rainmeter","Install","Customization"],["install-rdcman","RDCMan","Install","Network & remote"],["install-realvnc-server","RealVNC Server","Install","Network & remote"],["install-realvnc-viewer","RealVNC Viewer","Install","Network & remote"],["install-remote-desktop-connection","Remote Desktop Connection","Install","Restore removed apps"],["install-revo-uninstaller","Revo Uninstaller","Install","System tools"],["install-rockstar-games","Rockstar Games Launcher","Install","Game launchers"],["install-ruby","Ruby","Install","Languages & SDKs"],["install-rufus","Rufus","Install","Utilities"],["install-rust","Rust","Install","Languages & SDKs"],["install-sandisk-dashboard","SanDisk Dashboard","Install","Files & disks"],["install-sharex","ShareX","Install","Utilities"],["install-shotcut","Shotcut","Install","Media"],["install-signal","Signal","Install","Communication"],["install-signalrgb","SignalRGB","Install","Gaming & hardware"],["install-simplenote","Simplenote","Install","Documents"],["install-simplewall","simplewall","Install","Network & remote"],["install-slack","Slack","Install","Communication"],["install-smplayer","SMPlayer","Install","Media"],["install-snipping-tool-legacy","Snipping Tool (Windows 10)","Install","Restore removed apps"],["install-spotify","Spotify","Install","Media"],["install-starship","Starship","Install","Dev tools"],["install-startallback","StartAllBack","Install","Customization"],["install-steam","Steam","Install","Game launchers"],["install-sublime-text","Sublime Text","Install","Dev tools"],["install-sucrose","Sucrose Wallpaper Engine","Install","Customization"],["install-sumatra-pdf","Sumatra PDF","Install","Documents"],["install-sunshine","Sunshine","Install","Home server & streaming"],["install-synctrayzor","SyncTrayzor","Install","Home server & streaming"],["install-syncthing","Syncthing","Install","Home server & streaming"],["install-system-informer","System Informer","Install","System tools"],["install-tailscale","Tailscale","Install","Network & remote"],["install-tcpview","TCPView","Install","System tools"],["install-teamspeak","TeamSpeak 3","Install","Communication"],["install-teamviewer","TeamViewer","Install","Network & remote"],["install-telegram","Telegram","Install","Communication"],["install-teracopy","TeraCopy","Install","Files & disks"],["install-thorium","Thorium","Install","Browsers"],["install-thunderbird","Thunderbird","Install","Communication"],["install-tor-browser","Tor Browser","Install","Browsers"],["install-total-commander","Total Commander","Install","Utilities"],["install-treesize","TreeSize Free","Install","System tools"],["install-trillian","Trillian","Install","Communication"],["install-ubisoft-connect","Ubisoft Connect","Install","Game launchers"],["install-ultraviewer","UltraViewer","Install","Network & remote"],["install-ungoogled-chromium","Ungoogled Chromium","Install","Browsers"],["install-unigetui","UniGetUI","Install","Utilities"],["install-unity-hub","Unity Hub","Install","Dev tools"],["install-uv","uv","Install","Languages & SDKs"],["install-vagrant","Vagrant","Install","Dev tools"],["install-ventoy","Ventoy","Install","System tools"],["install-vesktop","Vesktop","Install","Communication"],["install-viber","Viber","Install","Communication"],["install-virtualbox","VirtualBox","Install","System tools"],["install-virtual-desktop-streamer","Virtual Desktop Streamer","Install","Game launchers"],["install-vcredist","Visual C++ Redistributables","Install","Runtimes"],["install-visual-studio-2022","Visual Studio 2022 Community","Install","Dev tools"],["install-visual-studio-2026","Visual Studio 2026 Community","Install","Dev tools"],["install-vivaldi","Vivaldi","Install","Browsers"],["install-vlc","VLC","Install","Media"],["install-vscode","Visual Studio Code","Install","Dev tools"],["install-vscodium","VSCodium","Install","Dev tools"],["install-waterfox","Waterfox","Install","Browsers"],["install-webview2-runtime","Microsoft Edge WebView2 Runtime","Install","Runtimes"],["install-whatsapp","WhatsApp","Install","Communication"],["install-winrar","WinRAR","Install","Utilities"],["install-winscp","WinSCP","Install","Network & remote"],["install-windhawk","Windhawk","Install","Customization"],["install-windirstat","WinDirStat","Install","Files & disks"],["install-windows-firewall-control","Windows Firewall Control","Install","Security"],["install-windows-terminal","Windows Terminal","Install","Dev tools"],["install-winmerge","WinMerge","Install","Dev tools"],["install-winstep-nexus","Winstep Nexus","Install","Customization"],["install-wireguard","WireGuard","Install","Network & remote"],["install-wireshark","Wireshark","Install","Network & remote"],["install-wiztree","WizTree","Install","System tools"],["install-xnview","XnView","Install","Media"],["install-xnview-mp","XnView MP","Install","Media"],["install-xournalpp","Xournal++","Install","Documents"],["install-yarn","Yarn","Install","Languages & SDKs"],["install-zed","Zed","Install","Dev tools"],["install-zen-browser","Zen Browser","Install","Browsers"],["install-zoom","Zoom","Install","Communication"],["install-zotero","Zotero","Install","Documents"],["remove-brlapi","BRLTTY braille driver","Remove","Other"],["remove-edge","Microsoft Edge","Remove","Other"],["remove-gameinput","Microsoft GameInput","Remove","Other"],["remove-onedrive","OneDrive","Remove","Other"],["remove-remote-desktop-connection","Remote Desktop Connection","Remove","Other"],["remove-snipping-tool-legacy","Snipping Tool (Windows 10)","Remove","Other"],["remove-update-for-x64","Update for x64-based Windows Systems","Remove","Other"],["remove-update-health-tools","Microsoft Update Health Tools","Remove","Other"],["remove-webview2","Microsoft Edge WebView2","Remove","Other"]],"quick":[["Gaming",["gaming-game-mode","disable-game-dvr","gaming-hags","display-mpo-off","display-fullscreen-exclusive"]],["System",["performance-background-apps-off","power-fast-startup-off","power-hibernate-off","system-mmagent-off"]],["Security",["security-vbs-off","security-uac-off","security-defender-off"]],["Connections",["services-wifi-off","services-bluetooth-off","services-vpn-off","services-printing-off"]],["Desktop",["notifications-off","notifications-no-center","theme-no-transparency","visual-minimize-animation-off","theme-no-lock-screen","input-clipboard-history"]]]};
+</script>
+<script>// The ONLY file that talks to the backend. Replace each mock with an invoke() call, one at a time.
+(() => {
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const state = new Map();
+  const tauri = window.__TAURI__;
+  const rand = (a, b) => Math.round(a + Math.random() * (b - a));
+  if (!tauri) window.__TAURI__ = { core: { invoke: async (cmd) => (cmd === 'account_info' ? { name: 'sleepy', avatar: null } : null) } };
+
+  window.api = {
+    stats: async () => ({ cpu: rand(6, 38), ram: 10.5, ramTotal: 31.9, processes: rand(188, 202), diskUsed: 339, diskFree: 125,
+      os: 'Windows 11 Pro', processor: 'AMD Ryzen 7 5800X', graphics: 'NVIDIA GeForce RTX 5070' }),
+    getState: (id) => state.get(id) || false,
+    setState: async (id, value) => { await wait(rand(250, 700)); state.set(id, value); },
+    run: async (id) => { await wait(rand(500, 1100)); },
+    restorePoint: async () => { await wait(900); },
+    win: (action) => tauri?.window.getCurrentWindow()[action](),
+  };
+})();
+</script>
+<script>// Small shared helpers.
+window.$ = (sel, el = document) => el.querySelector(sel);
+window.$$ = (sel, el = document) => [...el.querySelectorAll(sel)];
+window.esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+window.UI = {
+  hero: (a, b, sub, action = '') => `<header class="hero rise"><div><h1>${a} <span>${b}</span></h1><p>${sub}</p></div>${action}</header>`,
+  chips: (list, on, attr) => `<div class="tabs">${list.map((x) => `<button class="chip" aria-pressed="${x === on}" data-${attr}="${esc(x)}">${esc(x)}</button>`).join('')}</div>`,
+  toast(text) {
+    const t = Object.assign(document.createElement('div'), { className: 'toast', textContent: text });
+    $('#toasts').append(t);
+    setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 300); }, 2600);
+  },
+  confirm(title, text) {
+    const d = $('#confirm');
+    $('h2', d).textContent = title;
+    $('p', d).textContent = text;
+    d.returnValue = 'no';
+    d.showModal();
+    return new Promise((res) => d.addEventListener('close', () => res(d.returnValue === 'yes'), { once: true }));
+  },
+  async busy(btn, work) {
+    btn.disabled = true; btn.classList.add('busy');
+    try { await work(); return true; }
+    catch (e) { console.error(e); UI.toast(`Failed: ${e.message || e}`); return false; }
+    finally { btn.disabled = false; btn.classList.remove('busy'); }
+  },
+};
+document.addEventListener('click', (e) => {
+  const d = e.target.closest('dialog button');
+  if (d) d.closest('dialog').close(d.value);
+});
+</script>
+<script>// Dashboard, Optimize, Quick toggles, Downloads.
+window.Pages = {};
+const view = { section: 'Optimize', category: 'Gaming', query: '', type: 'All', picked: new Set() };
+
+const control = (t) => {
+  if (t.k === 'Action') return `<button class="btn ghost" data-run="${t.id}">Run</button>`;
+  if (t.k === 'Choice') return `<select class="field" data-choice="${t.id}" aria-label="${esc(t.n)}">${['Windows default', ...(t.ch || ['AkariOS'])].map((c) => `<option ${api.getState(t.id) === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>`;
+  return `<button class="switch" role="switch" aria-checked="${!!api.getState(t.id)}" aria-label="${esc(t.n)}" data-toggle="${t.id}"></button>`;
+};
+const tweakCard = (t, i) => `<article class="card rise" style="--i:${Math.min(i, 14)}">
+  <div class="row"><h3>${esc(t.n)}</h3>${control(t)}</div><p>${esc(t.d)}</p>
+  <div><span class="badge ${t.r}">${t.r}</span></div></article>`;
+
+Pages.Dashboard = {
+  html: () => `${UI.hero('Welcome', 'back', 'Your system at a glance', '<button class="btn" data-go="Optimize">Optimize now</button>')}
+    <div class="grid">
+      <section class="card rise" style="--i:1;grid-column:span 2"><div class="row"><h3>CPU load</h3><span class="big" id="cpu">0%</span></div>
+        <svg class="spark" viewBox="0 0 300 100" preserveAspectRatio="none" role="img" aria-label="CPU load history"><polyline id="line"/></svg><span class="muted" id="proc"></span></section>
+      <section class="card rise" style="--i:2"><h3>Memory</h3>
+        <div class="liquid"><div class="level" id="level"><svg viewBox="0 0 480 180" aria-hidden="true"><path class="back" d="M0 0 q40 -9 80 0 t80 0 q40 -9 80 0 t80 0 q40 -9 80 0 t80 0 V180 H0 Z"/><path class="front" d="M0 0 q40 -9 80 0 t80 0 q40 -9 80 0 t80 0 q40 -9 80 0 t80 0 V180 H0 Z"/></svg></div>
+          <div class="read"><b id="rampct"></b><span>In use</span></div></div>
+        <div class="row"><span class="muted">In use</span><b id="ramused"></b></div><div class="row"><span class="muted">Free</span><b id="ramfree"></b></div><div class="row"><span class="muted">Total</span><b id="ramtotal"></b></div></section>
+      <section class="card rise" style="--i:3;grid-column:span 2"><h3>System</h3><div id="specs"></div></section>
+      <section class="card rise" style="--i:4"><h3>Storage C:</h3><div class="bar"><i id="disk"></i></div><span class="muted" id="disktext"></span></section>
+    </div>`,
+  mount(root) {
+    const hist = Array(40).fill(0);
+    const tick = async () => {
+      const s = await api.stats();
+      if (!root.isConnected) return clearInterval(timer);
+      hist.push(s.cpu); hist.shift();
+      $('#cpu', root).textContent = `${s.cpu}%`;
+      $('#line', root).setAttribute('points', hist.map((v, i) => `${(i / 39) * 300},${100 - v}`).join(' '));
+      $('#proc', root).textContent = `${s.processes} processes`;
+      const share = s.ram / s.ramTotal;
+      $('#rampct', root).textContent = `${Math.round(share * 100)}%`;
+      $('#level', root).style.transform = `translateY(${(1 - share) * 100}%)`;
+      $('#ramused', root).textContent = `${s.ram} GB`;
+      $('#ramfree', root).textContent = `${(s.ramTotal - s.ram).toFixed(1)} GB`;
+      $('#ramtotal', root).textContent = `${s.ramTotal} GB`;
+      $('#specs', root).innerHTML = [['Operating system', s.os], ['Processor', s.processor], ['Graphics', s.graphics]].map(([k, v]) => `<div class="row"><span class="muted">${k}</span><b>${esc(v)}</b></div>`).join('');
+      const used = s.diskUsed / (s.diskUsed + s.diskFree);
+      $('#disk', root).style.setProperty('--v', used);
+      $('#disktext', root).textContent = `${s.diskUsed} GB used, ${s.diskFree} GB free`;
+    };
+    const timer = setInterval(tick, 1000);
+    tick();
+  },
+};
+
+Pages.Optimize = {
+  html() {
+    const all = DATA.tweaks;
+    const sections = ['Optimize', 'Customize', 'Hardware', 'Advanced', 'Tools'];
+    const cats = [...new Set(all.filter((t) => t.s === view.section).map((t) => t.c))];
+    if (!cats.includes(view.category)) view.category = cats[0];
+    const q = view.query.toLowerCase();
+    const list = q ? all.filter((t) => `${t.n} ${t.d}`.toLowerCase().includes(q)).slice(0, 60) : all.filter((t) => t.s === view.section && t.c === view.category);
+    return `${UI.hero(view.section, q ? 'search' : view.category, `${list.length} tweaks`, `<input class="field" id="search" type="search" placeholder="Search all tweaks" aria-label="Search all tweaks" value="${esc(view.query)}">`)}
+      ${q ? '' : UI.chips(sections, view.section, 'section') + UI.chips(cats, view.category, 'category')}
+      <div class="grid">${list.map(tweakCard).join('') || '<p class="muted">No tweaks match.</p>'}</div>`;
+  },
+};
+
+Pages['Quick toggles'] = {
+  html: () => UI.hero('Quick', 'toggles', 'The switches you use most') + `<div class="grid">${DATA.quick.map(([name, ids], i) => `<section class="card rise" style="--i:${i}"><h3>${name}</h3>${ids.map((id) => DATA.tweaks.find((t) => t.id === id)).filter(Boolean).map((t) => `<div class="row"><span>${esc(t.n)}</span>${control(t)}</div>`).join('')}</section>`).join('')}</div>`,
+};
+
+Pages.Downloads = {
+  html() {
+    const types = ['All', 'Remove', ...new Set(DATA.apps.filter((a) => a[2] === 'Install').map((a) => a[3]))];
+    const list = DATA.apps.filter((a) => (view.type === 'All' ? a[2] === 'Install' : view.type === 'Remove' ? a[2] === 'Remove' : a[3] === view.type));
+    return `${UI.hero('Down', 'loads', 'Pick apps, then run them together', `<button class="btn" data-queue ${view.picked.size ? '' : 'disabled'}>Run selected (${view.picked.size})</button>`)}
+      ${UI.chips(types, view.type, 'type')}<div class="bar" style="margin-bottom:14px"><i id="progress"></i></div>
+      <div class="grid">${list.map(([id, n, c], i) => `<label class="card rise check" style="--i:${Math.min(i, 14)};flex-direction:row"><input type="checkbox" data-pick="${id}" ${view.picked.has(id) ? 'checked' : ''}><b>${esc(n)}</b></label>`).join('')}</div>`;
+  },
+};
+</script>
+<script>// Install AkariOS, Install USB, ISO Builder, Settings.
+const flow = { usb: 0, iso: 0 };
+const form = (title, fields) => `<section class="card rise" style="--i:1"><h3>${title}</h3>${fields}</section>`;
+const steps = (names, at) => `<div class="steps">${names.map((n, i) => `<span class="${i <= at ? 'on' : ''}">${i + 1}. ${n}</span>`).join('')}</div>`;
+const pick = (label, options) => `<label class="row">${label}<select class="field">${options.map((o) => `<option>${o}</option>`).join('')}</select></label>`;
+const tick = (label, on = true) => `<label class="check"><input type="checkbox" ${on ? 'checked' : ''}>${label}</label>`;
+const console_ = `<div class="bar"><i id="progress"></i></div><pre id="log" aria-live="polite">Ready.</pre>`;
+
+Pages['Install AkariOS'] = {
+  html: () => UI.hero('Install', 'AkariOS', 'The full setup. The PC restarts between phases.', '<button class="btn" data-install>Start install</button>')
+    + steps(['Preparation', 'Safe Mode', 'Debloat and tweaks'], -1) + form('Options', tick('Create a restore point first') + tick('Apply the Ultimate Performance plan') + console_),
+};
+
+const wizard = (key, a, b, sub, names, bodies, done) => ({
+  html() {
+    const at = flow[key];
+    return UI.hero(a, b, sub) + steps(names, at) + form(names[at], bodies[at] + (at === names.length - 1 ? console_ : '')
+      + `<div class="row end">${at ? `<button class="btn ghost" data-step="${key}" data-by="-1">Back</button>` : ''}${at < names.length - 1
+        ? `<button class="btn" data-step="${key}" data-by="1">Next</button>` : `<button class="btn" data-build="${done}">${done}</button>`}</div>`);
+  },
+});
+Pages['Install USB'] = wizard('usb', 'Install', 'USB', 'Make a Windows setup USB', ['Drive', 'Setup answers', 'Write'],
+  [pick('USB drive', ['[Your USB drive]']), tick('Skip the Microsoft account') + tick('Skip hardware checks') + tick('Disable BitLocker'), '<p>Everything on the drive will be erased.</p>'], 'Write USB');
+Pages['ISO Builder'] = wizard('iso', 'ISO', 'Builder', 'Build your own Windows image', ['Source', 'Mode', 'Build'],
+  ['<label class="row">Windows ISO<input type="file" accept=".iso" class="field"></label>', pick('Mode', ['AkariOS', 'Lite', 'Minimal']) + tick('Remove Edge', false) + tick('Remove OneDrive'), '<p>Building takes a while. Keep the PC on.</p>'], 'Build ISO');
+
+Pages.Settings = {
+  html: () => UI.hero('App', 'settings', 'AkariOS preferences') + `<div class="grid">
+    ${form('Behaviour', tick('Ask before risky tweaks') + tick('Create a restore point before changes'))}
+    ${form('Backup', '<p>Save or load your choices as a preset file.</p><div class="row"><button class="btn ghost" data-note="Export">Export</button><button class="btn ghost" data-note="Import">Import</button></div>')}
+    ${form('About', '<p>AkariOS, Rust edition. Preview data.</p>')}</div>`,
+};
+</script>
+<script>// Navigation and every user action.
+(() => {
+  const icons = ['Dashboard', 'Install AkariOS', 'Optimize', 'Quick toggles', 'Downloads', 'Install USB', 'ISO Builder', 'Settings'];
+  const nav = $('#nav'), page = $('#page');
+  let current = 'Dashboard';
+  nav.insertAdjacentHTML('beforeend', icons.map((n) => `<button data-go="${n}">${n}</button>`).join(''));
+
+  function render(keepScroll = false) {
+    const y = page.scrollTop;
+    const root = document.createElement('div');
+    root.innerHTML = Pages[current].html();
+    if (keepScroll) $$('.rise', root).forEach((e) => e.classList.remove('rise'));
+    page.replaceChildren(root);
+    page.scrollTop = keepScroll ? y : 0;
+    Pages[current].mount?.(root);
+    $$('[data-go]', nav).forEach((b, i) => {
+      if (b.dataset.go !== current) return b.removeAttribute('aria-current');
+      b.setAttribute('aria-current', 'page');
+      $('.pill', nav).style.transform = `translateY(${b.offsetTop}px)`;
+    });
+  }
+
+  const tweak = (id) => DATA.tweaks.find((t) => t.id === id);
+  const allowed = async (t) => (t.r !== 'Advanced' && !t.cf) || UI.confirm(t.n, t.cf || t.d);
+  let restored = false;
+  async function restore() {
+    if (restored) return;
+    await api.restorePoint();
+    restored = true;
+    $('#restore b').textContent = 'Ready';
+  }
+  async function progress(names) {
+    const bar = $('#progress', page), log = $('#log', page);
+    for (let i = 0; i < names.length; i++) {
+      if (log) { log.textContent += `\n${names[i]}...`; log.scrollTop = log.scrollHeight; }
+      await api.run(names[i]);
+      bar?.style.setProperty('--v', (i + 1) / names.length);
+    }
+  }
+
+  document.addEventListener('click', async (e) => {
+    const el = e.target.closest('button');
+    if (!el || el.closest('dialog, #account')) return;
+    const d = el.dataset;
+    if (d.win) return api.win(d.win);
+    if (d.go) { current = d.go; return render(); }
+    if (d.section) { view.section = d.section; return render(); }
+    if (d.category) { view.category = d.category; return render(); }
+    if (d.type) { view.type = d.type; return render(); }
+    if (d.step) { flow[d.step] += Number(d.by); return render(); }
+    if (d.note) return UI.toast(`${d.note} is not connected yet`);
+    if (d.toggle) {
+      const t = tweak(d.toggle), on = el.getAttribute('aria-checked') !== 'true';
+      if (on && !(await allowed(t))) return;
+      // the switch moves only after the backend confirms
+      if (await UI.busy(el, async () => { await restore(); await api.setState(t.id, on); })) {
+        el.setAttribute('aria-checked', on);
+        UI.toast(`${t.n}: ${on ? 'applied' : 'reverted'}`);
+      }
+    }
+    if (d.run) {
+      const t = tweak(d.run);
+      if (await allowed(t) && await UI.busy(el, async () => { await restore(); await api.run(t.id); })) UI.toast(`${t.n}: done`);
+    }
+    if ('queue' in d) {
+      const ids = [...view.picked];
+      if (!(await UI.confirm('Run selected apps', `${ids.length} app actions will run.`))) return;
+      if (await UI.busy(el, () => progress(ids))) { view.picked.clear(); render(true); UI.toast('All done'); }
+    }
+    if ('install' in d || d.build) {
+      const name = d.build || 'Install AkariOS';
+      if (!(await UI.confirm(name, 'This changes a lot and cannot be stopped halfway. Continue?'))) return;
+      const names = d.build ? ['Preparing', 'Copying files', 'Applying settings', 'Finishing'] : ['Preparation', 'Safe Mode', 'Debloat and tweaks'];
+      if (await UI.busy(el, async () => { await restore(); await progress(names); })) {
+        $$('.steps span', page).forEach((s) => s.classList.add('on'));
+        UI.toast(`${name}: finished (preview)`);
+      }
+    }
+  });
+
+  document.addEventListener('change', async (e) => {
+    const { pick, choice } = e.target.dataset;
+    if (pick) {
+      view.picked[e.target.checked ? 'add' : 'delete'](pick);
+      const b = $('[data-queue]', page);
+      b.disabled = !view.picked.size;
+      b.textContent = `Run selected (${view.picked.size})`;
+    }
+    if (choice) {
+      await restore();
+      await api.setState(choice, e.target.value);
+      UI.toast(`${tweak(choice).n}: ${e.target.value}`);
+    }
+  });
+  document.addEventListener('input', (e) => {
+    if (e.target.id !== 'search') return;
+    view.query = e.target.value;
+    render(true);
+    const s = $('#search'); s.focus();
+  });
+  render();
+})();
+</script>
+<script>// Sidebar account card. Needs <div id="account"></div> in the sidebar.
+(() => {
+  const root = document.getElementById('account');
+  if (!root) return;
+  const invoke = window.__TAURI__.core.invoke;
+  root.className = 'account is-loading';
+  root.innerHTML = `
+    <button type="button" class="account-card" aria-expanded="false" aria-controls="account-menu">
+      <span class="account-avatar"><span class="account-face"></span><span class="account-dot"></span></span>
+      <span class="account-text"><span class="account-name">&nbsp;</span><span class="account-kind">&nbsp;</span></span>
+      <svg class="account-chevron" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="account-menu" id="account-menu" inert>
+      <button type="button" data-open="settings">Account settings</button>
+      <button type="button" data-open="folder">Open user folder</button>
+    </div>`;
+
+  const card = root.querySelector('.account-card');
+  const menu = root.querySelector('.account-menu');
+  const set = (open) => {
+    root.classList.toggle('is-open', open);
+    card.setAttribute('aria-expanded', String(open));
+    menu.inert = !open;
+  };
+  card.addEventListener('click', () => set(!root.classList.contains('is-open')));
+  menu.addEventListener('click', (e) => {
+    const target = e.target.dataset.open;
+    if (!target) return;
+    set(false);
+    invoke('account_open', { target }).catch(console.error);
+  });
+  document.addEventListener('pointerdown', (e) => { if (!root.contains(e.target)) set(false); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && root.classList.contains('is-open')) { set(false); card.focus(); }
+  });
+
+  const show = ({ name, avatar }) => {
+    root.querySelector('.account-name').textContent = name;
+    root.querySelector('.account-name').title = name;
+    const face = root.querySelector('.account-face');
+    if (avatar) {
+      const img = new Image();
+      img.alt = '';
+      img.src = avatar;
+      face.replaceChildren(img);
+    } else {
+      face.textContent = name.charAt(0).toUpperCase();
+    }
+    root.classList.remove('is-loading');
+  };
+  invoke('account_info').then(show).catch((err) => {
+    console.error(err);
+    show({ name: 'Windows user', avatar: null });
+  });
+})();
+</script>
+<script>// Icons, menu groups and card decoration. Runs after app.js.
+(() => {
+  const P = {
+    home: 'M3 11l9-7 9 7M5 10v10h14V10', bolt: 'M13 2L4 14h7l-1 8 9-12h-7z', sliders: 'M4 6h10m4 0h2M4 12h2m4 0h10M4 18h12m4 0h0M16 4v4M8 10v4M18 16v4',
+    power: 'M12 3v9M7 6a8 8 0 1 0 10 0', down: 'M12 3v12m-5-5l5 5 5-5M4 20h16', usb: 'M12 21V4m-3 3l3-3 3 3M7 10v4l5 3m5-9v4l-5 3',
+    disc: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 6a3 3 0 1 0 0 6 3 3 0 0 0 0-6z', gear: 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10l2 2M19 5l-2 2M7 17l-2 2',
+  };
+  const icon = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${P[k]}"/></svg>`;
+  const pages = { Dashboard: 'home', 'Install AkariOS': 'bolt', Optimize: 'sliders', 'Quick toggles': 'power', Downloads: 'down', 'Install USB': 'usb', 'ISO Builder': 'disc', Settings: 'gear' };
+  const groups = { Dashboard: 'Home', 'Install AkariOS': 'Tweaks', Downloads: 'Tools', Settings: 'App' };
+  $$('#nav [data-go]').forEach((b) => {
+    const name = b.dataset.go;
+    if (groups[name]) b.insertAdjacentHTML('beforebegin', `<small>${groups[name]}</small>`);
+    b.insertAdjacentHTML('afterbegin', icon(pages[name]));
+  });
+
+  const decorate = () => {
+    const name = $('#nav [aria-current]')?.dataset.go;
+    if (!name) return;
+    $('.pill').style.transform = `translateY(${$('#nav [aria-current]').offsetTop}px)`;
+    const hero = $('#page .hero');
+    if (hero && !$('.hero-icon', hero)) hero.insertAdjacentHTML('afterbegin', `<span class="hero-icon">${icon(pages[name])}</span>`);
+  };
+  new MutationObserver(decorate).observe($('#page'), { childList: true, subtree: true });
+  decorate();
+})();
+</script>
+</body>
+</html>

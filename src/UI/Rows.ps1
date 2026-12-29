@@ -2,8 +2,8 @@
 # Dot-sourced by Akari.ps1 after UI\Shell.ps1.
 
 # Optimize (Manual mode) acts right away: the first change of the session gets an AkariOS restore point first
-# (Get-AkariRestoreChoice, UI\Steps.ps1). Check and Open buttons change nothing and get none. If the restore point
-# fails, the change still runs and the log says so.
+# (Get-AkariRestoreChoice, UI\Steps.ps1), unless one already exists; no question is asked. Check and Open buttons
+# change nothing and get none. If the restore point fails, the change still runs and the log says so.
 function Add-AkariRestoreFirst([string]$Code, [string]$Button) {
     if ($Button -in 'Check', 'Open' -or -not (Get-AkariRestoreChoice 'Optimize')) { return $Code }
     $script:RestoreDone = $true

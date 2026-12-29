@@ -1,0 +1,82 @@
+<!-- AkariOS theme, light: the Rust UI's red, paper and ink (ADR 0020; native/src/css/tokens.css).
+     Same keys as Theme.Dark.xaml (test). -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <SolidColorBrush x:Key="Bg" Color="#F3F3F5"/>
+  <SolidColorBrush x:Key="Tint" Color="#E6F3F3F5"/>
+  <SolidColorBrush x:Key="Surf" Color="#F3F3F5"/>
+  <SolidColorBrush x:Key="Pane" Color="#F8F8FA"/>
+  <SolidColorBrush x:Key="Sidebar" Color="#F2F8F8FA"/>
+  <SolidColorBrush x:Key="SidebarLine" Color="#E2E2E8"/>
+  <SolidColorBrush x:Key="Card" Color="#FFFFFF"/>
+  <SolidColorBrush x:Key="Deep" Color="#E8E8EE"/>
+  <LinearGradientBrush x:Key="CardGradient" StartPoint="0,0" EndPoint="1,1">
+    <GradientStop Color="#FFFFFF" Offset="0"/>
+    <GradientStop Color="#F4F4F7" Offset="1"/>
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="HeroIcon" StartPoint="0,0" EndPoint="1,1">
+    <GradientStop Color="#C8102E" Offset="0"/>
+    <GradientStop Color="#7A0A1B" Offset="1"/>
+  </LinearGradientBrush>
+  <SolidColorBrush x:Key="CardHover" Color="#FAFAFC"/>
+  <SolidColorBrush x:Key="CardBd" Color="#E2E2E8"/>
+  <SolidColorBrush x:Key="Elevated" Color="#FFFFFF"/>
+  <SolidColorBrush x:Key="ElevatedBd" Color="#D6D6DE"/>
+  <SolidColorBrush x:Key="S1" Color="#FFFFFF"/>
+  <SolidColorBrush x:Key="S2" Color="#F8F8FA"/>
+  <SolidColorBrush x:Key="Tx" Color="#111114"/>
+  <SolidColorBrush x:Key="Mu" Color="#5F6170"/>
+  <SolidColorBrush x:Key="Ter" Color="#7B7D8A"/>
+  <SolidColorBrush x:Key="TxDis" Color="#A0A2AD"/>
+  <SolidColorBrush x:Key="Acc" Color="#C8102E"/>
+  <SolidColorBrush x:Key="Fill" Color="#C8102E"/>
+  <SolidColorBrush x:Key="AccH" Color="#D91632"/>
+  <SolidColorBrush x:Key="AccP" Color="#A50D25"/>
+  <SolidColorBrush x:Key="AccT" Color="#FFFFFF"/>
+  <SolidColorBrush x:Key="AccText" Color="#A50D25"/>
+  <SolidColorBrush x:Key="AccSoft" Color="#1AC8102E"/>
+  <SolidColorBrush x:Key="AccBd" Color="#C8102E"/>
+  <SolidColorBrush x:Key="AccBd2" Color="#A50D25"/>
+  <SolidColorBrush x:Key="Glow" Color="#2EC8102E"/>
+  <SolidColorBrush x:Key="Focus" Color="#A50D25"/>
+  <SolidColorBrush x:Key="FocusIn" Color="#00FFFFFF"/>
+  <SolidColorBrush x:Key="Ctl" Color="#FFFFFF"/>
+  <SolidColorBrush x:Key="CtlH" Color="#F3F3F5"/>
+  <SolidColorBrush x:Key="CtlP" Color="#E7E7EC"/>
+  <SolidColorBrush x:Key="CtlBd" Color="#E2E2E8"/>
+  <SolidColorBrush x:Key="Input" Color="#FFFFFF"/>
+  <SolidColorBrush x:Key="Line" Color="#4D111114"/>
+  <SolidColorBrush x:Key="InFocus" Color="#FFFFFF"/>
+  <SolidColorBrush x:Key="Ok" Color="#0F7B0F"/>
+  <SolidColorBrush x:Key="OkSoft" Color="#200F7B0F"/>
+  <SolidColorBrush x:Key="Warn" Color="#9D5D00"/>
+  <SolidColorBrush x:Key="WarnT" Color="#FFFFFF"/>
+  <SolidColorBrush x:Key="WarnSoft" Color="#149D5D00"/>
+  <SolidColorBrush x:Key="Bad" Color="#B3261E"/>
+  <SolidColorBrush x:Key="BadSoft" Color="#20B3261E"/>
+  <SolidColorBrush x:Key="Info" Color="#C8102E"/>
+  <SolidColorBrush x:Key="InfoSoft" Color="#0A000000"/>
+  <SolidColorBrush x:Key="Scrim" Color="#66111114"/>
+  <SolidColorBrush x:Key="ScrollThumb" Color="#4D111114"/>
+  <SolidColorBrush x:Key="ScrollThumbH" Color="#80111114"/>
+  <SolidColorBrush x:Key="CloseH" Color="#C8102E"/>
+  <SolidColorBrush x:Key="CloseP" Color="#A50D25"/>
+  <SolidColorBrush x:Key="CloseT" Color="#FFFFFF"/>
+  <SolidColorBrush x:Key="SwitchKnob" Color="#FFFFFF"/>
+  <SolidColorBrush x:Key="Track" Color="#E2E2E8"/>
+  <SolidColorBrush x:Key="Bd" Color="#E2E2E8"/>
+  <SolidColorBrush x:Key="Div" Color="#E2E2E8"/>
+  <SolidColorBrush x:Key="Tip" Color="#111114"/>
+  <SolidColorBrush x:Key="TipBd" Color="#33111114"/>
+  <SolidColorBrush x:Key="TipT" Color="#FFFFFF"/>
+  <SolidColorBrush x:Key="NavHover" Color="#ECECF1"/>
+  <SolidColorBrush x:Key="Selected" Color="#FDE8EC"/>
+  <RadialGradientBrush x:Key="ContentGlow" GradientOrigin="0.86,0" Center="0.86,0" RadiusX="0.78" RadiusY="0.62">
+    <GradientStop Color="#14C8102E" Offset="0"/>
+    <GradientStop Color="#00C8102E" Offset="1"/>
+  </RadialGradientBrush>
+  <Color x:Key="AccC">#C8102E</Color>
+  <Color x:Key="Shade">#1E000000</Color>
+  <Color x:Key="ShadeFly">#24000000</Color>
+  <Color x:Key="ShadeDlg">#30000000</Color>
+</ResourceDictionary>

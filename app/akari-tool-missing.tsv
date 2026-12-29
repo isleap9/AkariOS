@@ -1,0 +1,170 @@
+status	page	old_id	old_name	keyalue
+NOSOURCE	AppearanceOptimizations	customize-appearance-oled-taskbar-transparency	OLED Taskbar Transparency	Advanced\UseOLEDTaskbarTransparency
+NOSOURCE	AppearanceOptimizations	customize-appearance-dwm-effect-mode	Mica/Acrylic Effects (DWM)	Dwm\ForceEffectMode
+NOSOURCE	AppearanceOptimizations	customize-appearance-square-window-corners	Square Window Corners	DWM\DisableRoundedCorners
+NOSOURCE	DesktopOptimizations	customize-desktop-remove-shortcut-arrow	Remove Shortcut Arrow	Shell Icons\29
+COVERED theme-no-desktop-spotlight	DesktopOptimizations	customize-desktop-disable-spotlight	Disable Windows Spotlight	CloudContent\DisableWindowsSpotlightFeatures
+DONE explorer-show-protected-files	ExplorerOptimizations	customize-explorer-show-protected-os-files	Show Protected OS Files	Advanced\ShowSuperHidden
+DONE explorer-full-path-title	ExplorerOptimizations	customize-explorer-full-path-title-bar	Show Full Path in Title Bar	CabinetState\FullPath
+NOSOURCE	ExplorerOptimizations	customize-explorer-full-path-address-bar	Show Full Path in Address Bar	CabinetState\FullPathAddress
+DONE explorer-compact-view	ExplorerOptimizations	customize-explorer-compact-view	Compact View	Advanced\UseCompactMode
+DONE explorer-show-lnk-extension	ExplorerOptimizations	customize-explorer-show-lnk-extension	Show .lnk File Extension	lnkfile\NeverShowExt
+NOSOURCE	ExplorerOptimizations	customize-explorer-always-show-menus	Always Show Menus	Advanced\AlwaysShowMenus
+DONE explorer-no-type-overlay	ExplorerOptimizations	customize-explorer-icon-on-thumbnails	Display File Icon on Thumbnails	Advanced\ShowTypeOverlay
+NOSOURCE	ExplorerOptimizations	customize-explorer-recommendations	Show Recommendations	Explorer\ShowRecommendations
+NOSOURCE	ExplorerOptimizations	customize-explorer-nav-cloud-states	Always Show Availability Status	Advanced\NavPaneShowAllCloudStates
+DONE explorer-nav-expand-current	ExplorerOptimizations	customize-explorer-nav-expand-current	Expand to Open Folder	Advanced\NavPaneExpandToCurrentFolder
+NOSOURCE	ExplorerOptimizations	customize-explorer-nav-all-folders	Show All Folders	Advanced\NavPaneShowAllFolders
+NOSOURCE	ExplorerOptimizations	customize-explorer-typing-behavior	When Typing into List View	Advanced\TypeAhead
+NOSOURCE	ExplorerOptimizations	customize-explorer-click-items	Click items as follows	Explorer\ShellState
+DONE explorer-check-boxes	ExplorerOptimizations	customize-explorer-checkbox-select	Use Check Boxes to Select Items	Advanced\AutoCheckSelect
+DONE explorer-icons-only	ExplorerOptimizations	customize-explorer-icons-only	Always Show Icons, Never Thumbnails	Advanced\IconsOnly
+DONE explorer-restore-folders	ExplorerOptimizations	customize-explorer-persist-browsers	Restore Previous Folder Windows at Logon	Advanced\PersistBrowsers
+DONE explorer-separate-process	ExplorerOptimizations	customize-explorer-separate-process	Launch Folder Windows in a Separate Process	Advanced\SeparateProcess
+NOSOURCE	ExplorerOptimizations	customize-explorer-encrypted-color	Show Encrypted or Compressed NTFS Files in Color	Advanced\ShowEncryptCompressedColor
+DONE explorer-show-merge-conflicts	ExplorerOptimizations	customize-explorer-hide-merge-conflicts	Hide Folder Merge Conflicts	Advanced\HideMergeConflicts
+NOSOURCE	ExplorerOptimizations	customize-explorer-hide-empty-drives	Hide Empty Drives	Advanced\HideDrivesWithNoMedia
+DONE explorer-keep-thumbnail-cache	ExplorerOptimizations	customize-explorer-thumbnail-cache-cleanup	Automatic Thumbnail Cache Cleanup	Thumbnail Cache\Autorun
+NOSOURCE	ExplorerOptimizations	customize-explorer-show-drive-letters-first	Show Drive Letters First	Advanced\ShowDriveLettersFirst
+COVERED explorer-hide-home	ExplorerOptimizations	customize-explorer-hide-home-gallery-hkcu	Hide Home from Sidebar (HKCU)	{f874310e-b6b7-47dc-bc84-b9e6b38f5903}\System.IsPinnedToNameSpaceTree
+NOSOURCE	ExplorerOptimizations	customize-navpane-libraries	Show Libraries in Navigation Pane	{031E4825-7B94-4dc3-B131-E946B44C8DD5}\System.IsPinnedToNameSpaceTree
+COVERED explorer-hide-removable-drives	ExplorerOptimizations	customize-explorer-duplicate-removable-drives	Duplicate Removable Drives in Navigation Pane	{F5FB2C77-0E2F-4A16-A381-3E560C68BC83}\HiddenByDefault
+COVERED context-add-take-ownership	ExplorerOptimizations	customize-explorer-context-menu-take-ownership	Add 'Take Ownership' to Context Menu	TakeOwnership\
+NOSOURCE	ExplorerOptimizations	customize-explorer-context-menu-show-extensions	Add 'Show/Hide Extensions' to Context Menu	Windows.ShowFileExtensions\ExplorerCommandHandler
+NOSOURCE	ExplorerOptimizations	customize-explorer-context-menu-sfc	Add 'SFC /SCANNOW' to Context Menu	SFC\MUIVerb
+NOSOURCE	ExplorerOptimizations	customize-explorer-context-menu-dism	Add 'Repair Windows Image' to Context Menu	RepairWindowsImage\MUIVerb
+NOSOURCE	ExplorerOptimizations	customize-explorer-context-menu-chkdsk	Add 'CHKDSK' to Context Menu	CHKDSK\MUIVerb
+COVERED context-add-ps1-options	ExplorerOptimizations	customize-explorer-context-menu-ps1	Add 'Edit or Run with' to PS1 Context Menu	Edit-Run-with\MUIVerb
+NOSOURCE	ExplorerOptimizations	customize-explorer-context-menu-compress-to	Add 'Compress To' to Context Menu	CompressToFullMenu_ForOldContextMenu\ExplorerCommandHandler
+COVERED start-akarios-pins	StartMenuOptimizations	customize-start-clean-pins	Clean Start Menu Pins	Explorer\ConfigureStartPins
+COVERED privacy-web-search-policy	StartMenuOptimizations	customize-start-disable-web-suggestions	Disable Web Suggestions in Search	Search\CortanaConsent
+COVERED taskbar-unpin-all	TaskbarOptimizations	customize-taskbar-clean	Clean Taskbar	Taskband\Favorites
+NOSOURCE	TaskbarOptimizations	customize-taskbar-hide-copilot-pwa-pin	Hide Copilot PWA Pin	Advanced\CopilotPWAPin
+NOSOURCE	TaskbarOptimizations	customize-taskbar-hide-recall-pin	Hide Recall Pin	Advanced\RecallPin
+NOSOURCE	TaskbarOptimizations	customize-taskbar-auto-hide	Auto-hide the Taskbar	StuckRects3\Settings
+DONE taskbar-clock-seconds	TaskbarOptimizations	customize-taskbar-clock-seconds	Show Seconds in Clock	Advanced\ShowSecondsInSystemClock
+NOSOURCE	TaskbarOptimizations	customize-taskbar-hide-badges	Hide Taskbar Badges	Advanced\TaskbarBadges
+NOSOURCE	TaskbarOptimizations	customize-taskbar-disable-thumbnails	Disable Taskbar Thumbnails	Advanced\ExtendedUIHoverTime
+COVERED performance-visual-effects	TaskbarOptimizations	customize-taskbar-disable-aero-peek	Disable Aero Peek	Advanced\DisablePreviewDesktop
+COVERED system-verbose-logon	TaskbarOptimizations	customize-taskbar-verbose-status	Verbose Boot/Shutdown Messages	System\verbosestatus
+NOSOURCE	TaskbarOptimizations	customize-taskbar-hide-on-other-displays	Hide Taskbar on Other Displays	Advanced\MMTaskbarEnabled
+NOSOURCE	TaskbarOptimizations	customize-taskbar-autohide-hover-delay	Taskbar Auto-Hide Hover Delay	Advanced\ExtendedUIHoverTime
+NOSOURCE	TaskbarOptimizations	customize-taskbar-flashing	Show Flashing on Taskbar Apps	Advanced\TaskbarFlashing
+NOSOURCE	TaskbarOptimizations	customize-taskbar-small-icons	Use Small Taskbar Buttons	Advanced\TaskbarSmallIcons
+NOSOURCE	TaskbarOptimizations	customize-taskbar-transparency	Taskbar Transparency	Advanced\TaskbarAcrylicOpacity
+DONE taskbar-combine-buttons	TaskbarOptimizations	customize-taskbar-button-grouping	Combine Taskbar Buttons	Advanced\TaskbarGlomLevel
+DONE taskbar-other-displays-apps	TaskbarOptimizations	customize-taskbar-grouping-multimonitor	Show Taskbar Apps On	Advanced\MMTaskbarMode
+DONE taskbar-combine-other-displays	TaskbarOptimizations	customize-taskbar-grouping-other-taskbars	Combine Buttons on Other Taskbars	Advanced\MMTaskbarGlomLevel
+DONE notifications-no-toasts-policy	NotificationsOptimizations	windows-pushnotifications	Push Notifications	PushNotifications\NoToastApplicationNotification
+DONE notifications-always-show-bell	NotificationsOptimizations	notifications-show-bell-icon	Notification Bell Icon	Advanced\ShowNotificationIcon
+COVERED power-ultimate-plan	PowerOptimizations	power-plan-selection	Power Plan	\
+DONE power-display-timeout	PowerOptimizations	power-display-timeout	Turn off the display	\
+DONE power-disk-timeout	PowerOptimizations	power-harddisk-timeout	Turn off hard disk after	\
+NOSOURCE	PowerOptimizations	internet-explorer-javascript-timer	JavaScript Timer Frequency	\
+COVERED power-ultimate-plan	PowerOptimizations	desktop-slideshow	Desktop Background Slide Show	\
+COVERED power-ultimate-plan	PowerOptimizations	wireless-power-mode	Power Saving Mode	\
+DONE power-sleep-timeout	PowerOptimizations	power-sleep-timeout	Put the computer to sleep	\
+DONE power-wake-timers	PowerOptimizations	power-wake-timers	Allow wake timers	\
+DONE power-hibernate-timeout	PowerOptimizations	power-hibernate-timeout	Hibernate after	\
+DONE power-hybrid-sleep	PowerOptimizations	power-hybrid-sleep	Allow hybrid sleep	\
+NOSOURCE	PowerOptimizations	start-power-hibernate-option	Show Hibernate Option	FlyoutMenuSettings\ShowHibernateOption
+DONE power-usb-selective-suspend	PowerOptimizations	usb-selective-suspend	USB selective suspend setting	\
+COVERED power-ultimate-plan	PowerOptimizations	intel-graphics-power-plan	Intel(R) Graphics Power Plan	\
+DONE power-button-action	PowerOptimizations	power-button-action	Power button action	7648efa3-dd9c-4e3e-b566-50f929386280\Attributes
+DONE power-sleep-button-action	PowerOptimizations	sleep-button-action	Sleep button action	96996bc0-ad50-47ec-923b-6f41874dd9eb\Attributes
+DONE power-lid-action	PowerOptimizations	lid-close-action	Lid close action	5ca83367-6e45-459f-a27b-476b1d01c936\Attributes
+DONE power-pcie-link-state	PowerOptimizations	pci-link-state-power-management	Link State Power Management	\
+DONE power-processor-min	PowerOptimizations	processor-min-state	Minimum processor state	\
+DONE power-processor-max	PowerOptimizations	processor-max-state	Maximum processor state	\
+DONE power-boost-mode	PowerOptimizations	processor-performance-boost-mode	Processor performance boost mode	be337238-0d82-4146-a960-4f3749d470c7\Attributes
+DONE power-increase-policy	PowerOptimizations	processor-performance-increase-policy	Processor Performance Increase Policy	465e1f50-b610-473a-ab58-00d1077dc418\Attributes
+DONE power-decrease-policy	PowerOptimizations	processor-performance-decrease-policy	Processor Performance Decrease Policy	40fbefc7-2e9d-4d25-a185-0cfd8574bac6\Attributes
+DONE power-processor-epp	PowerOptimizations	processor-energy-performance-preference	Processor Energy Performance Preference	36687f9e-e3a5-4dbf-b1dc-15eb381c6863\Attributes
+DONE power-increase-threshold	PowerOptimizations	processor-performance-increase-threshold	Processor Performance Increase Threshold	06cadf0e-64ed-448a-8927-ce7bf90eb35d\Attributes
+DONE power-decrease-threshold	PowerOptimizations	processor-performance-decrease-threshold	Processor Performance Decrease Threshold	12a0ab44-fe28-4fa9-b3bd-4b64f44960a6\Attributes
+NOSOURCE	PowerOptimizations	multimedia-when-sharing-media	When Sharing Media	\
+COVERED power-ultimate-plan	PowerOptimizations	multimedia-video-playback-quality-bias	Video Playback Quality Bias	\
+COVERED power-ultimate-plan	PowerOptimizations	multimedia-when-playing-video	When Playing Video	\
+DONE power-critical-battery-notification	PowerOptimizations	critical-battery-notification	Critical battery notification	\
+DONE power-critical-battery-action	PowerOptimizations	critical-battery-action	Critical battery action	\
+DONE power-low-battery-level	PowerOptimizations	low-battery-level	Low battery level	\
+DONE power-critical-battery-level	PowerOptimizations	critical-battery-level	Critical battery level	\
+DONE power-low-battery-notification	PowerOptimizations	low-battery-notification	Low battery notification	\
+DONE power-low-battery-action	PowerOptimizations	low-battery-action	Low battery action	\
+DONE power-reserve-battery-level	PowerOptimizations	reserve-battery-level	Reserve battery level	\
+COVERED power-ultimate-plan	PowerOptimizations	amd-power-slider-overlay	Overlay	\
+COVERED power-ultimate-plan	PowerOptimizations	ati-powerplay-setting	ATI PowerPlay Setting	\
+COVERED power-ultimate-plan	PowerOptimizations	switchable-graphics-gpu-preference	GPU Preference	\
+NOSOURCE	PrivacyOptimizations	security-workplace-join-messages	Workplace Join Message Prompts	WorkplaceJoin\BlockAADWorkplaceJoin
+NOSOURCE	PrivacyOptimizations	security-wifi-sense	WiFi-Sense	AllowWiFiHotSpotReporting\Value
+NOSOURCE	PrivacyOptimizations	security-developer-mode	Developer Mode	AppModelUnlock\AllowDevelopmentWithoutDevLicense
+NOSOURCE	PrivacyOptimizations	privacy-lock-screen	Lock Screen	Winlogon\DisableLockWorkstation
+DONE privacy-advertising-id-off	PrivacyOptimizations	privacy-advertising-id	Let apps show personalized ads by using my advertising ID	AdvertisingInfo\Enabled
+DONE privacy-online-speech-off	PrivacyOptimizations	privacy-speech-recognition	Online Speech Recognition	OnlineSpeechPrivacy\HasAccepted
+NOSOURCE	PrivacyOptimizations	privacy-inking-typing-dictionary	Custom Inking and Typing Dictionary	InkingAndTypingPersonalization\Value
+NOSOURCE	PrivacyOptimizations	privacy-diagnostics	Send Diagnostic Data	DiagTrack\ShowedToastAtLevel
+NOSOURCE	PrivacyOptimizations	privacy-improve-inking-typing	Improve inking and typing	TIPC\Enabled
+DONE privacy-cortana-off	PrivacyOptimizations	privacy-allow-cortana	Allow Cortana	Windows Search\AllowCortana
+COVERED privacy-onedrive-no-folder-backup	PrivacyOptimizations	privacy-onedrive-auto-backup	OneDrive Automatic Backups	OneDrive\KFMBlockOptIn
+COVERED privacy-copilot-ai	PrivacyOptimizations	privacy-disable-recall-snapshots	Recall Saving Snapshots	WindowsAI\TurnOffSavingSnapshots
+DONE privacy-settings-agent-off	PrivacyOptimizations	privacy-disable-settings-agent	AI Settings Agent	WindowsAI\DisableSettingsAgent
+NOSOURCE	PrivacyOptimizations	privacy-disable-agent-connectors	AI Agent Connectors	WindowsAI\DisableAgentConnectors
+NOSOURCE	PrivacyOptimizations	privacy-disable-agent-workspaces	AI Agent Workspaces	WindowsAI\DisableAgentWorkspaces
+NOSOURCE	PrivacyOptimizations	privacy-disable-remote-agent-connectors	Remote AI Agent Connectors	WindowsAI\DisableRemoteAgentConnectors
+NOSOURCE	PrivacyOptimizations	privacy-disable-copilot-runtime	Copilot Runtime	WindowsAI\AllowCopilotRuntime
+NOSOURCE	PrivacyOptimizations	privacy-copilot-unavailable	Copilot Availability	Copilot\IsCopilotAvailable
+NOSOURCE	PrivacyOptimizations	privacy-deny-generative-ai-access	Generative AI Access	generativeAI\Value
+NOSOURCE	PrivacyOptimizations	privacy-deny-copilot-microphone	Copilot Microphone Access	Microsoft.Copilot_8wekyb3d8bbwe\Value
+NOSOURCE	PrivacyOptimizations	privacy-disable-copilot-nudges	Copilot Nudges	Advanced\ShowCopilotNudges
+NOSOURCE	PrivacyOptimizations	privacy-disable-paint-generative-erase	Paint Generative Erase	Paint\DisableGenerativeErase
+NOSOURCE	PrivacyOptimizations	privacy-disable-paint-remove-background	Paint Remove Background	Paint\DisableRemoveBackground
+NOSOURCE	PrivacyOptimizations	privacy-edge-copilot-cdp-page-context	Edge Copilot CDP Page Context	Edge\CopilotCDPPageContext
+COVERED apps-edge-ai-off	PrivacyOptimizations	privacy-edge-copilot-page-context	Edge Copilot Page Context	Edge\CopilotPageContext
+DONE apps-edge-sidebar-off	PrivacyOptimizations	privacy-edge-copilot-sidebar	Edge Copilot Sidebar	Edge\HubsSidebarEnabled
+DONE apps-edge-ai-off	PrivacyOptimizations	privacy-edge-entra-copilot	Edge Entra Copilot Page Context	Edge\EdgeEntraCopilotPageContext
+DONE apps-edge-ai-off	PrivacyOptimizations	privacy-edge-m365-copilot-icon	Edge M365 Copilot Chat Icon	Edge\Microsoft365CopilotChatIconEnabled
+COVERED apps-edge-ai-off	PrivacyOptimizations	privacy-edge-ai-history-search	Edge AI History Search	Edge\EdgeHistoryAISearchEnabled
+DONE apps-edge-ai-off	PrivacyOptimizations	privacy-edge-inline-compose	Edge Inline AI Compose	Edge\ComposeInlineEnabled
+COVERED apps-edge-ai-off	PrivacyOptimizations	privacy-edge-local-ai-model	Edge Local AI Model Settings	Edge\GenAILocalFoundationalModelSettings
+COVERED apps-edge-ai-off	PrivacyOptimizations	privacy-edge-builtin-ai-apis	Edge Built-in AI APIs	Edge\BuiltInAIAPIsEnabled
+COVERED apps-edge-ai-off	PrivacyOptimizations	privacy-edge-ai-themes	Edge AI Generated Themes	Edge\AIGenThemesEnabled
+NOSOURCE	PrivacyOptimizations	privacy-edge-devtools-ai	Edge DevTools AI	Edge\DevToolsGenAiSettings
+DONE apps-edge-ai-off	PrivacyOptimizations	privacy-edge-share-history-copilot	Edge Share History with Copilot	Edge\ShareBrowsingHistoryWithCopilotSearchAllowed
+DONE privacy-office-optional-experiences-off	PrivacyOptimizations	privacy-office-ai-training	Office AI Training	training\optionalconnectedexperiencesenabled
+NOSOURCE	PrivacyOptimizations	privacy-word-copilot	Word Copilot	Options\EnableCopilot
+NOSOURCE	PrivacyOptimizations	privacy-excel-copilot	Excel Copilot	Options\EnableCopilot
+NOSOURCE	PrivacyOptimizations	privacy-onenote-copilot	OneNote Copilot	Other\EnableCopilot
+NOSOURCE	PrivacyOptimizations	privacy-office-content-safety-ai	Office AI Content Safety	ai\contentsafetyserviceenabled
+NOREG	UpdateOptimizations	updates-policy-mode	Windows Update Policy	\
+COVERED update-latest-early	UpdateOptimizations	updates-latest-updates	Get Latest Updates	Settings\IsContinuousInnovationOptedIn
+DONE update-restart-asap	UpdateOptimizations	updates-restart-asap	Restart as Soon as Possible	Settings\IsExpedited
+DONE update-notifications-off	UpdateOptimizations	updates-notification-level	Update Notifications	WindowsUpdate\SetUpdateNotificationLevel
+DONE update-restart-notification	UpdateOptimizations	updates-restart-notification	Restart Notification	Settings\RestartNotificationsAllowed2
+COVERED update-metered-downloads	UpdateOptimizations	updates-metered-connection	Updates on Metered Connections	Settings\AllowAutoWindowsUpdateDownloadOverMeteredNetwork
+COVERED performance-startup-delay-off	GamingOptimizations	gaming-performance-autostart-delay	Startup Delay for Apps	Serialize\StartupDelayInMSec
+NOSOURCE	GamingOptimizations	gaming-performance-explorer-search	Search Entire File System	Preferences\WholeFileSystem
+NOSOURCE	GamingOptimizations	gaming-performance-mouse-hover-time	Mouse Hover Time	Mouse\MouseHoverTime
+COVERED win32-priority-separation	GamingOptimizations	gaming-win32-priority	Adjust processor for best performance of	PriorityControl\HKEY_LOCAL_MACHINESystemCurrentControlSetControlPriorityControl
+COVERED gaming-games-priority	GamingOptimizations	gaming-cpu-priority	CPU Priority for Gaming	Games\Priority
+NOSOURCE	GamingOptimizations	gaming-gpu-priority	GPU Priority for Gaming	Games\GPU Priority
+COVERED gaming-games-priority	GamingOptimizations	gaming-scheduling-category	High Scheduling Category for Gaming	Games\Scheduling Category
+NOSOURCE	GamingOptimizations	processor-intel-tsx	Enable Intel TSX	kernel\DisableTsx
+NOSOURCE	GamingOptimizations	processor-large-system-cache	Large System Cache	Memory Management\LargeSystemCache
+NOSOURCE	GamingOptimizations	processor-no-lazy-mode	MMCSS No Lazy Mode	SystemProfile\NoLazyMode
+COVERED gaming-games-priority	GamingOptimizations	gaming-mmcss-sfio-priority	High SFIO Priority for Gaming	Games\SFIO Priority
+NOSOURCE	GamingOptimizations	gaming-mmcss-background-only	Disable Background-Only for Gaming	Games\Background Only
+NOSOURCE	GamingOptimizations	gaming-mmcss-clock-rate	MMCSS Clock Rate	Games\Clock Rate
+NOSOURCE	GamingOptimizations	gaming-mmcss-pro-audio-profile	Optimize Pro Audio MMCSS Task	Pro Audio\Priority
+NOSOURCE	GamingOptimizations	gaming-performance-desktop-composition	Desktop Composition Effects	DWM\CompositionPolicy
+COVERED gaming-auto-color-management	GamingOptimizations	gaming-auto-color-management	Auto Color Management	MonitorDataStore\AutoColorManagementEnabled
+DONE display-overlays-off	GamingOptimizations	gaming-disable-all-overlays	Hardware Overlays	GraphicsDrivers\DisableOverlays
+COVERED display-overlay-min-fps-off	GamingOptimizations	gaming-disable-mpo-min-fps	MPO Minimum Frame Rate Requirement	Dwm\OverlayMinFPS
+NOSOURCE	GamingOptimizations	storage-nvme-tweaks	NVMe Latency Tweaks	Device\ContiguousMemoryFromAnyNode
+NOSOURCE	GamingOptimizations	gaming-nagle-algorithm	Nagle's Algorithm	Interfaces\TcpAckFrequency
+NOREG	GamingOptimizations	gaming-dns-server	DNS Server	\
+DONE gaming-game-bar-tips-off	GamingOptimizations	gaming-game-bar-tips	Game Bar Tips and Hints	GameBar\ShowStartupPanel
+NOREG	GamingOptimizations	system-restore-protection	System Protection (Restore Points)	\
+NOSOURCE	GamingOptimizations	font-smoothing	Smooth edges of screen fonts (ClearType)	Desktop\FontSmoothing
+NOSOURCE	GamingOptimizations	drop-shadows	Drop shadows under mouse pointer	Desktop\CursorShadow
+COVERED explorer-icons-only	GamingOptimizations	show-thumbnails	Show thumbnails instead of icons	Advanced\IconsOnly
+NOSOURCE	GamingOptimizations	taskbar-thumbnails	Save taskbar thumbnail previews	DWM\AlwaysHibernateThumbnails

@@ -1,0 +1,21 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="x64" />
+  </Configurations>
+  <Folder Name="/src/">
+    <Project Path="AkariOS.App/AkariOS.App.csproj" />
+    <Project Path="AkariOS.Catalog/AkariOS.Catalog.csproj" />
+    <Project Path="AkariOS.Core/AkariOS.Core.csproj" />
+    <Project Path="AkariOS.Engine/AkariOS.Engine.csproj" />
+    <Project Path="AkariOS.Framework/AkariOS.Framework.csproj" />
+    <Project Path="ThirdParty/UnattendGenerator/UnattendGenerator.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AkariOS.App.Tests/AkariOS.App.Tests.csproj" />
+    <Project Path="tests/AkariOS.Catalog.Tests/AkariOS.Catalog.Tests.csproj" />
+    <Project Path="tests/AkariOS.Core.Tests/AkariOS.Core.Tests.csproj" />
+    <Project Path="tests/AkariOS.Framework.Tests/AkariOS.Framework.Tests.csproj" />
+    <Project Path="tests/AkariOS.TestSupport/AkariOS.TestSupport.csproj" />
+  </Folder>
+</Solution>

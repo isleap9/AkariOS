@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install USB · AkariOS Wiki</title>
+<meta name="description" content="Install USB generates an autounattend.xml answer file for a Windows install USB. It is a full port of Christoph Schneegans' unattend generator (MIT): the same sections, field names">
+<meta name="theme-color" content="#0a0a0c">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Install USB · AkariOS Wiki">
+<meta property="og:description" content="Install USB generates an autounattend.xml answer file for a Windows install USB. It is a full port of Christoph Schneegans' unattend generator (MIT): the same sections, field names">
+<meta property="og:image" content="https://raw.githubusercontent.com/isleap9/AkariOS/main/src/Assets/AkariLogo.png">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="wiki.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-row">
+    <button type="button" class="icon-btn docs-menu" id="docsMenu" aria-label="Show or hide the wiki menu" aria-controls="docsNav" aria-expanded="false">
+      <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+    <a class="brand" href="../index.html" aria-label="AkariOS home">
+      <svg viewBox="0 0 344 336" aria-hidden="true"><polygon fill="#F5F5F5" points="22,312 172,22 254,190 222,208 172,108 74,312"/><polygon fill="#E5262D" points="122,312 266,204 324,312 282,312 250,252 170,312"/></svg>
+      <span>AkariOS</span>
+    </a>
+    <nav class="site-tabs" aria-label="Site">
+      <a href="../index.html">Home</a>
+      <a href="index.html" aria-current="true">Wiki</a>
+    </nav>
+    <div class="search-container" role="search">
+      <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="search" id="docsSearch" placeholder="Search the wiki" autocomplete="off" aria-label="Search the wiki">
+      <kbd class="search-key" aria-hidden="true">/</kbd>
+      <div class="search-results" id="searchResults" role="listbox"></div>
+    </div>
+    <div class="topbar-actions">
+      <a class="gh" href="https://github.com/isleap9/AkariOS" target="_blank" rel="noopener" aria-label="AkariOS on GitHub">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+        <span class="gh-label">GitHub</span><span class="stars" id="stars"></span>
+      </a>
+      <a class="btn-dl" href="https://github.com/isleap9/AkariOS/releases/latest" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+        <span>Download</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<div class="nav-scrim" id="navScrim"></div>
+
+<div class="wrap docs-layout">
+  <aside class="docs-sidebar" id="docsNav" aria-label="Documentation">
+    <a class="nav-home" href="../index.html"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Back to AkariOS home</a>
+    <nav>
+      <div class="nav-group">
+        <p class="nav-title">Get started</p>
+        <a class="nav-item" href="index.html">Overview</a>
+        <a class="nav-item" href="basics.html">Basics</a>
+        <a class="nav-item" href="one-click.html">One-click</a>
+        <a class="nav-item" href="native-app.html">Native app</a>
+        <a class="nav-item" href="guided-setup.html">Guided setup</a>
+      </div>
+      <div class="nav-group">
+        <p class="nav-title">Features</p>
+        <a class="nav-item" href="optimize.html">Optimize &amp; tweaks</a>
+        <a class="nav-item nav-sub" href="optimize.html#optimize">Gaming &amp; performance</a>
+        <a class="nav-item nav-sub" href="optimize.html#privacy">Privacy &amp; updates</a>
+        <a class="nav-item nav-sub" href="optimize.html#power">Power &amp; visual effects</a>
+        <a class="nav-item nav-sub" href="optimize.html#customize">Customize</a>
+        <a class="nav-item nav-sub" href="optimize.html#hardware">Hardware &amp; Advanced</a>
+        <a class="nav-item" href="quick-toggles.html">Quick toggles</a>
+        <a class="nav-item" href="downloads.html">Downloads</a>
+        <a class="nav-item" href="remove-apps.html">Remove apps</a>
+        <a class="nav-item" href="per-game-settings.html">Per-game settings</a>
+        <a class="nav-item" href="startup-services-tasks.html">Startup, services &amp; tasks</a>
+        <a class="nav-item" href="disk-space.html">Disk space</a>
+        <a class="nav-item" href="install-usb.html" aria-current="page">Install USB</a>
+        <a class="nav-item" href="iso-builder.html">ISO Builder</a>
+        <a class="nav-item" href="import-export.html">Import / Export</a>
+      </div>
+      <div class="nav-group">
+        <p class="nav-title">Reference</p>
+        <a class="nav-item" href="settings-recovery.html">Settings, recovery &amp; undo</a>
+        <a class="nav-item" href="command-line.html">Command line &amp; presets</a>
+        <a class="nav-item" href="tweaks-internals.html">Tweaks &amp; internals</a>
+        <a class="nav-item" href="troubleshooting.html">Troubleshooting</a>
+        <a class="nav-item" href="contributing.html">Development &amp; contributing</a>
+      </div>
+    </nav>
+  </aside>
+
+  <main class="docs-main" id="content">
+    <article class="docs-content">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Wiki</a><span class="sep">/</span><span>Install USB</span></nav>
+      <h1>Install USB, <span class="g">answer file built in.</span></h1>
+      <p class="lead"><strong>Install USB</strong> generates an <code>autounattend.xml</code> answer file for a Windows install USB. It is a full port of <a href="https://schneegans.de/windows/unattend-generator/" target="_blank" rel="noopener">Christoph Schneegans' unattend generator</a> (MIT): the same sections, field names and values, so a file made on his site opens here and a file made here opens there. The form is AkariOS's own tool, not one of AkariOS's Tweaks.</p>
+      <h2 id="saving-the-file">Saving the file</h2>
+      <p>At the top of the page is the drive bar:</p>
+      <ul>
+      <li><strong>Drive:</strong> removable drives and others that have <code>sources\install.wim</code> or <code>.esd</code> on them are found first; drives without Windows setup are listed too. The system drive is never listed. Use <strong>Refresh</strong> after plugging in a USB.</li>
+      <li><strong>Save to USB</strong> writes <code>autounattend.xml</code> to the root of the picked drive.</li>
+      <li><strong>Save to a folder...</strong> writes it anywhere, for example to add it to a USB you make later with Rufus or Ventoy.</li>
+      </ul>
+      <p>You are asked first when:</p>
+      <ul>
+      <li>the file wipes a disk by itself (a generated Windows PE stage that partitions or wipes a disk),</li>
+      <li>the picked drive has no Windows setup on it,</li>
+      <li>the folder or drive already has an <code>autounattend.xml</code>.</li>
+      </ul>
+      <p>The generator's own checks (names, keys, one administrator, diskpart letters and so on) show under the drive bar; the file is only written when they pass. After saving, the folder opens in Explorer.</p>
+      <p><strong>Open file...</strong> loads an <code>autounattend.xml</code> made by Akari or by Schneegans' generator. The choices are stored in the file's first comment as his bookmark URL (without passwords), so they can be read back. <strong>Reset to defaults</strong> puts every section back to the defaults and this PC's language, keyboard, region and time zone.</p>
+      <h2 id="the-form">The form</h2>
+      <p>The form has the generator's sections as expanders. The first one is open at start; each header says <strong>Default</strong> or <strong>Changed from the default</strong>. A branch's fields only apply while the branch is picked.</p>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Section</th><th>What it controls</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Region and language</strong></td><td>Install language, display language, locale, keyboard layouts (up to three), home location; or pick them interactively in Setup.</td></tr>
+            <tr><td><strong>Processor architectures</strong></td><td>x86, amd64 and/or arm64, to make one file fit several PCs.</td></tr>
+            <tr><td><strong>Setup settings</strong></td><td>Bypass Windows 11 requirements check, allow install without internet, hide PowerShell windows, keep sensitive files, start Narrator.</td></tr>
+            <tr><td><strong>Windows PE stage</strong></td><td>Interactive (you pick the disk) or a generated <code>.cmd</code> script: partition layout (GPT/MBR/automatic), system and recovery partitions, Windows RE removed or kept, which image to install, paging file, Defender, 8.3 names, Compact OS, integrity check, pauses; or your own <code>.cmd</code>.</td></tr>
+            <tr><td><strong>Activation</strong></td><td>Generic key by edition, your own product key, or the firmware's key.</td></tr>
+            <tr><td><strong>Computer name</strong></td><td>A name, a pattern, or a script.</td></tr>
+            <tr><td><strong>Time zone</strong></td><td>The Windows time zone.</td></tr>
+            <tr><td><strong>User accounts</strong></td><td>Local administrator accounts, autologon, skip OOBE, an interactive local account or no accounts.</td></tr>
+            <tr><td><strong>Password expiration</strong></td><td>Password expires or never.</td></tr>
+            <tr><td><strong>Account lockout policy</strong></td><td>Lockout threshold and duration.</td></tr>
+            <tr><td><strong>File Explorer tweaks</strong></td><td>File extensions, hidden files, This PC on open, compact view and more.</td></tr>
+            <tr><td><strong>Start menu and taskbar</strong></td><td>Taskbar layout, Start pins, search box, taskbar buttons and tray.</td></tr>
+            <tr><td><strong>Start tiles (Windows 10)</strong></td><td>A Start layout XML for Windows 10.</td></tr>
+            <tr><td><strong>Start pins (Windows 11)</strong></td><td>Start pins JSON for Windows 11.</td></tr>
+            <tr><td><strong>System tweaks</strong></td><td>UAC, Game DVR, hibernation, power options and other system settings.</td></tr>
+            <tr><td><strong>Visual effects</strong></td><td>Animations, transparency and visual effects.</td></tr>
+            <tr><td><strong>Desktop icons</strong></td><td>Show or hide This PC, Network, Recycle Bin and other desktop icons.</td></tr>
+            <tr><td><strong>Folders on Start</strong></td><td>Which folders appear on Start.</td></tr>
+            <tr><td><strong>Virtual machine host: core isolation</strong></td><td>Memory integrity settings for VMs.</td></tr>
+            <tr><td><strong>Virtual machine guest tools</strong></td><td>Install VMware, VirtualBox, Parallels or VirtIO guest tools.</td></tr>
+            <tr><td><strong>Wi-Fi setup</strong></td><td>Wi-Fi profile XML and password, so Setup connects by itself.</td></tr>
+            <tr><td><strong>Express settings</strong></td><td>Windows' privacy and express settings.</td></tr>
+            <tr><td><strong>Lock key settings</strong></td><td>Caps Lock, Num Lock and Scroll Lock at sign-in.</td></tr>
+            <tr><td><strong>Sticky keys</strong></td><td>Sticky Keys and its shortcut.</td></tr>
+            <tr><td><strong>Personalization</strong></td><td>Colors, theme, wallpaper, lock screen and background.</td></tr>
+            <tr><td><strong>Remove bloatware</strong></td><td>Windows' preinstalled Store apps to remove during setup.</td></tr>
+            <tr><td><strong>Run custom scripts</strong></td><td>Scripts for the System, default user, first sign-in and every new user.</td></tr>
+            <tr><td><strong>AppLocker</strong></td><td>AppLocker rules (validated against the AppLocker schema).</td></tr>
+            <tr><td><strong>XML markup for more components</strong></td><td>Extra components and their XML.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The file is written as ASCII XML the way Windows Setup expects. Passwords are never put into the bookmark comment; they stay in the XML.</p>
+      <h2 id="using-the-file">Using the file</h2>
+      <p>Copy <code>autounattend.xml</code> to the root of a Windows install USB (next to the <code>sources</code> folder from the Windows ISO). Windows Setup reads it at startup and applies your choices. The file only affects setup of that Windows install; it does not change this PC. See <a href="iso-builder.html">ISO Builder</a> if you want an ISO with the answer file, apps and AkariOS already inside.</p>
+      <div class="callout callout-warning">
+        <p class="callout-title">Warning</p>
+        <p>A generated Windows PE stage can wipe and partition a disk without asking. Use that option only on a PC whose disk you mean to erase, and check the target disk selection carefully.</p>
+      </div>
+      <h2 id="related-pages">Related pages</h2>
+      <ul>
+      <li><a href="iso-builder.html">ISO Builder</a></li>
+      <li><a href="basics.html">Basics</a></li>
+      <li><a href="one-click.html">One-click</a></li>
+      </ul>
+<nav class="pager" aria-label="More pages">
+        <a class="pager-prev" href="disk-space.html"><span>Previous</span>Disk space</a>
+        <a class="pager-next" href="iso-builder.html"><span>Next</span>ISO Builder</a>
+      </nav>
+    </article>
+  </main>
+
+  <aside class="docs-toc" aria-label="On this page">
+    <p class="toc-title">On this page</p>
+    <ul id="tocList"></ul>
+  </aside>
+</div>
+
+<footer class="footer">
+  <div class="wrap footer-grid">
+    <div>
+      <a class="brand" href="../index.html">
+        <svg viewBox="0 0 344 336" aria-hidden="true"><polygon fill="#F5F5F5" points="22,312 172,22 254,190 222,208 172,108 74,312"/><polygon fill="#E5262D" points="122,312 266,204 324,312 282,312 250,252 170,312"/></svg>
+        <span>AkariOS</span>
+      </a>
+      <p class="footer-version">These docs describe AkariOS <span class="ver">v2.4.0</span></p>
+    </div>
+    <ul class="footer-links">
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="index.html">Wiki</a></li>
+      <li><a href="https://github.com/isleap9/AkariOS/releases" target="_blank" rel="noopener">Releases</a></li>
+      <li><a href="https://github.com/isleap9/AkariOS" target="_blank" rel="noopener">GitHub</a></li>
+      <li><a href="https://discord.gg/px2W4VyQK4" target="_blank" rel="noopener">Discord</a></li>
+    </ul>
+    <p class="footer-made">MIT License · &copy; 2026 isleap9. AkariOS is an independent project and is not affiliated with or endorsed by Microsoft. Windows is a trademark of Microsoft Corporation.</p>
+  </div>
+</footer>
+
+<script src="wiki.js"></script>
+</body>
+</html>

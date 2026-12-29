@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Native app · AkariOS Wiki</title>
+<meta name="description" content="The native app (AkariOS-Native.exe) is AkariOS as a C# WPF application on .NET 10. It has its own engine and catalogue, needs no PowerShell engine, and uses no webview. Its red, bl">
+<meta name="theme-color" content="#0a0a0c">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Native app · AkariOS Wiki">
+<meta property="og:description" content="The native app (AkariOS-Native.exe) is AkariOS as a C# WPF application on .NET 10. It has its own engine and catalogue, needs no PowerShell engine, and uses no webview. Its red, bl">
+<meta property="og:image" content="https://raw.githubusercontent.com/isleap9/AkariOS/main/src/Assets/AkariLogo.png">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="wiki.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-row">
+    <button type="button" class="icon-btn docs-menu" id="docsMenu" aria-label="Show or hide the wiki menu" aria-controls="docsNav" aria-expanded="false">
+      <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+    <a class="brand" href="../index.html" aria-label="AkariOS home">
+      <svg viewBox="0 0 344 336" aria-hidden="true"><polygon fill="#F5F5F5" points="22,312 172,22 254,190 222,208 172,108 74,312"/><polygon fill="#E5262D" points="122,312 266,204 324,312 282,312 250,252 170,312"/></svg>
+      <span>AkariOS</span>
+    </a>
+    <nav class="site-tabs" aria-label="Site">
+      <a href="../index.html">Home</a>
+      <a href="index.html" aria-current="true">Wiki</a>
+    </nav>
+    <div class="search-container" role="search">
+      <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="search" id="docsSearch" placeholder="Search the wiki" autocomplete="off" aria-label="Search the wiki">
+      <kbd class="search-key" aria-hidden="true">/</kbd>
+      <div class="search-results" id="searchResults" role="listbox"></div>
+    </div>
+    <div class="topbar-actions">
+      <a class="gh" href="https://github.com/isleap9/AkariOS" target="_blank" rel="noopener" aria-label="AkariOS on GitHub">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+        <span class="gh-label">GitHub</span><span class="stars" id="stars"></span>
+      </a>
+      <a class="btn-dl" href="https://github.com/isleap9/AkariOS/releases/latest" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+        <span>Download</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<div class="nav-scrim" id="navScrim"></div>
+
+<div class="wrap docs-layout">
+  <aside class="docs-sidebar" id="docsNav" aria-label="Documentation">
+    <a class="nav-home" href="../index.html"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Back to AkariOS home</a>
+    <nav>
+      <div class="nav-group">
+        <p class="nav-title">Get started</p>
+        <a class="nav-item" href="index.html">Overview</a>
+        <a class="nav-item" href="basics.html">Basics</a>
+        <a class="nav-item" href="one-click.html">One-click</a>
+        <a class="nav-item" href="native-app.html" aria-current="page">Native app</a>
+        <a class="nav-item" href="guided-setup.html">Guided setup</a>
+      </div>
+      <div class="nav-group">
+        <p class="nav-title">Features</p>
+        <a class="nav-item" href="optimize.html">Optimize &amp; tweaks</a>
+        <a class="nav-item nav-sub" href="optimize.html#optimize">Gaming &amp; performance</a>
+        <a class="nav-item nav-sub" href="optimize.html#privacy">Privacy &amp; updates</a>
+        <a class="nav-item nav-sub" href="optimize.html#power">Power &amp; visual effects</a>
+        <a class="nav-item nav-sub" href="optimize.html#customize">Customize</a>
+        <a class="nav-item nav-sub" href="optimize.html#hardware">Hardware &amp; Advanced</a>
+        <a class="nav-item" href="quick-toggles.html">Quick toggles</a>
+        <a class="nav-item" href="downloads.html">Downloads</a>
+        <a class="nav-item" href="remove-apps.html">Remove apps</a>
+        <a class="nav-item" href="per-game-settings.html">Per-game settings</a>
+        <a class="nav-item" href="startup-services-tasks.html">Startup, services &amp; tasks</a>
+        <a class="nav-item" href="disk-space.html">Disk space</a>
+        <a class="nav-item" href="install-usb.html">Install USB</a>
+        <a class="nav-item" href="iso-builder.html">ISO Builder</a>
+        <a class="nav-item" href="import-export.html">Import / Export</a>
+      </div>
+      <div class="nav-group">
+        <p class="nav-title">Reference</p>
+        <a class="nav-item" href="settings-recovery.html">Settings, recovery &amp; undo</a>
+        <a class="nav-item" href="command-line.html">Command line &amp; presets</a>
+        <a class="nav-item" href="tweaks-internals.html">Tweaks &amp; internals</a>
+        <a class="nav-item" href="troubleshooting.html">Troubleshooting</a>
+        <a class="nav-item" href="contributing.html">Development &amp; contributing</a>
+      </div>
+    </nav>
+  </aside>
+
+  <main class="docs-main" id="content">
+    <article class="docs-content">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Wiki</a><span class="sep">/</span><span>Native app</span></nav>
+      <h1>The native app, <span class="g">with its own engine.</span></h1>
+      <p class="lead">The <strong>native app</strong> (<code>AkariOS-Native.exe</code>) is AkariOS as a C# WPF application on .NET 10. It has its own engine and catalogue, needs no PowerShell engine, and uses no webview. Its red, black and white look (Inter and Space Grotesk type, a floating sidebar with a sliding red pill, a Dashboard, cards and compact motion) is the design built for AkariOS and ported into WPF.</p>
+      <p>Both apps share the same tweaks, presets and rules. Pick the PowerShell app if you work straight from the repository files; pick the native app if you want a faster, more polished desktop app with live hardware cards and graphics tuning.</p>
+      <h2 id="installing-and-updating">Installing and updating</h2>
+      <p>Download <code>AkariOS-Native-Setup.exe</code> from <a href="https://github.com/isleap9/AkariOS/releases/latest" target="_blank" rel="noopener">Releases</a>.</p>
+      <ul>
+      <li>The installer puts the app in <code>C:\Program Files\AkariOS</code>, adds an <strong>AkariOS</strong> Start menu shortcut and offers a desktop shortcut.</li>
+      <li>It includes an uninstaller. Your settings, logs and presets are kept when you uninstall.</li>
+      <li>The app requires administrator rights and runs on 64-bit Windows 10 or Windows 11.</li>
+      <li>The installer and exe are not code-signed. SmartScreen may ask the first time: click <strong>More info</strong>, then <strong>Run anyway</strong>.</li>
+      </ul>
+      <p>The native app checks GitHub Releases for updates from <strong>Settings &gt; About</strong>. <strong>Update now</strong> downloads the setup, checks its SHA-256 and version, closes the app, installs the update silently and opens it again. Running the setup by hand works too. At launch, if a new version is found, Home shows an update bar with <strong>Update now</strong> and <strong>What's new</strong>; the launch prompt can ask whether to update now or later.</p>
+      <h2 id="what-the-native-app-has">What the native app has</h2>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Page</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Home</strong> (Dashboard)</td><td>Live CPU load chart, memory gauge, system and storage cards, <strong>Since AkariOS</strong> before/after numbers, update and drift bars, hero shortcuts to Optimize and Install AkariOS.</td></tr>
+            <tr><td><strong>Install AkariOS</strong></td><td>The <strong>One-click</strong> launcher and <strong>Guided</strong> setup (Apps, Tweaks, Review &amp; Apply).</td></tr>
+            <tr><td><strong>Optimize</strong></td><td>Every tweak by Section and Category with live states, risk badges, Apply recommended and <strong>What it changes</strong>, plus the live Services, Scheduled tasks, Startup, per-game settings (with Competitive Mode), Disk space and driver lists.</td></tr>
+            <tr><td><strong>Quick toggles</strong></td><td>The same Quick toggles page as the PowerShell app.</td></tr>
+            <tr><td><strong>Downloads</strong></td><td>External apps through winget, app updates, and <strong>Windows apps</strong> to remove or restore Store apps, optional features and Windows features.</td></tr>
+            <tr><td><strong>Graphics cards</strong> (native only)</td><td>Every graphics card's facts and live numbers (clocks, temperature, power, fan, load, memory, what holds it back), tuning panels (power, clock, core and memory offsets, fan speed) and saved fan curves and profiles. Sign-in profiles apply a saved profile when you sign in. NVIDIA's live numbers and tuning need NVIDIA's library; AMD and Intel cards show their facts and profiles where supported. Nothing is changed until you press Try or Save.</td></tr>
+            <tr><td><strong>Install USB</strong></td><td>The Unattend Generator form for <code>autounattend.xml</code>.</td></tr>
+            <tr><td><strong>ISO Builder</strong></td><td>The six-step Windows 11 ISO wizard.</td></tr>
+            <tr><td><strong>Settings</strong></td><td>App theme (Light, Dark, System), Import / Export settings, System Restore, Logs, Undo the last run, Check my setup, Save a support file, About with updates, links and credits.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3 id="competitive-mode-native-only">Competitive Mode (native only)</h3>
+      <p>On <strong>Optimize &gt; Gaming</strong>, the game list has a Competitive Mode card. A session can set the game's high CPU priority, switch the power plan, turn on Game Mode focus (pause background work) and set Windows' Game Mode for the game while it runs. Play starts the session around the game; <strong>End session</strong> puts everything back. Every game row can also make a <strong>Competitive Mode</strong> desktop shortcut that starts <code>AkariOS-Native.exe --competitive &quot;&lt;game.exe&gt;&quot;</code> without a window, so the session lasts as long as the game runs.</p>
+      <p>The session's options live in <code>competitive-options.json</code> next to the native app's log. If the app is closed during a session, it asks to put things back on the next launch.</p>
+      <h2 id="what-is-shared-and-what-differs">What is shared and what differs</h2>
+      <p><strong>Shared between the apps:</strong></p>
+      <ul>
+      <li>the same Tweak catalogue, ids, states, risk levels and presets (a test keeps the two apps' tweak lists equal)</li>
+      <li>built-in and user presets in <code>%LOCALAPPDATA%\Akari\presets</code>, the Last used preset, and the Import / Export file format</li>
+      <li>One-click's questions and its AkariOS preset run; in the native app the window gathers the answers and closes, then runs the preset in its own console window through the same CLI path</li>
+      <li>settings rules: Revert to Windows default, the restore point rule, Undo the last run, What it changes and Undo my change, the setup check, the support file format and the Quick toggles</li>
+      <li>the command line switches (<code>--list</code>, <code>--apply</code>, <code>--revert</code>, <code>--preset</code>, <code>--revert-preset</code>, <code>--dry-run</code>)</li>
+      </ul>
+      <p><strong>Native only:</strong></p>
+      <ul>
+      <li>the live Dashboard (CPU chart, memory gauge, system and storage cards)</li>
+      <li>the <strong>Graphics cards</strong> page</li>
+      <li><strong>Competitive Mode</strong> and per-game desktop shortcuts</li>
+      <li>its own red, black and white look and window controls</li>
+      </ul>
+      <p><strong>PowerShell app only:</strong></p>
+      <ul>
+      <li>the frozen <strong>Legacy</strong> page (the old AkariOS-Ultimate category scripts)</li>
+      <li>the <code>Akari.ps1</code> script entry point, individual scripts and the portable zip</li>
+      <li>the WPF settings options for accent colour and animation effects</li>
+      </ul>
+      <h2 id="where-the-native-app-keeps-its-files">Where the native app keeps its files</h2>
+      <p>The native app has its own data folders; presets are shared with the PowerShell app:</p>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Path</th><th>Contents</th></tr></thead>
+          <tbody>
+            <tr><td><code>%LOCALAPPDATA%\AkariOS.Native</code></td><td><code>akari.log</code> (and <code>akari.log.1</code>), <code>state.json</code>, <code>settings.json</code>, <code>activity.json</code>, <code>expected.json</code>, <code>originals.json</code>, <code>history\</code>, <code>lastused.json</code>, games list, graphics profiles and <code>competitive-options.json</code></td></tr>
+            <tr><td><code>%ProgramData%\AkariOS.Native</code></td><td><code>run.json</code> for a Run in phases, the exe copy a Run resumes from, files written for tools</td></tr>
+            <tr><td><code>%LOCALAPPDATA%\Akari\presets</code></td><td>shared user presets, written and read by both apps</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The PowerShell app uses <code>%LOCALAPPDATA%\Akari</code> and <code>%ProgramData%\Akari</code> for the same kind of files. A Run in One-click or from a preset in either app resumes after a restart through its own RunOnce entry and its own <code>run.json</code>.</p>
+      <h2 id="command-line">Command line</h2>
+      <p>The native exe has the same CLI as <code>Akari.ps1</code>, with double-dash switches:</p>
+      <pre><code>AkariOS-Native.exe --list
+AkariOS-Native.exe --apply id1,id2
+AkariOS-Native.exe --revert id1,id2
+AkariOS-Native.exe --preset AkariOS
+AkariOS-Native.exe --revert-preset my-settings.json
+AkariOS-Native.exe --dry-run --preset AkariOS
+AkariOS-Native.exe --version</code></pre>
+      <p><code>--list</code> also says whether each Tweak is native-supported. <code>--dry-run</code> prints what a command would change without elevation, a restore point or history. Exit code 0 is success, 1 means a change failed, 2 is a usage error, and 3 means another AkariOS instance is already running.</p>
+      <p>Internal switches the app uses for its own restarts: <code>--resume</code> continues a Run in phases after a restart; <code>--first-sign-in</code> finishes an AkariOS ISO's first sign-in; <code>--gpu-sign-in</code> and <code>--gpu-fans</code> handle graphics profiles and fan curves; <code>--competitive &quot;&lt;game.exe&gt;&quot;</code> starts a Competitive Mode session. See <a href="command-line.html">Command line &amp; presets</a> for the full reference.</p>
+<nav class="pager" aria-label="More pages">
+        <a class="pager-prev" href="one-click.html"><span>Previous</span>One-click</a>
+        <a class="pager-next" href="guided-setup.html"><span>Next</span>Guided setup</a>
+      </nav>
+    </article>
+  </main>
+
+  <aside class="docs-toc" aria-label="On this page">
+    <p class="toc-title">On this page</p>
+    <ul id="tocList"></ul>
+  </aside>
+</div>
+
+<footer class="footer">
+  <div class="wrap footer-grid">
+    <div>
+      <a class="brand" href="../index.html">
+        <svg viewBox="0 0 344 336" aria-hidden="true"><polygon fill="#F5F5F5" points="22,312 172,22 254,190 222,208 172,108 74,312"/><polygon fill="#E5262D" points="122,312 266,204 324,312 282,312 250,252 170,312"/></svg>
+        <span>AkariOS</span>
+      </a>
+      <p class="footer-version">These docs describe AkariOS <span class="ver">v2.4.0</span></p>
+    </div>
+    <ul class="footer-links">
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="index.html">Wiki</a></li>
+      <li><a href="https://github.com/isleap9/AkariOS/releases" target="_blank" rel="noopener">Releases</a></li>
+      <li><a href="https://github.com/isleap9/AkariOS" target="_blank" rel="noopener">GitHub</a></li>
+      <li><a href="https://discord.gg/px2W4VyQK4" target="_blank" rel="noopener">Discord</a></li>
+    </ul>
+    <p class="footer-made">MIT License · &copy; 2026 isleap9. AkariOS is an independent project and is not affiliated with or endorsed by Microsoft. Windows is a trademark of Microsoft Corporation.</p>
+  </div>
+</footer>
+
+<script src="wiki.js"></script>
+</body>
+</html>

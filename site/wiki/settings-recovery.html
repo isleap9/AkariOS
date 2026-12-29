@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings, recovery &amp; undo · AkariOS Wiki</title>
+<meta name="description" content="Settings is the gear item in the sidebar (called Settings in the PowerShell app and Settings in the native app). It holds Appearance, Settings files, Recovery and About. Its page h">
+<meta name="theme-color" content="#0a0a0c">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Settings, recovery &amp; undo · AkariOS Wiki">
+<meta property="og:description" content="Settings is the gear item in the sidebar (called Settings in the PowerShell app and Settings in the native app). It holds Appearance, Settings files, Recovery and About. Its page h">
+<meta property="og:image" content="https://raw.githubusercontent.com/isleap9/AkariOS/main/src/Assets/AkariLogo.png">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="wiki.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-row">
+    <button type="button" class="icon-btn docs-menu" id="docsMenu" aria-label="Show or hide the wiki menu" aria-controls="docsNav" aria-expanded="false">
+      <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+    <a class="brand" href="../index.html" aria-label="AkariOS home">
+      <svg viewBox="0 0 344 336" aria-hidden="true"><polygon fill="#F5F5F5" points="22,312 172,22 254,190 222,208 172,108 74,312"/><polygon fill="#E5262D" points="122,312 266,204 324,312 282,312 250,252 170,312"/></svg>
+      <span>AkariOS</span>
+    </a>
+    <nav class="site-tabs" aria-label="Site">
+      <a href="../index.html">Home</a>
+      <a href="index.html" aria-current="true">Wiki</a>
+    </nav>
+    <div class="search-container" role="search">
+      <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="search" id="docsSearch" placeholder="Search the wiki" autocomplete="off" aria-label="Search the wiki">
+      <kbd class="search-key" aria-hidden="true">/</kbd>
+      <div class="search-results" id="searchResults" role="listbox"></div>
+    </div>
+    <div class="topbar-actions">
+      <a class="gh" href="https://github.com/isleap9/AkariOS" target="_blank" rel="noopener" aria-label="AkariOS on GitHub">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+        <span class="gh-label">GitHub</span><span class="stars" id="stars"></span>
+      </a>
+      <a class="btn-dl" href="https://github.com/isleap9/AkariOS/releases/latest" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+        <span>Download</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<div class="nav-scrim" id="navScrim"></div>
+
+<div class="wrap docs-layout">
+  <aside class="docs-sidebar" id="docsNav" aria-label="Documentation">
+    <a class="nav-home" href="../index.html"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Back to AkariOS home</a>
+    <nav>
+      <div class="nav-group">
+        <p class="nav-title">Get started</p>
+        <a class="nav-item" href="index.html">Overview</a>
+        <a class="nav-item" href="basics.html">Basics</a>
+        <a class="nav-item" href="one-click.html">One-click</a>
+        <a class="nav-item" href="native-app.html">Native app</a>
+        <a class="nav-item" href="guided-setup.html">Guided setup</a>
+      </div>
+      <div class="nav-group">
+        <p class="nav-title">Features</p>
+        <a class="nav-item" href="optimize.html">Optimize &amp; tweaks</a>
+        <a class="nav-item nav-sub" href="optimize.html#optimize">Gaming &amp; performance</a>
+        <a class="nav-item nav-sub" href="optimize.html#privacy">Privacy &amp; updates</a>
+        <a class="nav-item nav-sub" href="optimize.html#power">Power &amp; visual effects</a>
+        <a class="nav-item nav-sub" href="optimize.html#customize">Customize</a>
+        <a class="nav-item nav-sub" href="optimize.html#hardware">Hardware &amp; Advanced</a>
+        <a class="nav-item" href="quick-toggles.html">Quick toggles</a>
+        <a class="nav-item" href="downloads.html">Downloads</a>
+        <a class="nav-item" href="remove-apps.html">Remove apps</a>
+        <a class="nav-item" href="per-game-settings.html">Per-game settings</a>
+        <a class="nav-item" href="startup-services-tasks.html">Startup, services &amp; tasks</a>
+        <a class="nav-item" href="disk-space.html">Disk space</a>
+        <a class="nav-item" href="install-usb.html">Install USB</a>
+        <a class="nav-item" href="iso-builder.html">ISO Builder</a>
+        <a class="nav-item" href="import-export.html">Import / Export</a>
+      </div>
+      <div class="nav-group">
+        <p class="nav-title">Reference</p>
+        <a class="nav-item" href="settings-recovery.html" aria-current="page">Settings, recovery &amp; undo</a>
+        <a class="nav-item" href="command-line.html">Command line &amp; presets</a>
+        <a class="nav-item" href="tweaks-internals.html">Tweaks &amp; internals</a>
+        <a class="nav-item" href="troubleshooting.html">Troubleshooting</a>
+        <a class="nav-item" href="contributing.html">Development &amp; contributing</a>
+      </div>
+    </nav>
+  </aside>
+
+  <main class="docs-main" id="content">
+    <article class="docs-content">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Wiki</a><span class="sep">/</span><span>Settings, recovery &amp; undo</span></nav>
+      <h1>Settings, recovery &amp; undo, <span class="g">built to be undone.</span></h1>
+      <p class="lead"><strong>Settings</strong> is the gear item in the sidebar (called <strong>Settings</strong> in the PowerShell app and <strong>Settings</strong> in the native app). It holds Appearance, Settings files, Recovery and About. Its page has these sections in the PowerShell app; the native app has its own Settings page with the same tools and a few look differences.</p>
+      <h2 id="appearance">Appearance</h2>
+      <p>In the PowerShell app:</p>
+      <ul>
+      <li><strong>App theme:</strong> Light, Dark, Use system setting. Switching cross-fades and follows Windows' theme changes while set to system.</li>
+      <li><strong>Accent colour:</strong> <strong>Akari crimson</strong>, or follow Windows' accent colour. The whole app updates at once.</li>
+      <li><strong>Animation effects:</strong> follows Windows; turn it off in the app to stop the motion immediately.</li>
+      </ul>
+      <p>The native app has <strong>App theme</strong> (Light, Dark, System) and follows Windows' animation effects (reduced motion) automatically. Its red, black and white look is the Rust UI design ported to WPF.</p>
+      <h2 id="settings-files">Settings files</h2>
+      <ul>
+      <li><strong>Import settings</strong> and <strong>Export settings</strong>: see <a href="import-export.html">Import / Export</a>. Exported files are presets and can be loaded on another PC through Guided.</li>
+      </ul>
+      <h2 id="recovery">Recovery</h2>
+      <h3 id="system-restore">System Restore</h3>
+      <p>Opens Windows' System Restore dialog.</p>
+      <h3 id="logs">Logs</h3>
+      <p>Opens the log folder. The log is <code>akari.log</code> (the PowerShell app keeps the older half as <code>akari.log.1</code> when it reaches 2 MB). The native app uses <code>%LOCALAPPDATA%\AkariOS.Native\akari.log</code>; the PowerShell app uses <code>%LOCALAPPDATA%\Akari\akari.log</code>.</p>
+      <h3 id="undo-the-last-run">Undo the last run</h3>
+      <p><strong>Undo the last run</strong> puts back the values the last Guided or One-click Run changed - <em>your</em> previous values, not just Windows' defaults. It reads the newest record in <code>history\</code>:</p>
+      <ul>
+      <li><strong>Exact rows</strong> are written back as they were, including values that were missing.</li>
+      <li><strong>Tweaks with code</strong> (script blocks) can't have their earlier values read; Undo offers <strong>Back to Windows' default</strong> (their Revert) or leaving them.</li>
+      <li><strong>Actions, app removals and installs</strong> are listed as &quot;can't be undone here&quot; - they are one-shot changes.</li>
+      <li>A deleted key row's subkeys are not saved; those Tweaks go back to Windows' default.</li>
+      <li>One record covers Guided's Run and each preset Run in phases (One-click, CLI presets). Single changes from Optimize are reverted from their own cards.</li>
+      <li>After a successful Undo the record is renamed <code>&lt;name&gt;.undone</code> so the next Undo goes one Run further back. The newest 10 records are kept (undone ones count).</li>
+      <li>The Undo asks first with the list of what will change, then runs as a job and reports failures. Explorer restarts once if needed.</li>
+      </ul>
+      <h3 id="check-my-setup">Check my setup</h3>
+      <p>Windows updates can reset some values. The drift check compares <code>expected.json</code> - what AkariOS last set - with the live States:</p>
+      <ul>
+      <li>It runs in the background at launch, only when Windows' build or update revision changed since the last check.</li>
+      <li><strong>Check my setup</strong> runs it by hand at any time.</li>
+      <li>When settings drifted back, Home shows an InfoBar with <strong>Review</strong> (and <code>Settings</code> offers the review). Review opens <strong>Guided's Tweaks step</strong> with the drifted settings already ticked, so you can see them and apply them again.</li>
+      <li>Unknown States are ignored; Actions, Group Entries and Tweaks this PC no longer meets are left out.</li>
+      <li>The two apps keep separate <code>expected.json</code> files next to their own <code>state.json</code>.</li>
+      </ul>
+      <h3 id="save-a-support-file">Save a support file</h3>
+      <p>Saves <code>AkariOS-support-&lt;yyyyMMdd-HHmm&gt;.zip</code> where you choose. It contains the logs, <code>activity.json</code>, <code>state.json</code>, <code>settings.json</code>, <code>run.json</code> when there is one, the last used preset, and <code>system.txt</code> with: AkariOS version, Windows build, edition, chassis, VM or not, Safe Mode, admin, GPUs and driver versions. Profile paths and your user and computer names are replaced with <code>&lt;user&gt;</code> and <code>&lt;pc&gt;</code> in every text file. Nothing is uploaded anywhere: you attach the zip to an issue yourself.</p>
+      <h3 id="what-it-changes-undo-my-change">What it changes (Undo my change)</h3>
+      <p>Separate from Undo the last run: every Toggle and Choice card has an info button. It opens <strong>What it changes</strong>, showing every registry value with Now, Optimized / Recommended, Windows default and <strong>Before</strong> (the values before AkariOS first changed the Tweak, stored in <code>originals.json</code>). If those originals are saved, <strong>Undo my change</strong> queues the change that puts them back. Originals are kept for Toggles and Choices whose effects are registry rows, and are removed when undone.</p>
+      <h2 id="about-and-updates">About and updates</h2>
+      <ul>
+      <li>Shows the version, the last update check's status, <strong>Update now</strong> when a newer release is available, <strong>Check for updates</strong>, and <strong>What's new</strong> (the release notes, shortened).</li>
+      <li>The update check runs quietly at launch. When a newer release is found and you are on Home, a prompt shows the notes with <strong>Update now / Later</strong>; later it stays in Home's update InfoBar.</li>
+      <li><strong>Update now</strong> downloads the release, verifies its SHA-256 and version, closes AkariOS, installs the update and opens it again. Your settings and presets stay.</li>
+      <li>The PowerShell app updates the folder it runs from (<code>C:\AkariOS</code>, or the portable folder). It refuses to update while a Run in phases is saved, changes are applying or a job is running, and a developer copy with a <code>.git</code> folder is blocked.</li>
+      <li>The native app updates its installed copy with the release's setup silently and relaunches. It refuses a developer build, a saved Run in phases, a busy shell or a Guided Run.</li>
+      <li>The update needs GitHub's release API; rate limits show when they reset. If you installed through the one-liner, running it again also updates.</li>
+      <li>Also in About: links (GitHub, Report a bug, Discord, License), the credits and a link to <code>CREDITS.md</code> (every credit, tweak by tweak).</li>
+      </ul>
+      <h2 id="first-run-restore-point">First-run restore point</h2>
+      <p>The first time you open either app, after the window paints, it shows a dialog titled <strong>System Protection</strong> offering <strong>Create Restore Point</strong> or <strong>Skip</strong>:</p>
+      <ul>
+      <li><strong>Create Restore Point</strong> makes an AkariOS System Restore point. If System Protection is off, AkariOS turns it on for the system drive. Success shows a message; failure shows the reason and where to try again (Optimize &gt; Tools &gt; Create restore point).</li>
+      <li><strong>Skip</strong> is remembered. Both answers are saved in <code>settings.json</code> as <code>FirstRunRestore = Done</code>, so the offer doesn't return.</li>
+      <li>If an AkariOS restore point already exists on this PC, the offer is skipped.</li>
+      </ul>
+      <p>Before the first change of a session in Install AkariOS, Optimize or Remove apps, AkariOS makes sure a restore point exists: if an AkariOS one is already there it is reused without asking. Downloads (app installs) never make one.</p>
+      <h2 id="where-your-data-lives">Where your data lives</h2>
+      <p><strong>PowerShell app:</strong></p>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Path</th><th>Contents</th></tr></thead>
+          <tbody>
+            <tr><td><code>%LOCALAPPDATA%\Akari\akari.log</code> (and <code>.1</code>)</td><td>App and run log</td></tr>
+            <tr><td><code>%LOCALAPPDATA%\Akari\state.json</code></td><td>Remembered tweak states</td></tr>
+            <tr><td><code>%LOCALAPPDATA%\Akari\expected.json</code></td><td>Settings AkariOS last changed (drift check)</td></tr>
+            <tr><td><code>%LOCALAPPDATA%\Akari\originals.json</code></td><td>Values before AkariOS first changed each Tweak</td></tr>
+            <tr><td><code>%LOCALAPPDATA%\Akari\history\</code></td><td>Run history and Undo records (last 10)</td></tr>
+            <tr><td><code>%LOCALAPPDATA%\Akari\settings.json</code></td><td>App settings (theme, accent, first-run restore point, search tip, drift build)</td></tr>
+            <tr><td><code>%LOCALAPPDATA%\Akari\games.json</code></td><td>Games added by hand and per-game choices</td></tr>
+            <tr><td><code>%LOCALAPPDATA%\Akari\activity.json</code></td><td>Recent activity</td></tr>
+            <tr><td><code>%LOCALAPPDATA%\Akari\presets\</code></td><td>User presets (shared with the native app)</td></tr>
+            <tr><td><code>%ProgramData%\Akari\run.json</code></td><td>A Run in phases awaiting its restart</td></tr>
+            <tr><td><code>%ProgramData%\Akari\tweaks-cache.ps1</code></td><td>Loaded tweak cache (written elevated; Administrators and SYSTEM only)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>Native app:</strong></p>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Path</th><th>Contents</th></tr></thead>
+          <tbody>
+            <tr><td><code>%LOCALAPPDATA%\AkariOS.Native\</code></td><td><code>akari.log</code>, <code>state.json</code>, <code>settings.json</code>, <code>activity.json</code>, <code>expected.json</code>, <code>originals.json</code>, <code>history\</code>, <code>lastused.json</code>, games, graphics profiles, <code>competitive-options.json</code></td></tr>
+            <tr><td><code>%ProgramData%\AkariOS.Native\</code></td><td><code>run.json</code>, the exe copy a Run resumes from, files for tools</td></tr>
+            <tr><td><code>%LOCALAPPDATA%\Akari\presets\</code></td><td>Shared presets</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Installed app copies: PowerShell app in <code>C:\AkariOS</code> (one-liner) or the unpacked zip folder; native app in <code>C:\Program Files\AkariOS</code>.</p>
+      <h2 id="keyboard-shortcuts">Keyboard shortcuts</h2>
+      <ul>
+      <li><strong>Ctrl+F</strong> or <strong>Ctrl+E</strong> opens the search and focuses it (and opens the pane when compact); <strong>Enter</strong> opens the results or selected suggestion.</li>
+      <li><strong>Alt+Left</strong> goes back in page history (the title bar's Back button does the same).</li>
+      <li><strong>/</strong> focuses the wiki search on the website.</li>
+      </ul>
+      <h2 id="related-pages">Related pages</h2>
+      <ul>
+      <li><a href="troubleshooting.html">Troubleshooting</a></li>
+      <li><a href="command-line.html">Command line &amp; presets</a></li>
+      <li><a href="import-export.html">Import / Export</a></li>
+      <li><a href="native-app.html">Native app</a></li>
+      </ul>
+<nav class="pager" aria-label="More pages">
+        <a class="pager-prev" href="import-export.html"><span>Previous</span>Import / Export</a>
+        <a class="pager-next" href="command-line.html"><span>Next</span>Command line &amp; presets</a>
+      </nav>
+    </article>
+  </main>
+
+  <aside class="docs-toc" aria-label="On this page">
+    <p class="toc-title">On this page</p>
+    <ul id="tocList"></ul>
+  </aside>
+</div>
+
+<footer class="footer">
+  <div class="wrap footer-grid">
+    <div>
+      <a class="brand" href="../index.html">
+        <svg viewBox="0 0 344 336" aria-hidden="true"><polygon fill="#F5F5F5" points="22,312 172,22 254,190 222,208 172,108 74,312"/><polygon fill="#E5262D" points="122,312 266,204 324,312 282,312 250,252 170,312"/></svg>
+        <span>AkariOS</span>
+      </a>
+      <p class="footer-version">These docs describe AkariOS <span class="ver">v2.4.0</span></p>
+    </div>
+    <ul class="footer-links">
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="index.html">Wiki</a></li>
+      <li><a href="https://github.com/isleap9/AkariOS/releases" target="_blank" rel="noopener">Releases</a></li>
+      <li><a href="https://github.com/isleap9/AkariOS" target="_blank" rel="noopener">GitHub</a></li>
+      <li><a href="https://discord.gg/px2W4VyQK4" target="_blank" rel="noopener">Discord</a></li>
+    </ul>
+    <p class="footer-made">MIT License · &copy; 2026 isleap9. AkariOS is an independent project and is not affiliated with or endorsed by Microsoft. Windows is a trademark of Microsoft Corporation.</p>
+  </div>
+</footer>
+
+<script src="wiki.js"></script>
+</body>
+</html>

@@ -302,7 +302,7 @@ Windows Registry Editor Version 5.00
 ; disable slide open combo boxes
 ; disable smooth-scroll list boxes
 [HKEY_CURRENT_USER\Control Panel\Desktop]
-"UserPreferencesMask"=hex(2):90,12,03,80,12,00,00,00
+"UserPreferencesMask"=hex:90,12,03,80,12,00,00,00
 
 ; disable animate windows when minimizing and maximizing
 [HKEY_CURRENT_USER\Control Panel\Desktop\WindowMetrics]

@@ -925,6 +925,11 @@ $window.Add_Loaded({
     Write-AkariProblems $loaded.Problems { param($m) Add-Log $m }
     Add-Log 'Ready.'
     $script:Busy = $false
+    # first opening: the restore point offer, once the window is painted
+    $fr = [Windows.Threading.DispatcherTimer]::new()
+    $fr.Interval = [TimeSpan]::FromMilliseconds(350)
+    $fr.Add_Tick({ param($s, $e) $s.Stop(); Start-AkariFirstRunRestore })
+    $fr.Start()
     # the first-run tip, once the page is in
     $tt = [Windows.Threading.DispatcherTimer]::new()
     $tt.Interval = [TimeSpan]::FromMilliseconds(1400)

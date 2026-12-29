@@ -1,0 +1,16 @@
+﻿<nav:PageView x:Class="AkariOS.App.Pages.PlaceholderPage"
+              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+              xmlns:nav="clr-namespace:AkariOS.Framework.Navigation;assembly=AkariOS.Framework">
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch">
+    <StackPanel Margin="32,18,32,36">
+      <Border Style="{DynamicResource CardBorder}" Padding="24">
+        <StackPanel>
+          <TextBlock Text="This page is being rebuilt in the new look." Style="{DynamicResource CardTitle}"/>
+          <TextBlock Text="The engine, settings and tweaks under it stay the same; the view is next in the WPF port (ADR 0020)."
+                     Style="{DynamicResource CardDesc}" Margin="0,6,0,0"/>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</nav:PageView>

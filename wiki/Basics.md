@@ -12,15 +12,21 @@ AkariOS is a Windows debloat and optimization tool built for gaming. It:
 - installs the apps, runtimes and drivers you need
 - can build a Windows 11 ISO or a Windows install USB with AkariOS baked in
 
-It is **open source (MIT)** and built on PowerShell 5.1 and WPF. Every tweak lives in its own small file in the repository. There is also a native WinUI 3 app with its own installer that shares presets with the PowerShell app.
+It is **open source (MIT)** and comes in two apps that share the same tweaks, presets and rules:
+
+- the **PowerShell app**, built on Windows PowerShell 5.1 and WPF, which runs straight from the repository files
+- the **native app** (`AkariOS-Native.exe`), a C# WPF app on .NET 10 with its own installer, a modern red, black and white look, and the same tweak catalogue
+
+There is no server, account or telemetry. Every tweak lives in its own small file in the repository, and the GUI, the command line and the individual scripts are all built from those files.
 
 ## Requirements
 
 | | |
 |---|---|
 | **Windows** | Windows 10 22H2 or Windows 11 (Home, Pro, LTSC, IoT) |
-| **PowerShell** | Windows PowerShell 5.1 (built into Windows) |
-| **Account** | An administrator account — elevation is requested for you |
+| **PowerShell** | Windows PowerShell 5.1 (built into Windows) for the PowerShell app |
+| **Native app** | 64-bit Windows 10 or 11, .NET 10 runtime (bundled in the installer) |
+| **Account** | An administrator account - elevation is requested for you |
 | **Internet** | Needed for apps, drivers and updates |
 | **First run** | Best on a fresh install, or a PC you can safely reinstall |
 
@@ -49,11 +55,11 @@ Every tweak is also available as its own PowerShell script in `AkariOS-Scripts-<
 
 ### Native app
 
-The native WinUI 3 app has its own installer (`AkariOS-Native-Setup.exe`) on the [Releases](https://github.com/isleap9/AkariOS/releases/latest) page. It shares presets with the PowerShell app.
+The native app has its own installer, `AkariOS-Native-Setup.exe`, on the [Releases](https://github.com/isleap9/AkariOS/releases/latest) page. It installs to `C:\Program Files\AkariOS` with a Start menu shortcut, an optional desktop shortcut and an uninstaller. It updates itself from its Settings page and shares presets with the PowerShell app. See [Native app](Native-app).
 
 ### A note on SmartScreen and antivirus
 
-`AkariOS.exe` and the native installer are not code-signed. The first time, Windows SmartScreen may say **"Windows protected your PC"** — click **More info**, then **Run anyway**. Some antivirus tools flag any tool that changes Windows settings; the source of the PowerShell app is entirely in the repository, so you can read exactly what every tweak does before running it.
+`AkariOS.exe`, `AkariOS-Native-Setup.exe` and the native app are not code-signed. The first time, Windows SmartScreen may say **"Windows protected your PC"** - click **More info**, then **Run anyway**. Some antivirus tools flag any tool that changes Windows settings; the source of both apps is entirely in the repository, so you can read exactly what every tweak does before running it.
 
 ## Tweak vocabulary
 
@@ -80,40 +86,52 @@ The full glossary lives in [`docs/GLOSSARY.md`](https://github.com/isleap9/Akari
 
 AkariOS is built so you can see, undo and repeat every change:
 
-- **Restore point first.** A Windows restore point is made before the first change of a session in Install AkariOS (Guided or One-click), Optimize or Remove apps. If System Protection is off, AkariOS turns it on for the system drive. If a restore point from an earlier session exists, you're asked whether to make another.
+- **Restore point first.** The first time you open AkariOS it offers once to create a System Restore point. Before the first change of a session in Install AkariOS (Guided or One-click), Optimize or Remove apps, AkariOS makes sure a restore point exists; if it already has one, it reuses it without asking. If System Protection is off, it turns it on for the system drive.
 - **Revert to default.** Every Toggle and Choice has a way back to the stock Windows default. The loader rejects a tweak without one.
-- **Undo your own values.** Before a run, AkariOS saves each registry value as it was. **Settings → Recovery → Undo the last run** writes *your* previous values back, not just Windows' defaults. The last 10 runs are kept.
-- **Honest actions.** Installs, cleanups, removed apps and driver removals can't be undone — and they tell you before they run.
+- **Undo your own values.** Before a run, AkariOS saves each registry value as it was. **Settings > Recovery > Undo the last run** writes *your* previous values back, not just Windows' defaults. The last 10 runs are kept.
+- **What it changes.** Every Toggle and Choice card has an info button. It shows each registry value: now, optimized or recommended, Windows default, and what it was before AkariOS first changed it. **Undo my change** puts back those original values.
+- **Honest actions.** Installs, cleanups, removed apps and driver removals can't be undone - and they tell you before they run.
 - **Risk badges.** Every row is marked Safe, Caution or Advanced, so you know what you're changing before you click.
+- **See it first.** Guided shows every change before it happens, and each row shows the setting's live state on this PC.
 
 > [!IMPORTANT]
 > Undo covers **settings** only. Removed Store apps can be put back from Downloads, but removed apps, cleanups and removed drivers stay removed. A clean graphics driver removal means you install a fresh driver afterwards.
 
 ## What's in the app
 
+The PowerShell app has these pages:
+
 | Page | What it does |
 |---|---|
 | **Home** | Start One-click or Guided, see "Since AkariOS" before/after metrics, quick settings and recent activity. |
-| **Install AkariOS** | One-click (the full AkariOS setup) or Guided (pick apps and tweaks yourself). See [One-click](One-click). |
-| **Optimize** | Every tweak by category, applied right away, plus Quick toggles, Services, Scheduled tasks, Startup, per-game settings, Disk space and Tools. |
-| **Downloads** | Install apps through winget, update all apps, or reinstall Store apps the debloat removed. |
-| **Install USB** | Generate an `autounattend.xml` for a Windows install USB: local account, language, edition, disk and bloatware removal. |
-| **ISO Builder** | Build your own Windows 11 ISO with apps, features and Windows AI removed, updates and Defender your way, this PC's drivers, an answer file and AkariOS baked in. |
-| **Settings** | Appearance, import/export settings, run history and recovery, setup check, support file, about and updates. |
+| **Install AkariOS** | One-click (the full AkariOS setup) or Guided (pick apps and tweaks yourself). See [One-click](One-click) and [Guided setup](Guided-setup). |
+| **Optimize** | Every tweak by section and category, applied right away, plus Quick toggles, Services, Scheduled tasks, Startup, per-game settings, Disk space and Tools. See [Optimize & tweaks](Optimize). |
+| **Downloads** | Install apps through winget, update all apps, uninstall installed apps, or reinstall Store apps the debloat removed. See [Downloads](Downloads). |
+| **Install USB** | Generate an `autounattend.xml` for a Windows install USB. See [Install USB](Install-USB). |
+| **ISO Builder** | Build your own Windows 11 ISO with apps and features removed, this PC's drivers, an answer file and AkariOS baked in. See [ISO Builder](ISO-Builder). |
+| **Settings** | Appearance, import/export settings, run history and recovery, setup check, support file, about and updates. See [Settings, recovery & undo](Settings-recovery). |
+
+The pages have their own guides in the sidebar, including [Quick toggles](Quick-toggles), [Remove apps](Remove-apps), [Per-game settings](Per-game-settings), [Startup, services & tasks](Startup-services-tasks) and [Disk space](Disk-space).
+
+The native app has the same install, optimize, downloads, USB and ISO tools, plus a Dashboard with live CPU and memory cards and a **Graphics cards** page. See [Native app](Native-app) for the differences.
 
 ## Settings and logs
 
-Your settings, presets, logs and run history stay in `%LOCALAPPDATA%\Akari`, so they survive updates:
+The PowerShell app keeps its settings, presets, logs and run history in `%LOCALAPPDATA%\Akari`, so they survive updates:
 
-- `akari.log` — the app's log (the previous log is kept as `akari.log.1`)
-- `state.json` — remembered tweak states
-- `expected.json` — the settings AkariOS last changed (for the setup check)
-- `history\` — the last 10 runs and Undo records
-- `settings.json`, `games.json` — app settings and per-game settings
+- `akari.log` - the app's log (the previous log is kept as `akari.log.1`)
+- `state.json` - remembered tweak states
+- `expected.json` - the settings AkariOS last changed (for the setup check)
+- `originals.json` - each setting's values before AkariOS first changed it
+- `history\` - the last 10 runs and Undo records
+- `settings.json`, `games.json` - app settings and per-game settings
+- `presets\` - your saved presets (also read by the native app)
 
-Shared machine data lives in `%ProgramData%\Akari`. The app updates itself from **Settings → About**.
+Shared machine data lives in `%ProgramData%\Akari`. The PowerShell app updates itself from **Settings > About**.
 
-## Command line (preview)
+The native app keeps its own log, state, history and settings in `%LOCALAPPDATA%\AkariOS.Native`, its saved Run in phases in `%ProgramData%\AkariOS.Native`, and shares presets in `%LOCALAPPDATA%\Akari\presets`.
+
+## Command line
 
 The GUI and the command line share the same engine. From an elevated PowerShell in the app folder:
 
@@ -123,11 +141,14 @@ The GUI and the command line share the same engine. From an elevated PowerShell 
 .\Akari.ps1 -Revert id1,id2                # put them back to the Windows default
 .\Akari.ps1 -Preset AkariOS                # run a preset by name, or a .json file
 .\Akari.ps1 -RevertPreset my-settings.json # revert a whole preset
+.\Akari.ps1 -DryRun -Preset AkariOS        # show what would change, change nothing
 ```
 
-A full command-line reference is coming soon.
+The native app has the same CLI with double-dash switches (`AkariOS-Native.exe --list`, `--apply`, `--revert`, `--preset`, `--revert-preset`, `--dry-run`). See [Command line & presets](Command-line) for every switch, the preset format and phases.
 
 ## Next steps
 
 - Ready to set up a fresh PC? Read **[One-click](One-click)**.
-- Looking for a specific feature page? Check **[Coming soon](Coming-soon)**.
+- Want to pick every change yourself? Read **[Guided setup](Guided-setup)**.
+- Trying the other app? Read **[Native app](Native-app)**.
+- Looking for a reference? Use the sidebar, or start with **[Command line & presets](Command-line)** and **[Tweaks & internals](Tweaks-internals)**.

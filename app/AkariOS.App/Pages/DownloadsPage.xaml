@@ -1,0 +1,344 @@
+﻿<nav:PageView x:Class="AkariOS.App.Pages.DownloadsPage"
+              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+              xmlns:nav="clr-namespace:AkariOS.Framework.Navigation;assembly=AkariOS.Framework"
+              xmlns:conv="clr-namespace:AkariOS.Framework.Converters;assembly=AkariOS.Framework"
+              xmlns:controls="clr-namespace:AkariOS.App.Controls">
+  <nav:PageView.Resources>
+    <conv:BooleanToVisibilityConverter x:Key="BoolToVis"/>
+
+    <!-- An app card: the Rust UI's raised gradient card with the big app icon, name, description and footer.
+         A click anywhere on the card picks it; a card that is picked shows the crimson edge and tinted fill. -->
+    <Style x:Key="AppCard" TargetType="Border">
+      <Setter Property="Background" Value="{DynamicResource CardGradient}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource CardBd}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="16"/>
+      <Setter Property="Padding" Value="16"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="RenderTransform">
+        <Setter.Value><TranslateTransform/></Setter.Value>
+      </Setter>
+      <Style.Triggers>
+        <Trigger Property="IsMouseOver" Value="True">
+          <Setter Property="Background" Value="{DynamicResource CardHover}"/>
+          <Setter Property="BorderBrush" Value="{DynamicResource Acc}"/>
+          <Trigger.EnterActions>
+            <BeginStoryboard>
+              <Storyboard>
+                <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)" To="-3"
+                                 Duration="{StaticResource Motion.Base}" EasingFunction="{StaticResource Motion.Ease}"/>
+              </Storyboard>
+            </BeginStoryboard>
+          </Trigger.EnterActions>
+          <Trigger.ExitActions>
+            <BeginStoryboard>
+              <Storyboard>
+                <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)" To="0"
+                                 Duration="{StaticResource Motion.Base}" EasingFunction="{StaticResource Motion.Ease}"/>
+              </Storyboard>
+            </BeginStoryboard>
+          </Trigger.ExitActions>
+        </Trigger>
+      </Style.Triggers>
+    </Style>
+
+    <Style x:Key="ExtAppCard" TargetType="Border" BasedOn="{StaticResource AppCard}">
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding IsSelected}" Value="True">
+          <Setter Property="Background" Value="{DynamicResource AccSoft}"/>
+          <Setter Property="BorderBrush" Value="{DynamicResource Acc}"/>
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+
+    <Style x:Key="WinAppCard" TargetType="Border" BasedOn="{StaticResource AppCard}">
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding IsChecked}" Value="True">
+          <Setter Property="Background" Value="{DynamicResource AccSoft}"/>
+          <Setter Property="BorderBrush" Value="{DynamicResource Acc}"/>
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+  </nav:PageView.Resources>
+
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch">
+    <StackPanel Margin="32,26,32,36">
+
+      <!-- Hero: the Rust UI's Downloads banner (hero_card("download")): icon, two-tone title and lead. -->
+      <Border x:Name="Hero" CornerRadius="16" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Acc}" BorderThickness="1" Padding="24" Margin="0,0,0,16">
+        <Border.Effect>
+          <DropShadowEffect Color="{DynamicResource AccC}" BlurRadius="34" ShadowDepth="0" Opacity="0.2"/>
+        </Border.Effect>
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+          </Grid.ColumnDefinitions>
+          <Border Grid.Column="0" Width="58" Height="58" CornerRadius="16" Background="{DynamicResource HeroIcon}" Margin="0,0,16,0" VerticalAlignment="Center">
+            <Border.Effect>
+              <DropShadowEffect Color="{DynamicResource AccC}" BlurRadius="26" ShadowDepth="10" Direction="270" Opacity="0.45"/>
+            </Border.Effect>
+            <Viewbox Width="30" Height="30" HorizontalAlignment="Center" VerticalAlignment="Center">
+              <Canvas Width="24" Height="24">
+                <Path Data="{StaticResource Ic.download}" Stroke="{DynamicResource AccT}" StrokeThickness="2"
+                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+              </Canvas>
+            </Viewbox>
+          </Border>
+          <StackPanel Grid.Column="1" VerticalAlignment="Center">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Text="Down" FontFamily="{DynamicResource FontDisplay}" FontSize="28" FontWeight="Bold" Foreground="{DynamicResource Tx}"/>
+              <TextBlock Text="loads" FontFamily="{DynamicResource FontDisplay}" FontSize="28" FontWeight="Bold" Foreground="{DynamicResource AccText}"/>
+            </StackPanel>
+            <TextBlock Text="{Binding Lead}" FontSize="14" Foreground="{DynamicResource Mu}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <!-- Sections: Windows apps / External apps -->
+      <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+        <RadioButton Style="{StaticResource ChipRadio}" GroupName="DlSection" Content="Windows apps" Tag="Windows" Click="OnSectionClick"
+                     IsChecked="{Binding IsWindows, Mode=OneWay}"/>
+        <RadioButton Style="{StaticResource ChipRadio}" GroupName="DlSection" Content="External apps" Tag="External" Click="OnSectionClick"
+                     IsChecked="{Binding IsExternal, Mode=OneWay}"/>
+      </StackPanel>
+
+      <!-- Shared search -->
+      <Grid Margin="0,2,0,16">
+        <TextBox Style="{StaticResource InputBox}" Text="{Binding Query, UpdateSourceTrigger=PropertyChanged}"
+                 MinWidth="300" HorizontalAlignment="Left" Width="380"/>
+        <StackPanel Orientation="Horizontal" IsHitTestVisible="False" Margin="14,0,0,1" VerticalAlignment="Center">
+          <Path Width="15" Height="15" Stretch="Uniform" Stroke="{DynamicResource Mu}" StrokeThickness="2"
+                StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Data="{StaticResource Ic.search}"/>
+          <TextBlock Text="Search apps..." Margin="8,0,0,0" VerticalAlignment="Center">
+            <TextBlock.Style>
+              <Style TargetType="TextBlock" BasedOn="{StaticResource Caption}">
+                <Setter Property="Visibility" Value="Collapsed"/>
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding Query}" Value="">
+                    <Setter Property="Visibility" Value="Visible"/>
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </TextBlock.Style>
+          </TextBlock>
+        </StackPanel>
+      </Grid>
+
+      <!-- ===== Windows apps (Remove apps) ===== -->
+      <StackPanel Visibility="{Binding IsWindows, Converter={StaticResource BoolToVis}}">
+        <StackPanel DataContext="{Binding Windows}">
+          <Grid Margin="0,0,0,10">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+              <TextBlock Text="{Binding CountText}" Style="{StaticResource Body}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+              <Button Style="{StaticResource PrimaryButton}" Content="{Binding RemoveText}" Command="{Binding RemoveSelectedCommand}"
+                      IsEnabled="{Binding CanRemove}"/>
+              <Button Style="{StaticResource SecondaryButton}" Content="Refresh" Margin="8,0,0,0"
+                      Command="{Binding DataContext.RefreshCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+            </StackPanel>
+            <CheckBox Style="{StaticResource Check}" Content="Only installed" IsChecked="{Binding Apps.OnlyInstalled, Mode=TwoWay}"
+                      HorizontalAlignment="Right" VerticalAlignment="Center"/>
+          </Grid>
+          <WrapPanel Margin="0,0,0,8">
+            <Button Style="{StaticResource SecondaryButton}" Content="Select recommended" Command="{Binding Apps.SelectRecommendedCommand}"/>
+            <Button Style="{StaticResource SecondaryButton}" Content="AkariOS" Command="{Binding Apps.SelectAkariOSCommand}"/>
+            <Button Style="{StaticResource SecondaryButton}" Content="Clear selection" Command="{Binding Apps.ClearRemovalsCommand}"/>
+            <Button Style="{StaticResource SecondaryButton}" Content="Clear installs" Command="{Binding Apps.ClearInstallsCommand}"/>
+          </WrapPanel>
+
+          <WrapPanel Margin="0,0,0,12">
+            <RadioButton Style="{StaticResource ChipRadio}" GroupName="RemoveList" Content="Store apps" Tag="Store apps" Click="OnRemoveListClick" IsChecked="True"/>
+            <RadioButton Style="{StaticResource ChipRadio}" GroupName="RemoveList" Content="Optional features" Tag="Optional features" Click="OnRemoveListClick"/>
+            <RadioButton Style="{StaticResource ChipRadio}" GroupName="RemoveList" Content="Windows features" Tag="Windows features" Click="OnRemoveListClick"/>
+            <RadioButton Style="{StaticResource ChipRadio}" GroupName="RemoveList" Content="Legacy apps" Tag="Legacy apps" Click="OnRemoveListClick"/>
+          </WrapPanel>
+
+          <StackPanel DataContext="{Binding Apps.CurrentRemove}">
+            <TextBlock Text="{Binding Title}" Style="{StaticResource SectionTitle}" Margin="2,0,0,4"/>
+            <TextBlock Text="{Binding Note}" Style="{StaticResource Caption}" Margin="2,0,0,10"
+                       Visibility="{Binding HasNote, Converter={StaticResource BoolToVis}}"/>
+            <ItemsControl ItemsSource="{Binding ShownRows}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <controls:CardGrid MinItemWidth="300" Spacing="14" MaxColumns="4"/>
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Border Style="{StaticResource WinAppCard}" Visibility="{Binding Shows}" MouseLeftButtonUp="OnWinCardClick">
+                    <Grid>
+                      <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                      </Grid.RowDefinitions>
+                      <Grid Grid.Row="0">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="Auto"/>
+                          <ColumnDefinition Width="*"/>
+                          <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Width="60" Height="60" CornerRadius="16" Background="{DynamicResource Ctl}"
+                                BorderBrush="{DynamicResource CtlBd}" BorderThickness="1" Margin="0,0,12,0" VerticalAlignment="Center">
+                          <controls:AppIconView Icon="{Binding Icon}" Size="36" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding Name}" Style="{StaticResource RowTitle}" FontSize="15" TextWrapping="Wrap" ToolTip="{Binding NameTip}"/>
+                          <TextBlock Text="{Binding Source}" Style="{StaticResource Caption}" Margin="0,3,0,0" TextTrimming="CharacterEllipsis" ToolTip="{Binding SourceTip}"/>
+                        </StackPanel>
+                        <CheckBox Grid.Column="2" Style="{StaticResource Check}" IsChecked="{Binding IsChecked, Mode=TwoWay}"
+                                  VerticalAlignment="Top" Margin="8,0,0,0" ToolTip="Pick to remove"/>
+                      </Grid>
+                      <TextBlock Grid.Row="1" Text="{Binding Description}" Style="{StaticResource CardDesc}" Margin="0,12,0,0"
+                                 MaxHeight="40" TextTrimming="CharacterEllipsis" TextWrapping="Wrap"/>
+                      <Grid Grid.Row="2" Margin="0,12,0,0">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="*"/>
+                          <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                          <Ellipse Width="6" Height="6" Margin="0,0,6,0" VerticalAlignment="Center">
+                            <Ellipse.Style>
+                              <Style TargetType="Ellipse">
+                                <Setter Property="Fill" Value="{DynamicResource Ter}"/>
+                                <Style.Triggers>
+                                  <DataTrigger Binding="{Binding Installed}" Value="True">
+                                    <Setter Property="Fill" Value="{DynamicResource Ok}"/>
+                                  </DataTrigger>
+                                </Style.Triggers>
+                              </Style>
+                            </Ellipse.Style>
+                          </Ellipse>
+                          <TextBlock Text="{Binding StateText}" Style="{StaticResource Caption}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                          <Button Style="{StaticResource SecondaryButton}" Content="Install" Command="{Binding RestoreAppCommand}"
+                                  Visibility="{Binding CanRestore, Converter={StaticResource BoolToVis}}" MinHeight="32" Padding="12,4" Margin="0"/>
+                          <TextBlock Text="Can't be put back here" Style="{StaticResource Caption}"
+                                     Visibility="{Binding CantRestore, Converter={StaticResource BoolToVis}}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                      </Grid>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </StackPanel>
+      </StackPanel>
+
+      <!-- ===== External apps ===== -->
+      <StackPanel Visibility="{Binding IsExternal, Converter={StaticResource BoolToVis}}">
+        <Grid Margin="0,0,0,10">
+          <TextBlock Text="{Binding ToolbarCount}" Style="{StaticResource Body}" VerticalAlignment="Center"/>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+            <TextBlock Text="Sort" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+            <ComboBox Style="{StaticResource Combo}" Width="156" ItemsSource="{Binding SortLabels}" SelectedIndex="{Binding SortIndex, Mode=TwoWay}"/>
+            <TextBlock Text="View" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="12,0,6,0"/>
+            <ComboBox Style="{StaticResource Combo}" Width="120" ItemsSource="{Binding ViewLabels}" SelectedIndex="{Binding ViewIndex, Mode=TwoWay}"/>
+          </StackPanel>
+        </Grid>
+        <WrapPanel Margin="0,0,0,12">
+          <Button Style="{StaticResource PrimaryButton}" Content="{Binding InstallSelectedText}" Command="{Binding InstallSelectedCommand}"
+                  Visibility="{Binding HasInstallPicks, Converter={StaticResource BoolToVis}}"/>
+          <Button Style="{StaticResource SecondaryButton}" Content="{Binding UninstallSelectedText}" Command="{Binding UninstallSelectedCommand}"
+                  Visibility="{Binding HasUninstallPicks, Converter={StaticResource BoolToVis}}"/>
+          <Button Style="{StaticResource SecondaryButton}" Content="Clear selection" Command="{Binding ClearSelectionCommand}"
+                  Visibility="{Binding HasSelection, Converter={StaticResource BoolToVis}}"/>
+          <Button Style="{StaticResource SecondaryButton}" Content="Refresh" Command="{Binding RefreshCommand}"/>
+          <Button Style="{StaticResource SecondaryButton}" Content="Update all" Command="{Binding UpdateAllCommand}"/>
+        </WrapPanel>
+
+        <TextBlock Text="Reading apps..." Style="{StaticResource Caption}" Margin="2,0,0,8"
+                   Visibility="{Binding IsReading, Converter={StaticResource BoolToVis}}"/>
+        <Border Style="{StaticResource CardBorder}" Padding="16" Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVis}}">
+          <TextBlock Text="{Binding EmptyText}" Style="{StaticResource Caption}"/>
+        </Border>
+
+        <ItemsControl ItemsSource="{Binding Sections}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Expander IsExpanded="{Binding IsExpanded, Mode=TwoWay}" Background="Transparent" Foreground="{DynamicResource Tx}"
+                        Margin="0,0,0,14">
+                <Expander.Header>
+                  <StackPanel Orientation="Horizontal" Margin="0,2,0,6">
+                    <TextBlock Text="{Binding Title}" Style="{StaticResource SectionTitle}" VerticalAlignment="Center"/>
+                    <Border CornerRadius="8" Padding="8,1" Background="{DynamicResource Ctl}" Margin="10,0,0,0" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding CountText}" Style="{StaticResource Caption}" VerticalAlignment="Center"/>
+                    </Border>
+                  </StackPanel>
+                </Expander.Header>
+                <ItemsControl ItemsSource="{Binding Items}" Margin="0,6,0,4">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <controls:CardGrid MinItemWidth="300" Spacing="14" MaxColumns="4"/>
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Border Style="{StaticResource ExtAppCard}" MouseLeftButtonUp="OnExtCardClick">
+                        <Grid>
+                          <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                          </Grid.RowDefinitions>
+                          <Grid Grid.Row="0">
+                            <Grid.ColumnDefinitions>
+                              <ColumnDefinition Width="Auto"/>
+                              <ColumnDefinition Width="*"/>
+                              <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Width="60" Height="60" CornerRadius="16" Background="{DynamicResource Ctl}"
+                                    BorderBrush="{DynamicResource CtlBd}" BorderThickness="1" Margin="0,0,12,0" VerticalAlignment="Center">
+                              <controls:AppIconView Icon="{Binding Icon}" Size="36" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                              <TextBlock Text="{Binding Name}" Style="{StaticResource RowTitle}" FontSize="15" TextWrapping="Wrap" ToolTip="{Binding Tip}"/>
+                              <TextBlock Text="{Binding Type}" Style="{StaticResource Caption}" Margin="0,3,0,0"/>
+                            </StackPanel>
+                            <CheckBox Grid.Column="2" Style="{StaticResource Check}" IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                      IsEnabled="{Binding CanSelect}" VerticalAlignment="Top" Margin="8,0,0,0"/>
+                          </Grid>
+                          <TextBlock Grid.Row="1" Text="{Binding Description}" Style="{StaticResource CardDesc}" Margin="0,12,0,0"
+                                     MaxHeight="40" TextTrimming="CharacterEllipsis" TextWrapping="Wrap"/>
+                          <Grid Grid.Row="2" Margin="0,12,0,0">
+                            <Grid.ColumnDefinitions>
+                              <ColumnDefinition Width="*"/>
+                              <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                              <TextBlock Text="{Binding Source}" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Tip}"/>
+                              <TextBlock Text="Caution" Style="{StaticResource Caption}" Foreground="{DynamicResource Warn}" Margin="0,2,0,0"
+                                         Visibility="{Binding IsCaution, Converter={StaticResource BoolToVis}}" ToolTip="{Binding CautionTip}"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0">
+                              <Button Style="{StaticResource SecondaryButton}" Content="Install" Command="{Binding InstallCommand}"
+                                      Visibility="{Binding CanInstall, Converter={StaticResource BoolToVis}}" MinHeight="32" Padding="12,4" Margin="0"/>
+                              <TextBlock Text="{Binding BusyText}" Style="{StaticResource Caption}" VerticalAlignment="Center"
+                                         Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}"/>
+                              <StackPanel Orientation="Horizontal" Visibility="{Binding IsInstalled, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="Installed" Style="{StaticResource Caption}" Foreground="{DynamicResource Ok}" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                                <Button Style="{StaticResource LinkButton}" Content="Uninstall" Command="{Binding UninstallCommand}" Margin="8,0,0,0"
+                                        Visibility="{Binding CanUninstall, Converter={StaticResource BoolToVis}}"/>
+                              </StackPanel>
+                              <StackPanel Visibility="{Binding IsFailed, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="{Binding Why}" Style="{StaticResource Caption}" Foreground="{DynamicResource Bad}" MaxWidth="140" TextTrimming="CharacterEllipsis"/>
+                                <Button Style="{StaticResource LinkButton}" Content="Try again" Command="{Binding InstallCommand}"/>
+                              </StackPanel>
+                            </StackPanel>
+                          </Grid>
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </Expander>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</nav:PageView>
