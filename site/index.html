@@ -14,7 +14,7 @@
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
@@ -71,6 +71,12 @@
     <symbol id="i-swap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 4 4-4 4M20 7H4M8 21l-4-4 4-4M4 17h16"/></symbol>
     <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16M18 17V9M13 17V5M8 17v-3"/></symbol>
     <symbol id="i-rocket" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09zM12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="4"/><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/></symbol>
+    <symbol id="i-toggle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="6"/><circle cx="8" cy="12" r="2"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 2 2 4-4M3 7l2 2 4-4M13 6h8M13 12h8M13 18h8"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20"/></symbol>
     <symbol id="i-discord" viewBox="0 0 24 24" fill="currentColor"><path d="M20.32 4.37A19.8 19.8 0 0 0 15.38 2.8a13.8 13.8 0 0 0-.63 1.3 18.4 18.4 0 0 0-5.5 0 12.6 12.6 0 0 0-.64-1.3 19.7 19.7 0 0 0-4.94 1.54C.53 9.05-.32 13.58.1 18.06a19.9 19.9 0 0 0 6.07 3.06 14.7 14.7 0 0 0 1.3-2.1 12.9 12.9 0 0 1-2.04-.98l.5-.39a14.2 14.2 0 0 0 12.14 0l.5.39c-.65.39-1.33.71-2.04.98.37.74.81 1.44 1.3 2.1a19.8 19.8 0 0 0 6.07-3.06c.5-5.18-.84-9.67-3.58-13.69M8.02 15.33c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.96 2.42-2.16 2.42m7.97 0c-1.19 0-2.16-1.08-2.16-2.42 0-1.33.95-2.42 2.16-2.42 1.2 0 2.18 1.1 2.16 2.42 0 1.34-.96 2.42-2.16 2.42"/></symbol>
   </defs>
 </svg>
@@ -116,151 +122,117 @@
       <span><svg><use href="#i-ok"/></svg>Revert to the Windows default</span>
     </div>
 
-    <!-- App preview -->
+    <!-- App preview: the app's own look (src/UI/Theme.Dark.xaml, MainWindow.xaml); styles in site.css under .win -->
     <div class="shot" id="shot">
-      <div class="win" role="img" aria-label="AkariOS app preview">
-        <div class="tb"><span class="ttl"><svg><use href="#logo"/></svg>AkariOS</span><i>&#x2013;</i><i>&#x25A1;</i><i>&#x2715;</i></div>
+      <div class="win" role="group" aria-label="AkariOS app preview">
+        <div class="tb"><span class="ttl"><svg><use href="#logo"/></svg><b>Akari<em>OS</em></b></span><i>&#x2013;</i><i>&#x25A1;</i><i>&#x2715;</i></div>
         <div class="app">
-          <nav class="pane" id="pane">
-            <div class="phead"><span class="lg"><svg><use href="#logo"/></svg></span><div><b>AkariOS</b><small>Version <span class="vv">2.5.0</span></small></div></div>
-            <button class="ni on" data-v="home"><svg style="color:#60a5fa"><use href="#i-home"/></svg><span>Home</span></button>
-            <button class="ni" data-v="install"><svg style="color:#ff6b7d"><use href="#i-zap"/></svg><span>Install AkariOS</span></button>
-            <button class="ni" data-v="optimize"><svg style="color:#a78bfa"><use href="#i-sliders"/></svg><span>Optimize</span></button>
-            <button class="ni" data-v="quick"><svg style="color:#4ade80"><use href="#i-check"/></svg><span>Quick toggles</span></button>
-            <button class="ni" data-v="downloads"><svg style="color:#38bdf8"><use href="#i-down"/></svg><span>Downloads</span></button>
-            <button class="ni" data-v="usb"><svg style="color:#fbbf24"><use href="#i-usb"/></svg><span>Install USB</span></button>
-            <button class="ni" data-v="iso"><svg style="color:#fb923c"><use href="#i-disc"/></svg><span>ISO Builder</span></button>
-            <button class="ni set" data-v="settings"><svg style="color:#a1a1aa"><use href="#i-gear"/></svg><span>Settings</span></button>
+          <nav class="pane" id="pane" aria-label="App preview pages">
+            <div class="phead"><span class="pa">G</span><b>Gamer</b></div>
+            <div class="psr"><svg><use href="#i-search"/></svg>Search all tweaks</div>
+            <div class="nc">Home</div>
+            <button class="ni on" data-v="home"><svg><use href="#i-home"/></svg><span>Dashboard</span></button>
+            <div class="nc">Tweaks</div>
+            <button class="ni" data-v="install"><svg><use href="#i-zap"/></svg><span>Install AkariOS</span></button>
+            <button class="ni" data-v="optimize"><svg><use href="#i-sliders"/></svg><span>Optimize</span></button>
+            <button class="ni" data-v="quick"><svg><use href="#i-toggle"/></svg><span>Quick toggles</span></button>
+            <div class="nc">Tools</div>
+            <button class="ni" data-v="downloads"><svg><use href="#i-down"/></svg><span>Downloads</span></button>
+            <button class="ni" data-v="usb"><svg><use href="#i-usb"/></svg><span>Install USB</span></button>
+            <button class="ni" data-v="iso"><svg><use href="#i-disc"/></svg><span>ISO Builder</span></button>
+            <div class="nc">App</div>
+            <button class="ni" data-v="settings"><svg><use href="#i-gear"/></svg><span>Settings</span></button>
+            <div class="prp">Restore point<b>Before changes</b></div>
           </nav>
           <div class="content">
-            <!-- Home -->
             <div class="view on" data-view="home">
-              <div class="vt">Home</div>
-              <div class="vl">Welcome back. This PC is ready for AkariOS.</div>
-              <div class="hc">
-                <svg><use href="#logo"/></svg>
-                <div><h4>Make Windows yours</h4><p>Run One-click on a fresh install, or pick every app and tweak yourself in Guided.</p></div>
-                <div class="facts"><span>Windows <b>11 Pro 25H2</b></span><span>GPU <b>NVIDIA</b></span><span>Restore point <b>On</b></span></div>
-              </div>
-              <div class="tiles">
-                <div class="tile"><div class="ic"><svg><use href="#i-zap"/></svg></div><b>Install AkariOS</b><span>One-click or Guided setup</span></div>
-                <div class="tile"><div class="ic"><svg><use href="#i-sliders"/></svg></div><b>Optimize</b><span>440+ tweaks by category</span></div>
-                <div class="tile"><div class="ic"><svg><use href="#i-check"/></svg></div><b>Quick toggles</b><span>The switches gamers reach for</span></div>
-              </div>
-              <div class="metrics">
-                <div class="metric">RAM in use<b>2.1 GB<em>↓1.4</em></b></div>
-                <div class="metric">Processes<b>74<em>↓61</em></b></div>
-                <div class="metric">Services running<b>58<em>↓47</em></b></div>
-                <div class="metric">Startup apps<b>2<em>↓7</em></b></div>
+              <div class="hd"><span class="ht"><svg><use href="#i-home"/></svg></span><div class="hx"><h4>Welcome <em>back</em></h4><p>Your system at a glance</p></div><span class="go">Optimize now</span></div>
+              <div class="dash">
+                <div class="dc"><div class="dh"><b>CPU load</b><strong>31%</strong></div><svg class="cpu" viewBox="0 0 600 150" preserveAspectRatio="none"><polyline class="gl" points="0,114 21,108 41,111 62,101 83,104 103,92 124,97 145,107 166,103 186,86 207,68 228,78 248,94 269,98 290,105 310,101 331,89 352,93 372,104 393,110 414,97 434,81 455,87 476,100 497,107 517,103 538,111 559,105 579,96 600,101"/><polyline points="0,114 21,108 41,111 62,101 83,104 103,92 124,97 145,107 166,103 186,86 207,68 228,78 248,94 269,98 290,105 310,101 331,89 352,93 372,104 393,110 414,97 434,81 455,87 476,100 497,107 517,103 538,111 559,105 579,96 600,101"/></svg><span class="mu">74 processes</span></div>
+                <div class="dc"><div class="dh"><b>Memory</b></div><div class="gauge"><i class="wv"></i><i class="wv w2"></i><div><strong>29%</strong><small>In use</small></div></div><div class="kv"><span>In use</span><b>4.6 GB</b></div><div class="kv"><span>Free</span><b>11.2 GB</b></div><div class="kv"><span>Total</span><b>15.8 GB</b></div></div>
+                <div class="dc"><div class="dh"><b>System</b></div><div class="kv"><span>Operating system</span><b>Windows 11 Pro 25H2</b></div><div class="kv"><span>Processor</span><b>AMD Ryzen 7 7800X3D</b></div><div class="kv"><span>Graphics</span><b>NVIDIA GeForce RTX 4070</b></div></div>
+                <div class="dc"><div class="dh"><b>Storage C:</b><span class="mu">42% used</span></div><div class="trk"><i style="width:42%"></i></div><span class="mu">391 GB used, 540 GB free</span></div>
+                <div class="dc since"><div class="dh"><b>Since AkariOS</b></div><div class="s2c"><div class="kv"><span>RAM in use</span><b>3.5 GB → 2.1 GB</b></div><div class="kv"><span>Processes</span><b>135 → 74</b></div><div class="kv"><span>Running services</span><b>105 → 58</b></div><div class="kv"><span>Startup apps on</span><b>9 → 2</b></div></div></div>
               </div>
             </div>
-            <!-- Install -->
             <div class="view" data-view="install">
-              <div class="vt">Install AkariOS</div>
-              <div class="vl">Two ways to set up this PC. Both make a restore point first.</div>
-              <div class="mode">
-                <div class="tile"><div class="ic"><svg><use href="#i-zap"/></svg></div><b>One-click</b><span>The full AkariOS setup in one go: apps, drivers, Safe Mode and tweaks. Restarts are handled for you. Best on a fresh install.</span><span class="go">Start One-click</span></div>
-                <div class="tile"><div class="ic"><svg><use href="#i-layout"/></svg></div><b>Guided</b><span>Pick the apps to remove and the tweaks to apply, review every change, then apply them all at once.</span><span class="go s">Start Guided</span></div>
+              <div class="hd"><span class="ht"><svg><use href="#i-zap"/></svg></span><div class="hx"><h4>Install <em>AkariOS</em></h4><p>Choose how much AkariOS does, and which browser it installs. A restore point is made first.</p></div></div>
+              <div class="dc brow"><div><b>Browser</b><span class="mu">Installed by both setups. Helium is recommended.</span></div><div class="chips br"><span class="chip on"><img src="assets/apps/helium.png" alt="" width="64" height="64"></span><span class="chip"><img src="assets/apps/google-chrome.png" alt="" width="64" height="64"></span><span class="chip"><img src="assets/apps/brave.png" alt="" width="64" height="64"></span><span class="chip"><img src="assets/apps/firefox.png" alt="" width="64" height="64"></span></div></div>
+              <div class="two">
+                <div class="dc oc rec"><div class="oh"><span class="blob"><svg><use href="#i-zap"/></svg></span><b>One-click Standard</b><span class="tagc">Recommended</span></div><p>The full AkariOS setup.</p><div class="fx"><svg><use href="#i-ok"/></svg>Driver clean in Safe Mode</div><div class="fx"><svg><use href="#i-ok"/></svg>Debloat, AkariOS tweaks and apps</div><div class="fx"><svg><use href="#i-ok"/></svg>Every restart handled</div><div class="ob"><span class="go">Start One-click</span><span class="gt">Customize...</span></div></div>
+                <div class="dc oc"><div class="oh"><span class="blob"><svg><use href="#i-sliders"/></svg></span><b>One-click Lite</b><span class="tagc">Lighter</span></div><p>A lighter set of tweaks.</p><div class="fx"><svg><use href="#i-ok"/></svg>Browser, 7-Zip and the C++ runtimes</div><div class="fx"><svg><use href="#i-ok"/></svg>Lite debloat and tweaks</div><div class="fx"><svg><use href="#i-ok"/></svg>No Safe Mode</div><div class="ob"><span class="go s">Start Lite</span><span class="gt">Customize...</span></div></div>
               </div>
-              <div class="grp" style="margin-top:20px">One-click runs in three phases</div>
-              <div class="rows">
-                <div class="row"><svg class="ic"><use href="#i-box"/></svg><div class="t"><b>1 · Preparation</b><span>Pause updates, 7-Zip, VC++ and DirectX runtimes, DDU prepared</span></div><span class="badge b-safe">Normal boot</span></div>
-                <div class="row"><svg class="ic"><use href="#i-shield"/></svg><div class="t"><b>2 · Safe Mode</b><span>Windows Security, UAC and a clean graphics driver removal</span></div><span class="badge b-cau">Safe Mode</span></div>
-                <div class="row"><svg class="ic"><use href="#i-rocket"/></svg><div class="t"><b>3 · Debloat and tweaks</b><span>Store apps, features, Edge, OneDrive, then every AkariOS tweak</span></div><span class="badge b-safe">Normal boot</span></div>
-              </div>
+              <div class="dc oc"><div class="oh"><span class="blob"><svg><use href="#i-list"/></svg></span><b>Guided</b><span class="tagc">Pick it yourself</span></div><p>For a PC you already use.</p><div class="fx"><svg><use href="#i-ok"/></svg>Pick the apps and tweaks</div><div class="fx"><svg><use href="#i-ok"/></svg>Review everything first</div><div class="fx"><svg><use href="#i-ok"/></svg>Nothing changes until you press Apply</div><div class="ob"><span class="go s">Choose changes</span></div></div>
             </div>
-            <!-- Optimize -->
             <div class="view" data-view="optimize">
-              <div class="vt">Optimize</div>
-              <div class="vl">Every tweak by category. Each change is applied right away and can be reverted.</div>
-              <div class="grp">Speed</div>
-              <div class="rows">
-                <div class="row"><svg class="ic"><use href="#i-game"/></svg><div class="t"><b>Gaming</b><span>Game Mode, Game DVR and Game Bar, GPU scheduling, windowed games</span></div><svg class="chev"><use href="#i-chev"/></svg></div>
-                <div class="row"><svg class="ic"><use href="#i-gauge"/></svg><div class="t"><b>Performance</b><span>Background apps, timer resolution, memory compression, temporary files</span></div><svg class="chev"><use href="#i-chev"/></svg></div>
-                <div class="row"><svg class="ic"><use href="#i-power"/></svg><div class="t"><b>Power</b><span>Ultimate Performance plan, power mode, hibernate and fast startup</span></div><svg class="chev"><use href="#i-chev"/></svg></div>
-              </div>
-              <div class="grp">Tuning</div>
-              <div class="rows">
-                <div class="row tw"><svg class="ic"><use href="#i-tune"/></svg><div class="t"><b>Win32 Priority Separation</b><span>Short, variable quanta with a 3:1 foreground boost (0x26)</span></div><span class="badge b-safe">Safe</span><span class="btns"><span class="a">Optimize</span><span>Default</span></span></div>
-                <div class="row tw"><svg class="ic"><use href="#i-cpu"/></svg><div class="t"><b>SvcHost split threshold</b><span>How many svchost.exe processes Windows creates</span></div><span class="badge b-safe">Safe</span><span class="btns"><span class="a">Optimize</span><span>Default</span></span></div>
-                <div class="row tw"><svg class="ic"><use href="#i-shield"/></svg><div class="t"><b>Memory integrity</b><span>Core isolation's virtualization-based security</span></div><span class="badge b-adv">Advanced</span><span class="btns"><span>Optimize</span><span>Default</span></span></div>
+              <div class="hd"><span class="ht"><svg><use href="#i-sliders"/></svg></span><div class="hx"><h4>Optimize <em>Gaming</em></h4><p>Game Mode, GPU scheduling, recording, network and input</p></div></div>
+              <div class="chips"><span class="chip on">Optimize</span><span class="chip">Customize</span><span class="chip">Hardware</span><span class="chip">Advanced</span><span class="chip">Tools</span></div>
+              <div class="chips"><span class="chip on">Gaming</span><span class="chip">Visual effects</span><span class="chip">Power</span><span class="chip">Privacy</span><span class="chip">Update</span></div>
+              <div class="grp">Game Mode and scheduling<span class="go s">Apply recommended</span></div>
+              <div class="three">
+                <div class="dc tw"><div class="th"><svg><use href="#i-game"/></svg><b>Game Mode on</b></div><p>Gives the game you play priority over background work.</p><code>gaming-game-mode</code><div class="sl"><span class="sw on"></span></div></div>
+                <div class="dc tw"><div class="th"><svg><use href="#i-game"/></svg><b>Hardware-accelerated GPU scheduling</b></div><p>Lets the graphics card manage its own scheduling.</p><code>gaming-hags</code><div class="sl"><span class="sw on"></span></div></div>
+                <div class="dc tw"><div class="th"><svg><use href="#i-game"/></svg><b>Game GPU priority</b></div><p>Gives the Games task high GPU scheduling priority.</p><code>gaming-gpu-priority</code><div class="sl"><span class="sw on"></span></div></div>
+                <div class="dc tw"><div class="th"><svg><use href="#i-game"/></svg><b>Disable Game DVR</b></div><p>Stops Windows recording games in the background.</p><code>disable-game-dvr</code><div class="sl"><span class="sw on"></span></div></div>
+                <div class="dc tw"><div class="th"><svg><use href="#i-monitor"/></svg><b>Turn off multiplane overlay (MPO)</b></div><p>For flicker and stutter on some screens.</p><code>display-mpo-off</code><div class="sl"><span class="sw"></span></div></div>
+                <div class="dc tw"><div class="th"><svg><use href="#i-wrench"/></svg><b>Background apps off</b></div><p>Store apps no longer run in the background.</p><code>performance-background-apps-off</code><div class="sl"><span class="sw on"></span></div></div>
               </div>
             </div>
-            <!-- Quick -->
             <div class="view" data-view="quick">
-              <div class="vt">Quick toggles</div>
-              <div class="vl">The switches you reach for most, each applied the moment you flip it.</div>
-              <div class="qt">
-                <div class="qcard"><h5><svg><use href="#i-zap"/></svg>Gaming</h5>
-                  <div class="qrow">Game Mode<span class="sw on"></span></div>
-                  <div class="qrow">Game DVR off<span class="sw on"></span></div>
-                  <div class="qrow">Hardware GPU scheduling<span class="sw on"></span></div>
-                  <div class="qrow">Multiplane overlay off<span class="sw"></span></div>
-                  <div class="qrow">Fullscreen exclusive<span class="sw"></span></div>
-                </div>
-                <div class="qcard"><h5><svg><use href="#i-wifi"/></svg>Connections</h5>
-                  <div class="qrow">Wi-Fi services off<span class="sw"></span></div>
-                  <div class="qrow">Bluetooth services off<span class="sw on"></span></div>
-                  <div class="qrow">VPN services off<span class="sw"></span></div>
-                  <div class="qrow">Printing off<span class="sw on"></span></div>
-                  <div class="qrow">Clipboard history<span class="sw"></span></div>
-                </div>
+              <div class="hd"><span class="ht"><svg><use href="#i-toggle"/></svg></span><div class="hx"><h4>Quick <em>toggles</em></h4><p>The switches people reach for most. Each one acts right away, and you can switch it back the same way.</p></div></div>
+              <div class="two">
+                <div class="dc q"><div class="dh"><b><svg><use href="#i-zap"/></svg>Gaming</b><span class="mu">3 of 5 on</span></div><div class="qrow">Game Mode on<span class="sw on"></span></div><div class="qrow">Disable Game DVR<span class="sw on"></span></div><div class="qrow">Hardware-accelerated GPU scheduling<span class="sw on"></span></div><div class="qrow">Turn off multiplane overlay (MPO)<span class="sw"></span></div><div class="qrow">Fullscreen exclusive (hardware legacy flip)<span class="sw"></span></div></div>
+                <div class="dc q"><div class="dh"><b><svg><use href="#i-wifi"/></svg>Connections</b><span class="mu">2 of 4 on</span></div><div class="qrow">Wi-Fi off<span class="sw"></span></div><div class="qrow">Bluetooth off<span class="sw on"></span></div><div class="qrow">Windows VPN off<span class="sw"></span></div><div class="qrow">Printing off<span class="sw on"></span></div></div>
+                <div class="dc q"><div class="dh"><b><svg><use href="#i-cpu"/></svg>System</b><span class="mu">2 of 2 on</span></div><div class="qrow">Background apps off<span class="sw on"></span></div><div class="qrow">Fast startup off<span class="sw on"></span></div></div>
+                <div class="dc q"><div class="dh"><b><svg><use href="#i-monitor"/></svg>Desktop</b><span class="mu">1 of 2 on</span></div><div class="qrow">Notifications off<span class="sw"></span></div><div class="qrow">No transparency<span class="sw on"></span></div></div>
               </div>
             </div>
-            <!-- Downloads -->
             <div class="view" data-view="downloads">
-              <div class="vt">Downloads</div>
-              <div class="vl">290 apps through winget, and the Store apps the debloat removed.</div>
-              <div class="chips"><span class="chip on">Browsers</span><span class="chip">Game launchers</span><span class="chip">Communication</span><span class="chip">Media</span><span class="chip">Dev tools</span><span class="chip">Utilities</span></div>
+              <div class="hd"><span class="ht"><svg><use href="#i-down"/></svg></span><div class="hx"><h4>Down<em>loads</em></h4><p>Apps, game launchers, runtimes and tools, installed from winget where possible.</p></div><span class="go">Install</span></div>
+              <div class="chips"><span class="chip">Windows apps</span><span class="chip on">External apps</span></div>
               <div class="apps">
-                <div class="appc"><span class="av" style="background:#4285f4">B</span><div><b>Brave</b><span>Browsers</span></div><span class="cb on"></span></div>
-                <div class="appc"><span class="av" style="background:#ff7139">F</span><div><b>Firefox</b><span>Browsers</span></div><span class="cb"></span></div>
-                <div class="appc"><span class="av" style="background:#1b2838">S</span><div><b>Steam</b><span>Game launchers</span></div><span class="cb on"></span></div>
-                <div class="appc"><span class="av" style="background:#5865f2">D</span><div><b>Discord</b><span>Communication</span></div><span class="cb on"></span></div>
-                <div class="appc"><span class="av" style="background:#2a2a2a">E</span><div><b>Epic Games</b><span>Game launchers</span></div><span class="cb"></span></div>
-                <div class="appc"><span class="av" style="background:#0e7a0d">7</span><div><b>7-Zip</b><span>Utilities</span></div><span class="cb on"></span></div>
-                <div class="appc"><span class="av" style="background:#e04f00">V</span><div><b>VLC</b><span>Media</span></div><span class="cb"></span></div>
-                <div class="appc"><span class="av" style="background:#23a9f2">V</span><div><b>VS Code</b><span>Dev tools</span></div><span class="cb"></span></div>
-                <div class="appc"><span class="av" style="background:#1db954">S</span><div><b>Spotify</b><span>Media</span></div><span class="cb"></span></div>
+                <div class="appc sel"><span class="av"><img src="assets/apps/brave.png" alt="" width="64" height="64"></span><div><b>Brave</b><span>Browsers</span></div><span class="cb on"></span></div>
+                <div class="appc sel"><span class="av"><img src="assets/apps/steam.png" alt="" width="64" height="64"></span><div><b>Steam</b><span>Game launchers</span></div><span class="cb on"></span></div>
+                <div class="appc sel"><span class="av"><img src="assets/apps/discord.png" alt="" width="64" height="64"></span><div><b>Discord</b><span>Communication</span></div><span class="cb on"></span></div>
+                <div class="appc"><span class="av"><img src="assets/apps/firefox.png" alt="" width="64" height="64"></span><div><b>Firefox</b><span>Browsers</span></div><span class="cb"></span></div>
+                <div class="appc"><span class="av"><img src="assets/apps/epic-games.png" alt="" width="64" height="64" class="mono"></span><div><b>Epic Games</b><span>Game launchers</span></div><span class="cb"></span></div>
+                <div class="appc"><span class="av"><img src="assets/apps/spotify.png" alt="" width="64" height="64"></span><div><b>Spotify</b><span>Media</span></div><span class="cb"></span></div>
+                <div class="appc sel"><span class="av"><img src="assets/apps/7-zip.png" alt="" width="64" height="64" class="mono"></span><div><b>7-Zip</b><span>Utilities</span></div><span class="cb on"></span></div>
+                <div class="appc"><span class="av"><img src="assets/apps/vlc.png" alt="" width="64" height="64"></span><div><b>VLC</b><span>Media</span></div><span class="cb"></span></div>
+                <div class="appc"><span class="av"><img src="assets/apps/vscode.png" alt="" width="64" height="64"></span><div><b>VS Code</b><span>Dev tools</span></div><span class="cb"></span></div>
               </div>
             </div>
-            <!-- USB -->
             <div class="view" data-view="usb">
-              <div class="vt">Install USB</div>
-              <div class="vl">Build an <code>autounattend.xml</code> for a Windows install USB.</div>
-              <div class="form">
-                <div class="sec"><span class="n">1</span><div class="t"><b>Language and region</b><span>Display language, keyboard, time zone</span></div><span class="inp">English (United States)</span></div>
-                <div class="sec"><span class="n">2</span><div class="t"><b>Account</b><span>A local account, no Microsoft sign-in</span></div><span class="inp">Gamer</span></div>
-                <div class="sec"><span class="n">3</span><div class="t"><b>Edition and disk</b><span>Windows 11 Pro, wipe disk 0</span></div><span class="inp">Pro</span></div>
-                <div class="sec"><span class="n">4</span><div class="t"><b>Bloatware</b><span>Apps removed during setup</span></div><span class="sw on"></span></div>
-              </div>
+              <div class="hd"><span class="ht"><svg><use href="#i-usb"/></svg></span><div class="hx"><h4>Install <em>USB</em></h4><p>Christoph Schneegans' Unattend Generator: make an autounattend.xml for a Windows install USB or a folder.</p></div></div>
+              <div class="dc row"><svg class="ic"><use href="#i-usb"/></svg><div class="t"><b>Windows setup USB found</b><span>E: · Windows 11</span></div><span class="go s">Save to a folder...</span><span class="go">Save to USB</span></div>
+              <div class="dc row"><svg class="ic"><use href="#i-globe"/></svg><div class="t"><b>Region and language</b><span>Display language, keyboard, home location</span></div><span class="tagc">Default</span></div>
+              <div class="dc row"><svg class="ic"><use href="#i-cpu"/></svg><div class="t"><b>Processor architectures</b><span>Which kinds of PC the file fits</span></div><span class="tagc">Default</span></div>
+              <div class="dc row"><svg class="ic"><use href="#i-user"/></svg><div class="t"><b>User accounts</b><span>Local accounts, no Microsoft sign-in</span></div><span class="tagc">Changed</span></div>
+              <div class="dc row"><svg class="ic"><use href="#i-folder"/></svg><div class="t"><b>File Explorer tweaks</b><span>Extensions, hidden files, the classic menu</span></div><span class="tagc">Changed</span></div>
+              <div class="dc row"><svg class="ic"><use href="#i-layout"/></svg><div class="t"><b>Start menu and taskbar</b><span>Search, Widgets and pinned apps</span></div><span class="tagc">Default</span></div>
             </div>
-            <!-- ISO -->
             <div class="view" data-view="iso">
-              <div class="vt">ISO Builder</div>
-              <div class="vl">Your own Windows 11 ISO, with AkariOS built in.</div>
-              <div class="iso">
-                <div class="rows">
-                  <div class="row"><svg class="ic"><use href="#i-down"/></svg><div class="t"><b>Source</b><span>UUP Dump 23H2 to 26H2, or Massgrave LTSC and IoT LTSC</span></div><svg class="chev"><use href="#i-chev"/></svg></div>
-                  <div class="row"><svg class="ic"><use href="#i-trash"/></svg><div class="t"><b>Remove</b><span>Apps, features, Edge, OneDrive and Windows AI</span></div><svg class="chev"><use href="#i-chev"/></svg></div>
-                  <div class="row"><svg class="ic"><use href="#i-shield"/></svg><div class="t"><b>Defender and updates</b><span>Your way, set before first boot</span></div><svg class="chev"><use href="#i-chev"/></svg></div>
-                  <div class="row"><svg class="ic"><use href="#i-cpu"/></svg><div class="t"><b>Drivers</b><span>Add this PC's drivers to the image</span></div><svg class="chev"><use href="#i-chev"/></svg></div>
-                  <div class="row"><svg class="ic"><use href="#i-file"/></svg><div class="t"><b>Answer file</b><span>From Install USB, built into the image</span></div><svg class="chev"><use href="#i-chev"/></svg></div>
-                </div>
-                <div class="side"><b>Building image</b><span>Mounting install.wim · Removing packages</span><div class="bar"><i></i></div><span>Mode: Lite</span><span>Edition: Windows 11 Pro</span><span>Output: AkariOS-26H2.iso</span></div>
+              <div class="hd"><span class="ht"><svg><use href="#i-disc"/></svg></span><div class="hx"><h4>ISO <em>Builder</em></h4><p>Make a Windows 11 ISO with what you don't want left out and AkariOS on it. Your own Windows and your ISO are not changed.</p></div></div>
+              <div class="chips stp"><span class="chip on"><i>1</i>Start</span><span class="chip"><i>2</i>Windows image</span><span class="chip"><i>3</i>Components</span><span class="chip"><i>4</i>Build settings</span><span class="chip"><i>5</i>Review</span><span class="chip"><i>6</i>Create ISO</span></div>
+              <div class="two">
+                <div class="dc oc rec"><div class="oh"><span class="blob"><svg><use href="#i-zap"/></svg></span><b>AkariOS</b><span class="tagc">Recommended</span></div><p>The AkariOS setup out of the box: One-click's app removals done in the image, its settings already written, and the rest run at the first sign-in.</p></div>
+                <div class="dc oc"><div class="oh"><span class="blob"><svg><use href="#i-sliders"/></svg></span><b>Lite</b><span class="tagc">Update-safe</span></div><p>Tiny11's set: the bundled apps, Edge and WebView2, OneDrive, ads and Copilot out; Windows Update, Defender, recovery and the Store kept.</p></div>
+                <div class="dc oc"><div class="oh"><span class="blob"><svg><use href="#i-box"/></svg></span><b>Minimal</b><span class="tagc">For test VMs only</span></div><p>Tiny11 Core: the smallest image, for test VMs only. No Windows Update, Defender or recovery, and it can never be updated or repaired.</p></div>
+                <div class="dc oc"><div class="oh"><span class="blob"><svg><use href="#i-gear"/></svg></span><b>Custom</b><span class="tagc">Choose yourself</span></div><p>Pick the removal groups and the image's own apps and features yourself.</p></div>
               </div>
+              <div class="wf"><span>Step 1 of 6 · Start</span><span class="go">Next</span></div>
             </div>
-            <!-- Settings -->
             <div class="view" data-view="settings">
-              <div class="vt">Settings</div>
-              <div class="vl">Theme, accent, updates and your saved settings.</div>
-              <div class="rows">
-                <div class="row"><svg class="ic"><use href="#i-sparkle"/></svg><div class="t"><b>Accent colour</b><span>Akari crimson, or follow Windows</span></div><span class="sw on"></span></div>
-                <div class="row"><svg class="ic"><use href="#i-swap"/></svg><div class="t"><b>Import / Export settings</b><span>Save this PC's settings to a file, load them on another PC</span></div><svg class="chev"><use href="#i-chev"/></svg></div>
-                <div class="row"><svg class="ic"><use href="#i-history"/></svg><div class="t"><b>Run history</b><span>The last 10 runs, each with Undo</span></div><svg class="chev"><use href="#i-chev"/></svg></div>
-                <div class="row"><svg class="ic"><use href="#i-refresh"/></svg><div class="t"><b>About</b><span>Version <span class="vv">2.5.0</span> · You're up to date</span></div><svg class="chev"><use href="#i-chev"/></svg></div>
-              </div>
+              <div class="hd"><span class="ht"><svg><use href="#i-gear"/></svg></span><div class="hx"><h4>App <em>settings</em></h4><p>How AkariOS looks, your settings files, recovery and updates.</p></div></div>
+              <div class="grp">Appearance</div>
+              <div class="dc row"><svg class="ic"><use href="#i-sun"/></svg><div class="t"><b>App theme</b><span>Select which app theme to display</span></div><div class="chips in"><span class="chip">Light</span><span class="chip on">Dark</span><span class="chip">System</span></div></div>
+              <div class="dc row"><svg class="ic"><use href="#i-sparkle"/></svg><div class="t"><b>Accent colour</b><span>Akari crimson, or your Windows accent</span></div><span class="inp">Akari crimson</span></div>
+              <div class="grp">Recovery</div>
+              <div class="dc row"><svg class="ic"><use href="#i-undo"/></svg><div class="t"><b>Undo the last run</b><span>Puts back the settings the last run changed</span></div><span class="go s">Undo</span></div>
+              <div class="grp">About</div>
+              <div class="dc row"><svg class="ic"><use href="#i-info"/></svg><div class="t"><b>AkariOS <span class="vv">2.5.0</span></b><span>You're up to date</span></div><span class="go s">Check for updates</span></div>
             </div>
+            <div class="stl"><i></i>Ready<code>AkariOS <span class="vv">2.5.0</span></code></div>
           </div>
         </div>
       </div>
@@ -283,7 +255,7 @@
     <div class="head rv">
       <div class="eyebrow">Everything in one app</div>
       <h2>From a fresh install to a tuned gaming PC.</h2>
-      <p class="sub">AkariOS brings the debloat, the tweaks, the drivers, the apps and even the install media together in one Windows 11-style app.</p>
+      <p class="sub">AkariOS brings the debloat, the tweaks, the drivers, the apps and even the install media together in one app.</p>
     </div>
 
     <div class="bento">
@@ -295,8 +267,8 @@
             <p>One-click runs the full AkariOS setup in one go and handles the restarts, including the trip through Safe Mode. Guided lets you pick the apps to remove and the tweaks to apply, shows you every change, then applies them together.</p>
             <ul>
               <li><svg><use href="#i-ok"/></svg>Restarts and Safe Mode resume automatically</li>
-              <li><svg><use href="#i-ok"/></svg>Step timings and a live log while it runs</li>
-              <li><svg><use href="#i-ok"/></svg>Before and after numbers on Home once it's done</li>
+              <li><svg><use href="#i-ok"/></svg>Progress and every change shown in the window while it runs</li>
+              <li><svg><use href="#i-ok"/></svg>Before and after numbers on the Dashboard once it's done</li>
             </ul>
           </div>
           <div class="phases">
@@ -307,7 +279,7 @@
         </div>
       </div>
 
-      <div class="card s3 rv"><div class="ic"><svg><use href="#i-sliders"/></svg></div><h3>Optimize</h3><p>440+ tweaks in 33 categories, laid out like Windows 11 Settings. Each row shows its current state, a risk badge and Optimize / Default buttons.</p></div>
+      <div class="card s3 rv"><div class="ic"><svg><use href="#i-sliders"/></svg></div><h3>Optimize</h3><p>440+ tweaks in 33 categories, a card each. Every card shows its current state and a switch or list to change it, and what it changes in Windows.</p></div>
       <div class="card s3 rv"><div class="ic"><svg><use href="#i-check"/></svg></div><h3>Quick toggles</h3><p>Game Mode, Game DVR, GPU scheduling, MPO, VBS, Defender, Wi-Fi and Bluetooth services: the switches gamers reach for, on one page.</p></div>
 
       <div class="card s2 rv"><div class="ic"><svg><use href="#i-down"/></svg></div><h3>Downloads</h3><p>290 apps across 17 categories through winget: browsers, launchers, chat, dev tools. Update all or uninstall in one click.</p></div>
@@ -323,7 +295,7 @@
 
       <div class="card s2 rv"><div class="ic"><svg><use href="#i-swap"/></svg></div><h3>Import / Export</h3><p>Save this PC's settings to a file and load them on another PC, reviewed before anything changes.</p></div>
       <div class="card s2 rv"><div class="ic"><svg><use href="#i-wrench"/></svg></div><h3>Tools</h3><p>Latest NVIDIA, AMD and Intel drivers, DDU, cleanup, Windows Update and network resets, hardware checks.</p></div>
-      <div class="card s2 rv"><div class="ic"><svg><use href="#i-refresh"/></svg></div><h3>Updates itself</h3><p>New releases install from the About page. Your settings and presets stay in <code>%LOCALAPPDATA%\Akari</code>.</p></div>
+      <div class="card s2 rv"><div class="ic"><svg><use href="#i-refresh"/></svg></div><h3>Updates itself</h3><p>New releases install from Settings. Your settings and presets stay in <code>%LOCALAPPDATA%\Akari</code>.</p></div>
     </div>
   </section>
 
@@ -499,7 +471,7 @@
       <details><summary>Windows says "Windows protected your PC". Is that normal?</summary><p><code>AkariOS.exe</code> is a small launcher that starts <code>Akari.ps1</code> as administrator, and it isn't code-signed. The first time, SmartScreen may show that message: click <b>More info</b>, then <b>Run anyway</b>. <code>AkariOS-Native-Setup.exe</code> isn't signed either.</p></details>
       <details><summary>My antivirus flagged it. Why?</summary><p>Some antivirus tools flag any tool that changes Windows settings, especially security settings. The source of the PowerShell app is all in the repository, so you can read exactly what every tweak does before you run it.</p></details>
       <details><summary>Can I undo what AkariOS changed?</summary><p>Yes, for settings. On first launch AkariOS offers to make a restore point, and a restore point is ensured before the first change of a session (an existing AkariOS restore point is reused without asking). Every tweak has a Revert to the Windows default, each card's <b>What it changes</b> can undo back to your values before AkariOS first changed it, and Run history's Undo puts a whole run back to your previous values. Actions such as app installs, cleanups and removed apps can't be undone, and AkariOS tells you before they run.</p></details>
-      <details><summary>Should I use One-click or Guided?</summary><p>One-click Standard is the full AkariOS setup, best on a fresh install: it restarts into Safe Mode and back on its own. The native app also has One-click Lite, a lighter setup without Safe Mode. Guided, in the PowerShell app, is for a PC you already use: you choose every app and tweak and review the list before anything changes. You can also skip both and use Optimize or Quick toggles to change settings one by one.</p></details>
+      <details><summary>Should I use One-click or Guided?</summary><p>One-click Standard is the full AkariOS setup, best on a fresh install: it restarts into Safe Mode and back on its own. One-click Lite is a lighter setup without Safe Mode. Guided, in the PowerShell app, is for a PC you already use: you choose every app and tweak and review the list before anything changes. You can also skip both and use Optimize or Quick toggles to change settings one by one.</p></details>
       <details><summary>Does it work on Windows 10?</summary><p>Not any more. Since 2.5.0 AkariOS supports Windows 11 only. On Windows 10, stay on <a href="https://github.com/isleap9/AkariOS/releases/tag/v2.4.0" target="_blank" rel="noopener">2.4.0</a>.</p></details>
       <details><summary>What's the difference between the PowerShell app and the native app?</summary><p>The PowerShell app runs from the open source in the repository and needs nothing but Windows PowerShell 5.1. The native app is a WPF app on .NET 10 with no PowerShell engine, installed with its own setup and uninstaller, and adds a live Dashboard, Graphics cards (profiles and fan curves) and Competitive Mode. They share the same tweak catalogue, presets and rules.</p></details>
       <details><summary>Where are my settings stored?</summary><p>Your settings, presets and run history survive updates. The PowerShell app keeps them in <code>%LOCALAPPDATA%\Akari</code>; the native app in <code>%LOCALAPPDATA%\AkariOS.Native</code>; presets are shared in <code>%LOCALAPPDATA%\Akari\presets</code>.</p></details>
@@ -571,8 +543,8 @@
   };
   items.forEach(i => i.addEventListener('click', () => { auto = false; show(i.dataset.v); }));
   $$('.sw').forEach(s => s.addEventListener('click', () => { auto = false; s.classList.toggle('on'); }));
-  $$('.appc').forEach(a => a.addEventListener('click', () => { auto = false; a.querySelector('.cb').classList.toggle('on'); }));
-  $$('.chip').forEach(c => c.addEventListener('click', () => { auto = false; $$('.chip').forEach(x => x.classList.remove('on')); c.classList.add('on'); }));
+  $$('.appc').forEach(a => a.addEventListener('click', () => { auto = false; a.classList.toggle('sel', a.querySelector('.cb').classList.toggle('on')); }));
+  $$('.chip').forEach(c => c.addEventListener('click', () => { auto = false; [...c.parentElement.children].forEach(x => x.classList.toggle('on', x === c)); }));
   $('#shot').addEventListener('mouseenter', () => auto = false, { once: true });
   setInterval(() => { if (!auto || document.hidden) return; idx = (idx + 1) % items.length; show(items[idx].dataset.v); }, 4200);
 
@@ -663,7 +635,7 @@
   fetch('https://api.github.com/repos/isleap9/AkariOS/releases/latest').then(r => r.ok ? r.json() : null).then(r => {
     if (!r || !r.tag_name) return;
     const v = r.tag_name.replace(/^v/, '');
-    $('#ver').textContent = 'v' + v; $$('.vv').forEach(e => e.textContent = v);
+    $('#ver').textContent = 'v' + v; $$('.vv').forEach(e => { if (v.localeCompare(e.textContent, 'en', { numeric: true }) > 0) e.textContent = v; });
     const d = new Date(r.published_at);
     if (!isNaN(d)) $('#verText').textContent = 'Released ' + d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
   }).catch(() => {});

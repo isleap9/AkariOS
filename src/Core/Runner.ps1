@@ -72,6 +72,12 @@ function Invoke-AkariTweak($Tweak, [ValidateSet('Apply', 'Revert')][string]$Mode
             Invoke-AkariTweakBlock $Tweak.$Mode $Mode
         }
     } catch {
+        # a block that can't run now, through no fault of its own, throws 'Skipped: <why>' (the native SkippedException)
+        if ("$($_.Exception.Message)" -match '^Skipped: (.+)$') {
+            $why = $Matches[1]
+            Write-Log "Skipped: $($Tweak.Name) ($why)"
+            return New-AkariOutcome $Tweak.Id $Mode 'Skipped' $false $why
+        }
         Write-Log "Failed: $($Tweak.Name): $($_.Exception.Message)"
         return New-AkariOutcome $Tweak.Id $Mode 'Failed' $false $_.Exception.Message
     }

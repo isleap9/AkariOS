@@ -9,7 +9,8 @@ $Tw = Join-Path $Root 'Tweaks'
 Describe 'Customize: Requires on version-only settings' {
     . "$Core\Loader.ps1"
     $r = Get-AkariTweaks $Tw
-    $rows = foreach ($t in @($r.Tweaks | Where-Object { $_.Registry })) { foreach ($e in $t.Registry) { [pscustomobject]@{ T = $t; Path = $e.Path; Name = $e.Name } } }
+    # not One-click Lite's own steps: never listed, so nothing to hide on another Windows
+    $rows = foreach ($t in @($r.Tweaks | Where-Object { $_.Registry -and $_.Section -ne 'OneClick' })) { foreach ($e in $t.Registry) { [pscustomobject]@{ T = $t; Path = $e.Path; Name = $e.Name } } }
 
     It 'marks Windows 11-only values Win11' {
         $w11 = @($rows | Where-Object { $_.Name -in 'TaskbarAl', 'HideRecommendedSection', 'TaskbarMn', 'ShowCopilotButton', 'TaskbarEndTask', 'AllAppsViewMode' -or $_.Path -like '*FeatureManagement\Overrides*' -or $_.Path -like '*Policies\Microsoft\Dsh' })
@@ -42,7 +43,7 @@ Describe 'AkariOS marks match OneClick\reg.reg' {
     . "$PSScriptRoot\RegFile.ps1"
     $reg = Read-AkariRegFile (Join-Path $Root 'OneClick\reg.reg')
     # a registry tweak "is AkariOS" when reg.reg sets every one of its values to what Apply sets (a Choice: Recommended)
-    $check = foreach ($t in @((Get-AkariTweaks $Tw).Tweaks | Where-Object { $_.Section -ne 'Apps' -and $_.Registry })) {
+    $check = foreach ($t in @((Get-AkariTweaks $Tw).Tweaks | Where-Object { $_.Section -notin 'Apps', 'OneClick' -and $_.Registry })) {
         $same = @(foreach ($e in $t.Registry) {
             $want = if ($t.Kind -eq 'Choice') { $t.Recommended } else { $e.Value }
             $v = Get-AkariRegFileValue $reg $e

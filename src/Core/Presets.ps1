@@ -191,7 +191,7 @@ $AkariOneClickVbs = 'security-vbs-off'
 $AkariOneClickDrivers = @('oneclick-ddu-prepare', 'oneclick-ddu-clean')
 # Game Pass, Xbox sign-in and the Game Bar: left out of appx/* when the Xbox apps are kept
 $AkariOneClickXbox = @('Microsoft.GamingApp', 'Microsoft.XboxIdentityProvider', 'Microsoft.Xbox.TCUI', 'Microsoft.XboxGamingOverlay',
-    'Microsoft.XboxGameOverlay', 'Microsoft.XboxSpeechToTextOverlay')
+    'Microsoft.XboxGameOverlay', 'Microsoft.XboxSpeechToTextOverlay', 'Microsoft.GamingServices')
 $AkariOneClickWallpaper = 'theme-akarios-wallpaper'
 $AkariOneClickBlackWallpaper = 'theme-black-wallpaper'
 # Windows Update: Paused = the preset's update-mode; SecurityOnly = update-mode's Security updates only in the same
@@ -371,3 +371,6 @@ function Get-AkariOneClickNotes($Picks) {
     if ($Picks.TimerResolution) { 'One-click: the timer resolution service is installed.' }
     if ($Picks.Chassis -eq 'Laptop') { 'One-click: this PC is a laptop, the Ultimate Performance power plan is left out.' }
 }
+
+# One-click Lite: its own preset and picks
+. "$PSScriptRoot\OneClickLite.ps1"

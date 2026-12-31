@@ -74,7 +74,7 @@ latest version.
 | ⚡ **One-line install** *(recommended)* | The command above | Installs to `C:\AkariOS` with shortcuts, verified by SHA-256. Run again to update. |
 | 📦 **Portable zip** | `AkariOS-<version>.zip` | Unpack anywhere and run `AkariOS.exe`, a small launcher that starts `Akari.ps1` as administrator. |
 | 📜 **Individual scripts** | `AkariOS-Scripts-<version>.zip` | Every tweak as its own PowerShell script, made from the app's own tweak files. |
-| **Native app** | `AkariOS-Native-Setup.exe` | A WPF app on .NET 10 with its own installer and uninstaller. Adds One-click Lite, graphics card tuning and Competitive Mode. |
+| **Native app** | `AkariOS-Native-Setup.exe` | A WPF app on .NET 10 with its own installer and uninstaller. Adds graphics card tuning and Competitive Mode. |
 
 All four are on [Releases](https://github.com/isleap9/AkariOS/releases/latest). The PowerShell app and the native app
 update themselves from their About / Settings pages.
@@ -108,7 +108,7 @@ Installers menu; Store apps, Optional features and Windows features list what is
 | Mode | For | What happens |
 |---|---|---|
 | **One-click Standard** | A fresh install | The full AkariOS setup in one go. Pick a browser and start, or change every option under Customize. Restarts and Safe Mode are handled for you. |
-| **One-click Lite** *(native app)* | A lighter setup | Fewer apps removed and fewer tweaks, no Safe Mode and no driver clean. |
+| **One-click Lite** | A lighter setup | Fewer apps removed and fewer tweaks, no Safe Mode and no driver clean. |
 | **Guided** *(PowerShell app)* | A PC you already use | Pick the apps to remove and the tweaks to apply, review every change, then apply them in one go. |
 
 One-click Standard runs the `AkariOS` preset in three phases, with its progress in the window:
@@ -222,7 +222,7 @@ own values. Installs, cleanups and removed apps can't be undone, and AkariOS tel
 <summary><b>One-click, Lite or Guided?</b></summary>
 <br>
 One-click Standard is the full AkariOS setup for a fresh install; it restarts into Safe Mode and back on its own. One-click
-Lite (native app) is a lighter setup without Safe Mode. Guided (PowerShell app) is for a PC you already use: you choose
+Lite is a lighter setup without Safe Mode. Guided (PowerShell app) is for a PC you already use: you choose
 every app and tweak and review the list first. Optimize and Quick toggles change settings
 one at a time.
 </details>

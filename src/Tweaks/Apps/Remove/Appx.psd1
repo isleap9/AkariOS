@@ -97,6 +97,8 @@
         @{ Name = 'Microsoft.People'; Display = 'People'; Description = 'Required for & included with Mail & Calendar (discontinued)'; Risk = 'Safe' }
         @{ Name = 'Microsoft.RemoteDesktop'; Display = 'Remote Desktop'; Description = 'Microsoft Remote Desktop client for connecting to remote PCs.'; Risk = 'Caution' }
         @{ Name = 'Microsoft.ScreenSketch'; Display = 'Snipping Tool'; Description = 'Snipping Tool (Screenshot and annotation tool)'; Risk = 'Caution'; Keep = $true }
+        @{ Name = 'Microsoft.Edge.GameAssist'; Display = 'Edge Game Assist'; Description = 'Browser sidebar for games from Microsoft Edge'; Risk = 'Safe' }
+        @{ Name = 'Microsoft.GamingServices'; Display = 'Gaming Services'; Description = 'Needed by Game Pass games'; Risk = 'Safe' }
         @{ Name = 'Microsoft.StartExperiencesApp'; Display = 'Widgets Experience'; Description = 'This app powers Windows Widgets My Feed'; Risk = 'Caution' }
         @{ Name = 'Microsoft.Whiteboard'; Display = 'Whiteboard'; Description = 'Digital collaborative whiteboard app'; Risk = 'Caution' }
         @{ Name = 'Microsoft.Windows.Photos'; Display = 'Photos'; Description = 'Default photo viewing and basic editing app'; Risk = 'Caution'; Keep = $true }

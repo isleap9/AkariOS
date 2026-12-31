@@ -4,6 +4,8 @@
 # then the result (step 3). Also the Legacy page list, Downloads' uninstall and installed read.
 # Needs UI\Selection.ps1 and UI\Cards.ps1. Initialize-AkariSteps wires the window elements (called by UI\Shell.ps1).
 
+. "$PSScriptRoot\OneClickLite.ps1"
+
 $AkariSectionOrder = 'Optimize', 'Customize', 'Hardware', 'Advanced'
 $AkariSectionHeaders = @{ Hardware = 'Graphics & Hardware' }
 $AkariStepNames = 'Apps', 'Tweaks', 'Review & Apply'
@@ -289,7 +291,8 @@ function Set-AkariChoiceTarget([string]$Id, $Value) {
 # the presets the menu lists: built-in (Presets\), Last used, the user's own
 function Get-AkariQuickSelectList {
     $all = @(Get-AkariPresets "$Root\Presets")
-    @($all | Where-Object { $_.Builtin }) + @(Get-AkariLastUsed | Where-Object { $_ }) + @($all | Where-Object { -not $_.Builtin })
+    # not AkariOS Lite: most of it is One-click Lite's own steps, which Guided doesn't list
+    @($all | Where-Object { $_.Builtin -and $_.Name -ne $AkariLitePreset }) + @(Get-AkariLastUsed | Where-Object { $_ }) + @($all | Where-Object { -not $_.Builtin })
 }
 
 # puts the Selection on $Preset: every row back where it starts, then the preset's changes checked. Both views are
@@ -666,21 +669,30 @@ function Get-AkariOneClickConfirmText($Picks) {
     $q
 }
 
+# one confirmation: what the setup will do, then its warning
 function Confirm-AkariOneClick($Picks) {
-    Confirm-AkariDialog (Get-AkariOneClickConfirmText $Picks) 'Start One-click' 'Cancel' 'Warning' 'Start One-click now?'
+    $t = if ($Picks.Browser) { Find-AkariTweak ([string]$Picks.Browser) }
+    $name = if ($t) { [string]$t.Name } else { [string]$Picks.Browser }
+    if ($Picks.Lite) {
+        $text = (@(Get-AkariLiteSummary $Picks $name) + '' + (Get-AkariLiteConfirmText $Picks)) -join "`n"
+        return Confirm-AkariDialog $text 'Start One-click' 'Cancel' 'Warning' 'Start One-click Lite?'
+    }
+    $text = (@(Get-AkariStandardSummary $Picks $name) + '' + (Get-AkariOneClickConfirmText $Picks)) -join "`n"
+    Confirm-AkariDialog $text 'Start One-click' 'Cancel' 'Warning' 'Start One-click Standard?'
 }
 
 # One-click with optional picks: the Standard card and the Customize screen call this with theirs; no argument =
-# the recommended picks with the chosen browser. One confirmation, then the same console hand-off as before.
+# the recommended picks with the chosen browser. Lite picks ($Picks.Lite) run the Lite preset. One confirmation, then
+# the install screen in the window.
 function Start-AkariOneClick($Picks = $null) {
-    $path = "$Root\Presets\AkariOS.json"
+    $path = if ($Picks -and $Picks.Lite) { "$Root\Presets\AkariOS-Lite.json" } else { "$Root\Presets\AkariOS.json" }
     if (-not (Test-Path $path)) { Show-AkariMessage "Missing: $path" 'Error'; return }
     if ($script:Busy) { Show-AkariMessage "$($script:BusyLabel) is still running. Start One-click when it is done." 'Info' 'One-click'; return }
     $chassis = try { Get-AkariChassis } catch { 'Desktop' }
     $isHome = try { (Get-AkariEdition) -like 'Core*' } catch { $false }
     if ($null -eq $Picks) { $Picks = Get-AkariOneClickDefaultPicks $chassis $isHome }
     if (-not (Confirm-AkariOneClick $Picks)) { return }
-    foreach ($n in Get-AkariOneClickNotes $Picks) { Write-ErrLog $n }
+    foreach ($n in $(if ($Picks.Lite) { Get-AkariLiteNotes $Picks } else { Get-AkariOneClickNotes $Picks })) { Write-ErrLog $n }
     # the picks, then the install screen in the window (UI\InstallRun.ps1, ADR 0023); the restore point rule is asked
     # here, the job makes the restore point first
     $script:OneClickPicks = $Picks
@@ -714,6 +726,15 @@ function Get-AkariOneClickCustomPicks([string]$Chassis, [bool]$IsHome) {
     ConvertTo-AkariOneClickPicks $questions $picked $Chassis
 }
 
+# Lite's questions on this PC, and its picks: the recommended ones, or with what the Customize screen changed
+function Read-AkariLiteQuestions([string]$Chassis) {
+    $v = try { Get-AkariRegValue 'HKLM:\SYSTEM\CurrentControlSet\Control\PriorityControl' 'Win32PrioritySeparation' } catch { $null }
+    Get-AkariLiteQuestions $(if ($null -ne $v) { '0x{0:X2}' -f [int]$v } else { '' }) $Chassis
+}
+function Get-AkariLiteChosenPicks([string]$Chassis) {
+    ConvertTo-AkariLitePicks @(Read-AkariLiteQuestions $Chassis) $script:OneClickLitePicked $script:OneClickBrowser $Chassis
+}
+
 # the five phases of One-click, as the chooser explains them
 $AkariOneClickPhases = @(
     @('Prepare', 'Allows scripts, makes a restore point, gets the graphics driver cleanup ready'),
@@ -722,7 +743,6 @@ $AkariOneClickPhases = @(
     @('Debloat and tweaks', 'Removes Store apps and features, applies every AkariOS Tweak, installs your apps'),
     @('Finish', 'Rebuilds performance counters, applies the final registry set, restarts one last time'))
 
-# Install AkariOS: two large tiles (One-click recommended, Guided), what One-click does in five phases, and the warning
 # the Customize screen's question groups (the native app's Standard groups)
 $AkariOneClickGroups = @(
     @{ Title = 'Apps'; Keys = @('KeepEdge', 'KeepOneDrive', 'StoreApps', 'KeepXbox') }
@@ -732,7 +752,10 @@ $AkariOneClickGroups = @(
     @{ Title = 'Extras'; Keys = @('TimerResolution') }
 )
 if ($null -eq $script:OneClickCustom) { $script:OneClickCustom = $false }
+# the setup the Customize screen is for, and what was changed there for each (question Key -> option index)
+if (-not $script:OneClickTier) { $script:OneClickTier = 'Standard' }
 if ($null -eq $script:OneClickPicked) { $script:OneClickPicked = @{} }
+if ($null -eq $script:OneClickLitePicked) { $script:OneClickLitePicked = @{} }
 if (-not $script:OneClickBrowser) { $script:OneClickBrowser = $AkariOneClickBrowser }
 
 # a setup's card: its icon tile ($Rec = Acc and an Acc edge), the title and a badge, a line, the facts ticked, its buttons
@@ -771,14 +794,14 @@ function New-AkariOneClickCard([string]$Icon, [string]$Title, [string]$Caption, 
     $b
 }
 
-# one option chip (the Selector's look); Tag = @{ Key; Index }
-function New-AkariOneClickChip([string]$Key, [int]$Index, [string]$Text, [bool]$On) {
+# one option chip (the Selector's look); Tag = @{ Key; Index; Picked }, Picked = the setup's table it writes into
+function New-AkariOneClickChip([string]$Key, [int]$Index, [string]$Text, [bool]$On, $Picked = $script:OneClickPicked) {
     $r = [Windows.Controls.RadioButton]::new()
     $r.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'Selector')
     $r.GroupName = "oc-$Key"; $r.Content = $Text; $r.Margin = [Windows.Thickness]::new(0, 0, 8, 8)
-    $r.Tag = @{ Key = $Key; Index = $Index }
+    $r.Tag = @{ Key = $Key; Index = $Index; Picked = $Picked }
     $r.IsChecked = $On
-    $r.Add_Checked({ param($s, $e) if ($s.IsChecked) { $script:OneClickPicked[[string]$s.Tag.Key] = [int]$s.Tag.Index } })
+    $r.Add_Checked({ param($s, $e) if ($s.IsChecked) { $s.Tag.Picked[[string]$s.Tag.Key] = [int]$s.Tag.Index } })
     $r
 }
 
@@ -793,7 +816,7 @@ function New-AkariOneClickBrowserRow {
     $b.Margin = [Windows.Thickness]::new(0, 0, 0, 14)
     $sp = [Windows.Controls.StackPanel]::new()
     $t = New-AkariText 'Browser' 15 'Tx' 'SemiBold'; Set-AkariFont $t 'Display'; [void]$sp.Children.Add($t)
-    $cap = New-AkariText 'Installed by One-click. Helium is recommended.' 12 'Mu'; $cap.Margin = [Windows.Thickness]::new(0, 2, 0, 8)
+    $cap = New-AkariText 'Installed by both setups. Helium is recommended.' 12 'Mu'; $cap.Margin = [Windows.Thickness]::new(0, 2, 0, 8)
     [void]$sp.Children.Add($cap)
     $wp = [Windows.Controls.WrapPanel]::new()
     foreach ($br in $browsers) {
@@ -820,19 +843,21 @@ function Get-AkariOneClickBrowserChips($Tweaks, [string]$Current) {
     if ($some.Count) { $some } else { $all }
 }
 
-# the Customize screen: grouped rows of chips, Reset to recommended / Back / Start One-click
+# the Customize screen of $script:OneClickTier: grouped rows of chips, Start / Reset to recommended / Back
 function Show-AkariOneClickCustomize {
-    Set-AkariHeader @('Install AkariOS') 'Pick what One-click Standard does. Recommended options are already selected.'
+    $lite = ($script:OneClickTier -eq 'Lite')
+    $picked = if ($lite) { $script:OneClickLitePicked } else { $script:OneClickPicked }
+    Set-AkariHeader @('Install AkariOS') "Pick what One-click $script:OneClickTier does. Recommended options are already selected."
     $chassis = try { Get-AkariChassis } catch { 'Desktop' }
     $isHome = try { (Get-AkariEdition) -like 'Core*' } catch { $false }
     $browsers = @(Get-AkariOneClickBrowsers $script:Tweaks)
     $browserRow = New-AkariOneClickBrowserRow
     if ($browserRow) { [void]$StepBody.Children.Add($browserRow) }
-    [void]$StepBody.Children.Add((New-AkariSection 'Customize One-click Standard' -First))
-    $questions = @(Get-AkariOneClickQuestions $browsers $chassis $isHome)
+    [void]$StepBody.Children.Add((New-AkariSection "Customize One-click $script:OneClickTier" -First))
+    $questions = @(if ($lite) { Read-AkariLiteQuestions $chassis } else { Get-AkariOneClickQuestions $browsers $chassis $isHome })
     $byKey = @{}; foreach ($q in $questions) { $byKey[$q.Key] = $q }
     $first = $true
-    foreach ($grp in $AkariOneClickGroups) {
+    foreach ($grp in $(if ($lite) { $AkariLiteGroups } else { $AkariOneClickGroups })) {
         $rows = @($grp.Keys | Where-Object { $byKey.ContainsKey($_) } | ForEach-Object { $byKey[$_] })
         if (-not $rows.Count) { continue }
         [void]$StepBody.Children.Add((New-AkariSection $grp.Title -First:$first)); $first = $false
@@ -843,9 +868,9 @@ function Show-AkariOneClickCustomize {
             $t = New-AkariText ([string]$q.Title) 15 'Tx' 'SemiBold'; Set-AkariFont $t 'Display'; [void]$row.Children.Add($t)
             if ($q.Text) { $tx = New-AkariText ([string]$q.Text) 12 'Mu'; $tx.Margin = [Windows.Thickness]::new(0, 2, 0, 0); [void]$row.Children.Add($tx) }
             $wp = [Windows.Controls.WrapPanel]::new(); $wp.Margin = [Windows.Thickness]::new(0, 10, 0, 0)
-            $sel = if ($script:OneClickPicked.ContainsKey($q.Key)) { [int]$script:OneClickPicked[$q.Key] } else { [int]$q.Selected }
+            $sel = if ($picked.ContainsKey($q.Key)) { [int]$picked[$q.Key] } else { [int]$q.Selected }
             for ($i = 0; $i -lt $q.Options.Count; $i++) {
-                [void]$wp.Children.Add((New-AkariOneClickChip ([string]$q.Key) $i (Get-AkariOneClickOptionText $q.Options[$i]) ($i -eq $sel)))
+                [void]$wp.Children.Add((New-AkariOneClickChip ([string]$q.Key) $i (Get-AkariOneClickOptionText $q.Options[$i]) ($i -eq $sel) $picked))
             }
             [void]$row.Children.Add($wp)
             $card.Child = $row
@@ -853,13 +878,16 @@ function Show-AkariOneClickCustomize {
         }
     }
     $bar = [Windows.Controls.StackPanel]::new(); $bar.Orientation = 'Horizontal'; $bar.Margin = [Windows.Thickness]::new(0, 12, 0, 0)
-    $start = New-AkariBarButton 'Start One-click' { Start-AkariOneClick (Get-AkariOneClickCustomPicks (Get-AkariChassis) ((Get-AkariEdition) -like 'Core*')) } 'Accent'
-    $reset = New-AkariBarButton 'Reset to recommended' { $script:OneClickPicked = @{}; $script:OneClickBrowser = $AkariOneClickBrowser; Show-Page } 'Btn'
+    $start = if ($lite) { New-AkariBarButton 'Start Lite' { Start-AkariOneClick (Get-AkariLiteChosenPicks (Get-AkariChassis)) } 'Accent' }
+             else { New-AkariBarButton 'Start One-click' { Start-AkariOneClick (Get-AkariOneClickCustomPicks (Get-AkariChassis) ((Get-AkariEdition) -like 'Core*')) } 'Accent' }
+    $reset = New-AkariBarButton 'Reset to recommended' { if ($script:OneClickTier -eq 'Lite') { $script:OneClickLitePicked = @{} } else { $script:OneClickPicked = @{} }; $script:OneClickBrowser = $AkariOneClickBrowser; Show-Page } 'Btn'
     $back = New-AkariBarButton 'Back' { $script:OneClickCustom = $false; Show-Page } 'Ghost'
     foreach ($x in $start, $reset, $back) { $x.Margin = [Windows.Thickness]::new(0, 0, 8, 0); [void]$bar.Children.Add($x) }
     [void]$StepBody.Children.Add($bar)
 }
 
+# Install AkariOS: the browser row, One-click Standard and Lite (the native app's page), Guided under them (this app only),
+# what each setup does in a fold, and the note
 function Show-AkariChooser {
     if ($script:OneClickCustom) { Show-AkariOneClickCustomize; return }
     Set-AkariHeader @('Install AkariOS') 'Choose how much AkariOS does, and which browser it installs. A restore point is made first.'
@@ -870,23 +898,30 @@ function Show-AkariChooser {
     $g.Margin = [Windows.Thickness]::new(-7, -7, -7, 9)
     $oc = New-AkariOneClickCard 'zap' 'One-click Standard' 'Recommended' 'The full AkariOS setup.' @('Driver clean in Safe Mode', 'Debloat, AkariOS tweaks and apps', 'Every restart handled') @(
         (New-AkariBarButton 'Start One-click' { $script:OneClickCustom = $false; Start-AkariOneClick } 'Accent'),
-        (New-AkariBarButton 'Customize...' { $script:OneClickCustom = $true; Show-Page } 'Ghost')) -Rec
-    $gd = New-AkariOneClickCard 'sliders-horizontal' 'Guided' 'Pick it yourself' 'For a PC you already use.' @('Pick the apps and tweaks', 'Review everything first', 'Nothing changes until you press Apply') @(
+        (New-AkariBarButton 'Customize...' { $script:OneClickTier = 'Standard'; $script:OneClickCustom = $true; Show-Page } 'Ghost')) -Rec
+    $lt = New-AkariOneClickCard 'sliders-horizontal' 'One-click Lite' 'Lighter' 'A lighter set of tweaks.' @('Browser, 7-Zip and the C++ runtimes', 'Lite debloat and tweaks', 'No Safe Mode') @(
+        (New-AkariBarButton 'Start Lite' { $script:OneClickCustom = $false; Start-AkariOneClick (Get-AkariLiteChosenPicks (Get-AkariChassis)) } 'Btn'),
+        (New-AkariBarButton 'Customize...' { $script:OneClickTier = 'Lite'; $script:OneClickCustom = $true; Show-Page } 'Ghost'))
+    $gd = New-AkariOneClickCard 'list-checks' 'Guided' 'Pick it yourself' 'For a PC you already use.' @('Pick the apps and tweaks', 'Review everything first', 'Nothing changes until you press Apply') @(
         (New-AkariBarButton 'Choose changes' { Start-AkariGuided } 'Btn'))
-    [void]$g.Children.Add($oc); [void]$g.Children.Add($gd)
+    [void]$g.Children.Add($oc); [void]$g.Children.Add($lt)
     [void]$StepBody.Children.Add($g)
+    $gd.Margin = [Windows.Thickness]::new(0, 0, 0, 14)
+    [void]$StepBody.Children.Add($gd)
     $script:ChooserTiles = $g
     if (Get-Command Update-AkariHomeWidth -ErrorAction SilentlyContinue) { Update-AkariHomeWidth $Layer.ActualWidth }
     # folded until asked for
-    $fold = New-AkariFold 'What One-click Standard does' $false '' 14
-    $ph = [Windows.Controls.Border]::new()
-    $ph.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'RowCard')
-    $ph.Margin = [Windows.Thickness]::new(0, 6, 0, 8); $ph.Padding = [Windows.Thickness]::new(18, 14, 18, 8)
-    $list = [Windows.Controls.StackPanel]::new()
-    for ($i = 0; $i -lt $AkariOneClickPhases.Count; $i++) { [void]$list.Children.Add((New-AkariPhaseRow ($i + 1) $AkariOneClickPhases[$i][0] $AkariOneClickPhases[$i][1])) }
-    $ph.Child = $list
-    [void]$fold.Body.Children.Add($ph)
-    [void]$StepBody.Children.Add($fold.Box)
+    foreach ($s in @('Standard', $AkariOneClickPhases), @('Lite', $AkariLitePhases)) {
+        $fold = New-AkariFold "What One-click $($s[0]) does" $false '' 14
+        $ph = [Windows.Controls.Border]::new()
+        $ph.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'RowCard')
+        $ph.Margin = [Windows.Thickness]::new(0, 6, 0, 8); $ph.Padding = [Windows.Thickness]::new(18, 14, 18, 8)
+        $list = [Windows.Controls.StackPanel]::new()
+        for ($i = 0; $i -lt $s[1].Count; $i++) { [void]$list.Children.Add((New-AkariPhaseRow ($i + 1) $s[1][$i][0] $s[1][$i][1])) }
+        $ph.Child = $list
+        [void]$fold.Body.Children.Add($ph)
+        [void]$StepBody.Children.Add($fold.Box)
+    }
     $n = [Windows.Controls.Border]::new()
     $n.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'RowCard')
     $n.MinHeight = 0; $n.Margin = [Windows.Thickness]::new(0, 10, 0, 0)

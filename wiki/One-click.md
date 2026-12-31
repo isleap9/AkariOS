@@ -1,6 +1,6 @@
 # One-click
 
-**One-click Standard** is the full AkariOS setup in one go, recommended for a fresh Windows install. It removes bloat, tunes Windows, cleans graphics drivers, handles the trip through Safe Mode and takes roughly 20 minutes. Your PC restarts several times; AkariOS resumes by itself each time until the setup is finished. The native app also has **One-click Lite**, a lighter setup (see [below](#one-click-lite-native-app)).
+**One-click Standard** is the full AkariOS setup in one go, recommended for a fresh Windows install. It removes bloat, tunes Windows, cleans graphics drivers, handles the trip through Safe Mode and takes roughly 20 minutes. Your PC restarts several times; AkariOS resumes by itself each time until the setup is finished. **One-click Lite** is a lighter setup (see [below](#one-click-lite)).
 
 > [!WARNING]
 > One-click changes a lot of Windows, restarts several times, and can lower security on purpose (Defender settings, UAC, memory integrity). Use it on a fresh install or a PC you can reinstall. Save your work and don't interrupt it.
@@ -21,10 +21,10 @@ The first time you open AkariOS it offers once to create a System Restore point.
 Open **Install AkariOS**:
 
 1. Pick a **browser** in the row at the top: Helium (recommended), Google Chrome, Brave or Firefox.
-2. Press **Start One-click** to use the recommended options, or **Customize...** to change them first.
-3. Read the confirmation and accept it. **Cancel** changes nothing.
+2. Press **Start One-click** (Standard) or **Start Lite** to use the recommended options, or **Customize...** to change them first.
+3. Read the confirmation, which lists what will change, and accept it. **Cancel** changes nothing.
 
-**What One-click Standard does** at the bottom of the page unfolds the phases.
+**What One-click Standard does** and **What One-click Lite does** lower on the page unfold the phases.
 
 ## What you can customize
 
@@ -105,9 +105,9 @@ Your picks are applied on top of the preset without changing the built-in preset
 
 The choices are also written to `akari.log` so you have a record.
 
-## One-click Lite (native app)
+## One-click Lite
 
-**One-click Lite** is a lighter setup, on the native app's Install AkariOS page beside Standard. It never enters Safe Mode, doesn't touch your graphics drivers and leaves UAC and most of Windows Security alone. The PC needs one restart when it finishes.
+**One-click Lite** is a lighter setup, beside Standard on the Install AkariOS page. It never enters Safe Mode, doesn't touch your graphics drivers and leaves UAC and most of Windows Security alone. The PC needs one restart when it finishes.
 
 | Phase | What it does |
 |---|---|

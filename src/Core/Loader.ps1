@@ -378,7 +378,8 @@ function Import-AkariTweakTree([string]$TweaksRoot, [hashtable]$Reuse = $null, [
         if ($t.Kind -eq 'Toggle' -and -not $t.Detect -and -not $t.Registry) {
             $problems.Add([pscustomobject]@{ File = $f; Level = 'Warning'; Message = 'no Detect: State falls back to what Akari last applied' })
         }
-        if ($t.Registry) {
+        # One-click's own steps are never listed as settings: they may set values the Tweaks own (One-click Lite)
+        if ($t.Registry -and $t.Section -ne 'OneClick') {
             $owner = Find-AkariRegistryOwner $t $owners
             if ($owner) {
                 $problems.Add([pscustomobject]@{ File = $f; Level = 'Error'; Message = "a registry value of '$($t.Id)' is already owned by '$owner' (one owner per value)" })

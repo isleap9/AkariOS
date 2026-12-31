@@ -93,7 +93,7 @@ try {
     } else {
         `$preset = Read-AkariPreset `$AkariShared.Path `$true
         if (-not `$preset) { `$AkariShared.Error = 'One-click: the AkariOS preset could not be read.'; return }
-        `$preset = Get-AkariOneClickPreset `$preset `$AkariShared.Picks
+        `$preset = if (`$AkariShared.Picks.Lite) { Get-AkariLitePreset `$preset `$AkariShared.Picks } else { Get-AkariOneClickPreset `$preset `$AkariShared.Picks }
         `$AkariShared.Picks = `$null
         `$r = New-AkariPresetRun `$preset `$loaded
         `$r.Run.RegSkip = @(Get-AkariOneClickRegSkip `$preset.Skip `$r.Tweaks)

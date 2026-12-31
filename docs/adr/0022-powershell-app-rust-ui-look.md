@@ -37,7 +37,7 @@ engine, Tweaks and CLI are unchanged). The reference is the native app's look si
   has the drive card and full-width sections; the ISO Builder has step chips, two-column modes and its own footer in the
   page. Dialogs, toasts, InfoBars and the list pages follow the same cards.
 - **Window corners**: Windows 11's rounded corners are asked for (DWM attribute 33), as the native app does.
-- **Still only in one app**: One-click Lite and Graphics cards (native, their engines are C#); Import / Export, the
+- **Still only in one app**: Graphics cards (native, its engine is C#; One-click Lite is in both since ADR 0024); Import / Export, the
   drift check, Accent colour, Animation effects and Guided's Tweaks step (PowerShell). Downloads' View dropdown, which
   does nothing yet in the native app, is left out.
 - **Tests**: `tests/Ui.Tests.ps1` is updated to the Rust UI values (theme tokens, fonts shipped and loaded, radii up

@@ -113,7 +113,7 @@ The PowerShell app has these pages:
 
 The pages have their own guides in the sidebar, including [Quick toggles](Quick-toggles), [Remove apps](Remove-apps), [Per-game settings](Per-game-settings), [Startup, services & tasks](Startup-services-tasks) and [Disk space](Disk-space).
 
-The native app has the same One-click, optimize, downloads, USB and ISO tools, plus **One-click Lite**, a **Graphics cards** page and Competitive Mode. Guided, Import / Export and Check my setup are in the PowerShell app only. See [Native app](Native-app) for the differences.
+The native app has the same One-click, optimize, downloads, USB and ISO tools, plus a **Graphics cards** page and Competitive Mode. Guided, Import / Export and Check my setup are in the PowerShell app only. See [Native app](Native-app) for the differences.
 
 ## Settings and logs
 

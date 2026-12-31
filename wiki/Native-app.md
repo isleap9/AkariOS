@@ -2,7 +2,7 @@
 
 The **native app** (`AkariOS-Native.exe`) is AkariOS as a C# WPF application on .NET 10. It has its own engine and catalogue, needs no PowerShell engine, and uses no webview. Its red, black and white look (Inter and Space Grotesk type, a floating sidebar with a sliding red pill, a Dashboard, cards and compact motion) is the design built for AkariOS and ported into WPF.
 
-Both apps share the same tweaks, presets and rules. Pick the native app for One-click Lite, graphics card tuning and Competitive Mode; pick the PowerShell app if you want Guided setup, Import / Export or to work straight from the repository files.
+Both apps share the same tweaks, presets and rules. Pick the native app for graphics card tuning and Competitive Mode; pick the PowerShell app if you want Guided setup, Import / Export or to work straight from the repository files.
 
 ## Installing and updating
 
@@ -41,14 +41,13 @@ The session's options live in `competitive-options.json` next to the native app'
 
 - the same Tweak catalogue, ids, states, risk levels and presets (a test keeps the two apps' tweak lists equal)
 - the AkariOS preset, user presets in `%LOCALAPPDATA%\Akari\presets` and the preset file format
-- One-click Standard: the same options, preset, phases and install screen in the window
+- One-click Standard and Lite: the same options, presets, phases and install screen in the window
 - the red, black and white look and the live Dashboard
 - settings rules: Revert to Windows default, the restore point rule, Undo the last run, What it changes and Undo my change, the support file format and the Quick toggles
 - the command line switches (`--list`, `--apply`, `--revert`, `--preset`, `--revert-preset`, `--dry-run`)
 
 **Native only:**
 
-- **One-click Lite**
 - the **Graphics cards** page
 - **Competitive Mode** and per-game desktop shortcuts
 

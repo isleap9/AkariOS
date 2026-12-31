@@ -172,6 +172,21 @@ Click (Find-Btn $StepBody 'Start One-click')
 $script:Tweaks = $hold
 $pk = $script:OneClickPicks
 "launched=$script:OneClickPath"; "installStarted=$([bool]$script:InstallStarted)|$([bool]$script:closed)|$([bool]$script:newWindow)"; "picks=$($pk.Browser)|$($pk.Chassis)|$($pk.Security)|$($pk.Drivers)|$($pk.KeepXbox)|$($pk.Wallpaper)|$($pk.Taskbar)|$($pk.TimerResolution)|$($pk.Update)|$($pk.Theme)"
+# One-click Lite: its own card and Customize screen; its picks run the Lite preset
+$script:Tweaks = @($hold) + @(ConvertTo-AkariTweak @{ Id = 'install-brave'; Name = 'Brave'; Section = 'Apps'; Category = 'Install'; Kind = 'Action'; AppType = 'Browsers'; Apply = { } } 'x' $false)
+$script:OneClickCustom = $false; $script:OneClickBrowser = 'install-brave'; $script:OneClickPath = $null; Show-Page
+Click (Find-Btn $StepBody 'Start Lite')
+$pk = $script:OneClickPicks
+"liteStart=$(Split-Path $script:OneClickPath -Leaf)|$($pk.Lite)|$($pk.Browser)|$($pk.BitLocker)|$($pk.PowerUltimate)"
+Click @(@(All-Kids $StepBody) | Where-Object { $_ -is [Windows.Controls.Button] -and "$($_.Content)" -eq 'Customize...' })[1]
+$standardBefore = $script:OneClickPicked.Count
+Pick-Chip $StepBody 'Keep BitLocker' | Out-Null
+"liteCustom=$($HeaderLead.Text)|$($standardBefore -eq $script:OneClickPicked.Count)|$((Find-Btn $StepBody 'Start One-click') -eq $null)"
+Click (Find-Btn $StepBody 'Start Lite')
+"liteKeep=$($script:OneClickPicks.BitLocker)|$($script:OneClickPicks.Location)"
+Click (Find-Btn $StepBody 'Reset to recommended')
+"liteReset=$($script:OneClickLitePicked.Count)|$($standardBefore -eq $script:OneClickPicked.Count)"
+$script:OneClickCustom = $false; $script:OneClickTier = 'Standard'; $script:Tweaks = $hold
 # the warning follows the picks
 $full = Get-AkariOneClickConfirmText (New-AkariOneClickPicks 'Desktop')
 $light = Get-AkariOneClickConfirmText @{ Security = 'Windows'; Drivers = $false; Chassis = 'Laptop' }
@@ -228,18 +243,24 @@ Click $StepBack; Click $StepBack
     } finally { Remove-Item $k -Recurse -Force -ErrorAction SilentlyContinue }
 
     It 'runs without errors' { $out['error'] | Should BeNullOrEmpty }
-    It 'opens on the chooser: compact One-click (recommended) and Guided cards, the phases folded, the note; no footer' {
+    It 'opens on the chooser: One-click Standard (recommended) and Lite, Guided under them, the phases folded, the note; no footer' {
         $out.chooser | Should Be '2|Install AkariOS|Collapsed|True'
-        $out.chooserParts | Should Be 'UniformGrid,StackPanel,Border|Choose how much AkariOS does, and which browser it installs. A restore point is made first.'
+        $out.chooserParts | Should Be 'UniformGrid,Border,StackPanel,StackPanel,Border|Choose how much AkariOS does, and which browser it installs. A restore point is made first.'
     }
     It 'One-click''s options: Helium first then by name, No browser last; a laptop starts on Keep my drivers; Pro gets Security updates only; no timer service at first' {
         $out.pickOptions | Should Be ('Helium (Recommended)/Brave/Vivaldi/No browser;Clean them with DDU/Keep my drivers (Recommended);' +
             'Pause updates for a year, no driver updates (Recommended)/Security updates only/Leave Windows Update as it is;Don''t install it (Recommended)/Install the timer resolution service')
     }
     It 'One-click''s summary lists every answer' { $out.pickSummary | Should Be 'True|True' }
+    It 'One-click Lite starts from its card or its Customize screen, with its own picks and preset' {
+        $out.liteStart | Should Be 'AkariOS-Lite.json|True|install-brave|True|False'
+        $out.liteCustom | Should Be 'Pick what One-click Lite does. Recommended options are already selected.|True|True'
+        $out.liteKeep | Should Be 'False|True'
+        $out.liteReset | Should Be '0|True'
+    }
     It 'the chooser with browsers has the browser row, the two cards and their buttons' {
-        $out.chooserWithBrowsers | Should Be '4|Border|2|True|True'
-        $out.chooserParts2 | Should Be 'Border,UniformGrid,StackPanel,Border|Choose how much AkariOS does, and which browser it installs. A restore point is made first.'
+        $out.chooserWithBrowsers | Should Be '6|Border|2|True|True'
+        $out.chooserParts2 | Should Be 'Border,UniformGrid,Border,StackPanel,StackPanel,Border|Choose how much AkariOS does, and which browser it installs. A restore point is made first.'
     }
     It 'Standard starts with the recommended picks and the browser row pick; No launches nothing' {
         $out.declinedLaunch | Should Be 'False|Laptop|False|install-brave|False|Paused'

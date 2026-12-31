@@ -94,7 +94,7 @@ public static class OneClickPicks
     public const string Vbs = "security-vbs-off";
     public static readonly string[] Drivers = ["oneclick-ddu-prepare", "oneclick-ddu-clean"];
     public static readonly string[] Xbox = ["Microsoft.GamingApp", "Microsoft.XboxIdentityProvider", "Microsoft.Xbox.TCUI", "Microsoft.XboxGamingOverlay",
-        "Microsoft.XboxGameOverlay", "Microsoft.XboxSpeechToTextOverlay"];
+        "Microsoft.XboxGameOverlay", "Microsoft.XboxSpeechToTextOverlay", "Microsoft.GamingServices"];
     public const string Wallpaper = "theme-akarios-wallpaper";
     public const string BlackWallpaper = "theme-black-wallpaper";
     public static readonly string[] Update = ["update-mode", "update-no-driver-updates"];
@@ -348,8 +348,6 @@ public static class OneClickPicks
 
     // ---- One-click Lite: the lite setup script (akari-setup2.ps1) as a preset
 
-    private static readonly string[] LiteXboxApps = [.. Xbox, "Microsoft.GamingServices"];
-
     private static OneClickQuestion YesNo(string key, string title, string text, string yes, string no) =>
         new(key, title, text, [new(yes, true, Rec), new(no, false)], 0);
 
@@ -383,7 +381,7 @@ public static class OneClickPicks
             YesNo("ExplorerThisPc", "Explorer home", "Open File Explorer to This PC, without Home, Gallery and folder auto-discovery?",
                 "Open This PC", "Leave Explorer as it is"),
             YesNo("ClassicContextMenu", "Context menu", "Use the classic right-click menu?", "Classic right-click menu", "Keep the Windows 11 menu"),
-            YesNo("CleanTaskbar", "Taskbar", "Clean the taskbar (no search or Task View, left aligned, End task on right-click)?",
+            YesNo("CleanTaskbar", "Taskbar", "Clean the taskbar (no search or Task View, centered icons, End task on right-click)?",
                 "Clean the taskbar", "Leave the taskbar layout"),
             YesNo("MouseKeys", "Mouse and keyboard", "Turn off mouse acceleration, the Sticky Keys shortcut and Num Lock at startup?",
                 "Turn them off", "Leave them"),
@@ -458,7 +456,7 @@ public static class OneClickPicks
     public static Preset ApplyLite(Preset preset, LiteChoices p)
     {
         var removeEdge = p.Browser is not null && p.Browser != Edge;
-        var xbox = LiteXboxApps.Select(n => $"appx/{n}").ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var xbox = Xbox.Select(n => $"appx/{n}").ToHashSet(StringComparer.OrdinalIgnoreCase);
         var drop = new HashSet<string>(StringComparer.Ordinal);
         void Off(bool on, params string[] ids) { if (!on) foreach (var id in ids) drop.Add(id); }
         Off(p.Install7Zip, "install-7-zip");

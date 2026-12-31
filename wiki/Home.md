@@ -8,7 +8,7 @@ AkariOS debloats and optimizes Windows 11 for gaming. It removes the apps you do
 
 - **[Basics](Basics)** - what AkariOS is, what you need, how to install it, how it keeps you safe, and what the app's pages do.
 - **[One-click](One-click)** - the full AkariOS setup in one go: what you can customize, the phases it runs, One-click Lite, and what happens on your PC.
-- **[Native app](Native-app)** - the C# WPF app on .NET 10: install, differences from the PowerShell app, One-click Lite, Graphics cards and Competitive Mode.
+- **[Native app](Native-app)** - the C# WPF app on .NET 10: install, differences from the PowerShell app, Graphics cards and Competitive Mode.
 
 ## Using the app
 
@@ -38,7 +38,7 @@ AkariOS debloats and optimizes Windows 11 for gaming. It removes the apps you do
 - **One look for both apps**: the PowerShell app takes the native app's red, black and white design, with a live Dashboard (CPU chart, memory gauge, system and storage), a floating sidebar and Lucide icons.
 - **Install AkariOS stays in the window**: One-click shows its progress in an install screen instead of a console, and comes back to it after a restart. Only the Safe Mode part still uses a console.
 - **No more question after question**: pick a browser and start, or open **Customize...** to change every option on one page.
-- **One-click Lite** (native app): a lighter setup with no Safe Mode and no driver clean.
+- **One-click Lite**: a lighter setup with no Safe Mode and no driver clean.
 - **Simpler native app**: Guided, Import / Export and Check my setup are now in the PowerShell app only.
 
 ## Quick links
