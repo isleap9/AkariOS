@@ -127,7 +127,7 @@ public sealed partial class HomeViewModel : ViewModelBase, INavigationAware
         Title = "Home";
     }
 
-    // ---- the Dashboard's live numbers (native/src/system.rs)
+    // ---- the Dashboard's live numbers
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CpuLoadText))]

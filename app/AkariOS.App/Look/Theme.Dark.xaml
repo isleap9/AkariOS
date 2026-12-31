@@ -1,4 +1,4 @@
-<!-- AkariOS theme, dark: the Rust UI's red, black and white (ADR 0020; native/src/css/tokens.css).
+<!-- AkariOS theme, dark: the Rust UI's red, black and white (ADR 0020).
      Same keys as Theme.Light.xaml (test). -->
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">

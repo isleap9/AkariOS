@@ -247,7 +247,6 @@ src/            what AkariOS runs from: Akari.ps1, Core/, UI/, Tweaks/, Presets/
 tests/          Pester 3.4 suites (they never change this PC: test registry keys, TestDrive and mocks)
 build/          Bootstrap.ps1 (the one-liner), Launcher.cs (AkariOS.exe), Scripts.ps1 (the individual scripts), Native.ps1 (the native exe and installer)
 app/            the native app: C# WPF on .NET 10, its engine, catalogue and tests
-native/         the Rust UI reference (not built or shipped)
 docs/           the plan, the glossary, decisions (ADRs) and milestone plans
 site/           the website, published to GitHub Pages (its wiki at site/wiki/)
 wiki/           source for the GitHub Wiki (github.com/isleap9/AkariOS/wiki)

@@ -1,5 +1,7 @@
 # The native app is WPF with the Rust UI, no webview; One-click stays on its CLI
 
+> 2027-01-01: the reference folder `native/` was removed from the repo; it is last in commit `ba05155`.
+
 Decided 2026-12-28. Plan `docs/plans/2026-12-28-native-wpf-rust-ui.md`. Supersedes ADR 0019 and the 1.3.0 look of
 ADR 0018. ADR 0007's C# / WPF / MVVM stack stands again, as do the C# engine, catalogue and tests in `app/`. The Rust
 app in `native/` is kept as the UI reference only. `src/` (the PowerShell app and its CLI) is not changed.

@@ -26,10 +26,10 @@ the post-window console block in `Program.Main`, `MainWindow.CloseForOneClick`, 
 ## 2026-12-28: final native app — WPF with the Rust UI, no webview, CLI One-click (ADR 0020)
 
 `app/` is the active native app again: C# WPF on .NET 10, no WebView2/Tauri/HTML UI/Rust. The existing C# engine,
-catalogue, view models, tests and CLI stay. The look is the Rust UI in `native/` (reference only: `native/src/css/tokens.css`, `native/src/theme.rs`,
-`native/src/main.rs`, `native/DESIGN.md`): red `#E11D2E` / black surfaces on `#0A0A0C`, Inter + Space Grotesk,
+catalogue, view models, tests and CLI stay. The look is the Rust UI's (its reference folder `native/` was removed 2027-01-01, last in commit `ba05155`; the tokens live in
+`AkariOS.App/Look`): red `#E11D2E` / black surfaces on `#0A0A0C`, Inter + Space Grotesk,
 42 px title bar, floating sidebar with account card / grouped nav / sliding red pill / restore card, cards 16-18 px
-corners, 10 px buttons, motion from `DESIGN.md`, rounded window corners and themed ProgressBar / Slider / Expander /
+corners, 10 px buttons, motion from its `DESIGN.md`, rounded window corners and themed ProgressBar / Slider / Expander /
 CheckBox / switch controls. The WPF port is in place: Dashboard (live CPU chart, liquid memory gauge, system/storage
 cards), Install AkariOS chooser + Guided steps, Downloads, Install USB (dynamic Unattend form), ISO Builder wizard,
 Graphics, Catalogue live lists (Theme and Explorer are PowerShell Tweak cards), Settings, Optimize, Quick toggles. One-click stays on the

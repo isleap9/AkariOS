@@ -132,7 +132,7 @@ Things to keep: one-job-at-a-time runner, log queue drained on the UI thread, `D
 
 ✅ Repo cleanup (2026-10-30): the runtime below lives in `src/` (the release zip still unpacks to one `AkariOS\` folder
 laid out as shown); the repo root holds `README.md`, `LICENSE`, `CREDITS.md`, `AGENTS.md`, `tests/`, `build/`
-(`Bootstrap.ps1`), `docs/` (this plan, `GLOSSARY.md`, ADRs, plans), `.github/` and `graphify-out/`.
+(`Bootstrap.ps1`), `docs/` (this plan, `GLOSSARY.md`, ADRs, plans) and `.github/`.
 
 ```
 AkariOS/

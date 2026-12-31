@@ -10,9 +10,10 @@ dist/
 /app/publish*/
 /app/TestResults/
 /app/_legacy/
-# the Rust + Slint native app's build output
-/native/target/
-# local design drafts and notes (the docs live under docs/ and native/)
+# removed from the repo (the Rust UI reference, the graphify graph): local leftovers only
+/native/
+/graphify-out/
+# local design drafts and notes (the docs live under docs/)
 /Claude outputs/
 /DESIGN.md
 /PLAN.md

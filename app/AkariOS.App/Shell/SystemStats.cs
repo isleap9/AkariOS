@@ -24,7 +24,7 @@ public interface ISystemStats
     SystemStats Read();
 }
 
-/// <summary>The live one: Windows' own calls and the registry, as native/src/system.rs.</summary>
+/// <summary>The live one: Windows' own calls and the registry.</summary>
 public sealed class LiveSystemStats : ISystemStats
 {
     private (ulong Idle, ulong Kernel, ulong User)? _lastCpu;

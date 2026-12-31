@@ -9,11 +9,9 @@ src/            what the PowerShell app runs from: Akari.ps1, Core/, UI/, Tweaks
 tests/          Pester 3.4 suites (they never change this PC: test keys, TestDrive and mocks)
 build/          Bootstrap.ps1 (the one-liner), Launcher.cs, Scripts.ps1, Native.ps1, AkariOS-Native.iss, LucideIcons.ps1
 app/            the native app: C# WPF on .NET 10, its engine, catalogue and tests
-native/         the Rust + Slint UI reference (not built, not shipped)
 docs/           PLAN.md, GLOSSARY.md, ADRs (docs/adr) and plans (docs/plans)
 site/           the website (GitHub Pages), including the site's copy of this wiki in site/wiki/
 wiki/           the source Markdown for this wiki
-graphify-out/   the project's knowledge graph
 ```
 
 `src/` is the engine, the loader, the runner and the PowerShell GUI. `app/` is the native app: the same engine, loader, runner and catalogue in C#, with its own WPF shell. Both apps read the Tweak catalogue and the shared `.psd1` lists (`UI/Categories.psd1`, `UI/SettingGroups.psd1`, `UI/QuickToggles.psd1`, `UI/PowerPresets.psd1`, `Core/Iso/Wizard/*`) so they stay in step.
@@ -53,7 +51,7 @@ Never copy code from Winhance (PolyForm Shield) or AkariOS-Companion; ideas and 
 
 ## The native app
 
-The native app is C# WPF on .NET 10 (`app/AkariOS.App`, engine in `app/AkariOS.Core` / `AkariOS.Engine` / `AkariOS.Catalog`). It has no webview, no HTML/CSS/JS UI and no Rust runtime; the `native/` folder is the design reference only. Its look is the red, black and white UI with Inter and Space Grotesk (see `app/AkariOS.App/Look/Theme.*.xaml`) and Motion tokens. `app/AGENTS.md` explains the projects and how to add pages, tests and tweak handlers. Build the portable exe and installer with:
+The native app is C# WPF on .NET 10 (`app/AkariOS.App`, engine in `app/AkariOS.Core` / `AkariOS.Engine` / `AkariOS.Catalog`). It has no webview, no HTML/CSS/JS UI and no Rust runtime. Its look is the red, black and white UI with Inter and Space Grotesk (see `app/AkariOS.App/Look/Theme.*.xaml`) and Motion tokens. `app/AGENTS.md` explains the projects and how to add pages, tests and tweak handlers. Build the portable exe and installer with:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File build\Native.ps1

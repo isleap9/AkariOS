@@ -103,11 +103,9 @@
 tests/          Pester 3.4 suites (they never change this PC: test keys, TestDrive and mocks)
 build/          Bootstrap.ps1 (the one-liner), Launcher.cs, Scripts.ps1, Native.ps1, AkariOS-Native.iss, LucideIcons.ps1
 app/            the native app: C# WPF on .NET 10, its engine, catalogue and tests
-native/         the Rust + Slint UI reference (not built, not shipped)
 docs/           PLAN.md, GLOSSARY.md, ADRs (docs/adr) and plans (docs/plans)
 site/           the website (GitHub Pages), including the site's copy of this wiki in site/wiki/
-wiki/           the source Markdown for this wiki
-graphify-out/   the project's knowledge graph</code></pre>
+wiki/           the source Markdown for this wiki</code></pre>
       <p><code>src/</code> is the engine, the loader, the runner and the PowerShell GUI. <code>app/</code> is the native app: the same engine, loader, runner and catalogue in C#, with its own WPF shell. Both apps read the Tweak catalogue and the shared <code>.psd1</code> lists (<code>UI/Categories.psd1</code>, <code>UI/SettingGroups.psd1</code>, <code>UI/QuickToggles.psd1</code>, <code>UI/PowerPresets.psd1</code>, <code>Core/Iso/Wizard/*</code>) so they stay in step.</p>
       <h2 id="tests">Tests</h2>
       <p><strong>PowerShell (Pester 3.4):</strong></p>
@@ -130,7 +128,7 @@ graphify-out/   the project's knowledge graph</code></pre>
       </ol>
       <p>Never copy code from Winhance (PolyForm Shield) or AkariOS-Companion; ideas and layout only.</p>
       <h2 id="the-native-app">The native app</h2>
-      <p>The native app is C# WPF on .NET 10 (<code>app/AkariOS.App</code>, engine in <code>app/AkariOS.Core</code> / <code>AkariOS.Engine</code> / <code>AkariOS.Catalog</code>). It has no webview, no HTML/CSS/JS UI and no Rust runtime; the <code>native/</code> folder is the design reference only. Its look is the red, black and white UI with Inter and Space Grotesk (see <code>app/AkariOS.App/Look/Theme.*.xaml</code>) and Motion tokens. <code>app/AGENTS.md</code> explains the projects and how to add pages, tests and tweak handlers. Build the portable exe and installer with:</p>
+      <p>The native app is C# WPF on .NET 10 (<code>app/AkariOS.App</code>, engine in <code>app/AkariOS.Core</code> / <code>AkariOS.Engine</code> / <code>AkariOS.Catalog</code>). It has no webview, no HTML/CSS/JS UI and no Rust runtime. Its look is the red, black and white UI with Inter and Space Grotesk (see <code>app/AkariOS.App/Look/Theme.*.xaml</code>) and Motion tokens. <code>app/AGENTS.md</code> explains the projects and how to add pages, tests and tweak handlers. Build the portable exe and installer with:</p>
       <pre><code>powershell -NoProfile -ExecutionPolicy Bypass -File build\Native.ps1</code></pre>
       <p>Inno Setup 6 (<code>ISCC.exe</code>) is needed for the installer; <code>-Dev</code> makes a plain folder publish for testing on a VM. Never run the app on the developer PC (rule 12): test on a VM.</p>
       <h2 id="website-and-wiki">Website and wiki</h2>
