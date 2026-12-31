@@ -145,7 +145,7 @@ Describe 'Icons (UI\Icons.xaml, Lucide)' {
             "(?:New-AkariIcon|New-AkariGlyph|New-AkariBlob|New-AkariRowCard|New-AkariMarkText|New-AkariOneClickCard|New-AkariSettingsCard|New-AkariExpander|New-AkariTile|New-AkariEmpty|Set-AkariIcon\s+\S+)\s+'([a-z0-9.-]+)'",
             "New-AkariAppsButton\s+(?:'[^']*'|""[^""]*"")\s+'[^']*'\s+\{[^\n]*\}\s+'([a-z0-9-]+)'",
             "@\('([a-z0-9-]+)', '[^']+', '[^']+', \{",
-            "Add-AkariActivity [^\n]* '([a-z0-9-]+)'$",
+            "Add-AkariActivity [^\n]* '([a-z0-9-]+)'\r?$",
             "Icon = '([a-z0-9-]+)'",
             "Set-AkariIcon[^\n]*?\{ '([a-z0-9-]+)' \} else",
             "Set-AkariIcon[^\n]*else \{ '([a-z0-9-]+)' \}"
