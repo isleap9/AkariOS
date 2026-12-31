@@ -25,6 +25,9 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      # each publish gives the styles and scripts a new address, so a browser never shows a new page with its saved old ones
+      - run: find site -name '*.html' -exec sed -i -E "s#(href|src)=\"((assets/)?(site|wiki)\.(css|js))\"#\1=\"\2?v=${GITHUB_SHA::8}\"#g" {} +
+        shell: bash
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
