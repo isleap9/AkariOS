@@ -94,8 +94,9 @@ public sealed class Engine
     /// <summary>A Tweak or Entry by id (an Entry of something on this PC is built from its id).</summary>
     public Tweak? Find(string id) => Loaded.Find(id) ?? CatalogEntries.ResolveEntry(Loaded.Groups, id);
 
-    /// <summary>A Run in phases on this engine (Start-AkariPhases); throws when the engine has no run.json or next boot.</summary>
-    public Phases Phases(IProgress<RunProgress>? progress = null) => new(new PhaseParts
+    /// <summary>A Run in phases on this engine (Start-AkariPhases); throws when the engine has no run.json or next boot.
+    /// watch: sees the phases, each Outcome and each restart as they come (the window's install screen).</summary>
+    public Phases Phases(IProgress<RunProgress>? progress = null, RunWatcher? watch = null) => new(new PhaseParts
     {
         Find = Find,
         State = States.Of,
@@ -107,6 +108,7 @@ public sealed class Engine
         Store = RunStore ?? throw new InvalidOperationException("this engine has no run.json"),
         Boot = RunBoot ?? throw new InvalidOperationException("this engine can't set up the next boot"),
         Log = Log,
+        Watch = watch,
     });
 
     /// <summary>

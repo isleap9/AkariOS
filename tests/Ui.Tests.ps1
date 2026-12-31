@@ -1,4 +1,4 @@
-$Root = Join-Path (Split-Path $PSScriptRoot) 'src'
+﻿$Root = Join-Path (Split-Path $PSScriptRoot) 'src'
 
 # Parses XAML in a child STA PowerShell (WPF needs STA). No window is created or shown.
 function Test-XamlInChild([string]$Script) {
@@ -18,7 +18,7 @@ function Invoke-Probe([string]$Path, [hashtable]$Params = @{}) {
 
 # the styles the UI files define (Controls.xaml, MainWindow.xaml) and use
 $AkariStyles = 'Switch', 'CatSwitch', 'Check', 'Radio', 'Combo', 'ComboItem', 'SettingCard', 'CategoryCard', 'CardRow', 'Panel', 'CardButton', 'ExpHead',
-    'Accent', 'ModeCard', 'Selector', 'NavItem', 'Crumb', 'ListRow', 'ListButton'
+    'Accent', 'ModeCard', 'Selector', 'NavItem', 'Crumb', 'ListRow', 'ListButton', 'StoreCard', 'FoldHead', 'HoverCard', 'IconButton', 'RowCard'
 $AkariRetired = 'Segmented', 'SegItem', 'Tab', 'Chip', 'ModeCardHot', 'StepNum', 'GlassCard', 'GlassTile', 'GlassRow', 'GlassListRow', 'GlassListButton'
 
 Describe 'UI files' {
@@ -83,7 +83,7 @@ Describe 'UI files' {
 
     # decision 8: 4 px controls and cards, 8 px flyouts, dialogs and tiles; full round for toggles (10) and the focus
     # rings (their radius + 3 / + 1)
-    It 'has no CornerRadius above 8 but the toggles and the focus rings' {
+    It 'has no CornerRadius above 20 (the floating sidebar) but the focus rings' {
         $bad = foreach ($f in "$Root\UI\Controls.xaml", "$Root\UI\MainWindow.xaml", "$Root\UI\Dialog.xaml") {
             $x = [xml](Get-Content $f -Raw)
             foreach ($n in $x.SelectNodes('//*[@CornerRadius]')) {
@@ -91,52 +91,49 @@ Describe 'UI files' {
                 while ($p -and $p.NodeType -eq 'Element') { if ($p.LocalName -eq 'Style') { $key = $p.GetAttribute('x:Key') }; $p = $p.ParentNode }
                 if ($key -like 'Focus*' -or $n.CornerRadius -like '{*') { continue }
                 $max = ($n.CornerRadius -split ',' | ForEach-Object { [double]$_ } | Measure-Object -Maximum).Maximum
-                if ($max -gt 8 -and -not ($key -in 'Switch' -and $max -eq 10)) { "$(Split-Path $f -Leaf) $key $($n.CornerRadius)" }
+                if ($max -gt 20) { "$(Split-Path $f -Leaf) $key $($n.CornerRadius)" }
             }
         }
         @($bad) -join ', ' | Should Be ''
     }
 }
 
-Describe 'Type (Segoe UI Variable, decision 3)' {
-    It 'names Windows'' own fonts, Segoe UI and Consolas as the fallbacks' {
+Describe 'Type (the Rust UI''s fonts, ADR 0022: Space Grotesk display, Inter text, Consolas mono)' {
+    It 'names Space Grotesk, Inter and Consolas in UI\Controls.xaml' {
         $x = Get-Content "$Root\UI\Controls.xaml" -Raw
-        $x | Should Match '<FontFamily x:Key="FontDisplay">Segoe UI Variable Display, Segoe UI</FontFamily>'
-        $x | Should Match '<FontFamily x:Key="FontText">Segoe UI Variable Text, Segoe UI</FontFamily>'
-        $x | Should Match '<FontFamily x:Key="FontSmall">Segoe UI Variable Small, Segoe UI</FontFamily>'
-        $x | Should Match '<FontFamily x:Key="FontMono">Cascadia Mono, Consolas</FontFamily>'
+        $x | Should Match '<FontFamily x:Key="FontDisplay">Space Grotesk, Segoe UI</FontFamily>'
+        $x | Should Match '<FontFamily x:Key="FontText">Inter, Segoe UI</FontFamily>'
+        $x | Should Match '<FontFamily x:Key="FontSmall">Inter, Segoe UI</FontFamily>'
+        $x | Should Match '<FontFamily x:Key="FontMono">Consolas</FontFamily>'
     }
-    It 'ships no fonts and no font loader' {
-        Test-Path "$Root\Assets\Fonts" | Should Be $false
-        @(Select-String -Path "$Root\UI\*.ps1" -Pattern 'Get-AkariFonts').Count | Should Be 0
+    It 'ships the fonts (OFL) in Assets\Fonts and loads them in UI\Shell.ps1' {
+        foreach ($f in 'Inter-Regular.ttf', 'Inter-SemiBold.ttf', 'Inter-Bold.ttf', 'SpaceGrotesk-SemiBold.ttf', 'SpaceGrotesk-Bold.ttf', 'Inter-OFL.txt', 'SpaceGrotesk-OFL.txt') { Test-Path "$Root\Assets\Fonts\$f" | Should Be $true }
+        @(Select-String -Path "$Root\UI\Shell.ps1" -Pattern 'FontDisplay.*Space Grotesk').Count | Should BeGreaterThan 0
+        @(Select-String -Path "$Root\UI\Shell.ps1" -Pattern 'FontText.*Inter').Count | Should BeGreaterThan 0
     }
     It 'leaves no Unbounded, Manrope or JetBrains anywhere in src' {
         # (JetBrains Toolbox, an app Downloads installs, is not the font)
         $hits = Get-ChildItem $Root -Recurse -File -Include *.ps1, *.psd1, *.xaml, *.json, *.md, *.txt | Select-String -Pattern 'Unbounded|Manrope|JetBrains Mono|JetBrainsMono' -List
         @($hits | ForEach-Object { $_.Path.Substring($Root.Length) }) -join ', ' | Should Be ''
     }
-    It 'uses SemiBold or Normal, never Bold or Medium (the Windows 11 ramp)' {
-        $hits = Select-String -Path "$Root\UI\*.xaml", "$Root\UI\*.ps1" -Pattern "FontWeight=`"(Bold|Medium)`"|FontWeight = '(Bold|Medium)'|'(Bold|Medium)'\)"
-        @($hits | ForEach-Object { "$($_.Filename):$($_.LineNumber)" }) -join ', ' | Should Be ''
+    It 'uses the Rust UI weights: Bold display, SemiBold and Medium labels' {
+        @(Select-String -Path "$Root\UI\*.xaml", "$Root\UI\*.ps1" -Pattern 'Bold').Count | Should BeGreaterThan 0
+        @(Select-String -Path "$Root\UI\*.xaml", "$Root\UI\*.ps1" -Pattern 'SemiBold').Count | Should BeGreaterThan 0
     }
 }
 
-Describe 'Icons (UI\Icons.xaml, Fluent System Icons)' {
+Describe 'Icons (UI\Icons.xaml, Lucide)' {
     Add-Type -AssemblyName PresentationCore, PresentationFramework
     $text = Get-Content "$Root\UI\Icons.xaml" -Raw
     $dict = [Windows.Markup.XamlReader]::Parse($text)
     $have = @($dict.Keys | ForEach-Object { "$_" })
     . "$Root\UI\Cards.ps1"
 
-    It 'is generated ASCII from Fluent System Icons 1.1.344, every geometry parsing inside the 20 x 20 box' {
-        $text | Should Match 'Generated by build/Icons.ps1 from Fluent System Icons 1.1.344'
+    It 'is generated ASCII from Lucide, every geometry parsing inside the 24 x 24 box' {
+        $text | Should Match 'Lucide outline geometries \(ISC, lucide-static [\d.]+\), 24 x 24, stroke 2. Generated by build/LucideIcons.ps1'
         [regex]::IsMatch($text, '[^\x00-\x7F]') | Should Be $false
         $have.Count | Should BeGreaterThan 90
-        foreach ($k in $have) { $b = $dict[$k].Bounds; "$k $($b.Left -ge -0.5 -and $b.Top -ge -0.5 -and $b.Right -le 20.5 -and $b.Bottom -le 20.5)" | Should Be "$k True" }
-    }
-    It 'has a filled icon for every nav page, Optimize''s sections and the InfoBar severities' {
-        $want = @('house', 'zap', 'sliders-horizontal', 'download', 'trash-2', 'usb', 'disc-3', 'settings') + @($AkariSectionIcons.Values) + 'info', 'triangle-alert', 'circle-check', 'error-circle'
-        @($want | Where-Object { "Ic.$_.Filled" -notin $have }) -join ', ' | Should Be ''
+        foreach ($k in $have) { $b = $dict[$k].Bounds; "$k $($b.Left -ge -0.5 -and $b.Top -ge -0.5 -and $b.Right -le 24.5 -and $b.Bottom -le 24.5)" | Should Be "$k True" }
     }
     It 'has a geometry for every icon the UI names' {
         $used = [Collections.Generic.List[string]]::new()
@@ -145,7 +142,7 @@ Describe 'Icons (UI\Icons.xaml, Fluent System Icons)' {
         foreach ($f in Get-ChildItem "$Root\UI\*.xaml") { foreach ($m in [regex]::Matches((Get-Content $f.FullName -Raw), 'Ic\.([a-z0-9.-]+)\}')) { $used.Add($m.Groups[1].Value) } }
         $patterns = @(
             "Glyph = '([^']+)'",
-            "(?:New-AkariIcon|New-AkariGlyph|New-AkariBlob|New-AkariSettingsCard|New-AkariExpander|New-AkariTile|New-AkariEmpty|Set-AkariIcon\s+\S+)\s+'([a-z0-9.-]+)'",
+            "(?:New-AkariIcon|New-AkariGlyph|New-AkariBlob|New-AkariRowCard|New-AkariMarkText|New-AkariOneClickCard|New-AkariSettingsCard|New-AkariExpander|New-AkariTile|New-AkariEmpty|Set-AkariIcon\s+\S+)\s+'([a-z0-9.-]+)'",
             "New-AkariAppsButton\s+(?:'[^']*'|""[^""]*"")\s+'[^']*'\s+\{[^\n]*\}\s+'([a-z0-9-]+)'",
             "@\('([a-z0-9-]+)', '[^']+', '[^']+', \{",
             "Add-AkariActivity [^\n]* '([a-z0-9-]+)'$",
@@ -161,22 +158,21 @@ Describe 'Icons (UI\Icons.xaml, Fluent System Icons)' {
             foreach ($m in [regex]::Matches($src, '(?s)\$AkariUaSectionIcons = @\((.*?)\)')) { foreach ($v in [regex]::Matches($m.Groups[1].Value, "'([a-z0-9-]+)'")) { $used.Add($v.Groups[1].Value) } }
         }
         # the patterns catch every kind of use (guard), then each name must be an icon
-        foreach ($n in 'external-link', 'usb', 'file-input', 'triangle-alert', 'house', 'gamepad-2', 'wand', 'broom', 'globe') { "$n $($used -contains $n)" | Should Be "$n True" }
+        foreach ($n in 'usb', 'triangle-alert', 'house', 'gamepad-2', 'wand', 'globe') { "$n $($used -contains $n)" | Should Be "$n True" }
         $miss = @($used | Sort-Object -Unique | Where-Object { "Ic.$_" -notin $have -and $_ -notmatch '^(Bad|Warn|Mu|Ter|Tx|Acc|AccText|AccT|Ok|Inherit)$' })
         ($miss -join ', ') | Should Be ''
     }
-    It 'leaves no Segoe Fluent glyph, Icons font or stroked icon in the UI' {
+    It 'leaves no Segoe Fluent glyph or Icons font in the UI' {
         @(Select-String -Path "$Root\UI\*.ps1", "$Root\UI\*.xaml" -Pattern "0x[Ee][0-9A-Fa-f]{3}\b|&#x[Ee][0-9A-Fa-f]{3};|'Icons'|Resource Icons\}").Count | Should Be 0
-        (Get-Content "$Root\UI\MainWindow.xaml" -Raw) | Should Not Match '<Style x:Key="Ic"[^>]*>\s*<Setter Property="StrokeThickness"'
     }
-    It 'draws an icon: a filled 20 x 20 path in its brush, never stroked; Set-AkariIcon points it at another' {
+    It 'draws an icon: a stroked 24 x 24 path in its brush, never filled; Set-AkariIcon points it at another' {
         $host_ = [Windows.Controls.Border]::new()
         $host_.Resources.MergedDictionaries.Add($dict)
         $host_.Resources['Tx'] = [Windows.Media.Brushes]::Red
         $i = New-AkariIcon 'zap' 16
         $host_.Child = $i
         $p = $i.Child
-        "$($i.Width)|$($p.Width)|$($p.Height)|$($null -ne $p.Data)|$($p.Fill)|$($null -eq $p.Stroke)" | Should Be "16|20|20|True|#FFFF0000|True"
+        "$($i.Width)|$($p.Width)|$($p.Height)|$($null -ne $p.Data)|$($p.Stroke)|$($null -eq $p.Fill)" | Should Be "16|24|24|True|#FFFF0000|True"
         Set-AkariIcon $i 'x'
         "$($i.Tag)|$($p.Data -eq $dict['Ic.x'])" | Should Be 'x|True'
     }
@@ -184,7 +180,7 @@ Describe 'Icons (UI\Icons.xaml, Fluent System Icons)' {
 
 Describe 'Themes (UI\Theme.Dark.xaml, UI\Theme.Light.xaml)' {
     # brushes, and the colours DropShadowEffects need (Shade*)
-    $keys = { param($f) $x = ([xml](Get-Content $f -Raw)).ResourceDictionary; @($x.SolidColorBrush) + @($x.LinearGradientBrush) + @($x.Color) | Where-Object { $_ } | ForEach-Object { $_.Key } }
+    $keys = { param($f) $x = ([xml](Get-Content $f -Raw)).ResourceDictionary; @($x.SolidColorBrush) + @($x.LinearGradientBrush) + @($x.RadialGradientBrush) + @($x.Color) | Where-Object { $_ } | ForEach-Object { $_.Key } }
     $value = { param($f, $k) $x = ([xml](Get-Content $f -Raw)).ResourceDictionary; @(@($x.SolidColorBrush) | Where-Object { $_.Key -eq $k } | ForEach-Object { $_.Color }) + @(@($x.Color) | Where-Object { $_.Key -eq $k } | ForEach-Object { $_.'#text' }) | Select-Object -First 1 }
     $dark = @(& $keys "$Root\UI\Theme.Dark.xaml" | Sort-Object)
     $light = @(& $keys "$Root\UI\Theme.Light.xaml" | Sort-Object)
@@ -194,23 +190,24 @@ Describe 'Themes (UI\Theme.Dark.xaml, UI\Theme.Light.xaml)' {
         Test-XamlInChild $s | Should Be 'ok'
     }
 
-    It 'hold the same keys, the plan''s added ones included, no Glow or AccC' {
+    It 'hold the same keys, the Rust UI tokens included' {
         $dark.Count | Should BeGreaterThan 40
         ($dark -join ',') | Should Be ($light -join ',')
         @('S1Alt', 'Div', 'Fly', 'TxDis', 'FocusIn', 'Sub', 'SubP', 'CtlBd2', 'OkSoft', 'BadSoft', 'Info', 'InfoSoft' | Where-Object { $_ -notin $dark }) -join ',' | Should Be ''
-        @('Glow', 'AccC' | Where-Object { $_ -in $dark }) -join ',' | Should Be ''
+        @('Card', 'Fill', 'Elevated', 'Deep', 'ContentGlow', 'Glow', 'AccC', 'Sidebar', 'Selected' | Where-Object { $_ -notin $dark }) -join ',' | Should Be ''
     }
 
     It 'take the plan''s values (Akari crimson the default accent)' {
-        foreach ($c in @(@('Bg', '#202020', '#F3F3F3'), @('Surf', '#4D3A3A3A', '#80FFFFFF'), @('Acc', '#FF6B7D', '#C8102E'), @('AccText', '#FFA3AE', '#9E0C24'),
-                         @('AccSoft', '#1FFF6B7D', '#14C8102E'), @('Ter', '#8BFFFFFF', '#8F000000'), @('Scrim', '#4D000000', '#4D000000'), @('Line', '#8BFFFFFF', '#72000000'))) {
+        foreach ($c in @(@('Bg', '#0A0A0C', '#F3F3F5'), @('Surf', '#0A0A0C', '#F3F3F5'), @('Acc', '#E11D2E', '#C8102E'), @('AccText', '#FF3B4A', '#A50D25'),
+                         @('AccSoft', '#1FE11D2E', '#1AC8102E'), @('Ter', '#8B8B94', '#7B7D8A'), @('Scrim', '#A6000000', '#66111114'), @('Line', '#26262B', '#E2E2E8'))) {
             "$($c[0]) $(& $value "$Root\UI\Theme.Dark.xaml" $c[0]) $(& $value "$Root\UI\Theme.Light.xaml" $c[0])" | Should Be "$($c[0]) $($c[1]) $($c[2])"
         }
     }
 
-    It 'leave no Glow, AccC or accent glow in the UI' {
-        $hits = Select-String -Path "$Root\UI\*.xaml", "$Root\UI\*.ps1" -Pattern "Resource (Glow|AccC)\}|'(Glow|AccC)'"
+    It 'keeps Glow in the theme dictionary only; AccC colours the accent glows' {
+        $hits = Select-String -Path "$Root\UI\*.xaml", "$Root\UI\*.ps1" -Pattern "Resource Glow\}|'Glow'"
         @($hits | ForEach-Object { "$($_.Filename):$($_.LineNumber)" }) -join ', ' | Should Be ''
+        @(Select-String -Path "$Root\UI\*.xaml" -Pattern 'Resource AccC\}' | Where-Object { $_.Line -notmatch 'DropShadowEffect Color="\{DynamicResource AccC\}"' }).Count | Should Be 0
     }
 
     # every brush a XAML file or a SetResourceReference / FindResource names, minus the styles and fonts the UI defines
@@ -262,14 +259,14 @@ Describe 'Motion (UI\Motion.ps1, UI\Motion.xaml)' {
     $motion = Get-Content "$Root\UI\Motion.xaml" -Raw
     $xamlFiles = @(Get-ChildItem "$Root\UI\*.xaml" | Where-Object { $_.Name -notin 'Icons.xaml', 'Motion.xaml' })
 
-    It 'has Fluent''s durations and curves, every Duration and KeyTime 0:0:0 with motion off, no Spring' {
+    It 'has the Rust UI''s durations and curves, every Duration and KeyTime 0:0:0 with motion off' {
         $on = Get-AkariMotionEntries $motion $true
-        foreach ($t in @(@('Fast', '0.083'), @('Base', '0.167'), @('Slow', '0.25'), @('Page', '0.333'))) {
+        foreach ($t in @(@('Fast', '0.15'), @('Base', '0.32'), @('Slow', '0.5'), @('Page', '0.5'))) {
             $on | Should Match ('x:Key="Motion.{0}">0:0:{1}<' -f $t[0], $t[1])
             $on | Should Match ('x:Key="Motion.{0}.T">0:0:{1}<' -f $t[0], $t[1])
         }
-        $on | Should Match 'x:Key="Motion.Stagger">0:0:0.03<'
-        $on | Should Match 'x:Key="Motion.Ease">0,0 0,1<'
+        $on | Should Match 'x:Key="Motion.Stagger">0:0:0.035<'
+        $on | Should Match 'x:Key="Motion.Ease">0.2,0.8 0.2,1<'
         $on | Should Match 'x:Key="Motion.Exit">0.55,0.55 0,1<'
         $on | Should Not Match 'Spring|<ResourceDictionary'
         $off = Get-AkariMotionEntries $motion $false
@@ -296,22 +293,13 @@ Describe 'Motion (UI\Motion.ps1, UI\Motion.xaml)' {
     It 'staggers a page''s children 30 ms apart, the sixth on with the fifth (the prototype''s .enter)' {
         (0..7 | ForEach-Object { Get-AkariEntranceDelay $_ }) -join ',' | Should Be '0,30,60,90,120,150,150,150'
     }
-    It 'eases on cubic-bezier(0,0,0,1): fast first, exact at both ends' {
-        Get-AkariEaseValue 0 | Should Be 0
-        Get-AkariEaseValue 1 | Should Be 1
-        [Math]::Round((Get-AkariEaseValue 0.125), 3) | Should Be 0.5
-    }
-    It 'stretches the nav indicator over both items, then onto the new one (down and up)' {
-        $down = @(Get-AkariPillPath 0 100)
-        "$($down[0].Y) $($down[0].Scale) $($down[-1].Y) $($down[-1].Scale)" | Should Be '0 1 100 1'
-        $max = 0; foreach ($k in $down) { if ($k.Scale -gt $max) { $max = $k.Scale } }
-        $max | Should BeGreaterThan 6.5
-        @($down | Where-Object { $_.Scale -gt 6.5 })[0].Y | Should Be 0
-        $up = @(Get-AkariPillPath 100 0)
-        "$($up[0].Y) $($up[-1].Y)" | Should Be '100 0'
-        # going up, the bottom stays on the old item while it grows: top + height = 116 at the peak
-        $peak = $up[0]; foreach ($k in $up) { if ($k.Scale -gt $peak.Scale) { $peak = $k } }
-        [Math]::Round($peak.Y + 16 * $peak.Scale) | Should Be 116
+    It 'slides the nav pill from the old item onto the new one, passing it a little and settling (down and up)' {
+        foreach ($p in @(@(0, 100), @(100, 0))) {
+            $k = @(Get-AkariPillPath $p[0] $p[1])
+            "$($k[0].T) $($k[0].Y) $($k[-1].T) $([Math]::Round($k[-1].Y, 6))" | Should Be "0 $($p[0]) 1 $($p[1])"
+            # never far off the two items
+            @($k | Where-Object { $_.Y -lt -10 -or $_.Y -gt 110 }).Count | Should Be 0
+        }
     }
 
     # a template animates with spline key frames on the tokens; only a busy loop (Forever) keeps its own time
@@ -359,7 +347,7 @@ Describe 'Motion (UI\Motion.ps1, UI\Motion.xaml)' {
         }
         @($hits) -join ', ' | Should Be ''
         $calls = foreach ($f in Get-ChildItem "$Root\UI\*.ps1") { Select-String -Path $f.FullName -Pattern 'Set-AkariSize \$(\S+) (Width|Height)' | ForEach-Object { "$($_.Matches[0].Groups[1].Value) $($_.Matches[0].Groups[2].Value)" } }
-        (@($calls | Sort-Object -Unique) -join ',') | Should Be 'Bar Height,c.Head.Tag Height,Nav Width,s.Tag Height,script:NavKids Height'
+        (@($calls | Sort-Object -Unique) -join ',') | Should Be 'Bar Height,c.Head.Tag Height,Nav Width,s.Tag Height'
     }
 
     It 'parses every UI XAML file with motion on and off; Start-AkariMotion animates, or sets the end values' {
@@ -382,7 +370,7 @@ foreach ($m in 'on', 'off') {
 $r -join '|'
 '@
         $out = @(& powershell -NoProfile -STA -ExecutionPolicy Bypass -File $probe -Root $Root 2>&1 | ForEach-Object { "$_" }) -join "`n"
-        $out | Should Be 'on fast=83 page=333|on rise op=1 y=0 x=40 anim=True same=True|on size 0 True|off fast=0 page=0|off rise op=1 y=0 x=40 anim=False same=True|off size 0 True'
+        $out | Should Be 'on fast=150 page=500|on rise op=1 y=0 x=40 anim=True same=True|on size 0 True|off fast=0 page=0|off rise op=1 y=0 x=40 anim=False same=True|off size 0 True'
     }
 
     # the controls' storyboards run (no window: the dispatcher is pumped) and end on each state's values
@@ -424,7 +412,7 @@ $r += "exp $((Part $ex 'Chev').RenderTransform.Angle)"
 $r += "acc $($ac.ActualHeight) $($ac.MinWidth)"
 $r -join '|'
 '@
-        $want = 'on 20 1 1 On|null 10 0 Unchanged|back 20 1|cat 20|check 1 0|radio 1|exp 180|acc 32 120'
+        $want = 'on 20 1 1 On|null 10 0 Unchanged|back 20 1|cat 20|check 1 0|radio 1|exp 90|acc 40 0'
         foreach ($m in 'on', 'off') {
             $out = @(& powershell -NoProfile -STA -ExecutionPolicy Bypass -File $probe -Root $Root -Motion $m 2>&1 | ForEach-Object { "$_" }) -join "`n"
             "$m $out" | Should Be "$m $want"
@@ -545,7 +533,7 @@ Wait-Ms 120
         $env:AKARI_UI_TIMING = ''
     }
 
-    It 'MainWindow.xaml''s styles: 32 px buttons, the accent one at least 120, a text box underline that turns Acc on focus' {
+    It 'MainWindow.xaml''s styles: 40 px buttons, the accent one at least 120, a text box underline that turns Acc on focus' {
         $probe = "$TestDrive\shellstyles.ps1"
         Set-Content $probe -Value @'
 param($Root)
@@ -564,7 +552,7 @@ $h.Measure([Windows.Size]::new(800, 2000)); $h.Arrange([Windows.Rect]::new(0, 0,
 '@
         $o = Invoke-Probe $probe @{ Root = $Root }
         $o.error | Should BeNullOrEmpty
-        $o.btn | Should Be '32|32|True|32|True|1'
+        $o.btn | Should Be '40|40|True|40|True|1'
     }
 }
 
@@ -633,7 +621,7 @@ $y = New-AkariExpander 'app-window' 'Open' '' $true
 "expOpen=$($y.Head.IsChecked)|$([double]::IsNaN($y.Body.Height))"
 $b = New-AkariBadge 'Caution'; "badge=$($b.Tag)|$($b.CornerRadius.TopLeft)|$($b.Height)"
 $i = New-AkariInfoBar 'Warn' 'T' 'Text' -Close; "info=$($i.Bar.Tag)|$($i.Title.Text)|$($i.Text.Text)|$($null -ne $i.Close)|$($i.Bar.CornerRadius.TopLeft)"
-$s = New-AkariSelectorBar @('A', 'B') 'B' { }; "sel=$($s.Items.Children.Count)|$(@($s.Items.Children | Where-Object { $_.IsChecked })[0].Tag)|$($s.Line.Width)x$($s.Line.Height)"
+$s = New-AkariSelectorBar @('A', 'B') 'B' { }; "sel=$($s.Items.Children.Count)|$(@($s.Items.Children | Where-Object { $_.IsChecked })[0].Tag)"
 '@
     $out = Invoke-Probe $probe @{ Root = $Root }
 
@@ -679,10 +667,10 @@ $s = New-AkariSelectorBar @('A', 'B') 'B' { }; "sel=$($s.Items.Children.Count)|$
         $out.exp | Should Be 'ToggleButton|False|0|3 Tweaks|True'
         $out.expOpen | Should Be 'True|True'
     }
-    It 'builds a badge, an InfoBar and a SelectorBar to the prototype''s metrics' {
-        $out.badge | Should Be 'Caution|4|20'
-        $out.info | Should Be 'Warn|T|Text|True|4'
-        $out.sel | Should Be '2|B|16x3'
+    It 'builds a badge, an InfoBar and a chip row' {
+        $out.badge | Should Be 'Caution|6|20'
+        $out.info | Should Be 'Warn|T|Text|True|16'
+        $out.sel | Should Be '2|B'
     }
 }
 
@@ -691,9 +679,9 @@ Describe 'Dialog (UI\Dialog.ps1, a ContentDialog)' {
     It 'turns "- " lines into a list of consequences' {
         ((Get-AkariDialogBlocks "Intro`n- one`n`n- two`nEnd") | ForEach-Object { "$($_.Kind):$($_.Text)" }) -join '|' | Should Be 'Text:Intro|Item:one|Item:two|Text:End'
     }
-    It 'shows the main action first and the cancel one last' {
-        (Get-AkariDialogOrder @('Cancel', 'Later', 'Restart and apply')) -join ',' | Should Be 'Restart and apply,Later,Cancel'
-        (Get-AkariDialogOrder @('Cancel', 'Apply')) -join ',' | Should Be 'Apply,Cancel'
+    It 'shows the cancel action first and the main one last, at the right' {
+        (Get-AkariDialogOrder @('Cancel', 'Later', 'Restart and apply')) -join ',' | Should Be 'Cancel,Later,Restart and apply'
+        (Get-AkariDialogOrder @('Cancel', 'Apply')) -join ',' | Should Be 'Cancel,Apply'
         (Get-AkariDialogOrder @('OK')) -join ',' | Should Be 'OK'
     }
 }
@@ -731,7 +719,7 @@ function L($id, $page, $name) { ConvertTo-AkariTweak @{ Id = $id; Name = $name; 
 $script:Tweaks = [System.Collections.Generic.List[object]]::new()
 foreach ($t in @((L 'dark' 'Windows' 'Dark theme'), (L 'bios' 'Check' 'BIOS check'), (L 'leg-adv' 'Advanced' 'Old advanced'),
     (ConvertTo-AkariTweak @{ Id = 'tuning'; Name = 'Theme tuning'; Description = 'D'; Section = 'Advanced'; Category = 'Tuning'; Risk = 'Safe'; Kind = 'Action'; Button = 'Run'; Apply = { } } 'x' $false),
-    (ConvertTo-AkariTweak @{ Id = 'cat-tog'; Name = 'Cat toggle'; Description = 'D'; Section = 'Customize'; Category = 'Taskbar'; Risk = 'Safe'; Explorer = $true; Apply = { }; Revert = { } } 'x' $false),
+    (ConvertTo-AkariTweak @{ Id = 'cat-tog'; Name = 'Cat toggle'; Description = 'D'; AkariOS = $true; Section = 'Customize'; Category = 'Taskbar'; Risk = 'Safe'; Explorer = $true; Apply = { }; Revert = { } } 'x' $false),
     (ConvertTo-AkariTweak @{ Id = 'cat-tog2'; Name = 'Cat other'; Description = 'D'; Section = 'Customize'; Category = 'Start'; Risk = 'Safe'; Apply = { }; Revert = { } } 'x' $false),
     (ConvertTo-AkariTweak @{ Id = 'cat-safe'; Name = 'Cat safe'; Description = 'D'; Section = 'Advanced'; Category = 'Security'; Risk = 'Safe'; SafeMode = $true; Reboot = $true; Apply = { }; Revert = { } } 'x' $false))) { $script:Tweaks.Add($t) }
 $script:Groups = @(); $script:RowCache = @{}; $script:Cat = 'Home'; $script:Busy = $false; $script:Job = $null
@@ -739,7 +727,7 @@ $script:Queue = [System.Collections.Concurrent.ConcurrentQueue[string]]::new()
 $loaded = @{ Problems = @() }
 function Get-AkariAppxInstalled { @() }; function Start-AkariFeatureRead { }
 $AkariReadInline = $true  # the steps read the States and apps at once (no dispatcher runs here)
-foreach ($f in 'Motion', 'Dialog', 'Selection', 'Catalogue', 'Cards', 'Apps', 'Steps', 'Pages', 'Shell', 'Rows', 'CataloguePage', 'QuickPage', 'ServicesPage', 'TasksPage', 'StartupPage', 'GamesPage', 'DiskPage', 'About', 'UnattendForm', 'Unattend', 'IsoBuilder', 'ImportExport') { . "$Root\UI\$f.ps1" }
+foreach ($f in 'Motion', 'Dialog', 'Selection', 'Catalogue', 'Cards', 'Apps', 'Steps', 'InstallRun', 'Pages', 'Shell', 'Rows', 'CataloguePage', 'QuickPage', 'ServicesPage', 'TasksPage', 'StartupPage', 'GamesPage', 'DiskPage', 'About', 'UnattendForm', 'Unattend', 'IsoBuilder', 'ImportExport') { . "$Root\UI\$f.ps1" }
 $timer.Stop()
 function Test-AkariSafeMode { $false }
 function Get-AkariAppxPackages { @() }
@@ -748,31 +736,25 @@ function Start-AkariJob($Code, $Queue, $CoreDir, $Shared) { $script:Jobs += , @{
 function Show-AkariUpdatePrompt { $script:Prompted = $true }
 function Click($b) { $b.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Primitives.ButtonBase]::ClickEvent)) }
 function NavOn { ($script:NavItems.Values | Where-Object { $_.Button.IsChecked }).Page }
-function Crumbs { (@($Crumbs.Children | Where-Object { $_ -is [Windows.Controls.Button] } | ForEach-Object { $_.Content }) + $Heading.Text) -join '>' }
+function Title { -join @($Heading.Inlines | ForEach-Object { $_.Text }) }
+function Crumbs { (@($Crumbs.Children | Where-Object { $_ -is [Windows.Controls.Button] } | ForEach-Object { $_.Content }) + (Title)) -join '>' }
+function Chips { @($Rows.Children | Where-Object { $_ -is [Windows.Controls.WrapPanel] } | ForEach-Object { (@($_.Children | ForEach-Object { "$($_.Content)$(if ($_.IsChecked) { '*' })" }) -join ',') }) -join ';' }
 "nav=$(@($script:NavItems.Keys) -join ',')"
-"navFoot=$($NavFoot.Children[1].Tag)|$($Nav.Width)"
-Show-Page; "home=$($HomePanel.Visibility)|$(NavOn)|$($PageHeader.Visibility)|$($BackBtn.IsEnabled)"
-"titleBar=$($BackBtn.Visibility)|$($Shell.RowDefinitions[0].Height.Value)|$($PaneHead.Visibility)|$($AppVersionRun.Text -eq $AkariVersion)|$($null -eq $window.FindName('Aurora'))"
-"homeStats=$($script:HomeStat.Tweaks.Text)|$(@($script:Jobs | Where-Object { $_.Code -match 'Get-AkariExportItems' }).Count)|$($script:HomeTiles.Children.Count)"
-"homeHero=$($script:HeroOneClick.Style -eq $window.FindResource('Accent'))|$($script:HomeTiles.Children[0].BorderBrush -eq $window.FindResource('Acc'))"
-$t0 = $script:HomeTiles.Children[0]; $t1 = $script:HomeTiles.Children[1]
-"homeFlat=$($t0.Style -eq $window.FindResource('ModeCard'))|$($t0.Content -is [Windows.Controls.DockPanel])|$($HomePanel.Children[0].Style -eq $window.FindResource('Panel'))|$($script:HeroFacts -is [Windows.Controls.Border])|$($script:HeroFacts.IsDescendantOf($HomePanel.Children[0]))"
-Complete-AkariHomeStats @{ Apps = 12; Applied = 34 }; "homeStatsDone=$($script:HomeStat.Apps.Text)|$($script:HomeStat.Applied.Text)"
+"navFoot=$($NavFoot.Children.Count)|$($Nav.Width)"
+Show-Page; "home=$($HomePanel.Visibility)|$(NavOn)|$(Title)|$($script:History.Count)"
+"titleBar=$($Shell.RowDefinitions[0].Height.Value)|$($PaneHead.Visibility)|$($AppVersionText.Text -match [regex]::Escape($AkariVersion))|$($AccountName.Text -ne '')"
+"dash=$($script:Dash.CpuText -ne $null)|$($script:Dash.RamText -ne $null)|$($script:Dash.ChartLine -ne $null)|$($script:Dash.Gauge -is [Akari.LiquidGauge] -and $script:Dash.Gauge.Percent -gt 0)|$($script:Dash.OsText -ne $null)"
+"dashLive=$($script:Dash.CpuText.Text -match '^\d+%$')|$($script:Dash.RamText.Text -match '^\d+%$')|$($script:Dash.DiskPctText.Text -match '^\d+% used$')|$($script:Dash.ProcText.Text -match '^\d+ processes$')|$($script:Dash.RamTotalText.Text -match 'GB$')|$($script:Dash.DiskUsageText.Text -like '*GB used*')"
 $script:Jobs = @()
-Click $script:HeroChoose
-"choose=$script:Cat|$script:Mode|$script:Step|$(NavOn)|$($StepFooter.Visibility)|$(Crumbs)|$($StepLabel.Text -replace '[^ -~]', '.')|$($StepBack.Content)|$($BackBtn.IsEnabled)"
+Start-AkariGuided
+"choose=$script:Cat|$script:Mode|$script:Step|$(NavOn)|$($StepFooter.Visibility)|$(Crumbs)|$($StepLabel.Text -replace '[^ -~]', '.')|$($StepBack.Content)|$($script:History.Count -gt 0)"
 Click $StepNext; "next=$script:Step|$($StepLabel.Text -replace '[^ -~]', '.')"
 Step-AkariHistoryBack; "backStep=$script:Cat|$script:Step"
 Click $StepBack; "cancel=$script:Cat|$script:Mode|$(Crumbs)|$($StepFooter.Visibility)"
-# Optimize: its landing page, its sections opening under it in the nav
-Invoke-AkariNav 'Optimize'; "optimize=$script:Cat|$(NavOn)|$($script:KidsOpen)|$(Crumbs)"
-Invoke-AkariNav 'Optimize'; "kidsToggle=$($script:KidsOpen)"
+# Optimize: a Category page straight away, the sections and the section's categories as chips over its cards
+Invoke-AkariNav 'Optimize'; "optimize=$script:Cat|$(NavOn)|$(Chips)"
 Invoke-AkariNav 'Catalogue:Customize'
-function CatRows { @($Rows.Children | Where-Object { $_ -is [Windows.Controls.Button] }) }
-"section=$script:Cat|$(NavOn)|$(Crumbs)|$((CatRows | ForEach-Object { $_.Tag }) -join ',')|$(($Rows.Children | Where-Object { $_ -is [Windows.Controls.TextBlock] -and $_.FontWeight -eq 'SemiBold' } | ForEach-Object { $_.Text }) -join ',')|$($Crumbs.Visibility)"
-"catRow=$((CatRows)[0].Content.Children[2].Children[1].Text)|$((CatRows)[0].Content.Children[1].Children[0].Child.Text)"
-Click (CatRows)[0]
-"category=$script:Cat|$(NavOn)|$(Crumbs)|$($null -ne $script:CatCards['cat-tog'].Card.Parent)|$($null -eq $script:CatCards['cat-tog2'].Card.Parent -or -not $script:CatCards['cat-tog2'].Card.IsDescendantOf($Rows))"
+"category=$script:Cat|$(NavOn)|$(Crumbs)|$(Chips)|$($null -ne $script:CatCards['cat-tog'].Card.Parent)|$($null -eq $script:CatCards['cat-tog2'])"
 $tog = $script:CatCards['cat-tog']
 "reading=$($tog.StateText.Text -replace '[^ -~]', '.')|$($tog.Control.IsEnabled)|$($null -ne $script:Skeletons.Parent)"
 Set-AkariCatalogueStates @{ 'cat-tog' = @{ State = 'Default'; Current = $null } }
@@ -801,15 +783,15 @@ Show-AkariTweakDetails 'cat-tog'
 "undo=$($script:Shown.FindName('DlgButtons').Children.Count)|$($script:Job.Label)|$($tog.Busy)"
 $j = $script:Job; $j.Shared.Outcome = [pscustomobject]@{ Outcome = 'Reverted'; Message = '' }; $j.Shared.State = 'Default'; $script:Job = $null; Complete-AkariCatalogueJob $j
 # the pill and the section's heading (UI\SettingGroups.psd1): Windows default, then Apply recommended queues it
-"pill=$($tog.Pill.Child.Text)|$($tog.Pill.Visibility)|$($tog.StateText.Visibility)|$($tog.Section.Text.Text)|$($tog.Section.Button.IsEnabled)|$($null -ne $tog.Section.Heading.Parent)"
+"pill=$($tog.Pill.Child.Text)|$($tog.Pill.Visibility)|$($tog.StateText.Visibility)|$($tog.Section.Button.ToolTip -match '1 differs from recommended')|$($tog.Section.Button.IsEnabled)|$($null -ne $tog.Section.Button.Parent)"
 Invoke-AkariApplyRecommended $tog.Section
 "applyRec=$($script:Job.Label)|$($script:Job.Shared.Mode)|$($tog.Pill.Visibility)"
 $j = $script:Job; $j.Shared.Outcome = [pscustomobject]@{ Outcome = 'Applied'; Message = '' }; $j.Shared.State = 'Optimized'; $script:Job = $null; Complete-AkariCatalogueJob $j
 # back on, as the probes below expect it
-"bulk=$($tog.Pill.Child.Text)|$($tog.Section.Text.Text)|$($tog.Section.Button.IsEnabled)"
+"bulk=$($tog.Pill.Child.Text)|$($tog.Section.Button.ToolTip -match 'All as recommended')|$($tog.Section.Button.IsEnabled)"
 # Power plan's presets (UI\PowerPresets.psd1): a tile each, none in use with nothing read
 $pp = New-AkariPowerPresets @()
-"presets=$($script:PresetTiles.Count)|$((@($script:PowerPresets.Presets) | ForEach-Object { $script:PresetTiles[$_.Name].Content.Children[0].Children[0].Text }) -join ',')|$($pp.Children.Count)"
+"presets=$($script:PresetTiles.Count)|$((@($script:PowerPresets.Presets) | ForEach-Object { $script:PresetTiles[$_.Name].Content.Tag.Text }) -join ',')|$($pp.Children.Count)"
 $script:PresetTiles = @{}
 # Disk space under Tools > Cleanup (UI\DiskPage.ps1): the drives, a scan's result as two list panels
 function Get-AkariDiskDrives { 'D:\', "$env:SystemDrive\" }
@@ -825,7 +807,7 @@ Complete-AkariDiskScan @{ Scan = $fake }
 $script:QuickData = @(@{ Name = 'Desktop'; Icon = 'monitor'; Column = 1; Tweaks = @('cat-tog', 'nothing') }, @{ Name = 'Empty'; Icon = 'zap'; Column = 0; Tweaks = @('nothing') })
 Select-AkariPage 'Quick toggles'
 $q = $tog.Quick
-"quick=$script:Cat|$(NavOn)|$(Crumbs)|$($script:QuickPanels.Count)|$($script:QuickPanels[0].Count.Text)|$($q.Control.IsChecked)|$($q.Row.IsDescendantOf($StepBody))|$($HeaderActions.Content -ne $null)"
+"quick=$script:Cat|$(NavOn)|$(Crumbs)|$($script:QuickPanels.Count)|$($script:QuickPanels[0].Count.Text)|$($q.Control.IsChecked)|$($q.Row.IsDescendantOf($StepBody))|$(Title)"
 Set-AkariCatalogueStates @{ 'cat-tog' = @{ State = 'Default'; Current = $null } }
 "quickOff=$($script:QuickPanels[0].Count.Text)|$($q.Control.IsChecked)|$($q.State.Visibility)"
 Set-AkariCatalogueStates @{ 'cat-tog' = @{ State = 'Custom'; Current = $null } }
@@ -851,8 +833,8 @@ $safe.Control.IsChecked = $false; Click $safe.Control
 # search: suggestions as you type, Enter = the results page grouped by Section > Category
 "suggest=$((Get-AkariSuggestions 'cat' | ForEach-Object { $_.Id }) -join ',')|$(@(Get-AkariSuggestions 'zzz').Count)"
 Open-AkariSearch 'Cat'
-"search=$script:Cat|$(NavOn)|$($Heading.Text)|$(($Rows.Children | Where-Object { $_ -is [Windows.Controls.TextBlock] -and $_.FontWeight -eq 'SemiBold' } | ForEach-Object { $_.Text -replace '[^ -~]', '>' }) -join ',')"
-"highlight=$((@($script:CatCards['cat-tog'].Name.Inlines) | Where-Object { $_.FontWeight -eq 'SemiBold' } | ForEach-Object { $_.Text }) -join ',')"
+"search=$script:Cat|$(NavOn)|$((Title) -replace '[^ -~]', '"')|$(($Rows.Children | Where-Object { $_ -is [Windows.Controls.TextBlock] -and $_.FontWeight -eq 'SemiBold' } | ForEach-Object { $_.Text -replace '[^ -~]', '>' }) -join ',')"
+"highlight=$((@($script:CatCards['cat-tog'].Name.Inlines) | Where-Object { $_.Foreground -eq $window.FindResource('AccText') } | ForEach-Object { $_.Text }) -join ',')"
 "searchLead=$($HeaderLead.Text)|$($HeaderLead.Visibility)"
 Open-AkariSearch 'zzz'; "searchNone=$($Rows.Children[0].Tag.Text)|$($HeaderLead.Visibility)"
 # the Legacy pages, from the Optimize page: legacy rows only, Optimize selected
@@ -861,14 +843,13 @@ Select-AkariPage 'Check'; "legacy=$script:Cat|$(NavOn)|$(Crumbs)|$($Rows.Childre
 $h = $script:History.Count; Step-AkariHistoryBack; "back=$script:Cat|$($script:History.Count -eq $h - 1)"
 # the other pages
 Select-AkariPage 'Downloads'; "downloads=$script:Cat|$(NavOn)|$(Crumbs)"
-$w0 = "$($HeaderActions.Visibility)|$($null -eq $HeaderActions.Content)"; $script:DlSection = 'External'; Show-Page
-"banner=$w0|$script:DlSection|$($HeaderLead.Text)|$($HeaderActions.Visibility)|$($HeaderActions.Content.ToolTip)|$($Heading.FontSize)|$($PageHeader.MinHeight)"
+$script:DlSection = 'External'; Show-Page
+"banner=$script:DlSection|$($HeaderLead.Text -match '^Apps, game launchers, runtimes and tools, installed from winget where possible')|$($HeaderActions.Visibility)|$($Heading.FontSize)"
 Update-AkariHeaderLayout 500; $n = "$([Windows.Controls.Grid]::GetRow($HeaderActions)),$([Windows.Controls.Grid]::GetColumn($HeaderActions)),$($HeaderActions.HorizontalAlignment)"
 Update-AkariHeaderLayout 900; "bannerNarrow=$n|$([Windows.Controls.Grid]::GetRow($HeaderActions)),$([Windows.Controls.Grid]::GetColumn($HeaderActions)),$($HeaderActions.HorizontalAlignment)"
 $script:DlSection = 'Windows'; Show-Page
 Open-AkariSuggestion 'cat-tog2'; "suggestOpen=$script:Cat|$(Crumbs)|$script:FlashId"
 Select-AkariPage 'Remove apps'; "remove=$script:Cat|$(NavOn)|$script:DlSection|$($script:Win.Go.IsEnabled)|$(@($script:Win.Grids.Keys) -join ',')|$(($script:DlSections.Items.Children | ForEach-Object { $_.Tag }) -join ',')"
-"bannerWindows=$($HeaderActions.Visibility)|$($null -eq $HeaderActions.Content)"
 # closing: one question naming what runs and waits (the job, installs waiting, Optimize's queue)
 $hold = @{ Job = $script:Job; Q = @($script:InstallQueue); C = @($script:CatQueue) }
 $script:Job = @{ Kind = 'Install'; Label = 'Installing Steam' }; $script:Installing = 'steam'
@@ -878,18 +859,19 @@ $script:CatQueue.Clear(); $script:CatQueue.Add(@{ Id = 'x' })
 "closingText=$((Get-AkariClosingText @('Installing Steam', '2 apps waiting to install')) -replace "`n", '/')"
 $script:Job = $hold.Job; $script:Installing = $null; $script:InstallQueue.Clear(); $script:CatQueue.Clear()
 "closingNone=$(@(Get-AkariRunningLines).Count)"
-Select-AkariPage 'Install USB'; "usbGlass=$($PageFooter.Visibility)|$($PageFooterHost.Content -eq $script:UnattendParts.Footer)|$($HeaderActions.Content -eq $script:UnattendParts.Commands)|$($script:UnattendParts.FooterName.Text)"
+Select-AkariPage 'Install USB'; "usbParts=$($null -ne $script:UnattendParts.Commands.Parent)|$($script:UnattendParts.ErrorBox.Visibility)|$($HeaderActions.Visibility)"
 "usb=$script:Cat|$(NavOn)|$($script:UaSections.Count -eq $script:UnattendSpec.Sections.Count)|$($script:UaSections[0].Desc.Text)|$($script:UnattendParts.Usb.IsEnabled)|$($script:UnattendParts.DriveName.Text)"
 Select-AkariPage 'Unattend Generator'; "usbOld=$script:Cat"
 # the Catalogue's job above never ends here: free the job slot first
 $script:Job = $null; Set-Busy $false
 # the ISO Builder's wizard: Start (the modes), Windows image, Components, Build settings, Review, Create ISO
-function Foot { "$($StepNext.Content)|$($StepNext.IsEnabled)|$($StepBack.IsEnabled)" }
-Select-AkariPage 'ISO Builder'; "isoSide=$($PageFooter.Visibility)|$($script:IsoParts.SideSummary.Text -eq $script:IsoParts.SummaryText.Text)|$($script:IsoParts.SideSummary.Parent.Parent.Parent.Width)"
-"iso=$script:Cat|$(NavOn)|$($script:IsoState.Step)|$(Crumbs)|$($StepFooter.Visibility)|$(Foot)|$($script:IsoParts.ModeTiles.Count)|$((@($script:IsoParts.ModeTiles | Where-Object { $_.IsEnabled }) | ForEach-Object { $_.Tag } | Select-Object -Unique) -join ',')"
-Click $StepNext; "isoImage=$($script:IsoState.Step)|$(Crumbs)|$(Foot)|$($StepLabel.Text -replace '[^ -~]', '.')|$($script:IsoParts.SummaryText.Text)"
+# the wizard's footer is in the page (Back and Next made again on every step)
+function Foot { $x = $script:IsoParts; "$($x.Next.Content)|$($x.Next.IsEnabled)|$($x.Back.IsEnabled)" }
+Select-AkariPage 'ISO Builder'; "isoChips=$(@($StepBody.Children[0].Children | ForEach-Object { "$($_.Tag):$($_.Child.Children[1].Text)" }) -join ',')|$($StepFooter.Visibility)"
+"iso=$script:Cat|$(NavOn)|$($script:IsoState.Step)|$(Crumbs)|$(Foot)|$($script:IsoParts.ModeTiles.Count)|$((@($script:IsoParts.ModeTiles | Where-Object { $_.IsEnabled }) | ForEach-Object { $_.Tag } | Select-Object -Unique) -join ',')"
+Click $script:IsoParts.Next; "isoImage=$($script:IsoState.Step)|$(Crumbs)|$(Foot)|$($script:IsoParts.FootLabel.Text -replace '[^ -~]', '.').$($script:IsoParts.FootHint.Text)|$($script:IsoParts.SummaryText.Text)"
 # Minimal asks first: declined = nothing changes; agreed = picked
-Click $StepBack; function Confirm-AkariDialog { $script:MinimalAsked = "$($args[4])|$($args[1])"; $false }
+Click $script:IsoParts.Back; function Confirm-AkariDialog { $script:MinimalAsked = "$($args[4])|$($args[1])"; $false }
 Select-AkariIsoMode 'Minimal'; $declined = "$($script:IsoState.Step)|$($script:IsoState.Mode)"
 function Confirm-AkariDialog { $true }
 Select-AkariIsoMode 'Minimal'; "isoMinimal=$declined|$($script:IsoState.Step)|$($script:IsoState.Mode)|$script:MinimalAsked|$(@($script:IsoParts.GroupChecks | Where-Object { $_.Tag -eq 'Tiny11Core' -and $_.IsChecked }).Count)"
@@ -899,14 +881,14 @@ Complete-AkariIsoJob @{ Kind = 'IsoOpen'; Shared = @{ Result = @{ Image = 'X:\Ak
 Show-Page
 "isoOpened=$($script:IsoParts.Edition.Items.Count)|$($script:IsoParts.Edition.IsEnabled)|$($script:IsoParts.Edition.SelectedItem.Content)|$(Foot)|$($script:IsoParts.SummaryText.Text -replace '[^ -~]', '.')"
 # Components reads the image the first time (Custom): the page's controls and the footer wait, the page isn't locked
-$script:Jobs = @(); Click $StepNext; "isoComponents=$($script:IsoState.Step)|$($script:Job.Kind)|$(Foot)|$($script:IsoParts.Current.IsEnabled)|$($Page.IsEnabled)"
+$script:Jobs = @(); Click $script:IsoParts.Next; "isoComponents=$($script:IsoState.Step)|$($script:Job.Kind)|$(Foot)|$($script:IsoParts.Current.IsEnabled)|$($Page.IsEnabled)"
 $script:Job = $null; Set-Busy $false
 Complete-AkariIsoJob @{ Kind = 'IsoRead'; Shared = @{ Apps = @(@{ Name = 'Microsoft.BingNews'; Package = 'Microsoft.BingNews_1_x64__8wekyb3d8bbwe' }); Capabilities = @(@{ Name = 'App.StepsRecorder~~~~0.0.1.0' }); Features = @(); Packages = @() } }
 Show-Page; "isoRead=$($script:IsoParts.Current.IsEnabled)|$(Foot)|$($script:IsoParts.Lists.Apps.Tag.Head.Text)"
 $script:IsoParts.Lists.Apps.Children[0].IsChecked = $true
-Click $StepNext; Click $StepNext; "isoReview=$($script:IsoState.Step)|$(Crumbs)|$(Foot)"
+Click $script:IsoParts.Next; Click $script:IsoParts.Next; "isoReview=$($script:IsoState.Step)|$(Crumbs)|$(Foot)"
 $script:IsoParts.Turbo.IsChecked = $true
-$script:Jobs = @(); Click $StepNext
+$script:Jobs = @(); Click $script:IsoParts.Next
 $c = $script:Jobs[-1].Shared.Choices
 "isoWizard=$($c.Groups -join ',')|$(@($c.Bake).Count)|$($c.FirstSignIn)|$($c.ImageBuild)|$(@($c.AppPatterns).Count)"
 "isoSettings=$($c.Settings.Compression)|$($c.Settings.Turbo)|$($c.Settings.CleanLeftovers)|$($script:IsoParts.Compression.Items.Count)"
@@ -927,7 +909,7 @@ $rs = @(for ($i = 0; $i -lt $n; $i++) { @{ state = 'Done'; seconds = 2 } })
 Complete-AkariIsoJob @{ Kind = 'IsoBuild'; Shared = @{ Done = 3; Total = $n; IsoOps = $ops; Result = @{ Ok = $true; Path = 'D:\Win11-Akari.iso'; Report = @{ iso = 'D:\Win11-Akari.iso'; size = 1GB; sha256 = 'ab12'; stages = $rs } } } }
 Show-Page; "isoDone=$($script:IsoState.ResultPath)|$(@($script:IsoState.Stages | Where-Object { $_.State -ne 'Done' }).Count)|$(Foot)|$($script:IsoParts.Edition.IsEnabled)"
 "isoDetails=$($script:IsoState.Details -replace '[^ -~]', '.')|$(@($script:IsoState.Stages)[0].Elapsed)"
-Click $StepNext; "isoAgain=$($script:IsoState.Step)|$(@($script:IsoState.Stages).Count)|$($script:IsoState.Mode)"
+Click $script:IsoParts.Next; "isoAgain=$($script:IsoState.Step)|$(@($script:IsoState.Stages).Count)|$($script:IsoState.Mode)"
 Complete-AkariIsoJob @{ Kind = 'IsoUup'; Shared = @{ Result = @{ Ok = $true; Path = 'D:\Windows11_25H2_Pro_en-us.iso' } } }
 "isoUupDone=$($script:IsoParts.IsoPath.Text)|$($script:IsoParts.SrcFile.IsChecked)"
 # Microsoft's download: picking it reads the hash list; a match becomes the source; a mismatch isn't used, saying so
@@ -972,13 +954,12 @@ function Get-AkariRegValue { [byte[]]@(0x9F, 0xF5, 0xB5, 0, 0x6F, 0xD3, 0x8C, 0,
 Save-AkariSetting 'Accent' 'Windows'; Set-AkariTheme 'Dark'; "accentWindows=$($window.FindResource('Acc').Color)|$($window.FindResource('AccText').Color)"
 Save-AkariSetting 'Accent' 'Akari'; Set-AkariTheme 'Dark'; "accentAkari=$($window.FindResource('Acc').Color)"
 "title=$($TitleText.Text)|$AppVersionText.Text"
-"version=$($AppVersionText.Text -eq $AkariVersion)"
-"pane=$($PaneHead.Visibility)|$($BackBtn.Visibility)|$($AppVersionRun.Text -eq $AkariVersion)|$($PaneBtn.Parent -ne $TopBar.Children[0])|$($window.FindResource('NavHome').Color)"
+"version=$($AppVersionText.Text -match [regex]::Escape($AkariVersion))"
+"pane=$($PaneHead.Visibility)|$($SearchBox.Visibility)|$($CapMin.IsEnabled),$($CapMax.IsEnabled),$($CapClose.IsEnabled)"
 "winIcon=$($window.Icon.Decoder.GetType().Name)|$(Split-Path ([string]$window.Icon) -Leaf)|$($window.Icon.Decoder.Frames.Count)"
-# the pane collapses to 48 px under 1000 px, and with the pane toggle
+# the pane folds to 60 px under 1000 px
 Update-AkariWidth 900; "narrow=$($script:Compact)|$($Nav.Width)|$($script:NavItems['Home'].Button.ToolTip)"
 Update-AkariWidth 1200; "wide=$($script:Compact)|$($Nav.Width)"
-Click $PaneBtn; "toggled=$($script:Compact)|$($script:UserCompact)"; Click $PaneBtn
 # Import settings: a settings file opens Guided on its Tweaks step, a copy kept in the presets
 $importFile = Join-Path (Split-Path $LogFile) 'import.json'
 Set-Content $importFile '{ "Name": "Imported", "Tweaks": [ "cat-tog" ] }'
@@ -996,14 +977,14 @@ Complete-AkariUpdateCheck @{ Ok = $false; Message = 'No releases yet.' } $true; 
 # dialogs: built, never shown (ShowDialog would wait for a click)
 $d = New-AkariDialog "Body text`n- a consequence" 'Restart now?' @('Cancel', 'Restart') 'Warning'
 $bs = @($d.FindName('DlgButtons').Children)
-"dlg=$($d.FindName('DlgTitle').Text)|$($d.FindName('DlgText').Children.Count)|$(($bs | ForEach-Object { $_.Content }) -join ',')|$($bs[0].Style -eq $window.FindResource('BtnP')),$($bs[0].IsDefault),$($d.FindName('DlgCard').Width)|$($d.FindName('DlgInput').Visibility)"
-$bs[0].RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Primitives.ButtonBase]::ClickEvent)); "dlgClick=$($d.Tag.Result)"
+"dlg=$($d.FindName('DlgTitle').Text)|$($d.FindName('DlgText').Children.Count)|$(($bs | ForEach-Object { $_.Content }) -join ',')|$($bs[-1].Style -eq $window.FindResource('BtnP')),$($bs[-1].IsDefault),$($d.FindName('DlgCard').Width)|$($d.FindName('DlgInput').Visibility)"
+$bs[-1].RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Primitives.ButtonBase]::ClickEvent)); "dlgClick=$($d.Tag.Result)"
 ${function:Show-AkariDialog} = $null
 . "$Root\UI\Dialog.ps1"
 function Invoke-AkariDialog($Dialog) { $script:Shown = $Dialog; 'Update now' }
 "confirm=$(Confirm-AkariDialog 'q' 'Update now' 'Later'),$(Confirm-AkariDialog 'q' 'Start One-click'),$($script:Shown.FindName('DlgTitle').Text)"
 function Invoke-AkariDialog($Dialog) { $script:Shown = $Dialog; foreach ($c in $Dialog.Tag.Choices) { $c.IsChecked = $false }; $Dialog.Tag.Choices[2].IsChecked = $true; 'Continue' }
-"choice=$(Select-AkariChoice 'q' @('A', 'B', 'C') 1 'Continue' 'T')|$($script:Shown.Tag.Choices.Count)|$($script:Shown.Tag.Choices[1].Content)|$($script:Shown.FindName('DlgButtons').Children[0].Content)"
+"choice=$(Select-AkariChoice 'q' @('A', 'B', 'C') 1 'Continue' 'T')|$($script:Shown.Tag.Choices.Count)|$($script:Shown.Tag.Choices[1].Content)|$(@($script:Shown.FindName('DlgButtons').Children)[-1].Content)"
 function Invoke-AkariDialog($Dialog) { 'Cancel' }
 "choiceCancel=$($null -eq (Select-AkariChoice 'q' @('A', 'B') 0 'Continue'))"
 function Invoke-AkariDialog($Dialog) { $Dialog.FindName('DlgInput').Text = '  My preset  '; 'Save' }
@@ -1013,19 +994,18 @@ function Invoke-AkariDialog($Dialog) { $Dialog.FindName('DlgInput').Text = '  My
     $out = Invoke-Probe $probe @{ Root = $Root; LogFile = "$TestDrive\a.log"; Install = "$TestDrive\inst" }
 
     It 'builds without errors' { $out['error'] | Should BeNullOrEmpty }
-    It 'the nav pane: the pages, Optimize''s five sections, Settings at the bottom, 280 px' {
-        $out.nav | Should Be 'Home,Install AkariOS,Optimize,Catalogue:Optimize,Catalogue:Customize,Catalogue:Hardware,Catalogue:Advanced,Catalogue:Tools,Quick toggles,Downloads,Install USB,ISO Builder,Settings'
-        $out.navFoot | Should Be 'Settings|280'
+    It 'the nav pane: the pages in their groups, 232 px' {
+        $out.nav | Should Be 'Home,Install AkariOS,Optimize,Quick toggles,Downloads,Install USB,ISO Builder,Settings'
+        $out.navFoot | Should Be '1|232'
     }
-    It 'the shell (ADR 0016): the 48 px title bar with Back, the pane header with the version, no Aurora' { $out.titleBar | Should Be 'Visible|48|Visible|True|True' }
-    It 'Home: no header, its nav item selected, no history yet' { $out.home | Should Be 'Visible|Home|Collapsed|False' }
-    It 'Home (ADR 0016): the hero card with the facts inside it, flat tiles' { $out.homeFlat | Should Be 'True|True|True|True|True' }
-    It 'Home: Tweaks counted at once, the other facts in one background read, three tiles, One-click the accent and recommended one' {
-        $out.homeStats | Should Be '4|1|3'
-        $out.homeHero | Should Be 'True|True'
-        $out.homeStatsDone | Should Be '12|34'
+    It 'the shell (ADR 0022): the 42 px title bar, the account at the top of the pane, the version in the status line' { $out.titleBar | Should Be '42|Visible|True|True' }
+    It 'Home: its hero, its nav item selected, no history yet' { $out.home | Should Be 'Visible|Home|Welcome back|0' }
+    It 'asks Windows 11 for rounded window corners (the window draws its own title bar)' {
+        Get-Content "$Root\UI\Shell.ps1" -Raw | Should Match '\$r = 2; \[void\]\[Akari\.Dwm\]::DwmSetWindowAttribute\(\$h, 33,'
     }
-    It 'Choose changes opens Guided on its first step, with the footer and a breadcrumb' {
+    It 'Home (ADR 0022): the Dashboard cards: CPU chart, memory gauge, System and Storage' { $out.dash | Should Be 'True|True|True|True|True' }
+    It 'Home reads CPU, memory, processes, disk and the System names live' { $out.dashLive | Should Be 'True|True|True|True|True|True' }
+    It 'Guided opens on its first step, with the footer and a breadcrumb' {
         $out.choose | Should Be 'Install AkariOS|Guided|0|Install AkariOS|Visible|Install AkariOS>Apps|Step 1 of 3 . Apps|Cancel|True'
         $out.next | Should Be '1|Step 2 of 3 . Tweaks'
     }
@@ -1033,16 +1013,11 @@ function Invoke-AkariDialog($Dialog) { $Dialog.FindName('DlgInput').Text = '  My
         $out.backStep | Should Be 'Install AkariOS|0'
         $out.cancel | Should Be 'Install AkariOS|Choose|Install AkariOS|Collapsed'
     }
-    It 'Optimize opens its landing page with its sections under it; clicked again there, they close' {
-        $out.optimize | Should Be 'Optimize|Optimize|True|Optimize'
-        $out.kidsToggle | Should Be 'False'
+    It 'Optimize opens on a Category, the sections and its categories as chips' {
+        $out.optimize | Should Match '^Catalogue:Optimize/Gaming\|Optimize\|'
     }
-    It 'a section page: its kid selected, a crumb line over the heading, its categories as rows in their groups (Categories.psd1)' {
-        $out.section | Should Be 'Catalogue:Customize|Catalogue:Customize|Optimize>Customize|Catalogue:Customize/Taskbar,Catalogue:Customize/Start|Desktop|Visible'
-        $out.catRow | Should Be 'Alignment, the Search, Widgets and Copilot buttons, tray icons, Quick Settings|1'
-    }
-    It 'a category row opens its own page: its cards only, Optimize > Section > Category' {
-        $out.category | Should Be 'Catalogue:Customize/Taskbar|Catalogue:Customize|Optimize>Customize>Taskbar|True|True'
+    It 'a section opens on its first Category: that chip on, its cards only' {
+        $out.category | Should Be 'Catalogue:Customize/Taskbar|Optimize|Customize Taskbar|Optimize,Customize*,Advanced,Legacy;Taskbar*,Start|True|True'
     }
     It 'Tools > Cleanup lists Disk space: the system drive picked, a scan as its biggest folders and files' {
         $out.disk | Should Match '^True\|C:\\|True\|Collapsed\|Collapsed\|1\|2\|Visible\|2.9 KB in 3 files on C:\, read in 1 s\.'
@@ -1051,10 +1026,10 @@ function Invoke-AkariDialog($Dialog) { $Dialog.FindName('DlgInput').Text = '  My
         $out.details | Should Be '1|What it changes|640|ScrollViewer|1|0'
         $out.undo | Should Be '2|Cat toggle: undo|Running'
     }
-    It 'a setting shows its pill, its section heading counts what differs, Apply recommended queues it (Akari-Tool''s look)' {
-        $out.pill | Should Be 'Windows default|Visible|Collapsed|1 differs from recommended|True|True'
+    It 'a setting shows its pill; the page''s Apply recommended is on while an AkariOS setting differs, and queues it' {
+        $out.pill | Should Be 'Windows default|Visible|Collapsed|True|True|True'
         $out.applyRec | Should Be 'Cat toggle: apply|Apply|Collapsed'
-        $out.bulk | Should Be 'Recommended|All as recommended|False'
+        $out.bulk | Should Be 'Recommended|True|False'
     }
     It 'Power plan has a tile per preset (PowerPresets.psd1) over its settings' {
         $out.presets | Should Be '3|Use this preset,Use this preset,Use this preset|3'
@@ -1070,7 +1045,7 @@ function Invoke-AkariDialog($Dialog) { $Dialog.FindName('DlgInput').Text = '  My
         $out.action | Should Be 'True|2'
     }
     It 'Quick toggles: panels of the Toggles this PC has, a row following its card and acting through the Catalogue' {
-        $out.quick | Should Be 'Quick toggles|Quick toggles|Quick toggles|1|1 of 1 on|True|True|True'
+        $out.quick | Should Be 'Quick toggles|Quick toggles|Quick toggles|1|1 of 1 on|True|True|Quick toggles'
         $out.quickOff | Should Be '0 of 1 on|False|Collapsed'
         $out.quickRun | Should Be 'cat-tog|Apply|False'
         $out.quickDone | Should Be '1 of 1 on|True|True'
@@ -1083,41 +1058,40 @@ function Invoke-AkariDialog($Dialog) { $Dialog.FindName('DlgInput').Text = '  My
     }
     It 'search: suggestions as you type, the results grouped by Section > Category with the match highlighted' {
         $out.suggest | Should Be 'cat-tog,cat-tog2,cat-safe|0'
-        $out.suggestOpen | Should Be 'Catalogue:Customize/Start|Optimize>Customize>Start|cat-tog2'
-        $out.search | Should Be 'Search|Optimize|Results for "Cat"|Customize > Start,Customize > Taskbar,Advanced > Security'
+        $out.suggestOpen | Should Be 'Catalogue:Customize/Start|Customize Start|cat-tog2'
+        $out.search | Should Be 'Search|Optimize|Search "Cat"|Customize > Start,Customize > Taskbar,Advanced > Security'
         $out.highlight | Should Be 'Cat'
         $out.searchNone | Should Be 'No Tweaks match "zzz"|Collapsed'
-        $out.searchLead | Should Be '3 Tweaks|Visible'
+        $out.searchLead | Should Be '3 tweaks|Visible'
     }
-    It 'the Legacy pages open from Optimize, legacy rows only' { $out.legacy | Should Be 'Check|Optimize|Optimize>Check|1' }
+    It 'the Legacy pages open under Optimize''s chips, legacy rows only' { $out.legacy | Should Be 'Check|Optimize|Legacy Check|3' }
     It 'Back returns to the page before' { $out.back | Should Be 'Search|True' }
     It 'Downloads (Remove apps = its Windows apps), Install USB and the ISO Builder are pages of their own' {
         $out.downloads | Should Be 'Downloads|Downloads|Downloads'
         $out.remove | Should Be 'Downloads|Downloads|Windows|False|Store apps,Optional features,Windows features,Legacy apps|Windows apps,External apps'
     }
-    It 'the header (ADR 0016): a 28 px title, the lead, the page''s actions on the right (under the text when narrow)' {
-        $out.banner | Should Be 'Collapsed|True|External|Remove Windows'' own apps, or download and install the apps you use.|Visible|Update every app winget knows a newer version of|28|0'
-        $out.bannerNarrow | Should Be '1,0,Left|0,1,Right'
-        $out.bannerWindows | Should Be 'Collapsed|True'
+    It 'the hero (ADR 0022): the title, the lead, the page''s actions on the right (under the text when narrow)' {
+        $out.banner | Should Be 'External|True|Collapsed|28'
+        $out.bannerNarrow | Should Be '1,1,Left|0,2,Right'
     }
     It 'closing asks once, naming the job, the installs waiting and Optimize''s changes waiting' {
         $out.closing | Should Be 'Installing Steam|2 apps waiting to install|1 change from Optimize waiting'
         $out.closingText | Should Be "These are still running:/- Installing Steam/- 2 apps waiting to install//Close AkariOS anyway? What is running may be left half done, and what waits won't run."
         $out.closingNone | Should Be '0'
         $out.usb | Should Be 'Install USB|Install USB|True|Default|False|No Windows setup USB found'
-        $out.usbGlass | Should Be 'Visible|True|True|No Windows setup USB found'
-        $out.isoSide | Should Be 'Collapsed|True|280'
+        $out.usbParts | Should Be 'True|Collapsed|Collapsed'
+        $out.isoChips | Should Be 'Current:Start,:Windows image,:Components,:Build settings,:Review,:Create ISO|Collapsed'
         $out.usbOld | Should Be 'Install USB'
     }
     It 'the ISO Builder is a wizard: modes, the image (Pro picked), Components reading the image, Review, the stages, Build another' {
-        $out.iso | Should Be 'ISO Builder|ISO Builder|0|ISO Builder|Visible|Start|True|False|8|AkariOS,Lite,Minimal,Custom'
-        $out.isoImage | Should Be '1|ISO Builder>Windows image|Next|False|True|Step 2 of 6 . Windows image.Open an ISO and pick an edition first.|No image yet'
+        $out.iso | Should Be 'ISO Builder|ISO Builder|0|ISO Builder|Start|True|False|8|AkariOS,Lite,Minimal,Custom'
+        $out.isoImage | Should Be '1|ISO Builder|Next|False|True|Step 2 of 6 . Windows image.Open an ISO and pick an edition first.|No image yet'
         $out.isoMinimal | Should Be '0|Custom|1|Minimal|Build a Minimal image?|I understand|1'
         $out.isoMode | Should Be '1|Custom'
         $out.isoOpened | Should Be '2|True|Windows 11 Pro (10.0.26200.1)|Next|True|True|Windows 11 Pro . 10.0.26200.1'
         $out.isoComponents | Should Be '2|IsoRead|Next|False|False|False|True'
         $out.isoRead | Should Be 'True|Next|True|True|Store apps (1)'
-        $out.isoReview | Should Be '4|ISO Builder>Review|Build ISO|True|True'
+        $out.isoReview | Should Be '4|ISO Builder|Build ISO|True|True'
         # the build settings: Recovery ESD at first, as the native app's
         # Custom: the hardware checks group, the lists, no bake
         $out.isoWizard | Should Be 'SkipHardwareChecks|0|False|26200|0'
@@ -1137,28 +1111,27 @@ function Invoke-AkariDialog($Dialog) { $Dialog.FindName('DlgInput').Text = '  My
     }
     It 'Settings: Appearance, Settings files, Recovery, About, in place of the options menu and the About page' {
         $out.settings | Should Be 'Settings|Settings|Appearance,Settings files,Recovery,About'
-        $out.themeRadios | Should Be 'Light,Dark,Use system setting*|Akari crimson,Windows accent|True'
+        $out.themeRadios | Should Be 'Light,Dark,System*|Akari crimson,Windows accent|True'
         $out.aboutLinks | Should Match '^GitHub,Report a bug,Discord,View license,Full credits\|10\|AkariOS \d+\.\d+\.\d+\|MIT License'
         $out.about | Should Be 'Settings'
     }
     It 'swaps one theme dictionary, saves the choice and the logo; Akari crimson unless Windows'' accent is picked' {
         $out.themeStart | Should Be 'System,1'
-        $out.themeLight | Should Be '#FFF3F3F3|1|Light|#FFF3F3F3|#FFC8102E'
-        $out.themeDark | Should Be '#FF202020|Light|#FFFF6B7D'
+        $out.themeLight | Should Be '#FFF3F3F5|1|Light|#FFF3F3F5|#FFC8102E'
+        $out.themeDark | Should Be '#FF0A0A0C|Light|#FFE11D2E'
         $out.logo | Should Be 'AkariLogo-light.png|AkariLogo-dark.png'
         $out.themeBad | Should Be 'System'
         $out.accentWindows | Should Be '#FF6FD38C|#FF9FF5B5'
-        $out.accentAkari | Should Be '#FFFF6B7D'
+        $out.accentAkari | Should Be '#FFE11D2E'
     }
-    It 'the title bar: Back, the pane header with AkariOS and the version (ADR 0016); the window icon is AkariLogo.ico' {
+    It 'the pane''s account and search, the caption buttons, the version; the window icon is AkariLogo.ico' {
         $out.version | Should Be 'True'
-        $out.pane | Should Be 'Visible|Visible|True|True|#FFFF4D62'
+        $out.pane | Should Be 'Visible|Visible|True,True,True'
         $out.winIcon | Should Be 'IconBitmapDecoder|AkariLogo.ico|9'
     }
-    It 'collapses the pane to 48 px under 1000 px (tooltips on its items), and with the pane toggle' {
-        $out.narrow | Should Be 'True|48|Home'
-        $out.wide | Should Be 'False|280'
-        $out.toggled | Should Be 'True|True'
+    It 'folds the pane to 60 px under 1000 px (tooltips on its items)' {
+        $out.narrow | Should Be 'True|60|Dashboard'
+        $out.wide | Should Be 'False|232'
     }
     It 'Import settings opens the file in Guided on the Tweaks step, and keeps a copy in the presets' {
         $out.import | Should Be 'Install AkariOS|Guided|1|cat-tog|True'
@@ -1169,8 +1142,8 @@ function Invoke-AkariDialog($Dialog) { $Dialog.FindName('DlgInput').Text = '  My
         $out.aboutAvail | Should Be 'Visible|Visible'
         $out.aboutError | Should Be 'No releases yet.|Collapsed'
     }
-    It 'a dialog: the title, the text and its consequences, the accent action first (Enter), 448 px' {
-        $out.dlg | Should Be 'Restart now?|2|Restart,Cancel|True,True,448|Collapsed'
+    It 'a dialog: the title, the text and its consequences, the accent action last (Enter), 480 px' {
+        $out.dlg | Should Be 'Restart now?|2|Cancel,Restart|True,True,480|Collapsed'
         $out.dlgClick | Should Be 'Restart'
     }
     It 'Confirm-AkariDialog is $true only for its main action; Read-AkariText trims, and is $null when cancelled' {

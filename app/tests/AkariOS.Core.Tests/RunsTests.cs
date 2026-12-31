@@ -69,6 +69,12 @@ public sealed class RunsTests : IDisposable
         Assert.Null(store.Get());
         store.Save(Sample());
         Assert.Equal(Text(Sample()), Text(store.Get()!));
+        Assert.False(store.Get()!.Window);
+        // a window Run (Install AkariOS) keeps its Window flag across the restart
+        var window = Sample();
+        window.Window = true;
+        store.Save(window);
+        Assert.True(store.Get()!.Window);
         store.Clear();
         Assert.False(File.Exists(file));
         Assert.Equal(1, cleared);
@@ -122,6 +128,70 @@ public sealed class RunsTests : IDisposable
 
         boot.Restart(15);
         Assert.Equal((TimeSpan.FromSeconds(15), 1), (slept, shutdown.Restarts));
+    }
+
+    [Fact]
+    public void A_window_run_resumes_in_the_window_in_normal_mode_and_the_console_in_safe_mode()
+    {
+        var bcd = new FakeBcd();
+        var boot = new RunBoot(_reg, bcd, new FakeShutdown(), () => @"C:\a.exe", _ => { });
+        boot.Next(Boot.Normal, window: true);
+        Assert.Equal(RunBoot.Command(@"C:\a.exe", "--resume-window"), _reg.GetValue(RunBoot.RunOnceKey, RunBoot.NormalName));
+        boot.Next(Boot.SafeMode, window: true);
+        Assert.Equal(RunBoot.Command(@"C:\a.exe", "--resume"), _reg.GetValue(RunBoot.RunOnceKey, RunBoot.SafeName));
+        // a console Run (CLI presets, the PowerShell app) stays in the console either way
+        boot.Next(Boot.Normal);
+        Assert.Equal(RunBoot.Command(@"C:\a.exe", "--resume"), _reg.GetValue(RunBoot.RunOnceKey, RunBoot.NormalName));
+    }
+
+    [Fact]
+    public void The_watcher_sees_each_phase_each_outcome_and_the_restart()
+    {
+        var bcd = new FakeBcd();
+        var store = new RunStore(Path.Combine(_dir, "run.json"), () => { });
+        var phasesSeen = new List<string>();
+        var outcomesSeen = new List<string>();
+        var restarts = new List<RestartNotice>();
+        var phases = new Phases(new PhaseParts
+        {
+            Find = _ => null,
+            State = _ => TweakState.Default,
+            System = new FakeSystem(),
+            InSafeMode = () => false,
+            Plan = (items, each) =>
+            {
+                var o = new Outcome("a", TweakMode.Apply, OutcomeKind.Applied);
+                each?.Invoke(o);
+                return [o];
+            },
+            Prepare = (t, i) => null,
+            Store = store,
+            Boot = new RunBoot(_reg, bcd, new FakeShutdown(), () => @"C:\a.exe", _ => { }),
+            Log = new MemoryLog(),
+            Watch = new RunWatcher
+            {
+                Phase = (index, list) => phasesSeen.Add($"{index}:{string.Join(",", list.Select(p => p.Name))}"),
+                Each = o => outcomesSeen.Add($"{o.Kind} {o.Id}"),
+                Restarting = restarts.Add,
+            },
+        });
+        var run = new PhaseRun
+        {
+            Name = "AkariOS", Sid = "S-1-5-21-3", Window = true,
+            Phases =
+            [
+                new RunPhase { Name = "One", Boot = Boot.Normal, Items = [new PlanItem("a", TweakMode.Apply)] },
+                new RunPhase { Name = "Two", Boot = Boot.SafeMode, Items = [] },
+            ],
+        };
+        Assert.Equal(PhasesStatus.Restarting, phases.Start(run));
+        Assert.Equal(["0:One,Two"], phasesSeen);
+        Assert.Equal(["Applied a"], outcomesSeen);
+        var notice = Assert.Single(restarts);
+        Assert.Equal("Restarting into Safe Mode", notice.Title);
+        Assert.Equal("AkariOS will continue with Two after the restart.", notice.Detail);
+        // entering a Safe Mode phase writes the console resume even for a window Run
+        Assert.Equal(RunBoot.Command(@"C:\a.exe", "--resume"), _reg.GetValue(RunBoot.RunOnceKey, RunBoot.SafeName));
     }
 
     [Fact]

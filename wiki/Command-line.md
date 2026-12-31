@@ -26,7 +26,8 @@ Run from an elevated shell in the app folder, unless the command only reads (`-L
 | `-Preset <name or file.json>` | Runs a preset by name (built-in `AkariOS` or a user preset) or a `.json` path. Wildcards (`appx/*`, `capability/*`, `feature/*`) mean what is on this PC. A preset with `Phases` restarts the PC between them and resumes in Akari's own console (`-Resume`). |
 | `-RevertPreset <name or file.json>` | Reverts the preset in reverse order, one Run, skipping Actions. |
 | `-DryRun` | With `-Apply`, `-Revert`, `-Preset` or `-RevertPreset`: prints what would change and changes nothing. No elevation, no restore point, no history. |
-| `-Resume` | Continues a Run in phases after a restart. RunOnce starts it automatically; run by hand only if needed. |
+| `-Resume` | Continues a Run in phases after a restart, in a console. RunOnce starts it automatically; run by hand only if needed. |
+| `-ResumeWindow` | Continues One-click in the app's install screen after a restart. RunOnce starts it automatically. |
 | `-FirstSignIn` | Finishes an AkariOS ISO's first sign-in (RunOnce; no restore point). |
 
 **Outcome lines** are printed as `Applied id  message`, `Reverted`, `Already`, `Skipped` or `Failed`, and written to `akari.log`. `Reboot pending` is printed when any change needs a restart. Exit code is 0 on success, 1 when a change Failed, 2 for a usage or elevation error, and 3 when another AkariOS is already running (a named mutex allows one at a time; `-Resume`, `-FirstSignIn` and `-List` don't take it in the CLI's case).
@@ -47,7 +48,7 @@ AkariOS-Native.exe --dry-run --preset AkariOS
 AkariOS-Native.exe --version
 ```
 
-`--list` prints Id, Kind, Section, Category, Risk, State and whether the Tweak is native-supported. Outcome lines, `Reboot pending`, `--dry-run` and exit codes match the PowerShell CLI. Internal switches: `--resume`, `--first-sign-in`, `--gpu-sign-in`, `--gpu-fans`, `--competitive "<game.exe>"`.
+`--list` prints Id, Kind, Section, Category, Risk, State and whether the Tweak is native-supported. Outcome lines, `Reboot pending`, `--dry-run` and exit codes match the PowerShell CLI. Internal switches: `--resume`, `--resume-window`, `--first-sign-in`, `--gpu-sign-in`, `--gpu-fans`, `--competitive "<game.exe>"`.
 
 ## Presets
 

@@ -34,9 +34,9 @@ public sealed record AboutData(IReadOnlyList<LinkItem> Links, IReadOnlyList<Link
 }
 
 /// <summary>
-/// Settings (About.ps1's Show-AkariSettings): Appearance (App theme, Accent colour), Settings files (Import into
-/// Guided, Export), Recovery (System Restore, Logs, the support file), About (the version, the update status, Check for updates, Update
-/// now, What's new, links, credits, license). Windows' animation effects are WinUI's own (no setting here).
+/// Settings (About.ps1's Show-AkariSettings): Appearance (App theme, Accent colour), Recovery (System Restore, Logs,
+/// Undo, the support file), About (the version, the update status, Check for updates, Update now, What's new, links,
+/// credits, license). Windows' animation effects are WinUI's own (no setting here).
 /// </summary>
 public sealed partial class SettingsViewModel : ViewModelBase
 {
@@ -49,19 +49,15 @@ public sealed partial class SettingsViewModel : ViewModelBase
     private readonly ShellState _shell;
     private readonly Engine _engine;
     private readonly Action<string> _applyAccent;
-    private readonly InstallViewModel _install;
-    private readonly DriftCheck? _drift;
     private readonly CatalogueViewModel? _catalogue;
     private readonly ActivityLog? _activity;
     private AppTheme _selectedTheme;
     private string _selectedAccent;
 
     public SettingsViewModel(IThemeService theme, ISettingsService settings, IShellOpen open, IFilePicker picker, IDialogService dialogs,
-        IBackground background, ShellState shell, Engine engine, UpdateService updates, AccentChoice accent, InstallViewModel install,
-        DriftCheck? drift = null, CatalogueViewModel? catalogue = null, ActivityLog? activity = null)
+        IBackground background, ShellState shell, Engine engine, UpdateService updates, AccentChoice accent,
+        CatalogueViewModel? catalogue = null, ActivityLog? activity = null)
     {
-        _install = install;
-        _drift = drift;
         (_catalogue, _activity) = (catalogue, activity);
         (_theme, _settings, _open, _picker, _dialogs, _background, _shell, _engine) = (theme, settings, open, picker, dialogs, background, shell, engine);
         Updates = updates;
@@ -157,10 +153,6 @@ public sealed partial class SettingsViewModel : ViewModelBase
         _shell.Toast("Support file saved", path, InfoBarSeverity.Success, "Open folder", () => _open.Folder(Path.GetDirectoryName(path) ?? path));
     }
 
-    /// <summary>Check my setup (X3): the drift check now; found = Guided with them picked, else a toast.</summary>
-    [RelayCommand]
-    public Task CheckSetupAsync() => _drift?.CheckAsync(manual: true) ?? Task.CompletedTask;
-
     public const string UndoTitle = "Undo the last run";
 
     /// <summary>Start-AkariUndo (X4): the newest Run record, what Undo can do with it asked first, then one change
@@ -172,7 +164,7 @@ public sealed partial class SettingsViewModel : ViewModelBase
         if (_engine.History is not { } history || _catalogue is null) return;
         if (history.Last() is not { } r)
         {
-            await _dialogs.ShowInfoAsync(UndoTitle, "There is no Run to undo yet. Guided and One-click Runs are kept here, the last 10.");
+            await _dialogs.ShowInfoAsync(UndoTitle, "There is no Run to undo yet. One-click Runs are kept here, the last 10.");
             return;
         }
         var plan = Core.Runs.RunHistory.Plan(r, _engine.Find);
@@ -193,36 +185,6 @@ public sealed partial class SettingsViewModel : ViewModelBase
             _shell.Toast($"{ok} put back, {bad.Count} failed", string.Join('\n', bad.Select(o => $"{o.Id}: {o.Message}")) + "\nThe log has the details; Undo can be run again.",
                 InfoBarSeverity.Warning);
         else _shell.Toast($"Undid {r.Name}", $"{ok} setting{(ok != 1 ? "s" : "")} put back. Restart Windows if a change asked for it.");
-    }
-
-    /// <summary>Start-AkariImport: a preset file into Install AkariOS › Guided's Tweaks step.</summary>
-    [RelayCommand]
-    public Task ImportAsync() => _install.ImportAsync();
-
-    /// <summary>Start-AkariExport: a file picked, then this PC's settings written to it in the background (a preset
-    /// named after the PC, the PowerShell app's format).</summary>
-    [RelayCommand]
-    public async Task ExportAsync()
-    {
-        if (_shell.IsBusy || await _picker.SaveJsonAsync($"AkariOS settings {Environment.MachineName} {DateTime.Now:yyyy-MM-dd}.json") is not { } path) return;
-        var busy = _shell.Begin("Exporting settings");
-        _engine.Log.Write($"Exporting settings to {path}");
-        var done = new TaskCompletionSource<object?>();
-        _background.Run(() =>
-        {
-            try { return _engine.Presets.Export(_engine.Loaded.Tweaks, _engine.States, _engine.System, path, AkariInfo.Version, Environment.MachineName, DateTime.Now); }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { _engine.Log.WriteFile($"Error: export: {e}"); return null; }
-        }, r => done.SetResult(r));
-        var result = await done.Task;
-        _shell.End(busy);
-        if (result is not ValueTuple<string, int> (var file, var count))
-        {
-            _shell.Toast("Settings not exported", "The settings could not be exported. The log has the details.", InfoBarSeverity.Error);
-            return;
-        }
-        _engine.Log.Write($"Exported {count} settings: {file}");
-        _shell.Toast($"Exported {count} setting{(count == 1 ? "" : "s")}", file, InfoBarSeverity.Success, "Open folder",
-            () => _open.Folder(Path.GetDirectoryName(file) ?? file));
     }
 }
 

@@ -319,3 +319,39 @@ Describe 'Presets with Phases' {
         }
     }
 }
+
+Describe 'Window runs in phases (ADR 0023)' {
+    $AkariStatePath = "$TestDrive\state-w.json"
+    $AkariLogFile = "$TestDrive\akari-w.log"
+    $AkariRunPath = "$TestDrive\run-w.json"
+    foreach ($f in 'Log', 'Registry', 'Loader', 'State', 'Runner', 'System', 'Presets', 'Phases') { . "$Core\$f.ps1" }
+    $LogQueue = [Collections.Concurrent.ConcurrentQueue[string]]::new()
+    $AkariTestKey = "HKCU:\Software\AkariTest\$([guid]::NewGuid())"
+    function Resolve-AkariRegPath([string]$Path) { if ($Path -match '^HKCU:\\(.*)$') { "$AkariTestKey\$($Matches[1])" } elseif ($Path -match '^HKLM:\\(.*)$') { "$AkariTestKey\HKLM\$($Matches[1])" } else { $Path } }
+    Mock Invoke-AkariBcdEdit { 0 }
+    Mock Restart-AkariPC { }
+    Mock Restart-AkariExplorer { }
+    Mock Get-AkariUserSid { 'S-1-5-21-test' }
+    $mk = { param([hashtable]$h) $h.Name = $h.Id; if (-not $h.Apply) { $h.Apply = { } }; if (-not $h.Revert -and $h.Kind -ne 'Action') { $h.Revert = { } }; if (-not $h.Detect -and $h.Kind -ne 'Action') { $h.Detect = { 'Default' } }; ConvertTo-AkariTweak $h 'x' $false }
+    $a = & $mk @{ Id = 'a' }; $sm = & $mk @{ Id = 'sm'; SafeMode = $true }; $all = @($a, $sm)
+    $ro = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\RunOnce'
+    function WPhase($name, $boot, [string[]]$ids) { @{ Name = $name; Boot = $boot; Items = @($ids | ForEach-Object { @{ Id = $_; Mode = 'Apply' } }) } }
+    try {
+        It 'a window Run resumes in the window after a normal phase and in the console in Safe Mode; Window survives run.json' {
+            Mock Test-AkariSafeMode { $false }
+            $run = New-AkariRun 'W' @((WPhase 'one' 'Normal' 'a'), (WPhase 'two' 'SafeMode' 'sm'), (WPhase 'three' 'Normal' 'a'))
+            $run.Window = $true
+            $res = @(Start-AkariPhases $run $all 'C:\A\Akari.ps1')
+            $res[-1] | Should Be 'Restarting'
+            $saved = Get-AkariRun
+            $saved.Window | Should Be $true
+            Get-AkariRegValue $ro '*!akari-resume' | Should Match 'Akari\.ps1" -Resume$'
+            Mock Test-AkariSafeMode { $true }
+            $res = @(Start-AkariPhases (Get-AkariRun) $all 'C:\A\Akari.ps1')
+            $res[-1] | Should Be 'Restarting'
+            (Get-AkariRun).Window | Should Be $true
+            Get-AkariRegValue $ro '!akari-resume' | Should Match 'Akari\.ps1" -ResumeWindow$'
+            Clear-AkariRun
+        }
+    } finally { Remove-Item $AkariTestKey -Recurse -Force -ErrorAction SilentlyContinue }
+}

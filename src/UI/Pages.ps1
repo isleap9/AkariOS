@@ -1,4 +1,4 @@
-# Pages: Home and the Optimize landing page (plan docs/plans/2026-11-19-winui-3.md decision 6, the prototype
+﻿# Pages: Home and the Optimize landing page (plan docs/plans/2026-11-19-winui-3.md decision 6, the prototype
 # docs/design/akarios-prototype.html's PAGES.home and PAGES.optimize), the page helpers they and the others share (the
 # lead line, the empty state) and Recent activity. Dot-sourced by Akari.ps1 after UI\Steps.ps1, before UI\Shell.ps1;
 # functions only (they run once the window is up).
@@ -170,9 +170,95 @@ function Start-AkariGuided {
 }
 
 $script:HomeView = $null
+# ---- Dashboard (ADR 0022): live CPU load with a red line chart, a circular memory gauge, the PC's names and the
+# system drive. Windows' own calls (GetSystemTimes, GlobalMemoryStatusEx, GetDiskFreeSpaceEx) through a tiny compiled
+# helper (Add-AkariDashType); the chart is plain WPF shapes, the gauge New-AkariLiquidGauge (Cards.ps1).
+function Get-AkariDashState {
+    Add-AkariDashType $AkariUiDir
+    $tb = 1073741824.0
+    $cpu = [AkariDash]::CpuTimes()
+    $load = 0
+    if ($script:DashLastCpu) {
+        $di = $cpu[0] - $script:DashLastCpu[0]; $dk = $cpu[1] - $script:DashLastCpu[1]; $du = $cpu[2] - $script:DashLastCpu[2]
+        $tot = $dk + $du
+        if ($tot -gt 0) { $load = 100.0 * ($tot - $di) / $tot }
+    } else {
+        $tot = $cpu[1] + $cpu[2]
+        if ($tot -gt 0) { $load = 100.0 * ($tot - $cpu[0]) / $tot }
+    }
+    $script:DashLastCpu = $cpu
+    $load = [int][Math]::Round([Math]::Max(0, [Math]::Min(100, $load)))
+    $mem = [AkariDash]::Memory()
+    $totalGb = $mem[0] / $tb; $usedGb = ($mem[0] - $mem[1]) / $tb
+    $ramPct = if ($mem[0] -gt 0) { [int][Math]::Round(100.0 * $usedGb / $totalGb) } else { 0 }
+    $proc = 0; try { $proc = @(Get-Process -ErrorAction SilentlyContinue).Count } catch { }
+    $disk = [AkariDash]::Disk([IO.Path]::GetPathRoot([Environment]::SystemDirectory))
+    $dTotal = $disk[0] / $tb; $dUsed = ($disk[0] - $disk[1]) / $tb; $dFree = $disk[2] / $tb
+    $diskPct = if ($dTotal -gt 0) { [int][Math]::Round(100.0 * $dUsed / $dTotal) } else { 0 }
+    if (-not $script:DashNames) { $script:DashNames = @{ Os = [AkariDash]::OsName(); Cpu = [AkariDash]::CpuName(); Gpu = [AkariDash]::GpuName() } }
+    @{ CpuLoad = $load; RamUsedGb = [Math]::Round($usedGb, 1); RamTotalGb = [Math]::Round($totalGb, 1); RamPercent = $ramPct; Processes = $proc
+       Os = $script:DashNames.Os; Cpu = $script:DashNames.Cpu; Gpu = $script:DashNames.Gpu
+       DiskUsedGb = [int][Math]::Round($dUsed); DiskFreeGb = [int][Math]::Round($dFree); DiskPercent = $diskPct }
+}
+
+# a Dashboard card (.dash card): CardGradient, a Line stroke, 18 px corners, 18 px padding
+function New-AkariDashCard {
+    $b = [Windows.Controls.Border]::new()
+    $b.SetResourceReference([Windows.Controls.Border]::BackgroundProperty, 'CardGradient')
+    $b.SetResourceReference([Windows.Controls.Border]::BorderBrushProperty, 'Line')
+    $b.BorderThickness = [Windows.Thickness]::new(1); $b.CornerRadius = [Windows.CornerRadius]::new(18); $b.Padding = [Windows.Thickness]::new(18)
+    $b.Add_MouseEnter({ param($s, $e) $s.SetResourceReference([Windows.Controls.Border]::BorderBrushProperty, 'Acc') })
+    $b.Add_MouseLeave({ param($s, $e) $s.SetResourceReference([Windows.Controls.Border]::BorderBrushProperty, 'Line') })
+    $b
+}
+
+function Update-AkariHomeDash {
+    $d = $script:Dash
+    if (-not $d -or -not $d.CpuText) { return }
+    $st = try { Get-AkariDashState } catch { Write-ErrLog "Dashboard: $($_.Exception.Message)"; return }
+    $d.CpuText.Text = "$($st.CpuLoad)%"
+    $d.ProcText.Text = "$($st.Processes) processes"
+    $d.History.Add([double]$st.CpuLoad); if ($d.History.Count -gt 60) { $d.History.RemoveAt(0) }
+    $w = $d.Chart.ActualWidth; if ($w -lt 50) { $w = 620 }
+    $h = 150.0
+    $pts = [Windows.Media.PointCollection]::new()
+    $n = $d.History.Count
+    for ($i = 0; $i -lt $n; $i++) {
+        $x = if ($n -gt 1) { $w * $i / ($n - 1) } else { $w }
+        $v = [Math]::Max(0, [Math]::Min(100, [double]$d.History[$i])) / 100.0
+        $y = $h - $h * $v * 0.92 - $h * 0.04
+        [void]$pts.Add([Windows.Point]::new($x, $y))
+    }
+    $d.ChartLine.Points = $pts; $d.ChartBack.Points = $pts.Clone()
+    $d.RamText.Text = "$($st.RamPercent)%"
+    $d.Gauge.Percent = $st.RamPercent
+    $d.RamUsedText.Text = [string]::Format([Globalization.CultureInfo]::InvariantCulture, '{0:0.0} GB', $st.RamUsedGb)
+    $d.RamFreeText.Text = [string]::Format([Globalization.CultureInfo]::InvariantCulture, '{0:0.0} GB', $st.RamTotalGb - $st.RamUsedGb)
+    $d.RamTotalText.Text = [string]::Format([Globalization.CultureInfo]::InvariantCulture, '{0:0.0} GB', $st.RamTotalGb)
+    $d.OsText.Text = $st.Os; $d.OsText.ToolTip = $st.Os
+    $d.CpuNameText.Text = $st.Cpu; $d.CpuNameText.ToolTip = $st.Cpu
+    $d.GpuText.Text = $st.Gpu; $d.GpuText.ToolTip = $st.Gpu
+    $d.DiskPctText.Text = "$($st.DiskPercent)% used"
+    $d.DiskShare = [Math]::Max(0, [Math]::Min(100, $st.DiskPercent)) / 100.0
+    $d.DiskBar.Child.Width = $d.DiskBar.ActualWidth * $d.DiskShare
+    $d.DiskUsageText.Text = [string]::Format([Globalization.CultureInfo]::InvariantCulture, '{0} GB used, {1} GB free', $st.DiskUsedGb, $st.DiskFreeGb)
+}
+
+function Start-AkariHomeDash {
+    if ($AkariReadInline) { return }
+    if (-not $script:HomeTimer) {
+        $script:HomeTimer = [Windows.Threading.DispatcherTimer]::new()
+        $script:HomeTimer.Interval = [TimeSpan]::FromSeconds(1)
+        $script:HomeTimer.Add_Tick({ Update-AkariHomeDash })
+    }
+    $script:HomeTimer.Start()
+}
+
 function Show-AkariHome {
     $HomePanel.Children.Clear()
-    $p = @{}
+    Set-AkariHeader @('Welcome back') 'Your system at a glance' (New-AkariBarButton 'Optimize now' { Select-AkariPage 'Optimize' } 'Accent')
+    if ($script:HomeTimer) { $script:HomeTimer.Stop() }
+    $script:Dash = @{ History = [Collections.Generic.List[double]]::new() }
     # the update InfoBar (About.ps1's check), dismissible
     $s = $script:UpdateStatus
     if ($s -and $s.Kind -in 'Available', 'Blocked' -and -not $script:UpdateDismissed) {
@@ -191,72 +277,106 @@ function Show-AkariHome {
         $db.Close.Add_Click({ $script:DriftDismissed = $true })
         [void]$HomePanel.Children.Add($db.Bar)
     }
-    [void]$HomePanel.Children.Add((New-AkariHero))
+    # Row 1: CPU load + Memory
+    $row1 = [Windows.Controls.Grid]::new(); $row1.Margin = [Windows.Thickness]::new(0, 0, 0, 16)
+    $c1 = [Windows.Controls.ColumnDefinition]::new(); $c1.Width = [Windows.GridLength]::new(1, 'Star'); [void]$row1.ColumnDefinitions.Add($c1)
+    $c2 = [Windows.Controls.ColumnDefinition]::new(); $c2.Width = [Windows.GridLength]::new(308, 'Pixel'); [void]$row1.ColumnDefinitions.Add($c2)
+    $cpuCard = New-AkariDashCard; $cpuCard.Margin = [Windows.Thickness]::new(0, 0, 16, 0)
+    $csp = [Windows.Controls.StackPanel]::new()
+    $cch = [Windows.Controls.Grid]::new()
+    $cl = New-AkariText 'CPU load' 15 'Tx' 'SemiBold'; $cl.VerticalAlignment = 'Center'; [void]$cch.Children.Add($cl)
+    $script:Dash.CpuText = New-AkariText '0%' 28 'Tx' 'Bold'; $script:Dash.CpuText.HorizontalAlignment = 'Right'; [void]$cch.Children.Add($script:Dash.CpuText)
+    [void]$csp.Children.Add($cch)
+    $chart = [Windows.Controls.Canvas]::new(); $chart.Height = 150; $chart.Margin = [Windows.Thickness]::new(0, 4, 0, 4); $chart.ClipToBounds = $true
+    $back = [Windows.Shapes.Polyline]::new(); $back.SetResourceReference([Windows.Shapes.Shape]::StrokeProperty, 'Acc'); $back.StrokeThickness = 10; $back.Opacity = 0.25
+    $back.StrokeStartLineCap = 'Round'; $back.StrokeEndLineCap = 'Round'; $back.StrokeLineJoin = 'Round'
+    $line = [Windows.Shapes.Polyline]::new(); $line.SetResourceReference([Windows.Shapes.Shape]::StrokeProperty, 'Acc'); $line.StrokeThickness = 2.5
+    $line.StrokeStartLineCap = 'Round'; $line.StrokeEndLineCap = 'Round'; $line.StrokeLineJoin = 'Round'
+    [void]$chart.Children.Add($back); [void]$chart.Children.Add($line)
+    $script:Dash.Chart = $chart; $script:Dash.ChartBack = $back; $script:Dash.ChartLine = $line
+    $chart.Add_SizeChanged({ param($s, $e) Update-AkariHomeDash })
+    [void]$csp.Children.Add($chart)
+    $script:Dash.ProcText = New-AkariText '' 14 'Mu'; $script:Dash.ProcText.Margin = [Windows.Thickness]::new(0, 2, 0, 0)
+    [void]$csp.Children.Add($script:Dash.ProcText)
+    $cpuCard.Child = $csp; [void]$row1.Children.Add($cpuCard)
+    $memCard = New-AkariDashCard; [Windows.Controls.Grid]::SetColumn($memCard, 1)
+    $msp = [Windows.Controls.StackPanel]::new()
+    [void]$msp.Children.Add((New-AkariText 'Memory' 15 'Tx' 'SemiBold'))
+    $gwrap = [Windows.Controls.Grid]::new(); $gwrap.Width = 160; $gwrap.Height = 160; $gwrap.HorizontalAlignment = 'Center'; $gwrap.Margin = [Windows.Thickness]::new(0, 4, 0, 4)
+    $script:Dash.Gauge = New-AkariLiquidGauge 160; [void]$gwrap.Children.Add($script:Dash.Gauge)
+    $gt = [Windows.Controls.StackPanel]::new(); $gt.HorizontalAlignment = 'Center'; $gt.VerticalAlignment = 'Center'
+    $script:Dash.RamText = New-AkariText '0%' 30 'Tx' 'Bold'; $script:Dash.RamText.HorizontalAlignment = 'Center'; [void]$gt.Children.Add($script:Dash.RamText)
+    $rin = New-AkariText 'In use' 12 'Tx' 'SemiBold'; $rin.HorizontalAlignment = 'Center'; [void]$gt.Children.Add($rin)
+    [void]$gwrap.Children.Add($gt); [void]$msp.Children.Add($gwrap)
+    foreach ($pair in @(@('In use', 'RamUsedText'), @('Free', 'RamFreeText'), @('Total', 'RamTotalText'))) {
+        $rg = [Windows.Controls.Grid]::new(); $rg.Margin = [Windows.Thickness]::new(0, 4, 0, 0)
+        $rk = [Windows.Controls.ColumnDefinition]::new(); $rk.Width = [Windows.GridLength]::new(1, 'Star'); [void]$rg.ColumnDefinitions.Add($rk)
+        $rv = [Windows.Controls.ColumnDefinition]::new(); $rv.Width = [Windows.GridLength]::Auto; [void]$rg.ColumnDefinitions.Add($rv)
+        [void]$rg.Children.Add((New-AkariText $pair[0] 14 'Mu'))
+        $tv = New-AkariText '' 14 'Tx' 'SemiBold'; [Windows.Controls.Grid]::SetColumn($tv, 1); [void]$rg.Children.Add($tv)
+        $script:Dash[$pair[1]] = $tv; [void]$msp.Children.Add($rg)
+    }
+    $memCard.Child = $msp; [void]$row1.Children.Add($memCard)
+    [void]$HomePanel.Children.Add($row1)
+    # Row 2: System + Storage C:
+    $row2 = [Windows.Controls.Grid]::new()
+    $s1 = [Windows.Controls.ColumnDefinition]::new(); $s1.Width = [Windows.GridLength]::new(1, 'Star'); [void]$row2.ColumnDefinitions.Add($s1)
+    $s2 = [Windows.Controls.ColumnDefinition]::new(); $s2.Width = [Windows.GridLength]::new(308, 'Pixel'); [void]$row2.ColumnDefinitions.Add($s2)
+    $sysCard = New-AkariDashCard; $sysCard.Margin = [Windows.Thickness]::new(0, 0, 16, 0)
+    $ssp = [Windows.Controls.StackPanel]::new()
+    $sst = New-AkariText 'System' 15 'Tx' 'SemiBold'; $sst.Margin = [Windows.Thickness]::new(0, 0, 0, 4); [void]$ssp.Children.Add($sst)
+    foreach ($pair in @(@('Operating system', 'OsText', 4), @('Processor', 'CpuNameText', 8), @('Graphics', 'GpuText', 8))) {
+        $rg = [Windows.Controls.Grid]::new(); $rg.Margin = [Windows.Thickness]::new(0, [double]$pair[2], 0, 0)
+        $rk = [Windows.Controls.ColumnDefinition]::new(); $rk.Width = [Windows.GridLength]::Auto; [void]$rg.ColumnDefinitions.Add($rk)
+        $rv = [Windows.Controls.ColumnDefinition]::new(); $rv.Width = [Windows.GridLength]::new(1, 'Star'); [void]$rg.ColumnDefinitions.Add($rv)
+        $kl = New-AkariText $pair[0] 14 'Mu'; $kl.Margin = [Windows.Thickness]::new(0, 0, 12, 0); [void]$rg.Children.Add($kl)
+        $tv = New-AkariText '' 14 'Tx' 'SemiBold'; $tv.TextAlignment = 'Right'; $tv.TextWrapping = 'NoWrap'; $tv.TextTrimming = 'CharacterEllipsis'; $tv.HorizontalAlignment = 'Right'
+        [Windows.Controls.Grid]::SetColumn($tv, 1); [void]$rg.Children.Add($tv)
+        $script:Dash[$pair[1]] = $tv; [void]$ssp.Children.Add($rg)
+    }
+    $sysCard.Child = $ssp; [void]$row2.Children.Add($sysCard)
+    $diskCard = New-AkariDashCard; [Windows.Controls.Grid]::SetColumn($diskCard, 1)
+    $dsp = [Windows.Controls.StackPanel]::new()
+    $dh = [Windows.Controls.Grid]::new(); $dh.Margin = [Windows.Thickness]::new(0, 0, 0, 4)
+    [void]$dh.Children.Add((New-AkariText 'Storage C:' 15 'Tx' 'SemiBold'))
+    $script:Dash.DiskPctText = New-AkariText '0%' 14 'Mu' 'SemiBold'; $script:Dash.DiskPctText.HorizontalAlignment = 'Right'; [void]$dh.Children.Add($script:Dash.DiskPctText)
+    [void]$dsp.Children.Add($dh)
+    $bar = [Windows.Controls.Border]::new(); $bar.Height = 10; $bar.CornerRadius = [Windows.CornerRadius]::new(5); $bar.Margin = [Windows.Thickness]::new(0, 6, 0, 6)
+    $bar.SetResourceReference([Windows.Controls.Border]::BackgroundProperty, 'Track')
+    $bf = [Windows.Controls.Border]::new(); $bf.CornerRadius = [Windows.CornerRadius]::new(5); $bf.HorizontalAlignment = 'Left'; $bf.Width = 0
+    $bf.SetResourceReference([Windows.Controls.Border]::BackgroundProperty, 'Acc')
+    $bar.Child = $bf
+    $bar.Add_SizeChanged({ param($s, $e) if ($e.WidthChanged) { $s.Child.Width = $e.NewSize.Width * $script:Dash.DiskShare } })
+    $script:Dash.DiskBar = $bar; $script:Dash.DiskShare = 0.0; [void]$dsp.Children.Add($bar)
+    $script:Dash.DiskUsageText = New-AkariText '' 14 'Mu'; $script:Dash.DiskUsageText.Margin = [Windows.Thickness]::new(0, 4, 0, 0); [void]$dsp.Children.Add($script:Dash.DiskUsageText)
+    $diskCard.Child = $dsp; [void]$row2.Children.Add($diskCard)
+    [void]$HomePanel.Children.Add($row2)
     # X6: the numbers before the last Run and after its restart (Core\Metrics.ps1)
     $mr = Get-AkariMetricsShown $script:MetricsRecords
     if ($mr) {
-        [void]$HomePanel.Children.Add((New-AkariSection 'Since AkariOS'))
+        $card = New-AkariDashCard; $card.Margin = [Windows.Thickness]::new(0, 22, 0, 0)
         $st = [Windows.Controls.StackPanel]::new()
-        foreach ($row in @(Get-AkariMetricsDiff $mr.Metrics['Before'] $mr.Metrics['After'])) {
-            $c = New-AkariSettingsCard 'gauge' $row.Name '' (New-AkariText $row.Text 14 'Tx' 'SemiBold') 'Plain'
-            [void]$st.Children.Add($c.Card)
-        }
+        $tt = New-AkariText 'Since AkariOS' 16 'Tx' 'SemiBold'; Set-AkariFont $tt 'Display'
+        [void]$st.Children.Add($tt)
         $note = New-AkariText "Before `"$($mr.Name)`" and after its restart. These numbers change from one boot to the next: read them as a rough guide." 12 'Mu'
-        $note.TextWrapping = 'Wrap'; $note.Margin = [Windows.Thickness]::new(0, 6, 0, 0)
+        $note.Margin = [Windows.Thickness]::new(0, 4, 0, 12)
         [void]$st.Children.Add($note)
-        [void]$HomePanel.Children.Add($st)
-    }
-    [void]$HomePanel.Children.Add((New-AkariSection 'Get started'))
-    $tiles = [Windows.Controls.Primitives.UniformGrid]::new()
-    $tiles.Columns = 3
-    $tiles.Margin = [Windows.Thickness]::new(-4)
-    [void]$tiles.Children.Add((New-AkariTile 'zap' 'One-click' 'The full AkariOS setup: apps, drivers, Safe Mode and tweaks, with restarts handled for you.' 'Recommended for a fresh install' { Start-AkariOneClick } -Rec))
-    [void]$tiles.Children.Add((New-AkariTile 'wand' 'Guided' 'Pick the apps to remove and the Tweaks to apply, review, then apply in one go.' 'For a PC you already use' { Start-AkariGuided }))
-    [void]$tiles.Children.Add((New-AkariTile 'sliders-horizontal' 'Optimize' 'Every Tweak by category. Each change applies the moment you flip it.' 'For power users' { Select-AkariPage 'Optimize' }))
-    $script:HomeTiles = $tiles
-    [void]$HomePanel.Children.Add($tiles)
-    # Quick settings: four AkariOS Tweaks as quick toggles (UI\QuickPage.ps1; they act right away); See all = their page
-    $quick = @($AkariQuickSettings | ForEach-Object { Find-AkariTweak $_ } | Where-Object { $_ -and @(Get-AkariCatalogueTweaks @($_)).Count })
-    if ($quick.Count) {
-        $hd = [Windows.Controls.DockPanel]::new()
-        $all = [Windows.Controls.Button]::new()
-        $all.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'Link')
-        $all.Content = 'See all'; $all.VerticalAlignment = 'Bottom'; $all.Margin = [Windows.Thickness]::new(0, 0, 8, 8)
-        $all.Add_Click({ Select-AkariPage 'Quick toggles' })
-        [Windows.Controls.DockPanel]::SetDock($all, 'Right')
-        [void]$hd.Children.Add($all)
-        [void]$hd.Children.Add((New-AkariSection 'Quick settings'))
-        [void]$HomePanel.Children.Add($hd)
-        $script:QuickPanels = @()
-        $qp = New-AkariListPanel
-        foreach ($t in $quick) { Add-AkariQuickRow $qp $t }
-        [void]$HomePanel.Children.Add($qp.Card)
-        if ($script:PageMoved) { Start-AkariCatalogueStates @($quick | Where-Object { -not (Get-AkariCatalogueCard $_).Busy }) }
-    }
-    # Recent activity
-    [void]$HomePanel.Children.Add((New-AkariSection 'Recent activity'))
-    $act = @(Get-AkariActivity | Select-Object -First 5)
-    $st = [Windows.Controls.StackPanel]::new()
-    if ($act.Count) {
-        foreach ($a in $act) {
-            $when = try { Get-AkariWhenText ([datetime]$a.When) } catch { '' }
-            $ok = [Windows.Controls.StackPanel]::new(); $ok.Orientation = 'Horizontal'
-            $oi = New-AkariIcon 'circle-check.Filled' 16 'Ok'; $oi.Margin = [Windows.Thickness]::new(0, 0, 6, 0)
-            [void]$ok.Children.Add($oi)
-            $n = [int]$a.Count
-            [void]$ok.Children.Add((New-AkariText "$n change$(if ($n -ne 1) { 's' })" 12 'Ok'))
-            $c = New-AkariSettingsCard ([string]$a.Icon) ([string]$a.Title) "$when $([char]0x00B7) $($a.Where)" $ok
-            [void]$st.Children.Add($c.Card)
+        $ug = [Windows.Controls.Primitives.UniformGrid]::new(); $ug.Columns = 2
+        foreach ($row in @(Get-AkariMetricsDiff $mr.Metrics['Before'] $mr.Metrics['After'])) {
+            $rg = [Windows.Controls.DockPanel]::new(); $rg.Margin = [Windows.Thickness]::new(0, 0, 20, 8)
+            $v = New-AkariText $row.Text 14 'AccText' 'SemiBold'
+            [Windows.Controls.DockPanel]::SetDock($v, 'Right'); [void]$rg.Children.Add($v)
+            [void]$rg.Children.Add((New-AkariText $row.Name 14 'Mu'))
+            [void]$ug.Children.Add($rg)
         }
-    } else {
-        $c = New-AkariSettingsCard 'history' 'Nothing applied yet' 'Runs from One-click, Guided and Optimize show up here.'
-        [void]$st.Children.Add($c.Card)
+        [void]$st.Children.Add($ug)
+        $card.Child = $st
+        [void]$HomePanel.Children.Add($card)
     }
-    [void]$HomePanel.Children.Add($st)
-    Start-AkariHomeStats
+    Update-AkariHomeDash
+    Start-AkariHomeDash
     Update-AkariHomeWidth $Layer.ActualWidth
 }
-
 # a narrow content layer ($Width): the tiles one under the other, then the facts gone (they are on Optimize too)
 function Update-AkariHomeWidth([double]$Width) {
     if ($Width -le 0) { return }
@@ -317,50 +437,4 @@ try { `$AkariShared.Applied = @(Get-AkariExportItems `$tweaks).Count } catch { }
 }
 function Complete-AkariHomeStats($Shared) {
     foreach ($k in 'Apps', 'Applied') { if ($null -ne $Shared.$k -and $script:StatsLast.$k -ne $Shared.$k) { $script:StatsLast[$k] = $Shared.$k; Set-AkariHomeStats @{ $k = $Shared.$k } } }
-}
-
-# ---- Optimize: its five sections as cards (their categories and Tweak counts), then a few Tools, then the Legacy pages
-$AkariOptimizeTools = @('oneclick-restore-point', 'cleanup-temp-files', 'tools-driver-nvidia', 'tools-driver-amd', 'tools-driver-intel')
-function Show-AkariOptimize {
-    Set-AkariHeader @('Optimize') 'Every Tweak, by section. Each change applies the moment you flip it, and you can switch it back the same way.'
-    $cat = Get-AkariCatalogueOf $script:Tweaks
-    $grid = [Windows.Controls.Primitives.UniformGrid]::new()
-    $grid.Columns = 2
-    $grid.Margin = [Windows.Thickness]::new(-2)
-    foreach ($s in $cat.Pages) {
-        $cats = @($s.Pages | ForEach-Object { $_.Category })
-        $n = @($cat.Tweaks | Where-Object { $_.Section -eq $s.Section }).Count
-        $count = New-AkariText "$n" 12 'Ter'; $count.VerticalAlignment = 'Center'; $count.Margin = [Windows.Thickness]::new(0, 0, 12, 0)
-        $chev = New-AkariIcon 'chevron-right' 12 'Mu'
-        $icon = if ($AkariSectionIcons.Contains($s.Section)) { $AkariSectionIcons[$s.Section] } else { 'settings' }
-        $c = New-AkariSettingsCard $icon $s.Header ((@($cats | Select-Object -First 4) -join ', ') + $(if ($cats.Count -gt 4) { [char]0x2026 } else { '' })) @($count, $chev) 'CardButton'
-        $c.Card.Tag = "$AkariCataloguePrefix$($s.Section)"
-        $c.Card.Margin = [Windows.Thickness]::new(2)
-        $c.Card.Add_Click({ param($x, $e) Select-AkariPage ([string]$x.Tag) })
-        [void]$grid.Children.Add($c.Card)
-    }
-    [void]$StepBody.Children.Add($grid)
-    # Tools: a restore point, the temp files, this PC's graphics driver (the Catalogue's own cards)
-    $tools = @($AkariOptimizeTools | ForEach-Object { Find-AkariTweak $_ } | Where-Object { $_ -and @(Get-AkariCatalogueTweaks @($_)).Count } | Select-Object -First 3)
-    if ($tools.Count) {
-        [void]$StepBody.Children.Add((New-AkariSection 'Tools'))
-        $st = [Windows.Controls.StackPanel]::new()
-        foreach ($t in $tools) { $e = Get-AkariCatalogueCard $t; Set-AkariCardHighlight $e ''; if ($e.Card.Parent) { $e.Card.Parent.Children.Remove($e.Card) }; [void]$st.Children.Add($e.Card); Set-AkariCatalogueCard $e }
-        [void]$StepBody.Children.Add($st)
-    }
-    # Legacy: the old AkariOS-Ultimate pages (ADR 0004), being retired as the sections take them over
-    $legacy = @($AkariLegacyPages | Where-Object { $_ -ne 'Downloads' -and @(Get-AkariLegacyList $script:Tweaks $_ '').Count })
-    if ($legacy.Count) {
-        [void]$StepBody.Children.Add((New-AkariSection 'Legacy'))
-        $ex = New-AkariExpander 'history' 'Legacy scripts' 'The old AkariOS-Ultimate pages, being retired as the sections above take them over'
-        foreach ($p in $legacy) {
-            $b = [Windows.Controls.Button]::new()
-            $b.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'Link')
-            $b.Content = $p; $b.Tag = $p; $b.HorizontalAlignment = 'Left'
-            $b.Add_Click({ param($x, $e) Select-AkariPage ([string]$x.Tag) })
-            $n = New-AkariText "$(@(Get-AkariLegacyList $script:Tweaks $p '').Count) scripts" 12 'Ter'
-            [void]$ex.Body.Children.Add((New-AkariExpanderRow $b $n))
-        }
-        [void]$StepBody.Children.Add($ex.Card)
-    }
 }

@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Command line &amp; presets · AkariOS Wiki</title>
-<meta name="description" content="The GUI and the command line share the same engine. The PowerShell app's CLI is Akari.ps1; the native app has the same commands in AkariOS-Native.exe with double-dash switches. Bot">
+<meta name="description" content="The GUI and the command line share the same engine. The PowerShell app's CLI is Akari.ps1; the native app has the same commands in AkariOS-Native.exe with double-dash switches. B">
 <meta name="theme-color" content="#0a0a0c">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Command line &amp; presets · AkariOS Wiki">
-<meta property="og:description" content="The GUI and the command line share the same engine. The PowerShell app's CLI is Akari.ps1; the native app has the same commands in AkariOS-Native.exe with double-dash switches. Bot">
+<meta property="og:description" content="The GUI and the command line share the same engine. The PowerShell app's CLI is Akari.ps1; the native app has the same commands in AkariOS-Native.exe with double-dash switches. B">
 <meta property="og:image" content="https://raw.githubusercontent.com/isleap9/AkariOS/main/src/Assets/AkariLogo.png">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -119,7 +119,8 @@
             <tr><td><code>-Preset &lt;name or file.json&gt;</code></td><td>Runs a preset by name (built-in <code>AkariOS</code> or a user preset) or a <code>.json</code> path. Wildcards (<code>appx/*</code>, <code>capability/*</code>, <code>feature/*</code>) mean what is on this PC. A preset with <code>Phases</code> restarts the PC between them and resumes in Akari's own console (<code>-Resume</code>).</td></tr>
             <tr><td><code>-RevertPreset &lt;name or file.json&gt;</code></td><td>Reverts the preset in reverse order, one Run, skipping Actions.</td></tr>
             <tr><td><code>-DryRun</code></td><td>With <code>-Apply</code>, <code>-Revert</code>, <code>-Preset</code> or <code>-RevertPreset</code>: prints what would change and changes nothing. No elevation, no restore point, no history.</td></tr>
-            <tr><td><code>-Resume</code></td><td>Continues a Run in phases after a restart. RunOnce starts it automatically; run by hand only if needed.</td></tr>
+            <tr><td><code>-Resume</code></td><td>Continues a Run in phases after a restart, in a console. RunOnce starts it automatically; run by hand only if needed.</td></tr>
+            <tr><td><code>-ResumeWindow</code></td><td>Continues One-click in the app's install screen after a restart. RunOnce starts it automatically.</td></tr>
             <tr><td><code>-FirstSignIn</code></td><td>Finishes an AkariOS ISO's first sign-in (RunOnce; no restore point).</td></tr>
           </tbody>
         </table>
@@ -135,7 +136,7 @@ AkariOS-Native.exe --preset AkariOS
 AkariOS-Native.exe --revert-preset .\my-settings.json
 AkariOS-Native.exe --dry-run --preset AkariOS
 AkariOS-Native.exe --version</code></pre>
-      <p><code>--list</code> prints Id, Kind, Section, Category, Risk, State and whether the Tweak is native-supported. Outcome lines, <code>Reboot pending</code>, <code>--dry-run</code> and exit codes match the PowerShell CLI. Internal switches: <code>--resume</code>, <code>--first-sign-in</code>, <code>--gpu-sign-in</code>, <code>--gpu-fans</code>, <code>--competitive &quot;&lt;game.exe&gt;&quot;</code>.</p>
+      <p><code>--list</code> prints Id, Kind, Section, Category, Risk, State and whether the Tweak is native-supported. Outcome lines, <code>Reboot pending</code>, <code>--dry-run</code> and exit codes match the PowerShell CLI. Internal switches: <code>--resume</code>, <code>--resume-window</code>, <code>--first-sign-in</code>, <code>--gpu-sign-in</code>, <code>--gpu-fans</code>, <code>--competitive &quot;&lt;game.exe&gt;&quot;</code>.</p>
       <h2 id="presets">Presets</h2>
       <p>A preset is a JSON file with a name, an optional description and a list of Tweaks:</p>
       <pre><code>{
@@ -229,7 +230,7 @@ AkariOS-Native.exe --version</code></pre>
         <svg viewBox="0 0 344 336" aria-hidden="true"><polygon fill="#F5F5F5" points="22,312 172,22 254,190 222,208 172,108 74,312"/><polygon fill="#E5262D" points="122,312 266,204 324,312 282,312 250,252 170,312"/></svg>
         <span>AkariOS</span>
       </a>
-      <p class="footer-version">These docs describe AkariOS <span class="ver">v2.4.0</span></p>
+      <p class="footer-version">These docs describe AkariOS <span class="ver">v2.5.0</span></p>
     </div>
     <ul class="footer-links">
       <li><a href="../index.html">Home</a></li>

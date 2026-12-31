@@ -27,7 +27,7 @@ The **Windows apps** section is the Remove apps page inside Downloads. It lists 
 - **Store apps** — preinstalled Store apps, each with its icon, name, description and risk; removed ones are marked **Removed** and show **Install** when they can come back from the Store.
 - **Optional features** — Windows capabilities (Language packs, Media Player Legacy, IE mode, WordPad and more).
 - **Windows features** — Windows features (XFS printing, Work Folders, .NET 3.5 and others).
-- **Legacy apps** — Edge, WebView2, OneDrive, Remote Desktop Connection, the old Windows 10 Snipping Tool and other separate removals.
+- **Legacy apps** — Edge, WebView2, OneDrive, Remote Desktop Connection, the old Snipping Tool and other separate removals.
 
 Use the list's selector bar to switch between them. Each list has:
 
@@ -55,6 +55,6 @@ Selecting cards and pressing **Remove (n)** asks for confirmation with the names
 ## Related pages
 
 - [Remove apps](Remove-apps)
-- [Guided setup](Guided-setup) (install picks in the same Run as changes)
+- [Guided setup](Guided-setup) (PowerShell app: install picks in the same Run as changes)
 - [Import / Export](Import-Export) (apps are not part of an exported settings file)
 - [Troubleshooting](Troubleshooting)

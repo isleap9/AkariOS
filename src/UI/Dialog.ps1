@@ -18,13 +18,9 @@ function Get-AkariDialogBlocks([string]$Message) {
     }
 }
 
-# the buttons in the order the footer shows them: the main action (the last given) first, the cancel one (the first
-# given) last, the rest between. Pure.
-function Get-AkariDialogOrder([string[]]$Buttons) {
-    if ($Buttons.Count -le 1) { return , $Buttons }
-    $mid = if ($Buttons.Count -gt 2) { $Buttons[1..($Buttons.Count - 2)] } else { @() }
-    , (@($Buttons[-1]) + @($mid) + @($Buttons[0]))
-}
+# the buttons in the order they show, left to right: the cancel one (the first given), the rest, the main action (the
+# last given) at the right. Pure.
+function Get-AkariDialogOrder([string[]]$Buttons) { , @($Buttons) }
 
 # builds the dialog without showing it: its window, Tag.Result = the pressed button's text ($null = cancelled);
 # -Choices: one radio each under the text (Tag.Choices), -Selected picked at first
@@ -69,10 +65,10 @@ function New-AkariDialog([string]$Message, [string]$Title = 'AkariOS', [string[]
         $b = [Windows.Controls.Button]::new()
         $main = ($name -eq $Buttons[-1])
         $b.SetResourceReference([Windows.FrameworkElement]::StyleProperty, $(if ($main) { 'BtnP' } else { 'Btn' }))
-        $b.MinWidth = 0
+        $b.MinWidth = 90
         $b.Content = $name
         $b.Tag = $name
-        $b.Margin = [Windows.Thickness]::new($(if ($bar.Children.Count) { 4 } else { 0 }), 0, $(if ($bar.Children.Count -lt $order.Count - 1) { 4 } else { 0 }), 0)
+        $b.Margin = [Windows.Thickness]::new($(if ($bar.Children.Count) { 8 } else { 0 }), 0, 0, 0)
         $b.IsDefault = $main
         $b.Add_Click({ param($s, $e) Close-AkariDialog ([Windows.Window]::GetWindow($s)) ([string]$s.Tag) })
         [void]$bar.Children.Add($b)
@@ -84,7 +80,7 @@ function New-AkariDialog([string]$Message, [string]$Title = 'AkariOS', [string[]
     $d.Add_ContentRendered({
         param($s, $e)
         $t = $s.FindName('DlgInput')
-        if ($t.Visibility -eq 'Visible') { [void]$t.Focus() } else { $f = $s.FindName('DlgButtons').Children[0]; if ($f) { [void]$f.Focus() } }
+        if ($t.Visibility -eq 'Visible') { [void]$t.Focus() } else { $f = @($s.FindName('DlgButtons').Children)[-1]; if ($f) { [void]$f.Focus() } }
     })
     $d
 }

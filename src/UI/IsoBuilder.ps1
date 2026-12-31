@@ -6,7 +6,7 @@
 # stages). Guided's footer: Back, and Next only once a step is complete (Get-AkariIsoFooter). Every slow step runs in
 # the background job (Kind Iso*, Complete-AkariIsoJob); meanwhile the page's own controls are off and the rest of Akari
 # stays usable (Optimize's changes and installs wait for it). Built once per session. Needs UI\Cards.ps1, UI\Pages.ps1,
-# UI\Steps.ps1 (New-AkariStepsHeader), UI\Apps.ps1 (the card grid) and UI\Unattend.ps1 (the generator's page).
+# UI\Apps.ps1 (the card grid) and UI\Unattend.ps1 (the generator's page).
 
 $AkariIsoStepNames = @('Start', 'Windows image', 'Components', 'Build settings', 'Review', 'Create ISO')
 $AkariIsoLeads = @(
@@ -20,7 +20,7 @@ $AkariIsoLeads = @(
 # the modes (Start and Components): the data's (Core\Iso\Wizard\Modes: AkariOS, Lite, Minimal), then Custom. Data =
 # the mode's file (Groups, Settings, AkariOS, Minimal: it prunes the component store, so it asks
 # $AkariIsoMinimalAgreement before it is picked).
-$AkariIsoModeIcons = @{ AkariOS = 'zap'; Lite = 'disc-3'; Minimal = 'flask-conical'; Custom = 'settings-2' }
+$AkariIsoModeIcons = @{ AkariOS = 'zap'; Lite = 'monitor'; Minimal = 'blocks'; Custom = 'settings' }
 # read the first time the page asks (reading the data files took ~70 ms of the launch)
 $script:AkariIsoModesRead = $null
 function Get-AkariIsoModeList {
@@ -31,7 +31,7 @@ function Get-AkariIsoModeList {
                     @{ Id = $m.Id; Name = $m.Name; Icon = $AkariIsoModeIcons[$m.Id]; Tag = $m.Tag; Available = $true; Text = $m.Description; Data = $m }
                 }
             }
-            @{ Id = 'Custom'; Name = 'Custom'; Icon = 'settings-2'; Tag = 'Choose yourself'; Available = $true; Text = 'Pick the removal groups and the image''s own apps and features yourself.'; Data = $null }
+            @{ Id = 'Custom'; Name = 'Custom'; Icon = 'settings'; Tag = 'Choose yourself'; Available = $true; Text = 'Pick the removal groups and the image''s own apps and features yourself.'; Data = $null }
         )
     }
     $script:AkariIsoModesRead
@@ -264,24 +264,54 @@ function New-AkariIsoCheck([string]$Text, [bool]$On = $false) {
 }
 function New-AkariIsoRadio([string]$Group, [string]$Text) {
     $r = [Windows.Controls.RadioButton]::new()
-    $r.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'Radio')
+    $r.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'Selector')
     $r.GroupName = $Group; $r.Content = $Text
-    $r.Margin = [Windows.Thickness]::new(0, 3, 0, 3)
     $r
 }
 # a card with a heading: @{ Card; Panel }
 function New-AkariIsoCard([string]$Title, [string]$Sub = '') {
     $card = [Windows.Controls.Border]::new()
-    $card.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'Panel')
-    $card.Margin = [Windows.Thickness]::new(0, 0, 0, 8)
-    $card.Padding = [Windows.Thickness]::new(16)
+    $card.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'RowCard')
+    $card.Margin = [Windows.Thickness]::new(0, 0, 0, 12)
+    $card.Padding = [Windows.Thickness]::new(20)
     $sp = [Windows.Controls.StackPanel]::new()
-    $h = New-AkariText $Title 14 'Tx' 'SemiBold'
-    $h.Margin = [Windows.Thickness]::new(0, 0, 0, 2)
+    $h = New-AkariSection $Title -First
+    $h.Margin = [Windows.Thickness]::new(0, 0, 0, $(if ($Sub) { 4 } else { 12 }))
     [void]$sp.Children.Add($h)
-    if ($Sub) { $s = New-AkariText $Sub 12 'Mu'; $s.Margin = [Windows.Thickness]::new(0, 0, 0, 8); [void]$sp.Children.Add($s) }
+    if ($Sub) { $s = New-AkariText $Sub 12 'Mu'; $s.Margin = [Windows.Thickness]::new(0, 0, 0, 12); [void]$sp.Children.Add($s) }
     $card.Child = $sp
     @{ Card = $card; Panel = $sp }
+}
+# an S1 box with 12 px corners in a card: a source's fields, a removal group, an operation
+function New-AkariIsoBox12($Child, [double]$Bottom = 8) {
+    $b = [Windows.Controls.Border]::new()
+    $b.CornerRadius = [Windows.CornerRadius]::new(12); $b.BorderThickness = [Windows.Thickness]::new(1)
+    $b.Padding = [Windows.Thickness]::new(14, 10, 14, 10); $b.Margin = [Windows.Thickness]::new(0, 0, 0, $Bottom)
+    $b.SetResourceReference([Windows.Controls.Border]::BackgroundProperty, 'S1')
+    $b.SetResourceReference([Windows.Controls.Border]::BorderBrushProperty, 'Line')
+    $b.Child = $Child
+    $b
+}
+# the fields of a chip ($Gate), in a box shown while it is picked: @{ Box; Panel }
+function New-AkariIsoField($Gate) {
+    $p = [Windows.Controls.StackPanel]::new()
+    $b = New-AkariIsoBox12 $p 0
+    $Gate.Tag = $b
+    $sync = { param($s, $e) $s.Tag.Visibility = if ($s.IsChecked) { 'Visible' } else { 'Collapsed' } }
+    $Gate.Add_Checked($sync); $Gate.Add_Unchecked($sync)
+    $b.Visibility = if ($Gate.IsChecked) { 'Visible' } else { 'Collapsed' }
+    @{ Box = $b; Panel = $p }
+}
+# a text box as wide as the card, its buttons at its right
+function New-AkariIsoPathRow($Box, $Buttons) {
+    $dp = [Windows.Controls.DockPanel]::new()
+    $bs = [Windows.Controls.StackPanel]::new(); $bs.Orientation = 'Horizontal'
+    foreach ($x in @($Buttons)) { [void]$bs.Children.Add($x) }
+    $bs.Children[$bs.Children.Count - 1].Margin = [Windows.Thickness]::new(0)
+    [Windows.Controls.DockPanel]::SetDock($bs, 'Right'); [void]$dp.Children.Add($bs)
+    $Box.Width = [double]::NaN
+    [void]$dp.Children.Add($Box)
+    $dp
 }
 # a panel shown while $Gate (a radio or check box) is on
 function New-AkariIsoBranch($Gate) {
@@ -304,13 +334,33 @@ function Set-AkariComboItems($Combo, $Items, [scriptblock]$Label) {
 }
 function Get-AkariComboTag($Combo) { if ($Combo.SelectedItem) { $Combo.SelectedItem.Tag } else { $null } }
 
-# the build modes as tiles in a card grid (Start and Components each have their own); picked = the accent border
+# the build modes as cards, two in a row (Start and Components each have their own); picked = tinted, an Acc edge, Selected
 function New-AkariIsoModes {
-    $g = New-AkariCardGrid 200
+    $g = New-AkariCardGrid 330 12 2
+    $g.Margin = [Windows.Thickness]::new(-6, -6, -6, 6)
     foreach ($m in (Get-AkariIsoModeList)) {
-        $t = New-AkariTile $m.Icon $m.Name $m.Text $m.Tag { param($s, $e) Select-AkariIsoMode ([string]$s.Tag) }
-        $t.Tag = $m.Id
+        $t = [Windows.Controls.Button]::new()
+        $t.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'ModeCard')
+        $t.Padding = [Windows.Thickness]::new(18); $t.MinHeight = 112
+        $dp = [Windows.Controls.DockPanel]::new()
+        $ic = New-AkariBlob $m.Icon 42; $ic.VerticalAlignment = 'Top'; $ic.Margin = [Windows.Thickness]::new(0, 0, 14, 0)
+        [void]$dp.Children.Add($ic)
+        $st = New-AkariText 'Selected' 12 'AccT' 'SemiBold'
+        $sel = New-AkariCountBadge $st; $sel.VerticalAlignment = 'Top'; $sel.Margin = [Windows.Thickness]::new(10, 0, 0, 0)
+        $sel.SetResourceReference([Windows.Controls.Border]::BackgroundProperty, 'Acc')
+        [Windows.Controls.DockPanel]::SetDock($sel, 'Right'); [void]$dp.Children.Add($sel)
+        $tx = [Windows.Controls.StackPanel]::new()
+        $hd = [Windows.Controls.StackPanel]::new(); $hd.Orientation = 'Horizontal'
+        $n = New-AkariText $m.Name 18 'Tx' 'SemiBold'; Set-AkariFont $n 'Display'; [void]$hd.Children.Add($n)
+        $tag = New-AkariText $m.Tag 12 'AccText'; $tag.VerticalAlignment = 'Center'; $tag.Margin = [Windows.Thickness]::new(10, 0, 0, 0); [void]$hd.Children.Add($tag)
+        [void]$tx.Children.Add($hd)
+        $d = New-AkariText $m.Text 13 'Mu'; $d.LineHeight = 20; $d.Margin = [Windows.Thickness]::new(0, 4, 0, 0); [void]$tx.Children.Add($d)
+        [void]$dp.Children.Add($tx)
+        $t.Content = $dp
+        $t.Tag = $m.Id; $t.DataContext = @{ Selected = $sel }
+        [Windows.Automation.AutomationProperties]::SetName($t, [string]$m.Name)
         $t.IsEnabled = $m.Available
+        $t.Add_Click({ param($s, $e) Select-AkariIsoMode ([string]$s.Tag) })
         $script:IsoParts.ModeTiles.Add($t)
         Add-AkariGridCard $g $t
     }
@@ -319,8 +369,10 @@ function New-AkariIsoModes {
 }
 function Update-AkariIsoModeLook {
     foreach ($t in $script:IsoParts.ModeTiles) {
-        if ($t.Tag -eq $script:IsoState.Mode) { $t.SetResourceReference([Windows.Controls.Control]::BorderBrushProperty, 'Acc') }
-        else { $t.ClearValue([Windows.Controls.Control]::BorderBrushProperty) }
+        $on = $t.Tag -eq $script:IsoState.Mode
+        $t.SetResourceReference([Windows.Controls.Control]::BackgroundProperty, $(if ($on) { 'AccSoft' } else { 'Card' }))
+        $t.SetResourceReference([Windows.Controls.Control]::BorderBrushProperty, $(if ($on) { 'Acc' } else { 'CardBd' }))
+        $t.DataContext.Selected.Visibility = if ($on) { 'Visible' } else { 'Collapsed' }
     }
 }
 
@@ -333,36 +385,36 @@ function Get-AkariIsoView {
 
     # 1 Start: the modes
     $s = [Windows.Controls.StackPanel]::new()
-    [void]$s.Children.Add((New-AkariSection 'Build modes' -First))
     [void]$s.Children.Add((New-AkariIsoModes))
-    $n = New-AkariText 'Windows 11 only. Try a new ISO in a virtual machine first.' 12 'Mu'; $n.Margin = [Windows.Thickness]::new(0, 12, 0, 0)
+    $n = New-AkariText 'Windows 11 only. Try a new ISO in a virtual machine first.' 12 'Mu'; $n.Margin = [Windows.Thickness]::new(2, 0, 0, 0)
     [void]$s.Children.Add($n)
     $p.Steps[0] = $s
 
     # 2 Windows image: the ISO, the work folder, the edition
     $s = [Windows.Controls.StackPanel]::new()
-    $c = New-AkariIsoCard 'Windows 11 ISO'
+    $c = New-AkariIsoCard 'Where the Windows 11 ISO comes from'
     $p.SrcFile = New-AkariIsoRadio 'iso-src' 'An ISO file I have'
-    $p.SrcMs = New-AkariIsoRadio 'iso-src' 'Download the latest Windows 11 from Microsoft (checked against Microsoft''s SHA-256)'
-    $p.SrcUup = New-AkariIsoRadio 'iso-src' 'Download with UUP Dump (23H2 to 26H2, any language, Home to IoT Enterprise)'
-    $p.SrcMg = New-AkariIsoRadio 'iso-src' 'Download from Massgrave (LTSC, IoT LTSC, consumer and business media)'
+    $p.SrcMs = New-AkariIsoRadio 'iso-src' 'Microsoft''s download page'
+    $p.SrcUup = New-AkariIsoRadio 'iso-src' 'UUP Dump'
+    $p.SrcMg = New-AkariIsoRadio 'iso-src' 'Massgrave'
     $p.SrcFile.IsChecked = $true
-    [void]$c.Panel.Children.Add($p.SrcFile)
-    $b = New-AkariIsoBranch $p.SrcFile; $r = New-AkariIsoRow
+    $src = [Windows.Controls.WrapPanel]::new()
+    foreach ($x in $p.SrcFile, $p.SrcMs, $p.SrcUup, $p.SrcMg) { [void]$src.Children.Add($x) }
+    [void]$c.Panel.Children.Add($src)
+    $fl = New-AkariIsoField $p.SrcFile; $b = $fl.Panel
+    [void]$b.Children.Add((New-AkariUaFormLabel 'ISO file'))
     $p.IsoPath = New-AkariIsoBox
-    [void]$r.Children.Add($p.IsoPath)
-    [void]$r.Children.Add((New-AkariIsoButton "Browse$([char]0x2026)" 'Btn' { $f = Select-AkariIsoFile; if ($f) { $script:IsoParts.IsoPath.Text = $f } }))
-    [void]$b.Children.Add($r); [void]$c.Panel.Children.Add($b)
-    [void]$c.Panel.Children.Add($p.SrcMs)
-    $b = New-AkariIsoBranch $p.SrcMs
+    [void]$b.Children.Add((New-AkariIsoPathRow $p.IsoPath (New-AkariIsoButton "Browse$([char]0x2026)" 'Btn' { $f = Select-AkariIsoFile; if ($f) { $script:IsoParts.IsoPath.Text = $f } })))
+    $p.FileNote = New-AkariText 'A Windows 11 ISO already on this PC, or the one just downloaded here.' 12 'Mu'; $p.FileNote.Margin = [Windows.Thickness]::new(0, 6, 0, 0)
+    [void]$b.Children.Add($p.FileNote); [void]$c.Panel.Children.Add($fl.Box)
+    $fl = New-AkariIsoField $p.SrcMs; $b = $fl.Panel
     $p.SrcMs.Add_Checked({ Start-AkariMicrosoftHashes })
     $r = New-AkariIsoRow
     [void]$r.Children.Add((New-AkariIsoButton 'Open Microsoft''s download page' 'Btn' { Open-AkariMicrosoftPage }))
     [void]$b.Children.Add($r)
     $p.MsNote = New-AkariText $AkariMicrosoftHint 13 'Mu'
-    [void]$b.Children.Add($p.MsNote); [void]$c.Panel.Children.Add($b)
-    [void]$c.Panel.Children.Add($p.SrcUup)
-    $b = New-AkariIsoBranch $p.SrcUup
+    [void]$b.Children.Add($p.MsNote); [void]$c.Panel.Children.Add($fl.Box)
+    $fl = New-AkariIsoField $p.SrcUup; $b = $fl.Panel
     $r = New-AkariIsoRow
     $p.UupVersion = New-AkariIsoCombo 110
     Set-AkariComboItems $p.UupVersion @($AkariUupVersions.Keys) { param($v) "Windows 11 $v" }
@@ -377,9 +429,8 @@ function Get-AkariIsoView {
     [void]$r.Children.Add((New-AkariIsoButton 'Download' 'Btn' { Start-AkariUupDownload }))
     [void]$b.Children.Add($r)
     $p.UupNote = New-AkariText 'Pick a version. UUP Dump builds the ISO from Microsoft''s own files: allow 20 to 60 minutes.' 13 'Mu'
-    [void]$b.Children.Add($p.UupNote); [void]$c.Panel.Children.Add($b)
-    [void]$c.Panel.Children.Add($p.SrcMg)
-    $b = New-AkariIsoBranch $p.SrcMg
+    [void]$b.Children.Add($p.UupNote); [void]$c.Panel.Children.Add($fl.Box)
+    $fl = New-AkariIsoField $p.SrcMg; $b = $fl.Panel
     $p.SrcMg.Add_Checked({ if (-not $script:IsoState.Massgrave.Count) { Start-AkariMassgraveList } })
     $r = New-AkariIsoRow
     $p.MgProduct = New-AkariIsoCombo 300
@@ -391,15 +442,16 @@ function Get-AkariIsoView {
     [void]$r.Children.Add((New-AkariIsoButton 'Open download page' 'Btn' { Open-AkariMassgraveFile }))
     [void]$b.Children.Add($r)
     $p.MgNote = New-AkariText 'Massgrave''s links go to file hosts Akari can''t download from: your browser does, then Akari finds the file in Downloads.' 13 'Mu'
-    [void]$b.Children.Add($p.MgNote); [void]$c.Panel.Children.Add($b)
+    [void]$b.Children.Add($p.MgNote); [void]$c.Panel.Children.Add($fl.Box)
+    $hr = [Windows.Controls.Border]::new(); $hr.Height = 1; $hr.Margin = [Windows.Thickness]::new(0, 14, 0, 6)
+    $hr.SetResourceReference([Windows.Controls.Border]::BackgroundProperty, 'Line')
+    [void]$c.Panel.Children.Add($hr)
     [void]$c.Panel.Children.Add((New-AkariUaFormLabel 'Work and output folder: pick the C: drive (NTFS, 25 GB free; the ISO is saved here)'))
-    [void]$c.Panel.Children.Add((New-AkariText $AkariIsoOutHint 13 'Mu'))
-    $r = New-AkariIsoRow
     $p.OutDir = New-AkariIsoBox
     $p.OutDir.Text = $AkariIsoDefaultOut
-    [void]$r.Children.Add($p.OutDir)
-    [void]$r.Children.Add((New-AkariIsoButton "Browse$([char]0x2026)" 'Btn' { $f = Select-AkariIsoFolder; if ($f) { $script:IsoParts.OutDir.Text = $f } }))
-    [void]$c.Panel.Children.Add($r)
+    [void]$c.Panel.Children.Add((New-AkariIsoPathRow $p.OutDir (New-AkariIsoButton "Choose$([char]0x2026)" 'Btn' { $f = Select-AkariIsoFolder; if ($f) { $script:IsoParts.OutDir.Text = $f } })))
+    $t = New-AkariText $AkariIsoOutHint 12 'Mu'; $t.Margin = [Windows.Thickness]::new(0, 6, 0, 6)
+    [void]$c.Panel.Children.Add($t)
     $r = New-AkariIsoRow
     [void]$r.Children.Add((New-AkariIsoButton 'Open ISO' 'Accent' { Start-AkariIsoOpen }))
     $p.OpenNote = New-AkariText '' 13 'Mu'; $p.OpenNote.VerticalAlignment = 'Center'
@@ -418,7 +470,7 @@ function Get-AkariIsoView {
     # 3 Components: the mode again, the removal plan (the mode's groups, or Custom's picks), then Custom's lists (the
     # image's own)
     $s = [Windows.Controls.StackPanel]::new()
-    $m = New-AkariIsoModes; $m.Margin = [Windows.Thickness]::new(-4, -4, -4, 8)
+    $m = New-AkariIsoModes
     [void]$s.Children.Add($m)
     $c = New-AkariIsoCard 'Removal plan'
     $p.PlanText = New-AkariText '' 12 'Mu'; $p.PlanText.Margin = [Windows.Thickness]::new(0, 0, 0, 6)
@@ -426,17 +478,22 @@ function Get-AkariIsoView {
     $p.GroupChecks = [Collections.Generic.List[object]]::new()
     $script:IsoGroups = @(Get-AkariIsoGroups)
     foreach ($g in $script:IsoGroups) {
-        $r = [Windows.Controls.StackPanel]::new(); $r.Orientation = 'Horizontal'
-        $cb = New-AkariIsoCheck $g.Name ($g.Id -eq $AkariIsoCustomStart)
-        $cb.Tag = $g.Id
-        $cb.Margin = [Windows.Thickness]::new(0, 8, 8, 0)
+        $dp = [Windows.Controls.DockPanel]::new()
+        $cb = New-AkariIsoCheck '' ($g.Id -eq $AkariIsoCustomStart)
+        $cb.Tag = $g.Id; $cb.VerticalAlignment = 'Top'; $cb.Margin = [Windows.Thickness]::new(0, 2, 12, 0)
+        [Windows.Automation.AutomationProperties]::SetName($cb, [string]$g.Name)
         $cb.Add_Checked({ if (-not $script:IsoState.Applying) { Update-AkariIsoPlanText } })
         $cb.Add_Unchecked({ if (-not $script:IsoState.Applying) { Update-AkariIsoPlanText } })
-        [void]$r.Children.Add($cb)
-        if ($g.Risk -in 'Caution', 'Advanced') { $bd = New-AkariBadge $g.Risk; $bd.Margin = [Windows.Thickness]::new(0, 8, 0, 0); [void]$r.Children.Add($bd) }
-        [void]$c.Panel.Children.Add($r)
-        $t = New-AkariText $g.Description 12 'Mu'; $t.Margin = [Windows.Thickness]::new(28, 0, 0, 0)
-        [void]$c.Panel.Children.Add($t)
+        [void]$dp.Children.Add($cb)
+        $tx = [Windows.Controls.StackPanel]::new()
+        $r = [Windows.Controls.WrapPanel]::new()
+        $n = New-AkariText $g.Name 14 'Tx' 'SemiBold'; $n.VerticalAlignment = 'Center'; [void]$r.Children.Add($n)
+        if ($g.Risk -in 'Caution', 'Advanced') { $bd = New-AkariBadge $g.Risk; $bd.Margin = [Windows.Thickness]::new(8, 0, 0, 0); [void]$r.Children.Add($bd) }
+        [void]$tx.Children.Add($r)
+        $t = New-AkariText $g.Description 12 'Mu'; $t.Margin = [Windows.Thickness]::new(0, 3, 0, 0)
+        [void]$tx.Children.Add($t)
+        [void]$dp.Children.Add($tx)
+        [void]$c.Panel.Children.Add((New-AkariIsoBox12 $dp))
         $p.GroupChecks.Add($cb)
     }
     $p.PlanText.Text = Get-AkariIsoPlanText @($p.GroupChecks | Where-Object { $_.IsChecked }).Count
@@ -452,9 +509,9 @@ function Get-AkariIsoView {
     [void]$c.Panel.Children.Add($p.ListNote)
     $p.Lists = [ordered]@{}
     foreach ($k in $AkariIsoListTitles.Keys) {
-        $h = New-AkariText $AkariIsoListTitles[$k] 13; $h.FontWeight = 'SemiBold'; $h.Margin = [Windows.Thickness]::new(0, 10, 0, 4)
-        $sv = [Windows.Controls.ScrollViewer]::new(); $sv.MaxHeight = 240; $sv.VerticalScrollBarVisibility = 'Auto'
-        $lp = [Windows.Controls.StackPanel]::new(); $sv.Content = $lp
+        $h = New-AkariSection $AkariIsoListTitles[$k] -First; $h.Margin = [Windows.Thickness]::new(0, 12, 0, 8)
+        $sv = [Windows.Controls.Border]::new()
+        $lp = [Windows.Controls.WrapPanel]::new(); $sv.Child = $lp
         $h.Visibility = 'Collapsed'; $sv.Visibility = 'Collapsed'
         $lp.Tag = @{ Head = $h; View = $sv; Title = $AkariIsoListTitles[$k] }
         [void]$c.Panel.Children.Add($h); [void]$c.Panel.Children.Add($sv)
@@ -466,12 +523,17 @@ function Get-AkariIsoView {
     # 4 Build settings: the answer file, AkariOS
     $s = [Windows.Controls.StackPanel]::new()
     $c = New-AkariIsoCard 'Answer file' 'autounattend.xml at the root of the ISO: Windows setup reads it by itself.'
-    $p.AnsNone = New-AkariIsoRadio 'iso-ans' 'None: setup asks everything as usual'
-    $p.AnsLocal = New-AkariIsoRadio 'iso-ans' 'A local account (this PC''s language, keyboard and time zone; setup still asks for the disk)'
+    $p.AnsNone = New-AkariIsoRadio 'iso-ans' 'None'
+    $p.AnsLocal = New-AkariIsoRadio 'iso-ans' 'A local account'
     $p.AnsGen = New-AkariIsoRadio 'iso-ans' 'Install USB''s choices'
     $p.AnsLocal.IsChecked = $true
-    [void]$c.Panel.Children.Add($p.AnsNone); [void]$c.Panel.Children.Add($p.AnsLocal)
-    $b = New-AkariIsoBranch $p.AnsLocal
+    $ans = [Windows.Controls.WrapPanel]::new()
+    foreach ($x in $p.AnsNone, $p.AnsLocal, $p.AnsGen) { [void]$ans.Children.Add($x) }
+    [void]$c.Panel.Children.Add($ans)
+    $fl = New-AkariIsoField $p.AnsNone
+    [void]$fl.Panel.Children.Add((New-AkariText 'Setup asks everything as usual.' 12 'Mu')); [void]$c.Panel.Children.Add($fl.Box)
+    $fl = New-AkariIsoField $p.AnsLocal; $b = $fl.Panel
+    [void]$b.Children.Add((New-AkariText 'This PC''s language, keyboard and time zone; setup still asks for the disk.' 12 'Mu'))
     $p.SkipOobe = New-AkariIsoCheck 'Skip the setup questions (OOBE) and create this administrator' $true
     [void]$b.Children.Add($p.SkipOobe)
     $acct = New-AkariIsoBranch $p.SkipOobe
@@ -482,11 +544,10 @@ function Get-AkariIsoView {
     [void]$r.Children.Add((New-AkariUaFormLabel 'Password ')); [void]$r.Children.Add($p.Password)
     [void]$acct.Children.Add($r)
     [void]$acct.Children.Add((New-AkariText 'The password is in the answer file (Base64, not encrypted): anyone with the ISO can read it. Leave it empty for none.' 13 'Mu'))
-    [void]$b.Children.Add($acct); [void]$c.Panel.Children.Add($b)
-    [void]$c.Panel.Children.Add($p.AnsGen)
-    $b = New-AkariIsoBranch $p.AnsGen; $r = New-AkariIsoRow
+    [void]$b.Children.Add($acct); [void]$c.Panel.Children.Add($fl.Box)
+    $fl = New-AkariIsoField $p.AnsGen; $b = $fl.Panel; $r = New-AkariIsoRow
     [void]$r.Children.Add((New-AkariIsoButton 'Open Install USB' 'Btn' { Select-AkariPage 'Install USB' }))
-    [void]$b.Children.Add($r); [void]$c.Panel.Children.Add($b)
+    [void]$b.Children.Add($r); [void]$c.Panel.Children.Add($fl.Box)
     [void]$s.Children.Add($c.Card)
     $c = New-AkariIsoCard 'AkariOS'
     $p.AkariOS = New-AkariIsoCheck 'Put AkariOS on the new Windows (C:\AkariOS, a Start menu and a desktop shortcut; nothing runs by itself)' $true
@@ -497,7 +558,7 @@ function Get-AkariIsoView {
     $p.FirstSignIn = New-AkariIsoCheck 'Run the rest of AkariOS when each new account first signs in' $true
     [void]$c.Panel.Children.Add($p.FirstSignIn)
     $t = New-AkariText 'The AkariOS settings that are only registry values are written into the image. The rest (drivers, Windows Security, installs) runs when each new account first signs in, after one UAC prompt. Off: only what can be done in the image; run One-click later.' 12 'Mu'
-    $t.Margin = [Windows.Thickness]::new(28, 0, 0, 0)
+    $t.Margin = [Windows.Thickness]::new(32, 0, 0, 0)
     [void]$c.Panel.Children.Add($t)
     $p.FirstSignInCard = $c.Card
     $p.FirstSignInCard.Visibility = 'Collapsed'
@@ -519,7 +580,7 @@ function Get-AkariIsoView {
         $p[$o.Key] = New-AkariIsoCheck $o.Text
         $p[$o.Key].Margin = [Windows.Thickness]::new(0, 10, 0, 0)
         [void]$c.Panel.Children.Add($p[$o.Key])
-        $t = New-AkariText $o.Note 12 'Mu'; $t.Margin = [Windows.Thickness]::new(28, 0, 0, 0)
+        $t = New-AkariText $o.Note 12 'Mu'; $t.Margin = [Windows.Thickness]::new(32, 0, 0, 0)
         [void]$c.Panel.Children.Add($t)
     }
     [void]$s.Children.Add($c.Card)
@@ -544,79 +605,58 @@ function Get-AkariIsoEdition {
 # the page's own job runs (an ISO, a list, a download, the build): its controls are off meanwhile
 function Test-AkariIsoBusy { [bool]($script:Job -and "$($script:Job.Kind)" -like 'Iso*') }
 
-# the side panel (the native IsoBuilderPage's): the steps as a list (done ones ticked, the current Acc), a hairline, the
-# image picked; $script:IsoParts.SideSummary follows the edition
-function New-AkariIsoSide([int]$Step) {
-    $b = [Windows.Controls.Border]::new()
-    $b.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'Panel')
-    $b.Width = 280; $b.Margin = [Windows.Thickness]::new(24, 0, 0, 0); $b.VerticalAlignment = 'Top'
+# the hero's right: the image picked ($p.SummaryText follows the edition)
+function New-AkariIsoImageBox {
     $sp = [Windows.Controls.StackPanel]::new()
-    for ($i = 0; $i -lt $AkariIsoStepNames.Count; $i++) {
-        $state = if ($i -eq $Step) { 'Current' } elseif ($i -lt $Step) { 'Done' } else { '' }
-        $it = New-AkariStepItem ($i + 1) $AkariIsoStepNames[$i] $state
-        $it.Margin = [Windows.Thickness]::new(0, 0, 0, 10)
-        [void]$sp.Children.Add($it)
-    }
-    $hr = [Windows.Controls.Border]::new(); $hr.Height = 1; $hr.Margin = [Windows.Thickness]::new(0, 4, 0, 12)
-    $hr.SetResourceReference([Windows.Controls.Border]::BackgroundProperty, 'Div')
-    [void]$sp.Children.Add($hr)
-    $img = [Windows.Controls.DockPanel]::new()
-    $ic = New-AkariIcon 'disc-3' 16 'Mu'; $ic.Margin = [Windows.Thickness]::new(0, 0, 8, 0); $ic.VerticalAlignment = 'Top'
-    [Windows.Controls.DockPanel]::SetDock($ic, 'Left'); [void]$img.Children.Add($ic)
-    $tx = New-AkariText (Get-AkariIsoSummary (Get-AkariIsoEdition)) 12 'Mu'; $tx.TextWrapping = 'Wrap'
-    [void]$img.Children.Add($tx)
-    $script:IsoParts.SideSummary = $tx
-    [void]$sp.Children.Add($img)
-    $b.Child = $sp
+    [void]$sp.Children.Add((New-AkariText 'Image' 12 'Mu'))
+    $t = New-AkariText (Get-AkariIsoSummary (Get-AkariIsoEdition)) 14 'Tx' 'SemiBold'
+    $t.TextWrapping = 'NoWrap'; $t.TextTrimming = 'CharacterEllipsis'; $t.MaxWidth = 260; $t.Margin = [Windows.Thickness]::new(0, 3, 0, 0)
+    [void]$sp.Children.Add($t)
+    $script:IsoParts.SummaryText = $t
+    $b = New-AkariIsoBox12 $sp 0; $b.MinWidth = 190
     $b
 }
-# wide: the side panel, no stepper row or image line; narrow: those, no side panel
-function Set-AkariIsoLayout($Grid, [bool]$Narrow) {
-    $t = $Grid.Tag
-    if (-not $t) { return }
-    $t.Side.Visibility = if ($Narrow) { 'Collapsed' } else { 'Visible' }
-    foreach ($x in $t.Top) { $x.Visibility = if ($Narrow) { 'Visible' } else { 'Collapsed' } }
+
+# the wizard's footer, under the step: "Step n of 6 . Name", why Next waits, Back and Next (Update-AkariIsoWizard)
+function New-AkariIsoFoot {
+    $p = $script:IsoParts
+    $b = [Windows.Controls.Border]::new()
+    $b.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'RowCard')
+    $b.CornerRadius = [Windows.CornerRadius]::new(14); $b.Padding = [Windows.Thickness]::new(16, 12, 16, 12); $b.Margin = [Windows.Thickness]::new(0, 16, 0, 0)
+    $dp = [Windows.Controls.DockPanel]::new()
+    $bs = [Windows.Controls.StackPanel]::new(); $bs.Orientation = 'Horizontal'
+    $p.Back = New-AkariIsoButton 'Back' 'Btn' { Step-AkariIsoBack }; $p.Back.MinWidth = 90
+    $p.Next = New-AkariIsoButton 'Next' 'Accent' { Step-AkariIsoNext }; $p.Next.MinWidth = 130; $p.Next.Margin = [Windows.Thickness]::new(0)
+    [void]$bs.Children.Add($p.Back); [void]$bs.Children.Add($p.Next)
+    [Windows.Controls.DockPanel]::SetDock($bs, 'Right'); [void]$dp.Children.Add($bs)
+    $tx = [Windows.Controls.StackPanel]::new(); $tx.VerticalAlignment = 'Center'
+    $p.FootLabel = New-AkariText '' 14 'Tx' 'SemiBold'
+    $p.FootHint = New-AkariText '' 12 'Warn'; $p.FootHint.Margin = [Windows.Thickness]::new(0, 2, 0, 0)
+    [void]$tx.Children.Add($p.FootLabel); [void]$tx.Children.Add($p.FootHint)
+    [void]$dp.Children.Add($tx)
+    $b.Child = $dp
+    $b
 }
 
 function Show-AkariIsoBuilder {
     $st = $script:IsoState
     $p = Get-AkariIsoView
-    if ($st.Step -eq 0) { Set-AkariHeader @('ISO Builder') $AkariIsoLeads[0] } else { Set-AkariHeader @(@('ISO Builder', 'ISO Builder'), $AkariIsoStepNames[$st.Step]) $AkariIsoLeads[$st.Step] }
-    $h = New-AkariStepsHeader $st.Step $AkariIsoStepNames
-    $h.Margin = [Windows.Thickness]::new(0, 0, 0, 12)
-    [void]$StepBody.Children.Add($h)
-    $sum = New-AkariIconText 'disc-3' (Get-AkariIsoSummary (Get-AkariIsoEdition)) 'Mu'
-    $sum.Margin = [Windows.Thickness]::new(0, 0, 0, 16)
-    $p.SummaryText = $sum.Children[1]
-    [void]$StepBody.Children.Add($sum)
+    Set-AkariHeader @('ISO Builder') $AkariIsoLeads[$st.Step] (New-AkariIsoImageBox)
+    [void]$StepBody.Children.Add((New-AkariStepsHeader $st.Step $AkariIsoStepNames))
     $panel = switch ($st.Step) {
         4 { New-AkariIsoReview }
         5 { New-AkariIsoBuildView }
         default { $p.Steps[$st.Step] }
     }
     if ($panel.Parent) { $panel.Parent.Children.Remove($panel) }
-    # the step beside a 280 px side panel (the steps as a list, the image picked); under 1000 px the
-    # panel goes and the stepper row and image line show above the step (Set-AkariIsoLayout)
-    $col = [Windows.Controls.Grid]::new()
-    $cd = [Windows.Controls.ColumnDefinition]::new(); $cd.Width = [Windows.GridLength]::new(1, 'Star'); $cd.MaxWidth = 860
-    [void]$col.ColumnDefinitions.Add($cd)
-    $sd = [Windows.Controls.ColumnDefinition]::new(); $sd.Width = [Windows.GridLength]::Auto
-    [void]$col.ColumnDefinitions.Add($sd)
-    [void]$col.Children.Add($panel)
-    $side = New-AkariIsoSide $st.Step
-    [Windows.Controls.Grid]::SetColumn($side, 1)
-    [void]$col.Children.Add($side)
-    $col.Tag = @{ Side = $side; Top = @($h, $sum) }
-    Set-AkariIsoLayout $col (($Layer.ActualWidth -gt 0) -and ($Layer.ActualWidth - 72 -lt 928))
-    $col.Add_SizeChanged({ param($s, $e) if ($e.WidthChanged) { Set-AkariIsoLayout $s ($s.ActualWidth -lt 928) } })
     $p.Current = $panel
-    [void]$StepBody.Children.Add($col)
+    [void]$StepBody.Children.Add($panel)
+    [void]$StepBody.Children.Add((New-AkariIsoFoot))
     Update-AkariIsoModeLook
-    Set-AkariFooter $true
     Update-AkariIsoWizard
 }
 
-# the footer (Guided's: "Step n of 6 . Name", the bar, Back, Next) and the page's controls, from the step and the job
+# the wizard's footer and the page's controls, from the step and the job
 function Update-AkariIsoWizard {
     if ($script:Cat -ne 'ISO Builder' -or -not $script:IsoParts) { return }
     $st = $script:IsoState
@@ -624,12 +664,13 @@ function Update-AkariIsoWizard {
     $busy = Test-AkariIsoBusy
     $ed = Get-AkariIsoEdition
     if ($p.SummaryText) { $p.SummaryText.Text = Get-AkariIsoSummary $ed }
-    if ($p.SideSummary) { $p.SideSummary.Text = Get-AkariIsoSummary $ed }
     $f = Get-AkariIsoFooter $st.Step ([bool]$ed) $busy ([bool]$st.ResultPath) ([bool]$st.BuildError)
-    $StepLabel.Text = "Step $($st.Step + 1) of $($AkariIsoStepNames.Count) $([char]0x00B7) $($AkariIsoStepNames[$st.Step])" + $(if ($f.Hint) { "`n$($f.Hint)" } else { '' })
-    Start-AkariMotion $StepFill Fill $null (($st.Step + 1) / $AkariIsoStepNames.Count) -Speed Slow
-    $StepBack.Content = 'Back'; $StepBack.IsEnabled = $f.CanBack
-    $StepNext.Content = $f.Next; $StepNext.IsEnabled = $f.CanNext
+    if ($p.FootLabel) {
+        $p.FootLabel.Text = "Step $($st.Step + 1) of $($AkariIsoStepNames.Count) $([char]0x00B7) $($AkariIsoStepNames[$st.Step])"
+        $p.FootHint.Text = $f.Hint; $p.FootHint.Visibility = if ($f.Hint) { 'Visible' } else { 'Collapsed' }
+        $p.Back.IsEnabled = $f.CanBack
+        $p.Next.Content = $f.Next; $p.Next.IsEnabled = $f.CanNext
+    }
     if ($p.Current -and $st.Step -lt 5) { $p.Current.IsEnabled = -not $busy }
 }
 
@@ -650,13 +691,6 @@ function Step-AkariIsoBack {
     $f = Get-AkariIsoFooter $st.Step ([bool](Get-AkariIsoEdition)) (Test-AkariIsoBusy) ([bool]$st.ResultPath) ([bool]$st.BuildError)
     if (-not $f.CanBack) { return }
     $st.Step = if ($st.Step -ge 5) { 4 } else { $st.Step - 1 }
-    Show-Page
-}
-# the crumb "ISO Builder": back to Start, the picks kept (a finished build cleared first); not while a job runs
-function Open-AkariIsoStart {
-    if (Test-AkariIsoBusy) { return }
-    if ($script:IsoState.Step -ge 5) { Reset-AkariIsoBuild; return }
-    $script:IsoState.Step = 0
     Show-Page
 }
 # a mode's tile: picked (a new one applied: Set-AkariIsoMode); on Start, also the next step
@@ -735,22 +769,21 @@ function New-AkariIsoReview {
         Groups = @(Get-AkariIsoPickedGroups | ForEach-Object { $_.Name }); Custom = (-not $m.Data); Bake = $bakeInfo
         Lists = $lists; OutDir = $p.OutDir.Text; Answer = $answer; SkipOobe = [bool]$p.SkipOobe.IsChecked; User = $p.User.Text.Trim(); AkariOS = [bool]$p.AkariOS.IsChecked
         Settings = (Get-AkariIsoPickedSettings) }
-    $g = New-AkariCardGrid 320
     foreach ($c in $cards) {
         $b = [Windows.Controls.Border]::new()
-        $b.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'Panel')
-        $b.Padding = [Windows.Thickness]::new(20, 16, 20, 16); $b.Margin = [Windows.Thickness]::new(4); $b.MinHeight = 170
+        $b.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'RowCard')
+        $b.Padding = [Windows.Thickness]::new(18)
+        $dp = [Windows.Controls.DockPanel]::new()
+        $ic = New-AkariBlob $c.Icon 40; $ic.VerticalAlignment = 'Top'; $ic.Margin = [Windows.Thickness]::new(0, 0, 14, 0)
+        [void]$dp.Children.Add($ic)
         $v = [Windows.Controls.StackPanel]::new()
-        $ic = New-AkariIcon $c.Icon 24 'AccText'; $ic.HorizontalAlignment = 'Left'; $ic.Margin = [Windows.Thickness]::new(0, 0, 0, 8)
-        [void]$v.Children.Add($ic)
-        $t = New-AkariText $c.Title 20; $t.Margin = [Windows.Thickness]::new(0, 0, 0, 8)
+        $t = New-AkariText $c.Title 15 'Tx' 'SemiBold'; Set-AkariFont $t 'Display'; $t.Margin = [Windows.Thickness]::new(0, 0, 0, 6)
         [void]$v.Children.Add($t)
-        [void]$v.Children.Add((New-AkariText $c.Lines 12 'Mu'))
-        $b.Child = $v
-        Add-AkariGridCard $g $b
+        [void]$v.Children.Add((New-AkariText $c.Lines 13 'Mu'))
+        [void]$dp.Children.Add($v)
+        $b.Child = $dp
+        [void]$sp.Children.Add($b)
     }
-    Update-AkariCardGrid $g
-    [void]$sp.Children.Add($g)
     $sp
 }
 
@@ -765,21 +798,21 @@ function New-AkariIsoBuildView {
         [void]$sp.Children.Add((New-AkariInfoBar 'Ok' 'Your ISO is ready' "$($st.ResultPath)$details" @($open)).Bar)
     }
     if ($st.BuildError) { [void]$sp.Children.Add((New-AkariInfoBar 'Bad' 'Not built' "$($st.BuildError)$details").Bar) }
-    $cur = New-AkariText '' 12 'Mu'
-    $cur.Margin = [Windows.Thickness]::new(0, 0, 0, 8); $cur.TextTrimming = 'CharacterEllipsis'
+    $cur = New-AkariText '' 14 'AccText' 'SemiBold'
+    $box = New-AkariIsoBox12 $cur 12
+    $box.SetResourceReference([Windows.Controls.Border]::BackgroundProperty, 'AccSoft')
+    $box.SetResourceReference([Windows.Controls.Border]::BorderBrushProperty, 'AccBd')
     $script:IsoParts.CurrentOp = $cur
     Set-AkariIsoCurrentOp
-    [void]$sp.Children.Add($cur)
-    $card = [Windows.Controls.Border]::new()
-    $card.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'Panel')
-    $card.Padding = [Windows.Thickness]::new(8, 6, 8, 6)
-    $rows = [Windows.Controls.StackPanel]::new()
+    [void]$sp.Children.Add($box)
     foreach ($s in @($st.Stages)) {
         $s.Row = New-AkariIsoStageRow $s
-        [void]$rows.Children.Add($s.Row)
+        $card = [Windows.Controls.Border]::new()
+        $card.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'RowCard')
+        $card.CornerRadius = [Windows.CornerRadius]::new(14); $card.Padding = [Windows.Thickness]::new(6, 6, 6, 6); $card.Margin = [Windows.Thickness]::new(0, 0, 0, 8); $card.MinHeight = 0
+        $card.Child = $s.Row
+        [void]$sp.Children.Add($card)
     }
-    $card.Child = $rows
-    [void]$sp.Children.Add($card)
     $sp
 }
 # a state's icon and brush (stages and operations)
@@ -806,7 +839,8 @@ function New-AkariIsoStageRow($Stage) {
     $right = New-AkariText '' 12 'Mu'; $right.VerticalAlignment = 'Center'; $right.TextWrapping = 'NoWrap'
     [Windows.Controls.DockPanel]::SetDock($right, 'Right'); [void]$dp.Children.Add($right)
     $mid = [Windows.Controls.StackPanel]::new(); $mid.VerticalAlignment = 'Center'
-    [void]$mid.Children.Add((New-AkariText $Stage.Text 14))
+    $tt = New-AkariText $Stage.Text 15 'Tx' 'SemiBold'; Set-AkariFont $tt 'Display'
+    [void]$mid.Children.Add($tt)
     $sum = New-AkariText '' 12 'Mu'
     [void]$mid.Children.Add($sum)
     [void]$dp.Children.Add($mid)
@@ -847,7 +881,7 @@ function Set-AkariIsoOpLook($Op) {
     if (-not $r) { return }
     $icon, $brush = Get-AkariIsoStateIcon $Op.State
     Set-AkariIcon $r.Tag.Icon $icon
-    $r.Tag.Icon.Child.SetResourceReference([Windows.Shapes.Shape]::FillProperty, $brush)
+    $r.Tag.Icon.Child.SetResourceReference([Windows.Shapes.Shape]::StrokeProperty, $brush)
     $r.Tag.Right.Text = "$($Op.State)$(if ($Op.Elapsed) { "  $($Op.Elapsed)" })"
     $r.Tag.Note.Text = $Op.Note
     $r.Tag.Note.Visibility = if ($Op.Note) { 'Visible' } else { 'Collapsed' }
@@ -857,7 +891,7 @@ function Set-AkariIsoStageLook($Row, $Stage) {
     $icon, $brush = Get-AkariIsoStateIcon $Stage.State
     $t = $Row.Tag
     Set-AkariIcon $t.Icon $icon
-    $t.Icon.Child.SetResourceReference([Windows.Shapes.Shape]::FillProperty, $brush)
+    $t.Icon.Child.SetResourceReference([Windows.Shapes.Shape]::StrokeProperty, $brush)
     $t.Right.Text = "$($Stage.State)$(if ($Stage.Elapsed) { "  $($Stage.Elapsed)" })"
     $sum = Get-AkariIsoOpSummary $Stage.Ops
     $t.Summary.Text = $sum
@@ -877,6 +911,7 @@ function Set-AkariIsoCurrentOp {
     if (-not $c) { return }
     $c.Text = if ($script:IsoState.Current) { "Now: $($script:IsoState.Current)" } else { '' }
     $c.Visibility = if ($script:IsoState.Current) { 'Visible' } else { 'Collapsed' }
+    if ($c.Parent) { $c.Parent.Visibility = $c.Visibility }
 }
 
 # the build's progress (the Shell timer, Done / Total from Set-AkariProgress): each stage's state, its time once done;
@@ -1137,7 +1172,7 @@ function Set-AkariIsoList([string]$Key, $Items, [scriptblock]$Label, [scriptbloc
     $lp = $script:IsoParts.Lists[$Key]
     $lp.Children.Clear()
     foreach ($i in @($Items | Sort-Object { & $Label $_ })) {
-        $cb = New-AkariIsoCheck (& $Label $i)
+        $cb = New-AkariIsoCheck (& $Label $i); $cb.Margin = [Windows.Thickness]::new(0, 0, 18, 8)
         if ($null -ne $Logos) {
             $row = [Windows.Controls.StackPanel]::new(); $row.Orientation = 'Horizontal'
             $ic = New-AkariAppIcon @{ Id = "appx/$($i.Name)"; Package = $i.Name } 20 $Logos

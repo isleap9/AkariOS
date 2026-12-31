@@ -1,5 +1,5 @@
 ﻿#requires -Version 5.1
-param([switch]$List, [string[]]$Apply, [string[]]$Revert, [string]$Preset, [string]$RevertPreset, [switch]$Resume, [switch]$FirstSignIn, [switch]$DryRun)
+param([switch]$List, [string[]]$Apply, [string[]]$Revert, [string]$Preset, [string]$RevertPreset, [switch]$Resume, [switch]$ResumeWindow, [switch]$FirstSignIn, [switch]$DryRun)
 # Akari. GUI:  powershell -ExecutionPolicy Bypass -File Akari.ps1
 # A Run in phases, after a restart (RunOnce; Core\Phases.ps1):  Akari.ps1 -Resume
 # An AkariOS ISO's first sign-in (RunOnce; Core\Iso\Image.ps1):  Akari.ps1 -FirstSignIn
@@ -135,7 +135,7 @@ $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIden
 $isSta = [Threading.Thread]::CurrentThread.GetApartmentState() -eq 'STA'
 if (-not $isAdmin -or -not $isSta) {
     # the console stays visible next to the window: it is Akari's live log (Win11Debloat / Zoicware style)
-    Start-Process powershell.exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -STA -File `"$PSCommandPath`"" -Verb RunAs
+    $akariArgs = "-NoProfile -ExecutionPolicy Bypass -STA -File `"$PSCommandPath`""; if ($ResumeWindow) { $akariArgs += ' -ResumeWindow' }; Start-Process powershell.exe -ArgumentList $akariArgs -Verb RunAs
     exit
 }
 
@@ -186,7 +186,7 @@ foreach ($need in 'UI\MainWindow.xaml', 'Tweaks') {
 }
 
 # ---- GUI: Guided steps, shell, Legacy rows (UI\*.ps1), then show the window
-foreach ($f in 'Motion', 'Dialog', 'Selection', 'Catalogue', 'Cards', 'Apps', 'Steps', 'Pages', 'Shell', 'Rows', 'CataloguePage', 'QuickPage', 'ServicesPage', 'TasksPage', 'StartupPage', 'GamesPage', 'DiskPage', 'About', 'UnattendForm', 'Unattend', 'IsoBuilder', 'ImportExport') { . "$Root\UI\$f.ps1" }
+foreach ($f in 'Motion', 'Dialog', 'Selection', 'Catalogue', 'Cards', 'Apps', 'Steps', 'InstallRun', 'Pages', 'Shell', 'Rows', 'CataloguePage', 'QuickPage', 'ServicesPage', 'TasksPage', 'StartupPage', 'GamesPage', 'DiskPage', 'About', 'UnattendForm', 'Unattend', 'IsoBuilder', 'ImportExport') { . "$Root\UI\$f.ps1" }
 
 # ---- the Tweaks from the background load (here, if it failed)
 $bg = Receive-AkariTweaksLoad $script:TweaksLoad
@@ -208,32 +208,12 @@ if (-not ('Akari.Dwm' -as [type])) { Add-AkariDwmType }
 $script:Groups = @($loaded.Groups)
 # legacy ids replaced by one-file Tweaks (Tweaks\Ported.psd1): Guided hides them, Optimize > Legacy keeps them
 $script:Ported = $loaded.Ported
+# a window Run (Install AkariOS) saved across a restart, or a normal launch with one waiting: resume it in the
+# install screen (UI\InstallRun.ps1); Safe Mode phases resume in the console (-Resume)
+$resumeRun = Get-AkariRun
+if ($ResumeWindow -or ($resumeRun -and $resumeRun.Window -and -not (Test-AkariSafeMode))) {
+    if ($resumeRun -and $resumeRun.Window) { Start-AkariInstallRun -Resume }
+}
 [void]$window.ShowDialog()
 # the background load's last work (a missed Tweaks cache written, Unblock) finished and disposed
 Wait-AkariTweaksLoad $script:TweaksLoad
-
-# ---- One-click: the window closed to hand this console to the AkariOS preset's Run (Core\Phases.ps1 restarts the PC
-# between its phases and goes on through Akari.ps1 -Resume)
-if ($script:OneClickPath) {
-    Write-AkariBanner 'AkariOS One-click is running...'
-    $AkariConsoleBars = $true
-    # an AkariOS restore point before the first change (unless the window said no); if it fails, the user decides
-    if ($script:OneClickRestore) {
-        $rp = New-AkariRestorePoint 'AkariOS'
-        if (-not $rp.Ok) {
-            $go = [Windows.MessageBox]::Show("Akari could not create a restore point:`n`n$($rp.Message)`n`nRun AkariOS One-click without a restore point?", 'Akari', 'YesNo', 'Warning')
-            if ($go -ne 'Yes') { Write-Log 'One-click cancelled: no restore point.'; exit }
-        }
-    }
-    # not $preset: that is the -Preset parameter ([string]; names ignore case)
-    $oneClickPreset = Read-AkariPreset $script:OneClickPath $true
-    if (-not $oneClickPreset) { Write-Log "One-click: $($script:OneClickPath) could not be read."; [void][Console]::ReadLine(); exit }
-    # the window's picks (Read-AkariOneClickPicks), and no Ultimate Performance plan on a laptop
-    $oneClickPreset = Get-AkariOneClickPreset $oneClickPreset $script:OneClickPicks
-    Write-Log 'Reading the apps and features on this PC...'
-    $r = New-AkariPresetRun $oneClickPreset $loaded
-    # the left-out Tweaks' reg.reg values: oneclick-registry leaves them out (kept in run.json across the restarts)
-    $r.Run.RegSkip = @(Get-AkariOneClickRegSkip $oneClickPreset.Skip $r.Tweaks)
-    $status = @(Start-AkariPhases $r.Run $r.Tweaks | Where-Object { $_ -is [string] }) | Select-Object -Last 1
-    Clear-AkariConsoleBar; if ($status -ne 'Restarting') { Write-AkariRunSummary $r.Run.Outcomes; Write-AkariConsoleClose }
-}

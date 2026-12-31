@@ -183,14 +183,16 @@ Describe 'Setting sections' {
         Get-AkariSettingPill (& $t 'a') 'Default' '' $false 'boom' | Should Be ''
         Get-AkariSettingPill (& $t 'a' 'Action') 'Default' '' $false '' | Should Be ''
     }
-    It 'lets Apply recommended set what is off AkariOS''s value, but Advanced and Safe Mode ones' {
-        Test-AkariApplyRecommended (& $t 'a') 'Windows default' | Should Be $true
-        Test-AkariApplyRecommended (& $t 'a') 'Custom' | Should Be $true
-        Test-AkariApplyRecommended (& $t 'a') 'Recommended' | Should Be $false
-        Test-AkariApplyRecommended (& $t 'a') '' | Should Be $false
-        Test-AkariApplyRecommended (& $t 'a' 'Toggle' 'Advanced') 'Custom' | Should Be $false
-        $sm = & $t 'a'; $sm.SafeMode = $true
+    It 'lets Apply recommended set what is off AkariOS''s value, but Advanced and Safe Mode ones, and only AkariOS settings' {
+        $on = { param($x) $x.AkariOS = $true; $x }
+        Test-AkariApplyRecommended (& $on (& $t 'a')) 'Windows default' | Should Be $true
+        Test-AkariApplyRecommended (& $on (& $t 'a')) 'Custom' | Should Be $true
+        Test-AkariApplyRecommended (& $on (& $t 'a')) 'Recommended' | Should Be $false
+        Test-AkariApplyRecommended (& $on (& $t 'a')) '' | Should Be $false
+        Test-AkariApplyRecommended (& $on (& $t 'a' 'Toggle' 'Advanced')) 'Custom' | Should Be $false
+        $sm = & $on (& $t 'a'); $sm.SafeMode = $true
         Test-AkariApplyRecommended $sm 'Custom' | Should Be $false
+        Test-AkariApplyRecommended (& $t 'a') 'Custom' | Should Be $false
     }
     It 'words the heading''s count and the question' {
         Get-AkariDifferText 0 0 | Should Be ''

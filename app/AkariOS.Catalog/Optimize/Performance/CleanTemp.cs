@@ -29,7 +29,14 @@ public sealed class CleanTemp : ITweakCode
     private static void Empty(string folder, TweakContext c)
     {
         if (!Directory.Exists(folder)) return;
-        foreach (var e in Directory.EnumerateFileSystemEntries(folder).ToList()) Delete(e, c);
+        foreach (var e in Directory.EnumerateFileSystemEntries(folder).ToList())
+        {
+            // a single-file app runs from native libraries unpacked under %TEMP%\.net: never delete those
+            if (string.Equals(Path.GetFileName(e), ".net", StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(Path.GetFullPath(Path.GetDirectoryName(e) ?? ""), Path.GetFullPath(folder), StringComparison.OrdinalIgnoreCase))
+                continue;
+            Delete(e, c);
+        }
     }
 
     private static void Delete(string path, TweakContext c)

@@ -1,6 +1,6 @@
 # Guided setup
 
-**Guided** is for a PC you already use. Instead of applying the full One-click preset, you pick the apps to remove, the apps to install and the tweaks to change yourself, review every change, then apply them together in one Run. Nothing changes while you choose.
+**Guided** is for a PC you already use. It is in the **PowerShell app** (Install AkariOS > Guided > **Choose changes**); the native app no longer has it since 2.5.0. Instead of applying the full One-click preset, you pick the apps to remove, the apps to install and the tweaks to change yourself, review every change, then apply them together in one Run. Nothing changes while you choose.
 
 Guided has three steps: **Apps**, **Tweaks**, and **Review & Apply**.
 
@@ -24,7 +24,7 @@ Use the tabs to switch between four lists:
 | **Store apps** | Preinstalled Store apps, with their icons, descriptions and risk ratings. The Microsoft Store, Photos, Paint, Notepad, Snipping Tool and the runtimes are on the keep-list and stay. |
 | **Optional features** | Windows capabilities such as Windows Media Player Legacy, WordPad, PowerShell ISE, speech and handwriting language packs, OpenSSH Client and more. |
 | **Windows features** | Windows features such as .NET Framework 3.5, Internet Explorer 11, Windows Media Player, XPS printing, SMB 1.0 and others. |
-| **Legacy apps** | The separate removals: Microsoft Edge, WebView2, OneDrive, Remote Desktop Connection, the old Windows 10 Snipping Tool, GameInput, update health tools and so on. |
+| **Legacy apps** | The separate removals: Microsoft Edge, WebView2, OneDrive, Remote Desktop Connection, the old Snipping Tool, GameInput, update health tools and so on. |
 
 Each row has a checkbox, an icon, its name, description, a source label and a risk badge when it needs one. **Only installed** narrows the list to what this PC has.
 

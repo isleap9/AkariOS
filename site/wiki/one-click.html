@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>One-click · AkariOS Wiki</title>
-<meta name="description" content="One-click is the full AkariOS setup in one go, recommended for a fresh Windows install. It removes bloat, tunes Windows, cleans and reinstalls graphics drivers, handles the trip th">
+<meta name="description" content="One-click Standard is the full AkariOS setup in one go, recommended for a fresh Windows install. It removes bloat, tunes Windows, cleans graphics drivers, handles the trip throug">
 <meta name="theme-color" content="#0a0a0c">
 <meta property="og:type" content="website">
 <meta property="og:title" content="One-click · AkariOS Wiki">
-<meta property="og:description" content="One-click is the full AkariOS setup in one go, recommended for a fresh Windows install. It removes bloat, tunes Windows, cleans and reinstalls graphics drivers, handles the trip th">
+<meta property="og:description" content="One-click Standard is the full AkariOS setup in one go, recommended for a fresh Windows install. It removes bloat, tunes Windows, cleans graphics drivers, handles the trip throug">
 <meta property="og:image" content="https://raw.githubusercontent.com/isleap9/AkariOS/main/src/Assets/AkariLogo.png">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -97,7 +97,7 @@
     <article class="docs-content">
       <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Wiki</a><span class="sep">/</span><span>One-click</span></nav>
       <h1>One-click, <span class="g">step by step.</span></h1>
-      <p class="lead"><strong>One-click</strong> is the full AkariOS setup in one go, recommended for a fresh Windows install. It removes bloat, tunes Windows, cleans and reinstalls graphics drivers, handles the trip through Safe Mode and takes roughly 20 minutes. Your PC restarts several times; AkariOS resumes by itself each time until the setup is finished.</p>
+      <p class="lead"><strong>One-click Standard</strong> is the full AkariOS setup in one go, recommended for a fresh Windows install. It removes bloat, tunes Windows, cleans graphics drivers, handles the trip through Safe Mode and takes roughly 20 minutes. Your PC restarts several times; AkariOS resumes by itself each time until the setup is finished. The native app also has <strong>One-click Lite</strong>, a lighter setup (see <a href="#one-click-lite-native-app">below</a>).</p>
       <div class="callout callout-warning">
         <p class="callout-title">Warning</p>
         <p>One-click changes a lot of Windows, restarts several times, and can lower security on purpose (Defender settings, UAC, memory integrity). Use it on a fresh install or a PC you can reinstall. Save your work and don't interrupt it.</p>
@@ -108,37 +108,45 @@
       <li><strong>Connect to the internet.</strong> Windows Update and Store changes, the browser, runtimes and DDU need it.</li>
       <li><strong>Plug in a laptop</strong> and keep it plugged in.</li>
       <li><strong>Save your work.</strong> Your PC restarts several times, including once into Safe Mode.</li>
+      <li><strong>BitLocker is turned off.</strong> One-click Standard decrypts every BitLocker drive and has no option to keep it; turn it back on in Windows' BitLocker settings afterwards.</li>
       <li><strong>If you clean your graphics drivers</strong>, download or note where to get a fresh graphics driver <em>before</em> starting; you install it after One-click finishes.</li>
       </ul>
       <p>The first time you open AkariOS it offers once to create a System Restore point. When One-click starts it makes sure a restore point exists before its first change: an AkariOS restore point that is already there is reused without asking. If System Protection is off, AkariOS enables it for the system drive.</p>
-      <h2 id="the-questions-one-click-asks">The questions One-click asks</h2>
-      <p>One-click asks a series of simple questions, one dialog each. <strong>Back</strong> changes a previous answer; <strong>Next</strong> moves on; <strong>Cancel</strong> on any step stops everything and nothing is changed. The summary at the end shows every answer with <strong>Back</strong> and <strong>Continue</strong>, and canceling there changes nothing either.</p>
-      <p>Recommended options are marked in the dialog. In order, the questions are:</p>
+      <h2 id="starting-one-click">Starting One-click</h2>
+      <p>Open <strong>Install AkariOS</strong>:</p>
+      <ol>
+      <li>Pick a <strong>browser</strong> in the row at the top: Helium (recommended), Google Chrome, Brave or Firefox.</li>
+      <li>Press <strong>Start One-click</strong> to use the recommended options, or <strong>Customize...</strong> to change them first.</li>
+      <li>Read the confirmation and accept it. <strong>Cancel</strong> changes nothing.</li>
+      </ol>
+      <p><strong>What One-click Standard does</strong> at the bottom of the page unfolds the phases.</p>
+      <h2 id="what-you-can-customize">What you can customize</h2>
+      <p><strong>Customize...</strong> opens one page with every option, grouped as Apps, Security and drivers, Windows, Look and feel, and Extras. The recommended options are already selected. <strong>Reset to recommended</strong> puts them back, <strong>Back</strong> returns without starting, and <strong>Start One-click</strong> uses what is selected. Your picks are kept until you close the app.</p>
       <div class="tablewrap">
         <table>
-          <thead><tr><th>#</th><th>Question</th><th>Options (recommended first unless noted)</th></tr></thead>
+          <thead><tr><th>Option</th><th>Choices (recommended first unless noted)</th></tr></thead>
           <tbody>
-            <tr><td>1</td><td><strong>Browser</strong> <em>(only if the app has browsers to install)</em></td><td>Pick a browser to install (Helium is first and recommended), or <strong>No browser</strong>.</td></tr>
-            <tr><td>2</td><td><strong>Microsoft Edge</strong></td><td><strong>Remove Microsoft Edge</strong> (recommended) - <strong>Keep Microsoft Edge</strong></td></tr>
-            <tr><td>3</td><td><strong>OneDrive</strong></td><td><strong>Remove OneDrive</strong> (recommended) - <strong>Keep OneDrive</strong></td></tr>
-            <tr><td>4</td><td><strong>Store apps</strong></td><td><strong>Remove every app AkariOS removes</strong> (recommended) - <strong>Keep the everyday apps</strong> (Calculator, Camera, Media Player, Clock, Sound Recorder, Sticky Notes) - <strong>Don't remove Store apps</strong></td></tr>
-            <tr><td>5</td><td><strong>Xbox and Game Pass</strong></td><td><strong>Remove the Xbox apps</strong> (recommended) - <strong>Keep the Xbox apps</strong></td></tr>
-            <tr><td>6</td><td><strong>Windows Security</strong></td><td><strong>AkariOS optimization</strong> (recommended) - <strong>Only turn off virtualization-based security</strong> - <strong>Leave Windows Security as it is</strong></td></tr>
-            <tr><td>7</td><td><strong>Graphics drivers</strong></td><td><strong>Clean them with DDU</strong> (desktop recommended) - <strong>Keep my drivers</strong> (laptop recommended; a laptop starts on this option)</td></tr>
-            <tr><td>8</td><td><strong>Windows Update</strong></td><td><strong>Pause updates for a year, no driver updates</strong> (recommended) - <strong>Security updates only</strong> <em>(not offered on Home)</em> - <strong>Leave Windows Update as it is</strong></td></tr>
-            <tr><td>9</td><td><strong>Notifications</strong></td><td><strong>Turn notifications off</strong> (recommended) - <strong>Keep notifications</strong></td></tr>
-            <tr><td>10</td><td><strong>IPv6</strong></td><td><strong>IPv4 only</strong> (recommended) - <strong>Keep IPv6 on</strong></td></tr>
-            <tr><td>11</td><td><strong>Theme</strong></td><td><strong>AkariOS black theme</strong> (recommended: dark mode, black accent and lock screen, no transparency) - <strong>Dark mode only</strong> - <strong>Leave the theme as it is</strong></td></tr>
-            <tr><td>12</td><td><strong>Wallpaper</strong></td><td><strong>AkariOS wallpaper</strong> (recommended) - <strong>Black wallpaper</strong> - <strong>Leave it as it is</strong></td></tr>
-            <tr><td>13</td><td><strong>Taskbar</strong></td><td><strong>AkariOS taskbar</strong> (recommended: left aligned, no search or Task view, apps unpinned, every tray icon shown) - <strong>Leave the taskbar layout as it is</strong></td></tr>
-            <tr><td>14</td><td><strong>Animations</strong></td><td><strong>Turn animations off</strong> (recommended) - <strong>Keep the animations</strong></td></tr>
-            <tr><td>15</td><td><strong>Timer resolution service</strong></td><td><strong>Don't install it</strong> (recommended) - <strong>Install the timer resolution service</strong></td></tr>
+            <tr><td><strong>Browser</strong></td><td>Helium (recommended), Google Chrome, Brave or Firefox.</td></tr>
+            <tr><td><strong>Microsoft Edge</strong></td><td><strong>Remove Microsoft Edge</strong> (recommended) - <strong>Keep Microsoft Edge</strong></td></tr>
+            <tr><td><strong>OneDrive</strong></td><td><strong>Remove OneDrive</strong> (recommended) - <strong>Keep OneDrive</strong></td></tr>
+            <tr><td><strong>Store apps</strong></td><td><strong>Remove every app AkariOS removes</strong> (recommended) - <strong>Keep the everyday apps</strong> (Calculator, Camera, Media Player, Clock, Sound Recorder, Sticky Notes) - <strong>Don't remove Store apps</strong></td></tr>
+            <tr><td><strong>Xbox and Game Pass</strong></td><td><strong>Remove the Xbox apps</strong> (recommended) - <strong>Keep the Xbox apps</strong></td></tr>
+            <tr><td><strong>Windows Security</strong></td><td><strong>AkariOS optimization</strong> (recommended) - <strong>Only turn off virtualization-based security</strong> - <strong>Leave Windows Security as it is</strong></td></tr>
+            <tr><td><strong>Graphics drivers</strong></td><td><strong>Clean them with DDU</strong> (desktop recommended) - <strong>Keep my drivers</strong> (laptop recommended; a laptop starts on this option)</td></tr>
+            <tr><td><strong>Windows Update</strong></td><td><strong>Pause updates for a year, no driver updates</strong> (recommended) - <strong>Security updates only</strong> <em>(not offered on Home)</em> - <strong>Leave Windows Update as it is</strong></td></tr>
+            <tr><td><strong>Notifications</strong></td><td><strong>Turn notifications off</strong> (recommended) - <strong>Keep notifications</strong></td></tr>
+            <tr><td><strong>IPv6</strong></td><td><strong>IPv4 only</strong> (recommended) - <strong>Keep IPv6 on</strong></td></tr>
+            <tr><td><strong>Theme</strong></td><td><strong>AkariOS black theme</strong> (recommended: dark mode, black accent and lock screen, no transparency) - <strong>Dark mode only</strong> - <strong>Leave the theme as it is</strong></td></tr>
+            <tr><td><strong>Wallpaper</strong></td><td><strong>AkariOS wallpaper</strong> (recommended) - <strong>Black wallpaper</strong> - <strong>Leave it as it is</strong></td></tr>
+            <tr><td><strong>Taskbar</strong></td><td><strong>AkariOS taskbar</strong> (recommended: left aligned, no search or Task view, apps unpinned, every tray icon shown) - <strong>Leave the taskbar layout as it is</strong></td></tr>
+            <tr><td><strong>Animations</strong></td><td><strong>Turn animations off</strong> (recommended) - <strong>Keep the animations</strong></td></tr>
+            <tr><td><strong>Timer resolution service</strong></td><td><strong>Don't install it</strong> (recommended) - <strong>Install the timer resolution service</strong></td></tr>
           </tbody>
         </table>
       </div>
       <p>A few things worth knowing about these choices:</p>
       <ul>
-      <li><strong>Edge:</strong> AkariOS removes Microsoft Edge, but WebView2 (which apps need) stays. If you pick Microsoft Edge as your browser, Edge is kept automatically.</li>
+      <li><strong>Edge:</strong> AkariOS removes Microsoft Edge, but WebView2 (which apps need) stays.</li>
       <li><strong>Store apps:</strong> The Microsoft Store, Photos, Paint, Notepad and the Snipping Tool always stay.</li>
       <li><strong>Windows Security:</strong> &quot;AkariOS optimization&quot; applies Defender settings, UAC off and Defender scheduled tasks off. &quot;Only turn off virtualization-based security&quot; turns off VBS and leaves the rest alone; some anti-cheats need VBS or memory integrity on, so choose &quot;Leave Windows Security as it is&quot; for those games.</li>
       <li><strong>Graphics drivers:</strong> DDU removes both graphics and audio drivers in Safe Mode. You install a fresh graphics driver afterwards. On a laptop this can be hard to undo, which is why laptops start on <strong>Keep my drivers</strong>.</li>
@@ -146,7 +154,7 @@
       <li><strong>Theme, Wallpaper, Taskbar, Animations:</strong> choosing &quot;Leave it&quot; leaves those tweaks out; &quot;Dark mode only&quot; keeps dark mode and leaves out AkariOS's black accent, black lock screen and no-transparency tweaks.</li>
       </ul>
       <h2 id="the-warning-before-it-starts">The warning before it starts</h2>
-      <p>After the summary, AkariOS shows a final warning built from your answers. It reminds you to:</p>
+      <p>Before anything runs, AkariOS shows a warning built from your options; the native app also lists what will change. It reminds you to:</p>
       <ul>
       <li>run it on a fresh install or a PC you can reinstall</li>
       <li>that Undo puts <strong>settings</strong> back, but removed apps and drivers stay removed</li>
@@ -159,7 +167,7 @@
       <p>For a laptop it adds a note: the Ultimate Performance power plan is left out, so the power plan and battery life stay as they are.</p>
       <p>Choose <strong>Start One-click</strong> to begin, or <strong>Cancel</strong> to do nothing.</p>
       <h2 id="what-happens-when-it-runs">What happens when it runs</h2>
-      <p>One-click runs the built-in <strong>AkariOS preset</strong> (<code>src/Presets/AkariOS.json</code>) in Akari's own console window, after the app window closes. The native app does the same: its window gathers the answers, closes, and the preset runs in its console with the same preset and runner rules. Your answers trim or adjust the preset. The setup is described as five phases; AkariOS restarts the PC between phases and resumes automatically.</p>
+      <p>One-click runs the built-in <strong>AkariOS preset</strong> (<code>src/Presets/AkariOS.json</code>) in the app's window. The <strong>install screen</strong> covers the app while it runs: a liquid gauge fills with the overall progress, next to the current phase, the change running now, the Applied / Already set / Skipped / Failed counts and the latest results. The window can't be closed until it is done. Your options trim or adjust the preset. The setup is described as five phases; AkariOS restarts the PC between phases and resumes automatically: before a restart the screen counts down five seconds, and afterwards AkariOS opens on the install screen again. While Windows is in Safe Mode the progress shows in a console window instead; the install screen returns with normal Windows. At the end it shows the result and <strong>Open AkariOS</strong>.</p>
       <div class="tablewrap">
         <table>
           <thead><tr><th>Phase</th><th>Boot mode</th><th>What it does</th></tr></thead>
@@ -173,11 +181,11 @@
         </table>
       </div>
       <p>Under the hood the preset has three phases - <strong>Preparation</strong> (Normal), <strong>Safe Mode: Windows Security, UAC and drivers</strong> (Safe Mode) and <strong>Debloat and tweaks</strong> (Normal) - and the engine inserts extra Safe Mode phases for Safe Mode tweaks and restarts whenever a phase needs one. AkariOS resumes the run after each restart using a RunOnce entry and <code>run.json</code>.</p>
-      <p>If a phase ends up with nothing to do because of your answers (for example, no driver cleanup and no Safe Mode changes), it is skipped, along with its restart.</p>
-      <h3 id="what-your-answers-change">What your answers change</h3>
+      <p>If a phase ends up with nothing to do because of your options (for example, no driver cleanup and no Safe Mode changes), it is skipped, along with its restart.</p>
+      <h3 id="what-your-options-change">What your options change</h3>
       <p>Your picks are applied on top of the preset without changing the built-in preset itself:</p>
       <ul>
-      <li><strong>Browser:</strong> your browser is installed in Helium's place, or left out for &quot;No browser&quot;. Picking Edge also keeps Edge.</li>
+      <li><strong>Browser:</strong> your browser is installed in Helium's place.</li>
       <li><strong>Edge / OneDrive / Notifications / IPv6 / Timer resolution:</strong> choosing to keep them leaves their tweaks out.</li>
       <li><strong>Store apps:</strong> &quot;Everyday&quot; adds the everyday apps to the preset's keep list; &quot;Don't remove Store apps&quot; leaves the Store app removal group out.</li>
       <li><strong>Xbox:</strong> keeping Xbox leaves the Xbox apps, Xbox sign-in and Game Bar overlays out of the removal group (needed for Game Pass and some Store games).</li>
@@ -188,6 +196,34 @@
       <li><strong>Laptop:</strong> the Ultimate Performance power plan is left out.</li>
       </ul>
       <p>The choices are also written to <code>akari.log</code> so you have a record.</p>
+      <h2 id="one-click-lite-native-app">One-click Lite (native app)</h2>
+      <p><strong>One-click Lite</strong> is a lighter setup, on the native app's Install AkariOS page beside Standard. It never enters Safe Mode, doesn't touch your graphics drivers and leaves UAC and most of Windows Security alone. The PC needs one restart when it finishes.</p>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Phase</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td><strong>1 - Prepare</strong></td><td>Makes a restore point, installs your browser, 7-Zip and the Visual C++ runtimes.</td></tr>
+            <tr><td><strong>2 - Debloat and tweaks</strong></td><td>Removes a shorter list of Store apps, Xbox, OneDrive and Microsoft Edge, then applies the lite privacy, interface, system, services, tasks, power and cleanup settings.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>It has its own <strong>Customize...</strong> page:</p>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Group</th><th>Options</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Apps</strong></td><td>7-Zip, Store apps, Xbox and Game Bar, OneDrive, WebView2 (kept unless you remove it)</td></tr>
+            <tr><td><strong>Privacy</strong></td><td>Location, app permissions, background apps, clipboard history, Defender samples, Mobile hotspot</td></tr>
+            <tr><td><strong>Interface</strong></td><td>Dark theme, transparency, file extensions and hidden files, Explorer opening to This PC, the classic right-click menu, taskbar, mouse and keyboard</td></tr>
+            <tr><td><strong>System</strong></td><td>AkariOS Power Plan (not offered on a laptop), USB selective suspend, hibernation, Win32PrioritySeparation, BitLocker, memory compression</td></tr>
+            <tr><td><strong>Cleanup</strong></td><td>Temporary files, reserved storage, Disk Cleanup</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout callout-warning">
+        <p class="callout-title">Warning</p>
+        <p>With the recommended options, Lite <strong>decrypts your BitLocker drives</strong> and stops Microsoft Defender from sending samples. It also turns off Mobile hotspot, and removing Xbox stops Game Pass and Xbox sign-in. Open <strong>Customize...</strong> first if you want to keep any of these.</p>
+      </div>
       <h2 id="after-one-click">After One-click</h2>
       <ul>
       <li><strong>Restarts are automatic.</strong> Your PC may restart several times. Don't shut it down or interrupt it; it picks up where it left off.</li>
@@ -200,10 +236,10 @@
       </ul>
       <h2 id="if-something-goes-wrong">If something goes wrong</h2>
       <ul>
-      <li><strong>Nothing happens after a restart:</strong> make sure you don't power off during a phase; the run resumes from <code>%ProgramData%\Akari\run.json</code> through the <code>Akari.ps1 -Resume</code> RunOnce entry (the native app uses its own <code>%ProgramData%\AkariOS.Native\run.json</code> and <code>--resume</code>).</li>
+      <li><strong>Nothing happens after a restart:</strong> make sure you don't power off during a phase; the run resumes from <code>%ProgramData%\Akari\run.json</code> through a RunOnce entry (the native app uses its own <code>%ProgramData%\AkariOS.Native\run.json</code>). Opening AkariOS yourself also continues a saved One-click.</li>
       <li><strong>A change failed in Safe Mode:</strong> a failure in Safe Mode stops the run and turns Safe Mode off so you don't get stuck.</li>
       <li><strong>A tweak says it waits for Safe Mode:</strong> that only happens when changing tweaks one by one from Optimize, not during One-click; there the Safe Mode tweaks run in their own phase automatically.</li>
-      <li><strong>You need help:</strong> collect a support file from <strong>Settings &gt; Recovery</strong>, then open an issue at https://github.com/isleap9/AkariOS/issues or ask in the <a href="https://discord.gg/px2W4VyQK4" target="_blank" rel="noopener">Discord</a>. See also <a href="troubleshooting.html">Troubleshooting</a>.</li>
+      <li><strong>You need help:</strong> collect a support file from <strong>Settings &gt; Recovery</strong>, then open an issue at <a href="https://github.com/isleap9/AkariOS/issues" target="_blank" rel="noopener">https://github.com/isleap9/AkariOS/issues</a> or ask in the <a href="https://discord.gg/px2W4VyQK4" target="_blank" rel="noopener">Discord</a>. See also <a href="troubleshooting.html">Troubleshooting</a>.</li>
       </ul>
       <hr>
       <p>One-click is best on a fresh install. To pick every app and tweak yourself on a PC you already use, see <strong><a href="guided-setup.html">Guided setup</a></strong>. For the app's pages and safety features, read <strong><a href="basics.html">Basics</a></strong>.</p>
@@ -227,7 +263,7 @@
         <svg viewBox="0 0 344 336" aria-hidden="true"><polygon fill="#F5F5F5" points="22,312 172,22 254,190 222,208 172,108 74,312"/><polygon fill="#E5262D" points="122,312 266,204 324,312 282,312 250,252 170,312"/></svg>
         <span>AkariOS</span>
       </a>
-      <p class="footer-version">These docs describe AkariOS <span class="ver">v2.4.0</span></p>
+      <p class="footer-version">These docs describe AkariOS <span class="ver">v2.5.0</span></p>
     </div>
     <ul class="footer-links">
       <li><a href="../index.html">Home</a></li>

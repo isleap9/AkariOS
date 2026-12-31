@@ -1,4 +1,4 @@
-# Phases: a Run in steps across restarts (normal boot / Safe Mode), resumed by RunOnce; Safe Mode on / off, restart.
+﻿# Phases: a Run in steps across restarts (normal boot / Safe Mode), resumed by RunOnce; Safe Mode on / off, restart.
 # No tweak logic. RunOnce value names: a leading * also runs in Safe Mode; a leading ! deletes the value only after the
 # command ran. Needs Core/Registry.ps1 (Set-Reg maps HKCU to the logged-in user, whose logon runs RunOnce) and, for
 # Start-AkariPhases, Core/Runner.ps1 and Core/Log.ps1.
@@ -32,6 +32,8 @@ function Set-AkariSafeBoot([bool]$On) {
 }
 
 function Restart-AkariPC([int]$Seconds = 5) {
+    $watch = Get-Variable AkariShared -ValueOnly -ErrorAction SilentlyContinue
+    if ($watch -is [hashtable]) { $watch.Restarting = $Seconds; $watch.RestartingAt = [DateTime]::UtcNow.AddSeconds($Seconds) }
     Start-Sleep -Seconds $Seconds
     shutdown -r -t 00
 }
@@ -44,7 +46,7 @@ function Test-AkariSafeMode { [bool]$env:SAFEBOOT_OPTION }
 # Outcomes = @(...); RegSkip = @(...) }. Saved to $AkariRunPath between restarts.
 
 function New-AkariRun([string]$Name, $Phases) {
-    @{ Name = $Name; Sid = (Get-AkariUserSid); Next = 0; Phases = @($Phases); Outcomes = @(); History = ''; RegSkip = @() }
+    @{ Name = $Name; Sid = (Get-AkariUserSid); Next = 0; Phases = @($Phases); Outcomes = @(); History = ''; RegSkip = @(); Window = $false }
 }
 
 function Save-AkariRun($Run) {
@@ -67,7 +69,7 @@ function Get-AkariRun {
     $outcomes = @($j.Outcomes | Where-Object { $_ } | ForEach-Object { New-AkariOutcome $_.Id $_.Mode $_.Outcome ([bool]$_.Reboot) ([string]$_.Message) ([double]$_.Seconds) })
     # RegSkip: One-click's reg.reg values of the Tweaks its picks left out (oneclick-registry reads it)
     @{ Name = [string]$j.Name; Sid = [string]$j.Sid; Next = [int]$j.Next; Phases = @($phases); Outcomes = $outcomes; History = [string]$j.History
-       RegSkip = @($j.RegSkip | Where-Object { $_ } | ForEach-Object { [string]$_ }) }
+       RegSkip = @($j.RegSkip | Where-Object { $_ } | ForEach-Object { [string]$_ }); Window = [bool]$j.Window }
 }
 
 function Clear-AkariRun {
@@ -76,11 +78,13 @@ function Clear-AkariRun {
 }
 
 # the next boot is $Boot ('Normal' / 'SafeMode') and Akari resumes the Run then
-function Set-AkariNextBoot([string]$Boot, [string]$AkariPath) {
+function Set-AkariNextBoot([string]$Boot, [string]$AkariPath, [bool]$Window = $false) {
     foreach ($n in '*!akari-resume', '!akari-resume') { Remove-Reg $AkariRunOnceKey $n }
     Set-AkariSafeBoot ($Boot -eq 'SafeMode')
     $name = if ($Boot -eq 'SafeMode') { '*!akari-resume' } else { '!akari-resume' }
-    Register-AkariResume $name (Get-AkariResumeCommand $AkariPath '-Resume')
+    # a window Run (Install AkariOS, ADR 0023) resumes in the GUI after a normal phase and in the console in Safe Mode
+    $arg = if ($Window -and $Boot -ne 'SafeMode') { '-ResumeWindow' } else { '-Resume' }
+    Register-AkariResume $name (Get-AkariResumeCommand $AkariPath $arg)
 }
 
 # runs the Run from its Next phase; returns 'Done', 'Restarting' or 'Stopped'. A phase whose Boot is not the current
@@ -116,11 +120,13 @@ function Start-AkariPhases($Run, $Tweaks, [string]$AkariPath = "$AkariRoot\Akari
         & $prepare $ph
         if (($ph.Boot -eq 'SafeMode') -ne $safe) {
             $Run.Next = $i; Save-AkariRun $Run
-            Set-AkariNextBoot $ph.Boot $AkariPath
+            Set-AkariNextBoot $ph.Boot $AkariPath ([bool]$Run.Window)
             & $note "Restarting into $(if ($ph.Boot -eq 'SafeMode') { 'Safe Mode' } else { 'normal mode' }) for: $($ph.Name)"
             Restart-AkariPC
             return 'Restarting'
         }
+        $watch = Get-Variable AkariShared -ValueOnly -ErrorAction SilentlyContinue
+        if ($watch -is [hashtable]) { $watch.Phase = $i; $watch.PhaseName = [string]$ph.Name; $watch.PhaseBoot = [string]$ph.Boot; $watch.PhaseTotal = @($ph.Items).Count; $watch.Restarting = 0 }
         Write-Log "Phase $($i + 1) of ${count}: $($ph.Name)"
         Write-ErrLog "$($Run.Name): phase $($i + 1) of ${count}: $($ph.Name)"
         $next = if ($i + 1 -lt $count) { $Run.Phases[$i + 1] } else { $null }
@@ -128,7 +134,7 @@ function Start-AkariPhases($Run, $Tweaks, [string]$AkariPath = "$AkariRoot\Akari
         $restarts = @($ph.Items | Where-Object { & $restartsPC $_ }).Count -gt 0
         $Run.Next = $i + 1; Save-AkariRun $Run
         # a phase that restarts the PC itself (DDU) sets up the next boot first; otherwise that waits until the phase is done
-        if ($next -and $restarts) { Set-AkariNextBoot $next.Boot $AkariPath }
+        if ($next -and $restarts) { Set-AkariNextBoot $next.Boot $AkariPath ([bool]$Run.Window) }
         elseif ($restarts -and $safe) { Set-AkariSafeBoot $false }
         # X4: one history record for the whole Run, across its restarts (Core\History.ps1)
         $AkariHistoryFile = ''
@@ -165,7 +171,7 @@ function Start-AkariPhases($Run, $Tweaks, [string]$AkariPath = "$AkariRoot\Akari
             return 'Restarting'
         }
         if ($next -and ($next.Boot -eq 'SafeMode') -ne $safe) {
-            if (-not $restarts) { Set-AkariNextBoot $next.Boot $AkariPath }
+            if (-not $restarts) { Set-AkariNextBoot $next.Boot $AkariPath ([bool]$Run.Window) }
             & $note "Restarting into $(if ($next.Boot -eq 'SafeMode') { 'Safe Mode' } else { 'normal mode' }) for: $($next.Name)"
             Restart-AkariPC
             return 'Restarting'

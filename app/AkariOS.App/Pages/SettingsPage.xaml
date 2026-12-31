@@ -62,43 +62,6 @@
           </StackPanel>
         </Grid>
       </Border>
-      <!-- Settings files -->
-      <TextBlock Text="Settings files" Style="{StaticResource SectionTitle}" Margin="2,18,0,10"/>
-      <Border Style="{StaticResource RowCard}">
-        <Grid>
-          <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="Auto"/>
-            <ColumnDefinition Width="*"/>
-            <ColumnDefinition Width="Auto"/>
-          </Grid.ColumnDefinitions>
-          <Path Style="{StaticResource RowIcon}" Data="{StaticResource Ic.download}"/>
-          <StackPanel Grid.Column="1" VerticalAlignment="Center">
-            <TextBlock Text="Import settings" Style="{StaticResource RowTitle}"/>
-            <TextBlock Text="Load an exported file or any preset into Guided, where you review the changes before applying them."
-                       Style="{StaticResource RowDesc}"/>
-          </StackPanel>
-          <Button Grid.Column="2" Style="{StaticResource SecondaryButton}" Content="Import..." Margin="16,0,0,0"
-                  VerticalAlignment="Center" Command="{Binding ImportCommand}"/>
-        </Grid>
-      </Border>
-      <Border Style="{StaticResource RowCard}">
-        <Grid>
-          <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="Auto"/>
-            <ColumnDefinition Width="*"/>
-            <ColumnDefinition Width="Auto"/>
-          </Grid.ColumnDefinitions>
-          <Path Style="{StaticResource RowIcon}" Data="{StaticResource Ic.save}"/>
-          <StackPanel Grid.Column="1" VerticalAlignment="Center">
-            <TextBlock Text="Export settings" Style="{StaticResource RowTitle}"/>
-            <TextBlock Text="Save the settings this PC has (every AkariOS tweak that is applied, and each choice) to a file. Apps are not part of it."
-                       Style="{StaticResource RowDesc}"/>
-          </StackPanel>
-          <Button Grid.Column="2" Style="{StaticResource SecondaryButton}" Content="Export..." Margin="16,0,0,0"
-                  VerticalAlignment="Center" Command="{Binding ExportCommand}"/>
-        </Grid>
-      </Border>
-
       <!-- Recovery -->
       <TextBlock Text="Recovery" Style="{StaticResource SectionTitle}" Margin="2,18,0,10"/>
       <Border Style="{StaticResource RowCard}">
@@ -143,26 +106,10 @@
           <Path Style="{StaticResource RowIcon}" Data="{StaticResource Ic.undo-2}"/>
           <StackPanel Grid.Column="1" VerticalAlignment="Center">
             <TextBlock Text="Undo the last run" Style="{StaticResource RowTitle}"/>
-            <TextBlock Text="Put back the values the last Guided or One-click Run changed" Style="{StaticResource RowDesc}"/>
+            <TextBlock Text="Put back the values the last One-click Run changed" Style="{StaticResource RowDesc}"/>
           </StackPanel>
           <Button Grid.Column="2" Style="{StaticResource SecondaryButton}" Content="Undo..." Margin="16,0,0,0"
                   VerticalAlignment="Center" Command="{Binding UndoCommand}"/>
-        </Grid>
-      </Border>
-      <Border Style="{StaticResource RowCard}">
-        <Grid>
-          <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="Auto"/>
-            <ColumnDefinition Width="*"/>
-            <ColumnDefinition Width="Auto"/>
-          </Grid.ColumnDefinitions>
-          <Path Style="{StaticResource RowIcon}" Data="{StaticResource Ic.shield-check}"/>
-          <StackPanel Grid.Column="1" VerticalAlignment="Center">
-            <TextBlock Text="Check my setup" Style="{StaticResource RowTitle}"/>
-            <TextBlock Text="Find the AkariOS settings Windows changed back, e.g. after an update" Style="{StaticResource RowDesc}"/>
-          </StackPanel>
-          <Button Grid.Column="2" Style="{StaticResource SecondaryButton}" Content="Check" Margin="16,0,0,0"
-                  VerticalAlignment="Center" Command="{Binding CheckSetupCommand}"/>
         </Grid>
       </Border>
       <Border Style="{StaticResource RowCard}">

@@ -40,6 +40,10 @@ public sealed class PhaseRun
     /// <summary>One-click's reg.reg values of the Tweaks its picks left out ('&lt;path&gt;|&lt;name&gt;'): oneclick-registry
     /// leaves them out of its import.</summary>
     public List<string> RegSkip { get; set; } = [];
+
+    /// <summary>The Run runs in the window (Install AkariOS): its restarts resume into the app (a normal-mode phase) or
+    /// the console (a Safe Mode phase). False = the console throughout (CLI presets, the PowerShell app).</summary>
+    public bool Window { get; set; }
 }
 
 public enum PhasesStatus { Done, Restarting, Stopped }
@@ -52,11 +56,15 @@ public interface IRunStore
     void Clear();
 }
 
+/// <summary>What the window shows while a Run is about to restart (RunWatcher.Restarting).</summary>
+public sealed record RestartNotice(string Title, string Detail);
+
 /// <summary>The next boot and the restart (Set-AkariNextBoot, Set-AkariSafeBoot, Restart-AkariPC).</summary>
 public interface IRunBoot
 {
-    /// <summary>The next boot is <paramref name="boot"/> and Akari resumes the Run then.</summary>
-    void Next(string boot);
+    /// <summary>The next boot is <paramref name="boot"/> and Akari resumes the Run then. window: the Run runs in the
+    /// app's window (Install AkariOS): a normal-mode phase resumes there, a Safe Mode phase in the console.</summary>
+    void Next(string boot, bool window = false);
 
     /// <summary>Safe Mode on or off for the next boot; on throws when it can't be turned on.</summary>
     void SafeBoot(bool on);
@@ -65,9 +73,24 @@ public interface IRunBoot
     void Restart(int seconds);
 }
 
+/// <summary>
+/// Watches a Run in phases as it goes (the native app's install screen): a phase when it starts (its zero-based index
+/// and the phases as they are then, after Split), each Outcome as it comes and the notice just before a restart.
+/// Called on the Run's own thread; a window hands the calls over to its UI thread.
+/// </summary>
+public sealed class RunWatcher
+{
+    public Action<int, IReadOnlyList<RunPhase>>? Phase { get; init; }
+    public Action<Outcome>? Each { get; init; }
+    public Action<RestartNotice>? Restarting { get; init; }
+}
+
 /// <summary>What Phases works with: the engine's parts, faked in tests.</summary>
 public sealed class PhaseParts
 {
+    /// <summary>Sees the Run as it goes; null = only the log.</summary>
+    public RunWatcher? Watch { get; init; }
+
     public required Func<string, Tweak?> Find { get; init; }
     public required Func<Tweak, TweakState> State { get; init; }
     public required ISystemInfo System { get; init; }
@@ -140,20 +163,22 @@ public sealed class Phases(PhaseParts parts)
             {
                 run.Next = i;
                 parts.Store.Save(run);
-                parts.Boot.Next(ph.Boot);
+                parts.Boot.Next(ph.Boot, run.Window);
                 Note($"Restarting into {Boot.Words(ph.Boot)} for: {ph.Name}");
+                Restarting($"Restarting into {Boot.Words(ph.Boot)}", $"AkariOS will continue with {ph.Name} after the restart.");
                 parts.Boot.Restart(5);
                 return PhasesStatus.Restarting;
             }
             Log.Write($"Phase {i + 1} of {count}: {ph.Name}");
             Log.WriteFile($"{run.Name}: phase {i + 1} of {count}: {ph.Name}");
+            parts.Watch?.Phase?.Invoke(i, [.. run.Phases]);
             var next = i + 1 < count ? run.Phases[i + 1] : null;
             PrepareFor(run, next);
             var restarts = ph.Items.Any(x => RestartsPC(x.Id, x.Mode));
             run.Next = i + 1;
             parts.Store.Save(run);
             // a phase that restarts the PC itself (DDU) sets up the next boot first; otherwise that waits until it is done
-            if (next != null && restarts) parts.Boot.Next(next.Boot);
+            if (next != null && restarts) parts.Boot.Next(next.Boot, run.Window);
             else if (restarts && safe) parts.Boot.SafeBoot(false);
             // X4: one history record for the whole Run (Core\History.ps1's), the rows before each phase's changes
             if (parts.History is { } h)
@@ -162,7 +187,11 @@ public sealed class Phases(PhaseParts parts)
                 h.AddBefore(run.History, ph.Items.Select(x => parts.Find(x.Id)));
             }
             // each Outcome to akari.log as it comes: a change that restarts the PC (DDU) may never hand back
-            var outcomes = parts.Plan(ph.Items, o => Log.WriteFile(OutcomeLine(o)));
+            var outcomes = parts.Plan(ph.Items, o =>
+            {
+                Log.WriteFile(OutcomeLine(o));
+                parts.Watch?.Each?.Invoke(o);
+            });
             if (parts.History is { } hist && run.History.Length > 0) hist.AddOutcomes(run.History, outcomes);
             lastOut = outcomes;
             run.Outcomes.AddRange(outcomes);
@@ -179,13 +208,16 @@ public sealed class Phases(PhaseParts parts)
             if (outcomes.Any(o => o.Kind is OutcomeKind.Applied or OutcomeKind.Reverted && RestartsPC(o.Id, o.Mode)))
             {
                 if (next is null) parts.Store.Clear();
+                Restarting(next is null ? "Restarting to finish" : "Restarting to continue",
+                    next is null ? "AkariOS finishes after the restart." : $"AkariOS will continue with {next.Name} after the restart.");
                 parts.Boot.Restart(5);
                 return PhasesStatus.Restarting;
             }
             if (next != null && (next.Boot == Boot.SafeMode) != safe)
             {
-                if (!restarts) parts.Boot.Next(next.Boot);
+                if (!restarts) parts.Boot.Next(next.Boot, run.Window);
                 Note($"Restarting into {Boot.Words(next.Boot)} for: {next.Name}");
+                Restarting($"Restarting into {Boot.Words(next.Boot)}", $"AkariOS will continue with {next.Name} after the restart.");
                 parts.Boot.Restart(5);
                 return PhasesStatus.Restarting;
             }
@@ -195,12 +227,17 @@ public sealed class Phases(PhaseParts parts)
         if (count > 1 && lastOut.Any(o => o.Reboot))
         {
             Summary(run.Outcomes, Log);
-            Note("All phases done. Restarting in 5 seconds to finish.");
+            const string restarting = "All phases done. Restarting in 5 seconds to finish.";
+            Note(restarting);
+            Restarting("Restarting to finish", "All phases are done. Your PC restarts to finish the install.");
             parts.Boot.Restart(5);
             return PhasesStatus.Restarting;
         }
         return PhasesStatus.Done;
     }
+
+    // the window hears of a restart before the 5 seconds run so it can show the countdown
+    private void Restarting(string title, string detail) => parts.Watch?.Restarting?.Invoke(new RestartNotice(title, detail));
 
     /// <summary>An Outcome as akari.log has it, with its time.</summary>
     public static string OutcomeLine(Outcome o) => $"{o.Kind,-9} {o.Id}  {o.Message.TrimEnd()}{(o.Seconds > 0 ? $"  ({SecondsText(o.Seconds)})" : "")}";

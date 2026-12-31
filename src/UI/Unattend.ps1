@@ -48,82 +48,72 @@ function New-AkariUnattendButton([string]$Text, [string]$Style, [scriptblock]$Cl
     $b
 }
 
-# a numbered section's heading: the number in AccText, its name
-function New-AkariNumberedHeading([int]$N, [string]$Text) {
-    $h = [Windows.Controls.StackPanel]::new(); $h.Orientation = 'Horizontal'
-    $h.Margin = [Windows.Thickness]::new(4, 8, 0, 8)
-    $num = New-AkariText "$N" 14 'AccText' 'SemiBold'; $num.Margin = [Windows.Thickness]::new(0, 0, 10, 0)
-    [void]$h.Children.Add($num); [void]$h.Children.Add((New-AkariText $Text 14 'Tx' 'SemiBold'))
-    $h
-}
 
-# builds the page once (the prototype's PAGES.usb, numbered sections): 1 Drive (the USB found, Refresh), the
-# generator's checks, 2 Setup choices (his sections as expanders); Open file... and Reset to defaults go in the
-# header ($p.Commands), Save to a folder... and the accent Save to USB in the page's footer beside the
-# USB's name ($p.Footer: Set-AkariPageFooter)
+# builds the page once (the native app's): the drive card (the USB found, Refresh, Save to a folder, the accent Save to
+# USB), the generator's checks, Open file and Reset to defaults, then his sections as expanders
 function Get-AkariUnattendView {
     if ($script:UnattendView) { return $script:UnattendView }
     $p = @{}
     $stack = [Windows.Controls.StackPanel]::new()
-    [void]$stack.Children.Add((New-AkariNumberedHeading 1 'Drive'))
-    # the drive bar (.usbbar); its button under the text below 700 px
     $bar = [Windows.Controls.Border]::new()
-    $bar.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'Panel')
-    $bar.Margin = [Windows.Thickness]::new(0, 0, 0, 20)
+    $bar.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'RowCard')
+    $bar.Padding = [Windows.Thickness]::new(18, 16, 18, 16); $bar.Margin = [Windows.Thickness]::new(0, 0, 0, 12)
+    $card = [Windows.Controls.StackPanel]::new()
     $dp = [Windows.Controls.DockPanel]::new()
-    $ic = New-AkariIcon 'usb' 16 'Tx'; $ic.Margin = [Windows.Thickness]::new(0, 0, 12, 0); $ic.VerticalAlignment = 'Center'
-    [Windows.Controls.DockPanel]::SetDock($ic, 'Left'); [void]$dp.Children.Add($ic)
-    $btns = [Windows.Controls.StackPanel]::new(); $btns.Orientation = 'Horizontal'; $btns.VerticalAlignment = 'Center'
-    $p.Refresh = New-AkariAppsButton 'Refresh' 'Look for a Windows setup USB again' { Update-AkariUnattendDrives -Spin } 'refresh-cw'
-    $p.Folder = New-AkariAppsButton "Save to a folder$([char]0x2026)" 'Save autounattend.xml anywhere, to copy it to a USB later' { Invoke-AkariUnattendFolder }
-    $p.Usb = New-AkariUnattendButton 'Save to USB' 'Accent' { Invoke-AkariUnattendUsb }
-    $p.Usb.Margin = [Windows.Thickness]::new(0); $p.Usb.MinWidth = 110
-    $p.Refresh.Margin = [Windows.Thickness]::new(0)
-    [void]$btns.Children.Add($p.Refresh)
-    [Windows.Controls.DockPanel]::SetDock($btns, 'Right'); [void]$dp.Children.Add($btns)
-    Enable-AkariBarWrap $dp $btns 628
-    $tx = [Windows.Controls.StackPanel]::new(); $tx.VerticalAlignment = 'Center'; $tx.Margin = [Windows.Thickness]::new(0, 0, 8, 0)
-    $p.DriveName = New-AkariText 'No Windows setup USB found' 14
-    $p.DriveNote = New-AkariText 'Plug one in, then refresh' 12 'Mu'
+    $ic = New-AkariBlob 'hard-drive' 40; $ic.Margin = [Windows.Thickness]::new(0, 0, 14, 0)
+    [void]$dp.Children.Add($ic)
     $p.Drive = [Windows.Controls.ComboBox]::new()
     $p.Drive.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'Combo')
-    $p.Drive.MinWidth = 260; $p.Drive.HorizontalAlignment = 'Left'; $p.Drive.Margin = [Windows.Thickness]::new(0, 6, 0, 0)
+    $p.Drive.Width = 260; $p.Drive.VerticalAlignment = 'Center'; $p.Drive.Margin = [Windows.Thickness]::new(16, 0, 0, 0)
     $p.Drive.Add_SelectionChanged({ Update-AkariUnattendDriveText })
-    foreach ($x in $p.DriveName, $p.DriveNote, $p.Drive) { [void]$tx.Children.Add($x) }
+    [Windows.Controls.DockPanel]::SetDock($p.Drive, 'Right'); [void]$dp.Children.Add($p.Drive)
+    $tx = [Windows.Controls.StackPanel]::new(); $tx.VerticalAlignment = 'Center'
+    $p.DriveName = New-AkariText 'No Windows setup USB found' 15 'Tx' 'SemiBold'; Set-AkariFont $p.DriveName 'Display'
+    $p.DriveNote = New-AkariText 'Plug one in, then refresh' 12 'Mu'
+    foreach ($x in (New-AkariText 'Install USB drive' 12 'Mu'), $p.DriveName, $p.DriveNote) { [void]$tx.Children.Add($x) }
+    $p.DriveName.Margin = [Windows.Thickness]::new(0, 2, 0, 2)
     [void]$dp.Children.Add($tx)
-    $bar.Child = $dp
+    [void]$card.Children.Add($dp)
+    $btns = [Windows.Controls.WrapPanel]::new(); $btns.Margin = [Windows.Thickness]::new(0, 14, 0, 0)
+    $p.Refresh = New-AkariAppsButton 'Refresh' 'Look for a Windows setup USB again' { Update-AkariUnattendDrives }
+    $p.Folder = New-AkariAppsButton "Save to a folder$([char]0x2026)" 'Save autounattend.xml anywhere, to copy it to a USB later' { Invoke-AkariUnattendFolder }
+    $p.Usb = New-AkariUnattendButton 'Save to USB' 'Accent' { Invoke-AkariUnattendUsb }
+    foreach ($x in $p.Refresh, $p.Folder, $p.Usb) { $x.Margin = [Windows.Thickness]::new(0, 0, 8, 0); [void]$btns.Children.Add($x) }
+    [void]$card.Children.Add($btns)
+    $bar.Child = $card
     [void]$stack.Children.Add($bar)
     # the generator's own checks show here
-    $p.Error = New-AkariText '' 14 'Bad'
-    $p.Error.Margin = [Windows.Thickness]::new(0, -8, 0, 12)
-    [void]$stack.Children.Add($p.Error)
-    # the command bar: in the header (Show-AkariUnattend)
-    $cmd = [Windows.Controls.StackPanel]::new(); $cmd.Orientation = 'Horizontal'
-    [void]$cmd.Children.Add((New-AkariAppsButton "Open file$([char]0x2026)" 'A file made on Schneegans'' site or by Akari' { Invoke-AkariUnattendOpen } 'folder-open'))
+    $p.Error = New-AkariText '' 13 'Bad'
+    $p.ErrorBox = [Windows.Controls.Border]::new()
+    $p.ErrorBox.CornerRadius = [Windows.CornerRadius]::new(12); $p.ErrorBox.BorderThickness = [Windows.Thickness]::new(1)
+    $p.ErrorBox.Padding = [Windows.Thickness]::new(14, 10, 14, 10); $p.ErrorBox.Margin = [Windows.Thickness]::new(0, 0, 0, 12)
+    $p.ErrorBox.SetResourceReference([Windows.Controls.Border]::BackgroundProperty, 'BadSoft')
+    $p.ErrorBox.SetResourceReference([Windows.Controls.Border]::BorderBrushProperty, 'Bad')
+    $p.ErrorBox.Child = $p.Error; $p.ErrorBox.Visibility = 'Collapsed'
+    [void]$stack.Children.Add($p.ErrorBox)
+    # the command bar
+    $cmd = [Windows.Controls.WrapPanel]::new(); $cmd.Margin = [Windows.Thickness]::new(2, 0, 0, 12)
+    $open = New-AkariAppsButton "Open file$([char]0x2026)" 'A file made on Schneegans'' site or by Akari' { Invoke-AkariUnattendOpen }
     $reset = New-AkariAppsButton 'Reset to defaults' 'Every section back to the defaults and this PC''s settings' {
         if (Confirm-AkariDialog "The form goes back to the defaults and this PC's language, keyboard, region and time zone." 'Reset' 'Cancel' 'Question' 'Reset every section?') {
-            Set-AkariUnattendStartFields; $script:UnattendParts.Error.Text = ''
+            Set-AkariUnattendStartFields; Set-AkariUnattendError ''
         }
-    } 'arrow-reset'
-    $reset.Margin = [Windows.Thickness]::new(0)
-    [void]$cmd.Children.Add($reset)
+    }
+    foreach ($x in $open, $reset) { $x.Margin = [Windows.Thickness]::new(0, 0, 8, 0); [void]$cmd.Children.Add($x) }
     $p.Commands = $cmd
-    # the footer: the USB it saves to, Save to a folder..., the accent Save to USB
-    $ft = [Windows.Controls.DockPanel]::new()
-    $fb = [Windows.Controls.StackPanel]::new(); $fb.Orientation = 'Horizontal'
-    [void]$fb.Children.Add($p.Folder); [void]$fb.Children.Add($p.Usb)
-    [Windows.Controls.DockPanel]::SetDock($fb, 'Right'); [void]$ft.Children.Add($fb)
-    $p.FooterName = New-AkariText '' 12 'Mu'; $p.FooterName.VerticalAlignment = 'Center'
-    $p.FooterName.TextTrimming = 'CharacterEllipsis'; $p.FooterName.TextWrapping = 'NoWrap'
-    [void]$ft.Children.Add($p.FooterName)
-    $p.Footer = $ft
-    [void]$stack.Children.Add((New-AkariNumberedHeading 2 'Setup choices'))
+    [void]$stack.Children.Add($cmd)
     New-AkariUaForm $stack $script:UnattendSpec.Sections
     $script:UnattendParts = $p
     Set-AkariUnattendStartFields
     Update-AkariUnattendDrives
     $script:UnattendView = $stack
     $stack
+}
+
+# the notice under the drive card: why the file wasn't made or saved ('' = none)
+function Set-AkariUnattendError([string]$Text) {
+    $script:UnattendParts.Error.Text = $Text
+    $script:UnattendParts.ErrorBox.Visibility = if ($Text) { 'Visible' } else { 'Collapsed' }
 }
 
 # the form on its start (the defaults and this PC's), which each section's header compares with
@@ -137,10 +127,9 @@ function Set-AkariUnattendStartFields {
 
 function Show-AkariUnattend {
     $view = Get-AkariUnattendView
-    Set-AkariHeader @('Install USB') 'An autounattend.xml for a Windows install USB: accounts, language, edition, disk and setup choices, after Christoph Schneegans'' generator.' $script:UnattendParts.Commands
+    Set-AkariHeader @('Install USB') 'Christoph Schneegans'' Unattend Generator: make an autounattend.xml for a Windows install USB or a folder.'
     if ($view.Parent) { $view.Parent.Children.Remove($view) }
     [void]$StepBody.Children.Add($view)
-    Set-AkariPageFooter $script:UnattendParts.Footer
 }
 
 # the drive bar's text: the drive picked and where the file goes, or "No Windows setup USB found"; Save to USB needs one
@@ -150,13 +139,10 @@ function Update-AkariUnattendDriveText {
     $p.DriveName.Text = if ($it) { [string]$it.Content } else { 'No Windows setup USB found' }
     $p.DriveNote.Text = if ($it) { 'The file goes to the root of the drive' } else { 'Plug one in, then refresh' }
     $p.Drive.Visibility = if ($p.Drive.Items.Count -gt 1) { 'Visible' } else { 'Collapsed' }
-    if ($p.FooterName) { $p.FooterName.Text = $p.DriveName.Text }
     $p.Usb.IsEnabled = [bool]$it
 }
 # the drive list: drives with Windows setup first (and picked)
-function Update-AkariUnattendDrives([switch]$Spin) {
-    # Refresh's icon turns once (800 ms, the decelerate curve)
-    if ($Spin) { Start-AkariSpin $script:UnattendParts.Refresh.Content.Children[0] 800 }
+function Update-AkariUnattendDrives {
     $cb = $script:UnattendParts.Drive
     $cb.Items.Clear()
     $drives = @(try { Get-AkariSetupDrives } catch { Add-Log "Warning: drives not read ($($_.Exception.Message))" }) | Where-Object { $_ }
@@ -182,15 +168,15 @@ function Invoke-AkariUnattendOpen {
     # a checkbox the file leaves out is off
     Set-AkariUaFormFields $start
     foreach ($b in $script:UaBindings | Where-Object { $_.Kind -eq 'Check' -and -not $fields.ContainsKey($_.Field) }) { $b.Control.IsChecked = $false }
-    $script:UnattendParts.Error.Text = ''
+    Set-AkariUnattendError ''
     Add-Log "Unattend Generator: opened $path"
 }
 
 # the file for the form, or $null with the problem shown
 function Get-AkariUnattendBytes {
-    $script:UnattendParts.Error.Text = ''
+    Set-AkariUnattendError ''
     $fields = Get-AkariUaFormFields
-    try { , (New-AkariUnattend $fields) } catch { $script:UnattendParts.Error.Text = $_.Exception.Message; $null }
+    try { , (New-AkariUnattend $fields) } catch { Set-AkariUnattendError ($_.Exception.Message); $null }
 }
 
 # a file that partitions a disk by itself: say so before it is written
@@ -206,7 +192,7 @@ function Save-AkariUnattendTo($Bytes, [string]$Folder) {
         Add-Log "Unattend Generator: saved $path"
         Open-AkariFolder $Folder
     } catch {
-        $script:UnattendParts.Error.Text = "Not saved: $($_.Exception.Message)"
+        Set-AkariUnattendError ("Not saved: $($_.Exception.Message)")
         Add-Log "Error: Unattend Generator not saved ($($_.Exception.Message))"
     }
 }
@@ -216,7 +202,7 @@ function Invoke-AkariUnattendUsb {
     $bytes = Get-AkariUnattendBytes
     if (-not $bytes) { return }
     $dr = $script:UnattendParts.Drive.SelectedItem
-    if (-not $dr) { $script:UnattendParts.Error.Text = 'No USB drive found: plug one in and press Refresh, or save to a folder.'; return }
+    if (-not $dr) { Set-AkariUnattendError ('No USB drive found: plug one in and press Refresh, or save to a folder.'); return }
     $root = $dr.Tag.Root
     if (-not (Confirm-AkariUnattendWipe)) { return }
     if (-not $dr.Tag.Setup -and -not (Confirm-AkariDialog "$root has no Windows setup on it (no sources\install.wim or .esd).`n`nSave the file there anyway?" 'Save anyway' 'Cancel' 'Warning' 'Unattend Generator')) { return }

@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Remove apps · AkariOS Wiki</title>
-<meta name="description" content="Remove apps is the removal side of Downloads &gt; Windows apps and of Guided's Apps step. It removes preinstalled Store apps, optional features, Windows features and the separate lega">
+<meta name="description" content="Remove apps is the removal side of Downloads &gt; Windows apps and of Guided's Apps step (PowerShell app). It removes preinstalled Store apps, optional features, Windows features an">
 <meta name="theme-color" content="#0a0a0c">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Remove apps · AkariOS Wiki">
-<meta property="og:description" content="Remove apps is the removal side of Downloads &gt; Windows apps and of Guided's Apps step. It removes preinstalled Store apps, optional features, Windows features and the separate lega">
+<meta property="og:description" content="Remove apps is the removal side of Downloads &gt; Windows apps and of Guided's Apps step (PowerShell app). It removes preinstalled Store apps, optional features, Windows features an">
 <meta property="og:image" content="https://raw.githubusercontent.com/isleap9/AkariOS/main/src/Assets/AkariLogo.png">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -97,7 +97,7 @@
     <article class="docs-content">
       <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Wiki</a><span class="sep">/</span><span>Remove apps</span></nav>
       <h1>Remove apps, <span class="g">keep what you use.</span></h1>
-      <p class="lead"><strong>Remove apps</strong> is the removal side of Downloads &gt; Windows apps and of Guided's Apps step. It removes preinstalled Store apps, optional features, Windows features and the separate legacy app removals you don't want. What you remove can be installed again where Windows or the Store allows it.</p>
+      <p class="lead"><strong>Remove apps</strong> is the removal side of Downloads &gt; Windows apps and of Guided's Apps step (PowerShell app). It removes preinstalled Store apps, optional features, Windows features and the separate legacy app removals you don't want. What you remove can be installed again where Windows or the Store allows it.</p>
       <p>Open it from <strong>Downloads &gt; Windows apps</strong>, or use the Remove part of <strong>Guided setup</strong>.</p>
       <h2 id="the-four-lists">The four lists</h2>
       <div class="tablewrap">
@@ -107,7 +107,7 @@
             <tr><td><strong>Store apps</strong></td><td>Preinstalled Store apps (UWP/MSIX packages) for every user and their provisioned copy.</td><td>Names, descriptions and risk levels come from Win11Debloat's list. The keep-list keeps the Microsoft Store, Photos, Paint, Notepad, Snipping Tool, Calculator, the runtimes and the frameworks apps need.</td></tr>
             <tr><td><strong>Optional features</strong></td><td>Windows optional features (capabilities) through DISM: language speech/OCR/handwriting, Media Player Legacy, IE mode, WordPad, OpenSSH Client, PowerShell ISE, Fax &amp; Scan and more.</td><td>A capability that isn't on this Windows is left out.</td></tr>
             <tr><td><strong>Windows features</strong></td><td>Windows features through DISM: .NET Framework 3.5, Internet Explorer 11, Media Features, XPS/PDF printing, Work Folders, SMB 1.0, WCF bits, SMB Direct and others.</td><td>Features on the keep-list (Search, Defender, .NET 4.8, DirectPlay) are not offered for removal.</td></tr>
-            <tr><td><strong>Legacy apps</strong></td><td>Separate removals shipped as Actions: Microsoft Edge, WebView2 Runtime, OneDrive, Remote Desktop Connection, the old Windows 10 Snipping Tool, GameInput, Update Health Tools, the Update for x64, Brlapi, and Edge Update where it applies.</td><td>Each says why it is separate. Edge and WebView2 are separate so you can keep WebView2 while removing Edge.</td></tr>
+            <tr><td><strong>Legacy apps</strong></td><td>Separate removals shipped as Actions: Microsoft Edge, WebView2 Runtime, OneDrive, Remote Desktop Connection, the old Snipping Tool, GameInput, Update Health Tools, the Update for x64, Brlapi, and Edge Update where it applies.</td><td>Each says why it is separate. Edge and WebView2 are separate so you can keep WebView2 while removing Edge.</td></tr>
           </tbody>
         </table>
       </div>
@@ -162,7 +162,7 @@
         <svg viewBox="0 0 344 336" aria-hidden="true"><polygon fill="#F5F5F5" points="22,312 172,22 254,190 222,208 172,108 74,312"/><polygon fill="#E5262D" points="122,312 266,204 324,312 282,312 250,252 170,312"/></svg>
         <span>AkariOS</span>
       </a>
-      <p class="footer-version">These docs describe AkariOS <span class="ver">v2.4.0</span></p>
+      <p class="footer-version">These docs describe AkariOS <span class="ver">v2.5.0</span></p>
     </div>
     <ul class="footer-links">
       <li><a href="../index.html">Home</a></li>

@@ -25,6 +25,7 @@ public sealed class RunStore(string path, Action onClear) : IRunStore
             ["Sid"] = run.Sid,
             ["Next"] = run.Next,
             ["History"] = run.History,
+            ["Window"] = run.Window,
             ["RegSkip"] = new JsonArray([.. run.RegSkip.Select(s => (JsonNode)JsonValue.Create(s)!)]),
             ["Phases"] = new JsonArray([.. run.Phases.Select(p => new JsonObject
             {
@@ -60,6 +61,7 @@ public sealed class RunStore(string path, Action onClear) : IRunStore
                 Sid = Str(j, "Sid"),
                 Next = j.TryGetProperty("Next", out var n) && n.ValueKind == JsonValueKind.Number ? n.GetInt32() : 0,
                 History = Str(j, "History"),
+                Window = j.TryGetProperty("Window", out var w) && w.ValueKind == JsonValueKind.True,
                 RegSkip = List(j, "RegSkip").Where(s => s.ValueKind == JsonValueKind.String).Select(s => s.GetString()!).ToList(),
                 Phases = List(j, "Phases").Select(p => new RunPhase
                 {
@@ -117,15 +119,24 @@ public sealed class RunBoot(RegistryEngine registry, IBcdEdit bcd, IShutdown shu
     public const string SafeName = "*!akari-native-resume";
     public const string NormalName = "!akari-native-resume";
 
+    /// <summary>Resumes the Run in a console of its own.</summary>
+    public const string ResumeArgument = "--resume";
+
+    /// <summary>Resumes a window Run (Install AkariOS) in the window, on the install screen.</summary>
+    public const string ResumeWindowArgument = "--resume-window";
+
     /// <summary>A RunOnce command that starts the exe elevated (one UAC prompt): --resume, or the ISO's first sign-in.</summary>
-    public static string Command(string exe, string argument = "--resume") =>
+    public static string Command(string exe, string argument = ResumeArgument) =>
         $"powershell.exe -NoProfile -WindowStyle Hidden -Command \"Start-Process -FilePath '{exe.Replace("'", "''")}' -ArgumentList '{argument}' -Verb RunAs\"";
 
-    public void Next(string boot)
+    public void Next(string boot, bool window = false)
     {
         ClearResume();
         SafeBoot(boot == Boot.SafeMode);
-        registry.SetValue(RunOnceKey, boot == Boot.SafeMode ? SafeName : NormalName, Command(target()), "String");
+        // a window Run resumes in the window for a normal-mode phase; a Safe Mode phase always shows the console
+        // (the user sees the install is still going there)
+        var argument = window && boot != Boot.SafeMode ? ResumeWindowArgument : ResumeArgument;
+        registry.SetValue(RunOnceKey, boot == Boot.SafeMode ? SafeName : NormalName, Command(target(), argument), "String");
     }
 
     public void SafeBoot(bool on)

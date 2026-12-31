@@ -81,7 +81,6 @@ function Add-AkariUaFormItems($Panel, $Items, $Gates) {
                 Set-AkariFont $tb 'Mono'
                 $tb.VerticalScrollBarVisibility = 'Auto'; $tb.HorizontalScrollBarVisibility = 'Auto'
             } elseif ($it.Kind -eq 'Number') { $tb.Width = 140; $tb.HorizontalAlignment = 'Left' }
-            else { $tb.MaxWidth = 320; $tb.Width = 320; $tb.HorizontalAlignment = 'Left' }
             [void]$Panel.Children.Add($tb)
             $script:UaBindings.Add(@{ Field = $it.Input; Kind = 'Input'; Control = $tb; Gates = @($Gates) })
         } elseif ($it.Select) {
@@ -91,8 +90,6 @@ function Add-AkariUaFormItems($Panel, $Items, $Gates) {
             $cb.ItemsSource = Get-AkariUaFormItems $it
             $cb.DisplayMemberPath = 'Value'; $cb.SelectedValuePath = 'Key'
             $cb.IsTextSearchEnabled = $true
-            # the prototype's .field .combo: at most 360 px
-            $cb.Width = 360; $cb.HorizontalAlignment = 'Left'
             [void]$Panel.Children.Add($cb)
             $script:UaBindings.Add(@{ Field = $it.Select; Kind = 'Select'; Control = $cb; Gates = @($Gates) })
         } elseif ($it.Checks) {
@@ -280,8 +277,8 @@ $AkariUaSectionIcons = @('globe', 'cpu', 'settings', 'app-window', 'shield', 'mo
     'layout-grid', 'layout-grid', 'settings', 'sparkle', 'monitor', 'folder', 'shield', 'app-window', 'wifi', 'check', 'keyboard', 'keyboard',
     'paint-brush', 'trash-2', 'code', 'shield', 'code')
 
-# builds every section as an expander into $Panel (the first one open); its header says "Default" or "Changed from the
-# default" and follows the form (Update-AkariUaSections)
+# builds every section as an expander into $Panel (the first one open); its badge says "Default" or "Changed" and
+# follows the form (Update-AkariUaSections)
 $script:UaSections = [Collections.Generic.List[object]]::new()
 function New-AkariUaForm($Panel, $Sections) {
     $script:UaBindings.Clear()
@@ -290,14 +287,17 @@ function New-AkariUaForm($Panel, $Sections) {
     $i = 0
     foreach ($s in $Sections) {
         $icon = if ($i -lt $AkariUaSectionIcons.Count) { $AkariUaSectionIcons[$i] } else { 'settings' }
-        $ex = New-AkariExpander $icon $s.Title 'Default' ($i -eq 0)
+        $state = New-AkariText 'Default' 12 'Mu'; $state.TextWrapping = 'NoWrap'
+        $badge = New-AkariCountBadge $state; $badge.Padding = [Windows.Thickness]::new(8, 2, 8, 2)
+        $badge.SetResourceReference([Windows.Controls.Border]::BackgroundProperty, 'Sub')
+        $ex = New-AkariExpander $icon $s.Title '' ($i -eq 0) $badge
         $sp = [Windows.Controls.StackPanel]::new()
         $from = $script:UaBindings.Count
         Add-AkariUaFormItems $sp $s.Items @()
-        $row = New-AkariExpanderRow $sp $null 52
-        $row.Padding = [Windows.Thickness]::new(52, 12, 16, 16)
+        $row = New-AkariExpanderRow $sp $null 16
+        $row.Padding = [Windows.Thickness]::new(16, 4, 30, 18); $row.BorderThickness = [Windows.Thickness]::new(0); $row.Background = [Windows.Media.Brushes]::Transparent
         [void]$ex.Body.Children.Add($row)
-        $sec = @{ Desc = $ex.Desc; From = $from; To = $script:UaBindings.Count }
+        $sec = @{ Desc = $state; From = $from; To = $script:UaBindings.Count }
         $script:UaSections.Add($sec)
         # any change inside it: its header line again
         $h = [Windows.RoutedEventHandler]{ param($x, $e) Update-AkariUaSections }
@@ -309,7 +309,7 @@ function New-AkariUaForm($Panel, $Sections) {
     }
 }
 
-# each section's header line: "Changed from the default" when one of its fields differs from the start
+# each section's badge: "Changed" when one of its fields differs from the start
 function Update-AkariUaSections {
     if (-not $script:UaStartFields -or $script:UaSyncing) { return }
     $now = Get-AkariUaFormFields
@@ -319,7 +319,8 @@ function Update-AkariUaSections {
             $f = $script:UaBindings[$n].Field
             if ((@($now[$f]) -join '|') -ne (@($script:UaStartFields[$f]) -join '|')) { $changed = $true }
         }
-        $s.Desc.Text = if ($changed) { 'Changed from the default' } else { 'Default' }
+        $s.Desc.Text = if ($changed) { 'Changed' } else { 'Default' }
+        $s.Desc.SetResourceReference([Windows.Controls.TextBlock]::ForegroundProperty, $(if ($changed) { 'AccText' } else { 'Mu' }))
     }
 }
 

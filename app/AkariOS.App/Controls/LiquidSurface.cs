@@ -24,6 +24,8 @@ internal sealed class LiquidSurface
     private const double Drag = 0.25;            // 1/s, wake from pointer speed
     private const double MaxHeight = 28;         // px, safety clamp
     private const double MaxVelocity = 2400;     // px/s, safety clamp
+    private const double SplashSpeed = 260;      // px/s at the middle for splash strength 1
+    private const double SplashWidth = 0.12;     // width of the drop's push, in widths of the gauge
 
     private readonly double[] _h = new double[Resolution];
     private readonly double[] _v = new double[Resolution];
@@ -37,6 +39,21 @@ internal sealed class LiquidSurface
 
     /// <summary>Height above the resting surface at a sample, in px (positive is up).</summary>
     public double this[int index] => _h[index];
+
+    /// <summary>
+    /// A drop at the middle of the gauge: pushes the surface down there, the waves carry it out to the rim and settle
+    /// on their own. Strength 1 is a gentle ripple (a phase done), 2 a bigger one (the install done).
+    /// </summary>
+    public void Splash(double strength)
+    {
+        if (strength <= 0) return;
+        for (var i = 0; i < Resolution; i++)
+        {
+            var u = (double)i / (Resolution - 1);
+            var g = Math.Exp(-0.5 * Math.Pow((u - 0.5) / SplashWidth, 2));
+            _v[i] = Math.Clamp(_v[i] - strength * SplashSpeed * g, -MaxVelocity, MaxVelocity);
+        }
+    }
 
     public void Reset()
     {

@@ -44,11 +44,10 @@ public sealed class ServicesWiringTests : IDisposable
         public void Program(string path) { }
     }
 
-    // made by another view model, never through DI: a card, Install AkariOS' steps and their parts, Power plan's presets
-    private static readonly Type[] Parts = [typeof(TweakCardViewModel), typeof(TweaksStepViewModel), typeof(AppsStepViewModel), typeof(TweakSectionViewModel),
-        typeof(TweakCategoryViewModel), typeof(AppTableViewModel), typeof(RunItemViewModel), typeof(AppCardViewModel), typeof(AppSectionViewModel), typeof(UaSectionViewModel),
-        typeof(IsoModeViewModel), typeof(IsoGroupItemViewModel), typeof(IsoStageViewModel), typeof(IsoOpViewModel), typeof(ImageItemViewModel), typeof(ImageListViewModel),
-        typeof(GameSwitchViewModel), typeof(PowerPresetsViewModel)];
+    // made by another view model, never through DI: a card, the app list tables, Power plan's presets
+    private static readonly Type[] Parts = [typeof(TweakCardViewModel), typeof(AppsStepViewModel), typeof(AppTableViewModel), typeof(AppCardViewModel),
+        typeof(AppSectionViewModel), typeof(UaSectionViewModel), typeof(IsoModeViewModel), typeof(IsoGroupItemViewModel), typeof(IsoStageViewModel),
+        typeof(IsoOpViewModel), typeof(ImageItemViewModel), typeof(ImageListViewModel), typeof(GameSwitchViewModel), typeof(PowerPresetsViewModel)];
 
     [Fact]
     public void Every_view_model_resolves_without_the_window()

@@ -97,9 +97,9 @@
     <article class="docs-content">
       <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Wiki</a><span class="sep">/</span><span>Overview</span></nav>
       <h1>AkariOS <span class="g">documentation</span></h1>
-      <p class="lead">How to install AkariOS, find your way around both apps, and use it to debloat, optimize and set up Windows for gaming. Every page listed here is complete for AkariOS 2.4.0.</p>
+      <p class="lead">How to install AkariOS, find your way around both apps, and use it to debloat, optimize and set up Windows for gaming. Every page listed here is complete for AkariOS 2.5.0.</p>
 
-      <p>AkariOS is a free, open-source Windows 10 and Windows 11 tool that removes the apps you don't want, silences telemetry and background noise, and tunes Windows, your graphics driver and your input devices. You see every change before it happens, and almost every change can be put back.</p>
+      <p>AkariOS is a free, open-source Windows 11 tool that removes the apps you don't want, silences telemetry and background noise, and tunes Windows, your graphics driver and your input devices. You see every change before it happens, and almost every change can be put back.</p>
 
       <div class="callout callout-tip">
         <p class="callout-title">New to AkariOS?</p>
@@ -115,16 +115,16 @@
         </a>
         <a class="link-card" href="one-click.html">
           <span class="link-card-title">One-click</span>
-          <span>Every question it asks, the phases it runs, what your answers change, and what to expect on your PC.</span>
+          <span>What you can customize, the phases it runs, One-click Lite, and what to expect on your PC.</span>
           <span class="link-card-mode">Fresh install</span>
         </a>
         <a class="link-card" href="native-app.html">
           <span class="link-card-title">Native app</span>
-          <span>The C# WPF app on .NET 10: install, differences from the PowerShell app, Graphics cards, Competitive Mode and its own data folders.</span>
+          <span>The C# WPF app on .NET 10: install, differences from the PowerShell app, One-click Lite, Graphics cards, Competitive Mode and its own data folders.</span>
         </a>
         <a class="link-card" href="guided-setup.html">
           <span class="link-card-title">Guided setup</span>
-          <span>Pick apps to remove and install, pick tweaks, review every change, then apply them together in one Run.</span>
+          <span>In the PowerShell app: pick apps to remove and install, pick tweaks, review every change, then apply them together in one Run.</span>
           <span class="link-card-mode">For a PC in use</span>
         </a>
       </div>
@@ -169,7 +169,7 @@
         </a>
         <a class="link-card" href="import-export.html">
           <span class="link-card-title">Import / Export</span>
-          <span>Save this PC's settings to a file and load them on another PC, reviewed in Guided before anything changes.</span>
+          <span>In the PowerShell app: save this PC's settings to a file and load them on another PC, reviewed in Guided before anything changes.</span>
         </a>
       </div>
 
@@ -197,12 +197,14 @@
         </a>
       </div>
 
-      <h2 id="whats-new">What's new in 2.4.0</h2>
+      <h2 id="whats-new">What's new in 2.5.0</h2>
       <ul>
-        <li><strong>The native app is released again</strong>: a C# WPF app on .NET 10 with the red, black and white look and its own installer (<code>AkariOS-Native-Setup.exe</code>). It shares the tweak catalogue and presets with the PowerShell app and adds a live Dashboard, Graphics cards and Competitive Mode.</li>
-        <li><strong>First-run restore point</strong>: AkariOS offers once to create a System Restore point when you first open it, and reuses an existing AkariOS restore point without asking on later runs.</li>
-        <li><strong>Visual effects fixes</strong>: <code>UserPreferencesMask</code> is written as a binary value and window thumbnails read their real default, so Visual effects shows the right state after One-click.</li>
-        <li><strong>Both test suites in CI and releases</strong>: the PowerShell Pester tests and the native .NET tests run before a release, and the release attaches the native installer beside the PowerShell zip and scripts.</li>
+      <li><strong>Windows 11 only</strong>: Windows 10 is no longer supported. On Windows 10, stay on <a href="https://github.com/isleap9/AkariOS/releases/tag/v2.4.0" target="_blank" rel="noopener">2.4.0</a>.</li>
+      <li><strong>One look for both apps</strong>: the PowerShell app takes the native app's red, black and white design, with a live Dashboard (CPU chart, memory gauge, system and storage), a floating sidebar and Lucide icons.</li>
+      <li><strong>Install AkariOS stays in the window</strong>: One-click shows its progress in an install screen instead of a console, and comes back to it after a restart. Only the Safe Mode part still uses a console.</li>
+      <li><strong>No more question after question</strong>: pick a browser and start, or open <strong>Customize...</strong> to change every option on one page.</li>
+      <li><strong>One-click Lite</strong> (native app): a lighter setup with no Safe Mode and no driver clean.</li>
+      <li><strong>Simpler native app</strong>: Guided, Import / Export and Check my setup are now in the PowerShell app only.</li>
       </ul>
 
       <div class="callout">
@@ -229,7 +231,7 @@
         <svg viewBox="0 0 344 336" aria-hidden="true"><polygon fill="#F5F5F5" points="22,312 172,22 254,190 222,208 172,108 74,312"/><polygon fill="#E5262D" points="122,312 266,204 324,312 282,312 250,252 170,312"/></svg>
         <span>AkariOS</span>
       </a>
-      <p class="footer-version">These docs describe AkariOS <span class="ver">v2.4.0</span></p>
+      <p class="footer-version">These docs describe AkariOS <span class="ver">v2.5.0</span></p>
     </div>
     <ul class="footer-links">
       <li><a href="../index.html">Home</a></li>

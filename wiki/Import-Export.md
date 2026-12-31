@@ -1,6 +1,6 @@
 # Import / Export
 
-**Import / Export** saves this PC's AkariOS settings to a JSON file and loads them on another PC. Both are in **Settings > Settings files** (and the Home tile in the PowerShell app). Apps are not part of it.
+**Import / Export** saves this PC's AkariOS settings to a JSON file and loads them on another PC. Both are in the **PowerShell app**, under **Settings > Settings files**; the native app no longer has them since 2.5.0, but can still run an exported file from the command line. Apps are not part of it.
 
 ## Export
 
@@ -18,7 +18,7 @@ The file is an ordinary preset, so it can also be run from the command line: `Ak
 
 ## Import
 
-**Settings > Settings files > Import settings** (or the Home tile in the PowerShell app) asks for a file: an exported settings file or any AkariOS preset.
+**Settings > Settings files > Import settings** asks for a file: an exported settings file or any AkariOS preset.
 
 - AkariOS reads the file's entries and opens **Install AkariOS > Guided** on its **Tweaks** step with those changes picked.
 - A copy of the file is saved into `%LOCALAPPDATA%\Akari\presets` so it stays in Quick select (a warning is logged if that fails).
@@ -50,7 +50,7 @@ A preset is a small JSON file:
   "Exported": {
     "Computer": "MYPC",
     "Date": "2026-12-29 10:00",
-    "AkariVersion": "2.4.0",
+    "AkariVersion": "2.5.0",
     "WindowsBuild": "27700"
   }
 }

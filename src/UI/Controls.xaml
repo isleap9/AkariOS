@@ -11,30 +11,31 @@
 
   <!-- Type: Windows' own (plan decision 3). Segoe UI Variable on Windows 11, Segoe UI on Windows 10. The ramp: Title 28/36,
        Subtitle 20/28 (Display, SemiBold), Body 14/20, Body Strong 14/20 SemiBold, Caption 12/16 (Small). -->
-  <FontFamily x:Key="FontDisplay">Segoe UI Variable Display, Segoe UI</FontFamily>
-  <FontFamily x:Key="FontText">Segoe UI Variable Text, Segoe UI</FontFamily>
-  <FontFamily x:Key="FontSmall">Segoe UI Variable Small, Segoe UI</FontFamily>
-  <FontFamily x:Key="FontMono">Cascadia Mono, Consolas</FontFamily>
+  <FontFamily x:Key="FontDisplay">Space Grotesk, Segoe UI</FontFamily>
+  <FontFamily x:Key="FontText">Inter, Segoe UI</FontFamily>
+  <FontFamily x:Key="FontSmall">Inter, Segoe UI</FontFamily>
+  <FontFamily x:Key="FontMono">Consolas</FontFamily>
 
   <!-- ToggleSwitch (WinUI): "Off" / "On" / "Unchanged" on its left, a 40 x 20 track with a 1 px Line stroke and a 12 px thumb; on = Acc track and an AccT thumb sliding 20 px (Motion.Base); hover: the thumb grows to 14 px, pressed it stretches to 17 px (Motion.Fast). Null (IsThreeState, a mixed State): the thumb in the middle, "Unchanged", through its own TranslateTransform ([3]): sharing On's ([2]) let Null's exit (to 0) run after On's entry (to 20) when a card went from unread to On, leaving the thumb on the left of a lit track. -->
   <Style x:Key="Switch" TargetType="ToggleButton">
     <Setter Property="Foreground" Value="{DynamicResource Tx}"/>
     <Setter Property="FocusVisualStyle" Value="{DynamicResource FocusPill}"/>
+    <Setter Property="Cursor" Value="Hand"/>
     <Setter Property="IsThreeState" Value="False"/>
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="ToggleButton">
           <StackPanel Orientation="Horizontal" Background="Transparent">
             <TextBlock x:Name="L" Text="Off" MinWidth="22" TextAlignment="Right" Margin="0,0,12,1" VerticalAlignment="Center" Foreground="{DynamicResource Mu}"/>
-            <Grid Width="40" Height="20" VerticalAlignment="Center">
-              <Border CornerRadius="10" Background="{DynamicResource Ctl}" BorderBrush="{DynamicResource Line}" BorderThickness="1"/>
-              <Border x:Name="H" CornerRadius="10" Margin="1" Background="{DynamicResource CtlH}" Opacity="0"/>
-              <Border x:Name="On" CornerRadius="10" Background="{DynamicResource Acc}" Opacity="0"/>
-              <Border x:Name="OnH" CornerRadius="10" Background="{DynamicResource AccH}" Opacity="0"/>
-              <Grid x:Name="Thumb" Width="12" Height="12" HorizontalAlignment="Left" Margin="3,0,0,0" RenderTransformOrigin="0.5,0.5">
+            <Grid Width="48" Height="28" VerticalAlignment="Center">
+              <Rectangle x:Name="Track" RadiusX="14" RadiusY="14" StrokeThickness="2" Stroke="{DynamicResource Mu}" Fill="{DynamicResource Ctl}"/>
+              <Border x:Name="H" CornerRadius="12" Margin="2" Background="{DynamicResource CtlH}" Opacity="0"/>
+              <Border x:Name="On" CornerRadius="14" Background="{DynamicResource Acc}" Opacity="0"/>
+              <Border x:Name="OnH" CornerRadius="14" Background="{DynamicResource AccH}" Opacity="0"/>
+              <Grid x:Name="Thumb" Width="20" Height="20" HorizontalAlignment="Left" Margin="4,0,0,0" RenderTransformOrigin="0.5,0.5">
                 <Grid.RenderTransform><TransformGroup><ScaleTransform/><ScaleTransform/><TranslateTransform/><TranslateTransform/></TransformGroup></Grid.RenderTransform>
-                <Border CornerRadius="6" Background="{DynamicResource Line}"/>
-                <Border x:Name="ThumbOn" CornerRadius="6" Background="{DynamicResource AccT}" Opacity="0"/>
+                <Ellipse Margin="2" Fill="{DynamicResource Mu}"/>
+                <Border x:Name="ThumbOn" CornerRadius="10" Background="{DynamicResource AccT}" Opacity="0"/>
               </Grid>
             </Grid>
           </StackPanel>
@@ -46,15 +47,16 @@
             </Trigger>
             <Trigger Property="IsChecked" Value="{x:Null}">
               <Setter TargetName="L" Property="Text" Value="Unchanged"/>
+              <Setter TargetName="Track" Property="StrokeDashArray" Value="2 2"/>
               <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimationUsingKeyFrames Storyboard.TargetName="Thumb" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Base.T}" KeySpline="{StaticResource Motion.Ease}" Value="10"/></DoubleAnimationUsingKeyFrames></Storyboard></BeginStoryboard></Trigger.EnterActions>
               <Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimationUsingKeyFrames Storyboard.TargetName="Thumb" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Base.T}" KeySpline="{StaticResource Motion.Ease}" Value="0"/></DoubleAnimationUsingKeyFrames></Storyboard></BeginStoryboard></Trigger.ExitActions>
             </Trigger>
             <Trigger Property="IsMouseOver" Value="True">
-              <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimationUsingKeyFrames Storyboard.TargetName="H" Storyboard.TargetProperty="Opacity"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Fast.T}" KeySpline="{StaticResource Motion.Ease}" Value="1"/></DoubleAnimationUsingKeyFrames><DoubleAnimationUsingKeyFrames Storyboard.TargetName="Thumb" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleX)"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Fast.T}" KeySpline="{StaticResource Motion.Ease}" Value="1.1666666666666667"/></DoubleAnimationUsingKeyFrames><DoubleAnimationUsingKeyFrames Storyboard.TargetName="Thumb" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleY)"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Fast.T}" KeySpline="{StaticResource Motion.Ease}" Value="1.1666666666666667"/></DoubleAnimationUsingKeyFrames></Storyboard></BeginStoryboard></Trigger.EnterActions>
+              <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimationUsingKeyFrames Storyboard.TargetName="H" Storyboard.TargetProperty="Opacity"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Fast.T}" KeySpline="{StaticResource Motion.Ease}" Value="1"/></DoubleAnimationUsingKeyFrames><DoubleAnimationUsingKeyFrames Storyboard.TargetName="Thumb" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleX)"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Fast.T}" KeySpline="{StaticResource Motion.Ease}" Value="1.1"/></DoubleAnimationUsingKeyFrames><DoubleAnimationUsingKeyFrames Storyboard.TargetName="Thumb" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleY)"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Fast.T}" KeySpline="{StaticResource Motion.Ease}" Value="1.1"/></DoubleAnimationUsingKeyFrames></Storyboard></BeginStoryboard></Trigger.EnterActions>
               <Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimationUsingKeyFrames Storyboard.TargetName="H" Storyboard.TargetProperty="Opacity"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Fast.T}" KeySpline="{StaticResource Motion.Exit}" Value="0"/></DoubleAnimationUsingKeyFrames><DoubleAnimationUsingKeyFrames Storyboard.TargetName="Thumb" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleX)"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Fast.T}" KeySpline="{StaticResource Motion.Exit}" Value="1"/></DoubleAnimationUsingKeyFrames><DoubleAnimationUsingKeyFrames Storyboard.TargetName="Thumb" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleY)"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Fast.T}" KeySpline="{StaticResource Motion.Exit}" Value="1"/></DoubleAnimationUsingKeyFrames></Storyboard></BeginStoryboard></Trigger.ExitActions>
             </Trigger>
             <Trigger Property="IsPressed" Value="True">
-              <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimationUsingKeyFrames Storyboard.TargetName="Thumb" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[1].(ScaleTransform.ScaleX)"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Fast.T}" KeySpline="{StaticResource Motion.Ease}" Value="1.2142857142857142"/></DoubleAnimationUsingKeyFrames></Storyboard></BeginStoryboard></Trigger.EnterActions>
+              <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimationUsingKeyFrames Storyboard.TargetName="Thumb" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[1].(ScaleTransform.ScaleX)"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Fast.T}" KeySpline="{StaticResource Motion.Ease}" Value="1.15"/></DoubleAnimationUsingKeyFrames></Storyboard></BeginStoryboard></Trigger.EnterActions>
               <Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimationUsingKeyFrames Storyboard.TargetName="Thumb" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[1].(ScaleTransform.ScaleX)"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Fast.T}" KeySpline="{StaticResource Motion.Exit}" Value="1"/></DoubleAnimationUsingKeyFrames></Storyboard></BeginStoryboard></Trigger.ExitActions>
             </Trigger>
             <MultiTrigger>
@@ -62,18 +64,66 @@
               <MultiTrigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimationUsingKeyFrames Storyboard.TargetName="OnH" Storyboard.TargetProperty="Opacity"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Fast.T}" KeySpline="{StaticResource Motion.Ease}" Value="1"/></DoubleAnimationUsingKeyFrames></Storyboard></BeginStoryboard></MultiTrigger.EnterActions>
               <MultiTrigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimationUsingKeyFrames Storyboard.TargetName="OnH" Storyboard.TargetProperty="Opacity"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Fast.T}" KeySpline="{StaticResource Motion.Exit}" Value="0"/></DoubleAnimationUsingKeyFrames></Storyboard></BeginStoryboard></MultiTrigger.ExitActions>
             </MultiTrigger>
-            <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45"/></Trigger>
+            <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.4"/></Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
       </Setter.Value>
     </Setter>
   </Style>
 
-  <!-- Catalogue switch (a Settings card): the same ToggleSwitch. -->
-  <Style x:Key="CatSwitch" TargetType="ToggleButton" BasedOn="{StaticResource Switch}">
+  <!-- Catalogue switch (the tweak cards, the lists): the 48 x 28 pill alone; its card says the State. Unread = the thumb in the middle, a dashed track. -->
+  <Style x:Key="CatSwitch" TargetType="ToggleButton">
+    <Setter Property="Foreground" Value="{DynamicResource Tx}"/>
+    <Setter Property="FocusVisualStyle" Value="{DynamicResource FocusPill}"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="IsThreeState" Value="False"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ToggleButton">
+          <StackPanel Orientation="Horizontal" Background="Transparent">
+            <Grid Width="48" Height="28" VerticalAlignment="Center">
+              <Rectangle x:Name="Track" RadiusX="14" RadiusY="14" StrokeThickness="2" Stroke="{DynamicResource Mu}" Fill="{DynamicResource Ctl}"/>
+              <Border x:Name="H" CornerRadius="12" Margin="2" Background="{DynamicResource CtlH}" Opacity="0"/>
+              <Border x:Name="On" CornerRadius="14" Background="{DynamicResource Acc}" Opacity="0"/>
+              <Border x:Name="OnH" CornerRadius="14" Background="{DynamicResource AccH}" Opacity="0"/>
+              <Grid x:Name="Thumb" Width="20" Height="20" HorizontalAlignment="Left" Margin="4,0,0,0" RenderTransformOrigin="0.5,0.5">
+                <Grid.RenderTransform><TransformGroup><ScaleTransform/><ScaleTransform/><TranslateTransform/><TranslateTransform/></TransformGroup></Grid.RenderTransform>
+                <Ellipse Margin="2" Fill="{DynamicResource Mu}"/>
+                <Border x:Name="ThumbOn" CornerRadius="10" Background="{DynamicResource AccT}" Opacity="0"/>
+              </Grid>
+            </Grid>
+          </StackPanel>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsChecked" Value="True">
+              <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimationUsingKeyFrames Storyboard.TargetName="On" Storyboard.TargetProperty="Opacity"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Base.T}" KeySpline="{StaticResource Motion.Ease}" Value="1"/></DoubleAnimationUsingKeyFrames><DoubleAnimationUsingKeyFrames Storyboard.TargetName="ThumbOn" Storyboard.TargetProperty="Opacity"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Base.T}" KeySpline="{StaticResource Motion.Ease}" Value="1"/></DoubleAnimationUsingKeyFrames><DoubleAnimationUsingKeyFrames Storyboard.TargetName="Thumb" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(TranslateTransform.X)"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Base.T}" KeySpline="{StaticResource Motion.Ease}" Value="20"/></DoubleAnimationUsingKeyFrames></Storyboard></BeginStoryboard></Trigger.EnterActions>
+              <Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimationUsingKeyFrames Storyboard.TargetName="On" Storyboard.TargetProperty="Opacity"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Base.T}" KeySpline="{StaticResource Motion.Ease}" Value="0"/></DoubleAnimationUsingKeyFrames><DoubleAnimationUsingKeyFrames Storyboard.TargetName="ThumbOn" Storyboard.TargetProperty="Opacity"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Base.T}" KeySpline="{StaticResource Motion.Ease}" Value="0"/></DoubleAnimationUsingKeyFrames><DoubleAnimationUsingKeyFrames Storyboard.TargetName="Thumb" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(TranslateTransform.X)"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Base.T}" KeySpline="{StaticResource Motion.Ease}" Value="0"/></DoubleAnimationUsingKeyFrames></Storyboard></BeginStoryboard></Trigger.ExitActions>
+            </Trigger>
+            <Trigger Property="IsChecked" Value="{x:Null}">
+              <Setter TargetName="Track" Property="StrokeDashArray" Value="2 2"/>
+              <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimationUsingKeyFrames Storyboard.TargetName="Thumb" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Base.T}" KeySpline="{StaticResource Motion.Ease}" Value="10"/></DoubleAnimationUsingKeyFrames></Storyboard></BeginStoryboard></Trigger.EnterActions>
+              <Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimationUsingKeyFrames Storyboard.TargetName="Thumb" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[3].(TranslateTransform.X)"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Base.T}" KeySpline="{StaticResource Motion.Ease}" Value="0"/></DoubleAnimationUsingKeyFrames></Storyboard></BeginStoryboard></Trigger.ExitActions>
+            </Trigger>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimationUsingKeyFrames Storyboard.TargetName="H" Storyboard.TargetProperty="Opacity"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Fast.T}" KeySpline="{StaticResource Motion.Ease}" Value="1"/></DoubleAnimationUsingKeyFrames><DoubleAnimationUsingKeyFrames Storyboard.TargetName="Thumb" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleX)"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Fast.T}" KeySpline="{StaticResource Motion.Ease}" Value="1.1"/></DoubleAnimationUsingKeyFrames><DoubleAnimationUsingKeyFrames Storyboard.TargetName="Thumb" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleY)"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Fast.T}" KeySpline="{StaticResource Motion.Ease}" Value="1.1"/></DoubleAnimationUsingKeyFrames></Storyboard></BeginStoryboard></Trigger.EnterActions>
+              <Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimationUsingKeyFrames Storyboard.TargetName="H" Storyboard.TargetProperty="Opacity"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Fast.T}" KeySpline="{StaticResource Motion.Exit}" Value="0"/></DoubleAnimationUsingKeyFrames><DoubleAnimationUsingKeyFrames Storyboard.TargetName="Thumb" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleX)"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Fast.T}" KeySpline="{StaticResource Motion.Exit}" Value="1"/></DoubleAnimationUsingKeyFrames><DoubleAnimationUsingKeyFrames Storyboard.TargetName="Thumb" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleY)"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Fast.T}" KeySpline="{StaticResource Motion.Exit}" Value="1"/></DoubleAnimationUsingKeyFrames></Storyboard></BeginStoryboard></Trigger.ExitActions>
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+              <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimationUsingKeyFrames Storyboard.TargetName="Thumb" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[1].(ScaleTransform.ScaleX)"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Fast.T}" KeySpline="{StaticResource Motion.Ease}" Value="1.15"/></DoubleAnimationUsingKeyFrames></Storyboard></BeginStoryboard></Trigger.EnterActions>
+              <Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimationUsingKeyFrames Storyboard.TargetName="Thumb" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[1].(ScaleTransform.ScaleX)"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Fast.T}" KeySpline="{StaticResource Motion.Exit}" Value="1"/></DoubleAnimationUsingKeyFrames></Storyboard></BeginStoryboard></Trigger.ExitActions>
+            </Trigger>
+            <MultiTrigger>
+              <MultiTrigger.Conditions><Condition Property="IsChecked" Value="True"/><Condition Property="IsMouseOver" Value="True"/></MultiTrigger.Conditions>
+              <MultiTrigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimationUsingKeyFrames Storyboard.TargetName="OnH" Storyboard.TargetProperty="Opacity"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Fast.T}" KeySpline="{StaticResource Motion.Ease}" Value="1"/></DoubleAnimationUsingKeyFrames></Storyboard></BeginStoryboard></MultiTrigger.EnterActions>
+              <MultiTrigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimationUsingKeyFrames Storyboard.TargetName="OnH" Storyboard.TargetProperty="Opacity"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Fast.T}" KeySpline="{StaticResource Motion.Exit}" Value="0"/></DoubleAnimationUsingKeyFrames></Storyboard></BeginStoryboard></MultiTrigger.ExitActions>
+            </MultiTrigger>
+            <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.4"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
   </Style>
 
-  <!-- CheckBox (WinUI): a 20 px box, 4 px corners, a 1 px Line stroke on CtlP; checked = Acc, the AccT tick draws itself over Motion.Base (StrokeDashOffset, in stroke widths: 9 = the prototype's 14 px); the label 8 px after it, wrapping. -->
+  <!-- CheckBox (the native one): a 22 px box, 6 px corners, a 2 px Mu edge on Ctl; checked = Acc, the AccT tick draws itself over Motion.Base; the label 10 px after it, wrapping. -->
   <Style x:Key="Check" TargetType="CheckBox">
     <Setter Property="Foreground" Value="{DynamicResource Tx}"/>
     <Setter Property="FocusVisualStyle" Value="{DynamicResource FocusBox}"/>
@@ -83,18 +133,18 @@
         <ControlTemplate TargetType="CheckBox">
           <Grid Background="Transparent">
             <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-            <Grid Width="20" Height="20" VerticalAlignment="Top" Margin="0,0,0,0">
-              <Border CornerRadius="4" Background="{DynamicResource CtlP}" BorderBrush="{DynamicResource Line}" BorderThickness="1"/>
-              <Border x:Name="H" CornerRadius="4" Margin="1" Background="{DynamicResource CtlH}" Opacity="0"/>
-              <Border x:Name="On" CornerRadius="4" Background="{DynamicResource Acc}" Opacity="0"/>
-              <Path x:Name="Tick" Data="M5,10.5 L8.5,14 L15,6.5" Stroke="{DynamicResource AccT}" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" StrokeDashArray="9" StrokeDashOffset="9"/>
+            <Grid Width="22" Height="22" VerticalAlignment="Top" Margin="0,0,0,0">
+              <Border CornerRadius="6" Background="{DynamicResource Ctl}" BorderBrush="{DynamicResource Mu}" BorderThickness="2"/>
+              <Border x:Name="H" CornerRadius="4" Margin="2" Background="{DynamicResource CtlH}" Opacity="0"/>
+              <Border x:Name="On" CornerRadius="6" Background="{DynamicResource Acc}" Opacity="0"/>
+              <Path x:Name="Tick" Data="M6.2,11.4 L9.6,14.7 L16,8" Stroke="{DynamicResource AccT}" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" StrokeDashArray="9" StrokeDashOffset="9" Opacity="0"/>
             </Grid>
-            <ContentPresenter Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+            <ContentPresenter Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center" RecognizesAccessKey="True"/>
           </Grid>
           <ControlTemplate.Triggers>
             <Trigger Property="IsChecked" Value="True">
-              <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimationUsingKeyFrames Storyboard.TargetName="On" Storyboard.TargetProperty="Opacity"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Fast.T}" KeySpline="{StaticResource Motion.Ease}" Value="1"/></DoubleAnimationUsingKeyFrames><DoubleAnimationUsingKeyFrames Storyboard.TargetName="Tick" Storyboard.TargetProperty="StrokeDashOffset"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Base.T}" KeySpline="{StaticResource Motion.Ease}" Value="0"/></DoubleAnimationUsingKeyFrames></Storyboard></BeginStoryboard></Trigger.EnterActions>
-              <Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimationUsingKeyFrames Storyboard.TargetName="On" Storyboard.TargetProperty="Opacity"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Fast.T}" KeySpline="{StaticResource Motion.Exit}" Value="0"/></DoubleAnimationUsingKeyFrames><DoubleAnimationUsingKeyFrames Storyboard.TargetName="Tick" Storyboard.TargetProperty="StrokeDashOffset"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Fast.T}" KeySpline="{StaticResource Motion.Exit}" Value="9"/></DoubleAnimationUsingKeyFrames></Storyboard></BeginStoryboard></Trigger.ExitActions>
+              <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimationUsingKeyFrames Storyboard.TargetName="On" Storyboard.TargetProperty="Opacity"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Fast.T}" KeySpline="{StaticResource Motion.Ease}" Value="1"/></DoubleAnimationUsingKeyFrames><DoubleAnimationUsingKeyFrames Storyboard.TargetName="Tick" Storyboard.TargetProperty="StrokeDashOffset"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Base.T}" KeySpline="{StaticResource Motion.Ease}" Value="0"/></DoubleAnimationUsingKeyFrames><DoubleAnimationUsingKeyFrames Storyboard.TargetName="Tick" Storyboard.TargetProperty="Opacity"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Fast.T}" KeySpline="{StaticResource Motion.Ease}" Value="1"/></DoubleAnimationUsingKeyFrames></Storyboard></BeginStoryboard></Trigger.EnterActions>
+              <Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimationUsingKeyFrames Storyboard.TargetName="On" Storyboard.TargetProperty="Opacity"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Fast.T}" KeySpline="{StaticResource Motion.Exit}" Value="0"/></DoubleAnimationUsingKeyFrames><DoubleAnimationUsingKeyFrames Storyboard.TargetName="Tick" Storyboard.TargetProperty="StrokeDashOffset"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Fast.T}" KeySpline="{StaticResource Motion.Exit}" Value="9"/></DoubleAnimationUsingKeyFrames><DoubleAnimationUsingKeyFrames Storyboard.TargetName="Tick" Storyboard.TargetProperty="Opacity"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Fast.T}" KeySpline="{StaticResource Motion.Exit}" Value="0"/></DoubleAnimationUsingKeyFrames></Storyboard></BeginStoryboard></Trigger.ExitActions>
             </Trigger>
             <Trigger Property="IsMouseOver" Value="True">
               <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimationUsingKeyFrames Storyboard.TargetName="H" Storyboard.TargetProperty="Opacity"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Fast.T}" KeySpline="{StaticResource Motion.Ease}" Value="1"/></DoubleAnimationUsingKeyFrames></Storyboard></BeginStoryboard></Trigger.EnterActions>
@@ -154,8 +204,8 @@
       <Setter.Value>
         <ControlTemplate TargetType="ComboBoxItem">
           <Grid Background="Transparent" Margin="4,2" MinHeight="32">
-            <Border x:Name="H" CornerRadius="4" Background="{DynamicResource Sub}" Opacity="0"/>
-            <Border x:Name="Sel" CornerRadius="4" Background="{DynamicResource Sub}" Opacity="0"/>
+            <Border x:Name="H" CornerRadius="10" Background="{DynamicResource NavHover}" Opacity="0"/>
+            <Border x:Name="Sel" CornerRadius="10" Background="{DynamicResource Acc}" Opacity="0"/>
             <Border x:Name="Bar" Width="3" Height="16" CornerRadius="1.5" HorizontalAlignment="Left" Background="{DynamicResource Acc}" Opacity="0"/>
             <DockPanel Margin="12,6">
               <!-- a note on the right of the row ("Recommended", "Windows default"): the item's Uid -->
@@ -182,7 +232,7 @@
   <!-- ComboBox (WinUI): 32 px, 4 px corners, Ctl fill, CtlBd stroke over a CtlBd2 bottom edge, a 12 px chevron 11 px from the right; the drop-down: an S2 panel with 8 px corners and a Fly stroke that drops 12 px and grows from 94 % (Motion.Slow). IsEditable: a typed value (a Choice that takes numbers). -->
   <Style x:Key="Combo" TargetType="ComboBox">
     <Setter Property="Foreground" Value="{DynamicResource Tx}"/>
-    <Setter Property="Height" Value="32"/>
+    <Setter Property="Height" Value="40"/>
     <Setter Property="MinWidth" Value="120"/>
     <Setter Property="FocusVisualStyle" Value="{DynamicResource FocusRing}"/>
     <Setter Property="ItemContainerStyle" Value="{DynamicResource ComboItem}"/>
@@ -196,11 +246,10 @@
               <ToggleButton.Template>
                 <ControlTemplate TargetType="ToggleButton">
                   <Grid Background="Transparent">
-                    <Border CornerRadius="4" Background="{DynamicResource Ctl}" BorderBrush="{DynamicResource CtlBd}" BorderThickness="1"/>
-                    <Border CornerRadius="0,0,4,4" Height="1" VerticalAlignment="Bottom" Background="{DynamicResource CtlBd2}"/>
-                    <Border x:Name="H" CornerRadius="4" Margin="1" Background="{DynamicResource CtlH}" Opacity="0"/>
+                    <Border CornerRadius="10" Background="{DynamicResource Ctl}" BorderBrush="{DynamicResource CtlBd}" BorderThickness="1"/>
+                    <Border x:Name="H" CornerRadius="9" Margin="1" Background="{DynamicResource CtlH}" Opacity="0"/>
                     <Viewbox Width="12" Height="12" HorizontalAlignment="Right" Margin="0,0,11,0" VerticalAlignment="Center">
-                      <Path Width="20" Height="20" Fill="{DynamicResource Mu}" Data="{DynamicResource Ic.chevron-down}"/>
+                      <Path Width="24" Height="24" Stroke="{DynamicResource Mu}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Data="{DynamicResource Ic.chevron-down}"/>
                     </Viewbox>
                   </Grid>
                   <ControlTemplate.Triggers>
@@ -212,7 +261,7 @@
                 </ControlTemplate>
               </ToggleButton.Template>
             </ToggleButton>
-            <ContentPresenter x:Name="Shown" IsHitTestVisible="False" Margin="11,0,34,1" VerticalAlignment="Center" HorizontalAlignment="Left"
+            <ContentPresenter x:Name="Shown" IsHitTestVisible="False" Margin="14,0,34,1" VerticalAlignment="Center" HorizontalAlignment="Left"
                               Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
                               ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}" ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}"/>
             <TextBox x:Name="PART_EditableTextBox" Visibility="Collapsed" Margin="1,1,30,1" Padding="10,5,0,6" VerticalContentAlignment="Center"
@@ -221,7 +270,7 @@
             <Popup x:Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen}" AllowsTransparency="True" Focusable="False" PopupAnimation="None" Placement="Bottom" VerticalOffset="-8" HorizontalOffset="-16">
               <Border x:Name="Drop" Margin="16,12,16,24" MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}" RenderTransformOrigin="0.5,0">
                 <Border.RenderTransform><TransformGroup><ScaleTransform/><TranslateTransform/></TransformGroup></Border.RenderTransform>
-                <Border Background="{DynamicResource S2}" BorderBrush="{DynamicResource Fly}" BorderThickness="1" CornerRadius="8" Padding="0,2">
+                <Border Background="{DynamicResource S2}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="12" Padding="0,3">
                   <Border.Effect><DropShadowEffect Color="{DynamicResource ShadeFly}" BlurRadius="16" ShadowDepth="8" Direction="270" Opacity="1"/></Border.Effect>
                   <ScrollViewer MaxHeight="{TemplateBinding MaxDropDownHeight}" VerticalScrollBarVisibility="Auto">
                     <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained"/>
@@ -245,13 +294,56 @@
 
   <!-- Settings card (WinUI SettingsCard, the prototype's .card): S1, a 1 px Bd stroke, 4 px corners, min 68 px, 16 px side padding, 4 px apart, no shadow. -->
   <Style x:Key="SettingCard" TargetType="Border">
-    <Setter Property="Background" Value="{DynamicResource S1}"/>
-    <Setter Property="BorderBrush" Value="{DynamicResource Bd}"/>
+    <Setter Property="Background" Value="{DynamicResource Card}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource CardBd}"/>
     <Setter Property="BorderThickness" Value="1"/>
-    <Setter Property="CornerRadius" Value="4"/>
-    <Setter Property="Padding" Value="16,12"/>
-    <Setter Property="MinHeight" Value="68"/>
-    <Setter Property="Margin" Value="0,0,0,4"/>
+    <Setter Property="CornerRadius" Value="16"/>
+    <Setter Property="Padding" Value="18,12"/>
+    <Setter Property="MinHeight" Value="64"/>
+    <Setter Property="Margin" Value="0,0,0,8"/>
+  </Style>
+
+  <!-- A Tweak's card in the grid (the native HoverCardBorder): CardGradient; hovered, CardHover with an Acc edge. -->
+  <Style x:Key="HoverCard" TargetType="Border">
+    <Setter Property="Background" Value="{DynamicResource CardGradient}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource CardBd}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="16"/>
+    <Setter Property="Padding" Value="18"/>
+    <Style.Triggers>
+      <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{DynamicResource CardHover}"/><Setter Property="BorderBrush" Value="{DynamicResource Acc}"/></Trigger>
+    </Style.Triggers>
+  </Style>
+
+  <!-- A small icon button (the native IconButton): 26 px, no fill until hovered. -->
+  <Style x:Key="IconButton" TargetType="Button">
+    <Setter Property="Width" Value="26"/>
+    <Setter Property="Height" Value="26"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="FocusVisualStyle" Value="{DynamicResource FocusRing}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="B" CornerRadius="8" Background="Transparent">
+            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Background" Value="{DynamicResource CtlH}"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- A setting in a card of its own (the native RowCard): Settings, One-click's Customize, the lists. -->
+  <Style x:Key="RowCard" TargetType="Border">
+    <Setter Property="Background" Value="{DynamicResource Card}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource CardBd}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="16"/>
+    <Setter Property="Padding" Value="18,14"/>
+    <Setter Property="MinHeight" Value="64"/>
+    <Setter Property="Margin" Value="0,0,0,10"/>
   </Style>
 
   <!-- Expander frame (WinUI SettingsExpander, the prototype's .exp): S1, a 1 px Bd stroke, 4 px corners; its head is an ExpHead, its rows CardRow. -->
@@ -259,7 +351,7 @@
     <Setter Property="Background" Value="{DynamicResource S1}"/>
     <Setter Property="BorderBrush" Value="{DynamicResource Bd}"/>
     <Setter Property="BorderThickness" Value="1"/>
-    <Setter Property="CornerRadius" Value="4"/>
+    <Setter Property="CornerRadius" Value="16"/>
     <Setter Property="Margin" Value="0,0,0,4"/>
     <Setter Property="ClipToBounds" Value="True"/>
   </Style>
@@ -278,7 +370,7 @@
     <Setter Property="Background" Value="{DynamicResource S1}"/>
     <Setter Property="BorderBrush" Value="{DynamicResource Bd}"/>
     <Setter Property="BorderThickness" Value="1"/>
-    <Setter Property="CornerRadius" Value="8"/>
+    <Setter Property="CornerRadius" Value="16"/>
     <Setter Property="Padding" Value="16"/>
   </Style>
 
@@ -297,9 +389,9 @@
       <Setter.Value>
         <ControlTemplate TargetType="Button">
           <Grid Background="Transparent">
-            <Border CornerRadius="4" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"/>
-            <Border x:Name="H" CornerRadius="4" Margin="1" Background="{DynamicResource CtlH}" Opacity="0"/>
-            <Border x:Name="P" CornerRadius="4" Margin="1" Background="{DynamicResource S1Alt}" Opacity="0"/>
+            <Border CornerRadius="16" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"/>
+            <Border x:Name="H" CornerRadius="16" Background="{DynamicResource CardHover}" BorderBrush="{DynamicResource Acc}" BorderThickness="1" Opacity="0"/>
+            <Border x:Name="P" CornerRadius="15" Margin="1" Background="{DynamicResource S1Alt}" Opacity="0"/>
             <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center" HorizontalAlignment="Stretch"/>
           </Grid>
           <ControlTemplate.Triggers>
@@ -326,18 +418,18 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="ToggleButton">
-          <Grid Background="Transparent" MinHeight="68">
-            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+          <Grid Background="Transparent" MinHeight="56">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
             <Border x:Name="H" Grid.ColumnSpan="2" Background="{DynamicResource CtlH}" Opacity="0"/>
-            <ContentPresenter Margin="16,12,12,12" VerticalAlignment="Center" HorizontalAlignment="Stretch"/>
-            <Viewbox x:Name="Chev" Grid.Column="1" Width="12" Height="12" Margin="0,0,16,0" RenderTransformOrigin="0.5,0.5" VerticalAlignment="Center">
+            <ContentPresenter Grid.Column="1" Margin="8,10,18,10" VerticalAlignment="Center" HorizontalAlignment="Stretch"/>
+            <Viewbox x:Name="Chev" Width="14" Height="14" Margin="16,0,0,0" RenderTransformOrigin="0.5,0.5" VerticalAlignment="Center">
               <Viewbox.RenderTransform><RotateTransform/></Viewbox.RenderTransform>
-              <Path Width="20" Height="20" Fill="{DynamicResource Mu}" Data="{DynamicResource Ic.chevron-down}"/>
+              <Path Width="24" Height="24" Stroke="{DynamicResource Mu}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Data="{DynamicResource Ic.chevron-right}"/>
             </Viewbox>
           </Grid>
           <ControlTemplate.Triggers>
             <Trigger Property="IsChecked" Value="True">
-              <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimationUsingKeyFrames Storyboard.TargetName="Chev" Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Base.T}" KeySpline="{StaticResource Motion.Ease}" Value="180"/></DoubleAnimationUsingKeyFrames></Storyboard></BeginStoryboard></Trigger.EnterActions>
+              <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimationUsingKeyFrames Storyboard.TargetName="Chev" Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Base.T}" KeySpline="{StaticResource Motion.Ease}" Value="90"/></DoubleAnimationUsingKeyFrames></Storyboard></BeginStoryboard></Trigger.EnterActions>
               <Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimationUsingKeyFrames Storyboard.TargetName="Chev" Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Base.T}" KeySpline="{StaticResource Motion.Ease}" Value="0"/></DoubleAnimationUsingKeyFrames></Storyboard></BeginStoryboard></Trigger.ExitActions>
             </Trigger>
             <Trigger Property="IsMouseOver" Value="True">
@@ -353,19 +445,21 @@
   <!-- Accent button (.btn.acc): Acc fill, AccT text, a faint AccBd stroke over an AccBd2 bottom edge, 32 px, 4 px corners, min 120 px; AccH on hover, AccP pressed. No glow. -->
   <Style x:Key="Accent" TargetType="Button">
     <Setter Property="Foreground" Value="{DynamicResource AccT}"/>
-    <Setter Property="Background" Value="{DynamicResource Acc}"/>
-    <Setter Property="Height" Value="32"/>
-    <Setter Property="MinWidth" Value="120"/>
-    <Setter Property="Padding" Value="12,0,12,1"/>
+    <Setter Property="Background" Value="{DynamicResource Fill}"/>
+    <Setter Property="Height" Value="40"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="Padding" Value="18,0,18,1"/>
     <Setter Property="FocusVisualStyle" Value="{DynamicResource FocusRing}"/>
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="Button">
           <Grid Background="Transparent">
-            <Border CornerRadius="4" Background="{TemplateBinding Background}" BorderBrush="{DynamicResource AccBd}" BorderThickness="1"/>
-            <Border x:Name="H" CornerRadius="4" Background="{DynamicResource AccH}" Opacity="0"/>
-            <Border x:Name="P" CornerRadius="4" Background="{DynamicResource AccP}" Opacity="0"/>
-            <Border CornerRadius="0,0,4,4" Height="1" VerticalAlignment="Bottom" Background="{DynamicResource AccBd2}"/>
+            <Border CornerRadius="10" Background="{TemplateBinding Background}">
+                <Border.Effect><DropShadowEffect Color="{DynamicResource AccC}" BlurRadius="24" ShadowDepth="8" Direction="270" Opacity="0.35"/></Border.Effect>
+              </Border>
+            <Border x:Name="H" CornerRadius="10" Background="{DynamicResource AccH}" Opacity="0"/>
+            <Border x:Name="P" CornerRadius="10" Background="{DynamicResource AccP}" Opacity="0"/>
             <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
           </Grid>
           <ControlTemplate.Triggers>
@@ -377,7 +471,7 @@
               <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimationUsingKeyFrames Storyboard.TargetName="P" Storyboard.TargetProperty="Opacity"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Fast.T}" KeySpline="{StaticResource Motion.Ease}" Value="1"/></DoubleAnimationUsingKeyFrames></Storyboard></BeginStoryboard></Trigger.EnterActions>
               <Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimationUsingKeyFrames Storyboard.TargetName="P" Storyboard.TargetProperty="Opacity"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Fast.T}" KeySpline="{StaticResource Motion.Exit}" Value="0"/></DoubleAnimationUsingKeyFrames></Storyboard></BeginStoryboard></Trigger.ExitActions>
             </Trigger>
-            <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45"/></Trigger>
+            <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.4"/></Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
       </Setter.Value>
@@ -387,6 +481,7 @@
   <!-- Tile (.tile: Home's Get started, the Install AkariOS chooser): 8 px corners, S1, a Bd stroke (Acc for the recommended one: set its BorderBrush); hover = CtlH, a 2 px rise and a soft Shade shadow (Motion.Base), pressed 99 %. -->
   <Style x:Key="ModeCard" TargetType="Button">
     <Setter Property="Foreground" Value="{DynamicResource Tx}"/>
+    <Setter Property="Background" Value="{DynamicResource S1}"/>
     <Setter Property="BorderBrush" Value="{DynamicResource Bd}"/>
     <Setter Property="Padding" Value="16"/>
     <Setter Property="MinHeight" Value="152"/>
@@ -397,16 +492,16 @@
         <ControlTemplate TargetType="Button">
           <Grid x:Name="Root" Background="Transparent" RenderTransformOrigin="0.5,0.5">
             <Grid.RenderTransform><TransformGroup><TranslateTransform/><ScaleTransform/></TransformGroup></Grid.RenderTransform>
-            <Border x:Name="Sh" CornerRadius="8" Background="{DynamicResource S1}" Opacity="0">
+            <Border x:Name="Sh" CornerRadius="16" Background="{DynamicResource S1}" Opacity="0">
               <Border.Effect><DropShadowEffect Color="{DynamicResource Shade}" BlurRadius="14" ShadowDepth="6" Direction="270" Opacity="1"/></Border.Effect>
             </Border>
-            <Border CornerRadius="8" Background="{DynamicResource S1}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"/>
-            <Border x:Name="H" CornerRadius="8" Margin="1" Background="{DynamicResource CtlH}" Opacity="0"/>
+            <Border CornerRadius="16" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"/>
+            <Border x:Name="H" CornerRadius="16" Background="{DynamicResource CardHover}" BorderBrush="{DynamicResource Acc}" BorderThickness="1" Opacity="0"/>
             <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
           </Grid>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-              <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimationUsingKeyFrames Storyboard.TargetName="H" Storyboard.TargetProperty="Opacity"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Fast.T}" KeySpline="{StaticResource Motion.Ease}" Value="1"/></DoubleAnimationUsingKeyFrames><DoubleAnimationUsingKeyFrames Storyboard.TargetName="Sh" Storyboard.TargetProperty="Opacity"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Base.T}" KeySpline="{StaticResource Motion.Ease}" Value="1"/></DoubleAnimationUsingKeyFrames><DoubleAnimationUsingKeyFrames Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(TranslateTransform.Y)"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Base.T}" KeySpline="{StaticResource Motion.Ease}" Value="-2"/></DoubleAnimationUsingKeyFrames></Storyboard></BeginStoryboard></Trigger.EnterActions>
+              <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimationUsingKeyFrames Storyboard.TargetName="H" Storyboard.TargetProperty="Opacity"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Fast.T}" KeySpline="{StaticResource Motion.Ease}" Value="1"/></DoubleAnimationUsingKeyFrames><DoubleAnimationUsingKeyFrames Storyboard.TargetName="Sh" Storyboard.TargetProperty="Opacity"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Base.T}" KeySpline="{StaticResource Motion.Ease}" Value="1"/></DoubleAnimationUsingKeyFrames><DoubleAnimationUsingKeyFrames Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(TranslateTransform.Y)"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Base.T}" KeySpline="{StaticResource Motion.Ease}" Value="-3"/></DoubleAnimationUsingKeyFrames></Storyboard></BeginStoryboard></Trigger.EnterActions>
               <Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimationUsingKeyFrames Storyboard.TargetName="H" Storyboard.TargetProperty="Opacity"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Fast.T}" KeySpline="{StaticResource Motion.Exit}" Value="0"/></DoubleAnimationUsingKeyFrames><DoubleAnimationUsingKeyFrames Storyboard.TargetName="Sh" Storyboard.TargetProperty="Opacity"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Base.T}" KeySpline="{StaticResource Motion.Exit}" Value="0"/></DoubleAnimationUsingKeyFrames><DoubleAnimationUsingKeyFrames Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(TranslateTransform.Y)"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Base.T}" KeySpline="{StaticResource Motion.Ease}" Value="0"/></DoubleAnimationUsingKeyFrames></Storyboard></BeginStoryboard></Trigger.ExitActions>
             </Trigger>
             <Trigger Property="IsPressed" Value="True">
@@ -414,6 +509,67 @@
               <Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimationUsingKeyFrames Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[1].(ScaleTransform.ScaleX)"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Base.T}" KeySpline="{StaticResource Motion.Ease}" Value="1"/></DoubleAnimationUsingKeyFrames><DoubleAnimationUsingKeyFrames Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[1].(ScaleTransform.ScaleY)"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Base.T}" KeySpline="{StaticResource Motion.Ease}" Value="1"/></DoubleAnimationUsingKeyFrames></Storyboard></BeginStoryboard></Trigger.ExitActions>
             </Trigger>
             <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- A store card (Downloads): the tile without its shadow, there are hundreds. -->
+  <Style x:Key="StoreCard" TargetType="Button">
+    <Setter Property="Foreground" Value="{DynamicResource Tx}"/>
+    <Setter Property="Background" Value="{DynamicResource CardGradient}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource CardBd}"/>
+    <Setter Property="Padding" Value="16"/>
+    <Setter Property="MinHeight" Value="0"/>
+    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+    <Setter Property="FocusVisualStyle" Value="{DynamicResource FocusBox}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Grid x:Name="Root" Background="Transparent" RenderTransformOrigin="0.5,0.5">
+            <Grid.RenderTransform><TransformGroup><TranslateTransform/><ScaleTransform/></TransformGroup></Grid.RenderTransform>
+            <Border CornerRadius="16" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"/>
+            <Border x:Name="H" CornerRadius="16" Background="{DynamicResource CardHover}" BorderBrush="{DynamicResource Acc}" BorderThickness="1" Opacity="0"/>
+            <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimationUsingKeyFrames Storyboard.TargetName="H" Storyboard.TargetProperty="Opacity"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Fast.T}" KeySpline="{StaticResource Motion.Ease}" Value="1"/></DoubleAnimationUsingKeyFrames><DoubleAnimationUsingKeyFrames Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(TranslateTransform.Y)"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Base.T}" KeySpline="{StaticResource Motion.Ease}" Value="-3"/></DoubleAnimationUsingKeyFrames></Storyboard></BeginStoryboard></Trigger.EnterActions>
+              <Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimationUsingKeyFrames Storyboard.TargetName="H" Storyboard.TargetProperty="Opacity"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Fast.T}" KeySpline="{StaticResource Motion.Exit}" Value="0"/></DoubleAnimationUsingKeyFrames><DoubleAnimationUsingKeyFrames Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(TranslateTransform.Y)"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Base.T}" KeySpline="{StaticResource Motion.Ease}" Value="0"/></DoubleAnimationUsingKeyFrames></Storyboard></BeginStoryboard></Trigger.ExitActions>
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+              <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimationUsingKeyFrames Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[1].(ScaleTransform.ScaleX)"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Fast.T}" KeySpline="{StaticResource Motion.Ease}" Value="0.99"/></DoubleAnimationUsingKeyFrames><DoubleAnimationUsingKeyFrames Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[1].(ScaleTransform.ScaleY)"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Fast.T}" KeySpline="{StaticResource Motion.Ease}" Value="0.99"/></DoubleAnimationUsingKeyFrames></Storyboard></BeginStoryboard></Trigger.EnterActions>
+              <Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimationUsingKeyFrames Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[1].(ScaleTransform.ScaleX)"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Base.T}" KeySpline="{StaticResource Motion.Ease}" Value="1"/></DoubleAnimationUsingKeyFrames><DoubleAnimationUsingKeyFrames Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[1].(ScaleTransform.ScaleY)"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Base.T}" KeySpline="{StaticResource Motion.Ease}" Value="1"/></DoubleAnimationUsingKeyFrames></Storyboard></BeginStoryboard></Trigger.ExitActions>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- A folded section's head (the native plain Expander): a chevron, the title, what $End adds; no card. -->
+  <Style x:Key="FoldHead" TargetType="ToggleButton">
+    <Setter Property="Foreground" Value="{DynamicResource Tx}"/>
+    <Setter Property="HorizontalAlignment" Value="Left"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="FocusVisualStyle" Value="{DynamicResource FocusRing}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ToggleButton">
+          <StackPanel Orientation="Horizontal" Background="Transparent">
+            <Viewbox x:Name="Chev" Width="14" Height="14" Margin="0,0,8,0" RenderTransformOrigin="0.5,0.5" VerticalAlignment="Center">
+              <Viewbox.RenderTransform><RotateTransform/></Viewbox.RenderTransform>
+              <Path Width="24" Height="24" Stroke="{DynamicResource Mu}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Data="{DynamicResource Ic.chevron-right}"/>
+            </Viewbox>
+            <ContentPresenter Margin="0,4" VerticalAlignment="Center"/>
+          </StackPanel>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsChecked" Value="True">
+              <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimationUsingKeyFrames Storyboard.TargetName="Chev" Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Base.T}" KeySpline="{StaticResource Motion.Ease}" Value="90"/></DoubleAnimationUsingKeyFrames></Storyboard></BeginStoryboard></Trigger.EnterActions>
+              <Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimationUsingKeyFrames Storyboard.TargetName="Chev" Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Base.T}" KeySpline="{StaticResource Motion.Ease}" Value="0"/></DoubleAnimationUsingKeyFrames></Storyboard></BeginStoryboard></Trigger.ExitActions>
+            </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
       </Setter.Value>
@@ -464,36 +620,76 @@
     </Setter>
   </Style>
 
-  <!-- SelectorBar item (WinUI, the prototype's .selbar button): 40 px, Mu text; hover Sub and Tx; picked = Tx SemiBold, over the bar's 16 x 3 Acc underline that slides to it (New-AkariSelectorBar, UI\Cards.ps1). -->
+  <!-- Chip (the native ChipRadio): a 34 px pill; picked = Fill with AccT text. Sections, Categories, the lists of Downloads, filters, option rows (New-AkariSelectorBar, UI\Cards.ps1). -->
   <Style x:Key="Selector" TargetType="RadioButton">
     <Setter Property="Foreground" Value="{DynamicResource Mu}"/>
-    <Setter Property="Margin" Value="0,0,4,0"/>
-    <Setter Property="FocusVisualStyle" Value="{DynamicResource FocusRing}"/>
+    <Setter Property="Background" Value="{DynamicResource Card}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
+    <Setter Property="FontSize" Value="13"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="Height" Value="34"/>
+    <Setter Property="Padding" Value="15,0,15,1"/>
+    <Setter Property="Margin" Value="0,0,8,8"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="FocusVisualStyle" Value="{DynamicResource FocusPill}"/>
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="RadioButton">
-          <Grid Background="Transparent" Height="40">
-            <Border x:Name="H" CornerRadius="4" Background="{DynamicResource Sub}" Opacity="0"/>
-            <ContentPresenter Margin="12,0,12,1" VerticalAlignment="Center"/>
+          <Grid Background="Transparent">
+            <Border x:Name="B" CornerRadius="17" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"/>
+            <Border x:Name="H" CornerRadius="16" Margin="1" Background="{DynamicResource CtlH}" Opacity="0"/>
+            <Border x:Name="On" CornerRadius="17" Background="{DynamicResource Fill}" BorderBrush="{DynamicResource Fill}" BorderThickness="1" Visibility="Hidden"/>
+            <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
           </Grid>
           <ControlTemplate.Triggers>
-            <Trigger Property="IsMouseOver" Value="True">
-              <Setter Property="Foreground" Value="{DynamicResource Tx}"/>
-              <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimationUsingKeyFrames Storyboard.TargetName="H" Storyboard.TargetProperty="Opacity"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Fast.T}" KeySpline="{StaticResource Motion.Ease}" Value="1"/></DoubleAnimationUsingKeyFrames></Storyboard></BeginStoryboard></Trigger.EnterActions>
-              <Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimationUsingKeyFrames Storyboard.TargetName="H" Storyboard.TargetProperty="Opacity"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Fast.T}" KeySpline="{StaticResource Motion.Exit}" Value="0"/></DoubleAnimationUsingKeyFrames></Storyboard></BeginStoryboard></Trigger.ExitActions>
-            </Trigger>
-            <Trigger Property="IsChecked" Value="True"><Setter Property="Foreground" Value="{DynamicResource Tx}"/><Setter Property="FontWeight" Value="SemiBold"/></Trigger>
+            <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="{DynamicResource Tx}"/><Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimationUsingKeyFrames Storyboard.TargetName="H" Storyboard.TargetProperty="Opacity"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Fast.T}" KeySpline="{StaticResource Motion.Ease}" Value="1"/></DoubleAnimationUsingKeyFrames></Storyboard></BeginStoryboard></Trigger.EnterActions><Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimationUsingKeyFrames Storyboard.TargetName="H" Storyboard.TargetProperty="Opacity"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Fast.T}" KeySpline="{StaticResource Motion.Exit}" Value="0"/></DoubleAnimationUsingKeyFrames></Storyboard></BeginStoryboard></Trigger.ExitActions></Trigger>
+            <Trigger Property="IsChecked" Value="True"><Setter Property="Foreground" Value="{DynamicResource AccT}"/><Setter TargetName="On" Property="Visibility" Value="Visible"/></Trigger>
+            <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.4"/></Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
       </Setter.Value>
     </Setter>
   </Style>
 
-  <!-- NavigationView item (the prototype's .ni): 36 px, 4 px corners, 4 px in from the pane's sides; Sub on hover and while selected, SubP pressed. The icon (regular, filled in AccText when selected) and label are built in UI\Shell.ps1; the selection indicator is the pane's own NavPill. -->
-  <Style x:Key="NavItem" TargetType="RadioButton">
+  <!-- Browser chip (Install AkariOS): the browser's own logo in a 38 px pill; picked = an Acc edge over AccSoft, so the logo stays clear. -->
+  <Style x:Key="BrowserChip" TargetType="RadioButton">
     <Setter Property="Foreground" Value="{DynamicResource Tx}"/>
-    <Setter Property="Margin" Value="4,2"/>
-    <Setter Property="Padding" Value="12,0"/>
+    <Setter Property="Background" Value="{DynamicResource Card}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
+    <Setter Property="FontSize" Value="13"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="Height" Value="38"/>
+    <Setter Property="Padding" Value="9,0"/>
+    <Setter Property="Margin" Value="0,0,8,8"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="FocusVisualStyle" Value="{DynamicResource FocusPill}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="RadioButton">
+          <Grid Background="Transparent">
+            <Border x:Name="B" CornerRadius="19" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"/>
+            <Border x:Name="H" CornerRadius="18" Margin="1" Background="{DynamicResource CtlH}" Opacity="0"/>
+            <Border x:Name="On" CornerRadius="19" Background="{DynamicResource AccSoft}" BorderBrush="{DynamicResource Acc}" BorderThickness="1" Visibility="Hidden"/>
+            <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="{DynamicResource Tx}"/><Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimationUsingKeyFrames Storyboard.TargetName="H" Storyboard.TargetProperty="Opacity"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Fast.T}" KeySpline="{StaticResource Motion.Ease}" Value="1"/></DoubleAnimationUsingKeyFrames></Storyboard></BeginStoryboard></Trigger.EnterActions><Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimationUsingKeyFrames Storyboard.TargetName="H" Storyboard.TargetProperty="Opacity"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Fast.T}" KeySpline="{StaticResource Motion.Exit}" Value="0"/></DoubleAnimationUsingKeyFrames></Storyboard></BeginStoryboard></Trigger.ExitActions></Trigger>
+            <Trigger Property="IsChecked" Value="True"><Setter Property="Foreground" Value="{DynamicResource Tx}"/><Setter TargetName="On" Property="Visibility" Value="Visible"/></Trigger>
+            <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.4"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- A page in the sidebar: 38 px, Mu text and icon; Tx and NavHover on hover; the picked one white over the red NavPill, which the pane slides under it (UI\Shell.ps1). -->
+  <Style x:Key="NavItem" TargetType="RadioButton">
+    <Setter Property="Foreground" Value="{DynamicResource Mu}"/>
+    <Setter Property="FontSize" Value="14"/>
+    <Setter Property="FontWeight" Value="Medium"/>
+    <Setter Property="Height" Value="38"/>
+    <Setter Property="Margin" Value="0,0,0,2"/>
+    <Setter Property="Cursor" Value="Hand"/>
     <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
     <Setter Property="FocusVisualStyle" Value="{DynamicResource FocusRing}"/>
     <Setter Property="ToolTipService.InitialShowDelay" Value="600"/>
@@ -501,25 +697,13 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="RadioButton">
-          <Grid Background="Transparent" Height="36">
-            <Border x:Name="Sel" CornerRadius="4" Background="{DynamicResource Sub}" Opacity="0"/>
-            <Border x:Name="H" CornerRadius="4" Background="{DynamicResource Sub}" Opacity="0"/>
-            <Border x:Name="P" CornerRadius="4" Background="{DynamicResource SubP}" Opacity="0"/>
-            <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center" HorizontalAlignment="Stretch"/>
+          <Grid Background="Transparent">
+            <Border x:Name="H" CornerRadius="10" Background="{DynamicResource NavHover}" Opacity="0"/>
+            <ContentPresenter Margin="14,0" VerticalAlignment="Center" HorizontalAlignment="Stretch"/>
           </Grid>
           <ControlTemplate.Triggers>
-            <Trigger Property="IsMouseOver" Value="True">
-              <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimationUsingKeyFrames Storyboard.TargetName="H" Storyboard.TargetProperty="Opacity"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Fast.T}" KeySpline="{StaticResource Motion.Ease}" Value="1"/></DoubleAnimationUsingKeyFrames></Storyboard></BeginStoryboard></Trigger.EnterActions>
-              <Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimationUsingKeyFrames Storyboard.TargetName="H" Storyboard.TargetProperty="Opacity"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Fast.T}" KeySpline="{StaticResource Motion.Exit}" Value="0"/></DoubleAnimationUsingKeyFrames></Storyboard></BeginStoryboard></Trigger.ExitActions>
-            </Trigger>
-            <Trigger Property="IsPressed" Value="True">
-              <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimationUsingKeyFrames Storyboard.TargetName="P" Storyboard.TargetProperty="Opacity"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Fast.T}" KeySpline="{StaticResource Motion.Ease}" Value="1"/></DoubleAnimationUsingKeyFrames></Storyboard></BeginStoryboard></Trigger.EnterActions>
-              <Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimationUsingKeyFrames Storyboard.TargetName="P" Storyboard.TargetProperty="Opacity"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Fast.T}" KeySpline="{StaticResource Motion.Exit}" Value="0"/></DoubleAnimationUsingKeyFrames></Storyboard></BeginStoryboard></Trigger.ExitActions>
-            </Trigger>
-            <Trigger Property="IsChecked" Value="True">
-              <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimationUsingKeyFrames Storyboard.TargetName="Sel" Storyboard.TargetProperty="Opacity"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Fast.T}" KeySpline="{StaticResource Motion.Ease}" Value="1"/></DoubleAnimationUsingKeyFrames></Storyboard></BeginStoryboard></Trigger.EnterActions>
-              <Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimationUsingKeyFrames Storyboard.TargetName="Sel" Storyboard.TargetProperty="Opacity"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Fast.T}" KeySpline="{StaticResource Motion.Exit}" Value="0"/></DoubleAnimationUsingKeyFrames></Storyboard></BeginStoryboard></Trigger.ExitActions>
-            </Trigger>
+            <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="{DynamicResource Tx}"/><Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimationUsingKeyFrames Storyboard.TargetName="H" Storyboard.TargetProperty="Opacity"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Fast.T}" KeySpline="{StaticResource Motion.Ease}" Value="1"/></DoubleAnimationUsingKeyFrames></Storyboard></BeginStoryboard></Trigger.EnterActions><Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimationUsingKeyFrames Storyboard.TargetName="H" Storyboard.TargetProperty="Opacity"><SplineDoubleKeyFrame KeyTime="{StaticResource Motion.Fast.T}" KeySpline="{StaticResource Motion.Exit}" Value="0"/></DoubleAnimationUsingKeyFrames></Storyboard></BeginStoryboard></Trigger.ExitActions></Trigger>
+            <Trigger Property="IsChecked" Value="True"><Setter Property="Foreground" Value="{DynamicResource AccT}"/><Setter TargetName="H" Property="Visibility" Value="Hidden"/></Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
       </Setter.Value>
@@ -545,4 +729,35 @@
     </Setter>
   </Style>
 
+  <!-- A pill RadioButton (One-click's browser row and Customize chips): 34 px, 10 px corners, AccSoft + AccText when picked. -->
+  <Style x:Key="PillRadio" TargetType="RadioButton">
+    <Setter Property="Foreground" Value="{DynamicResource Mu}"/>
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="FontFamily" Value="{DynamicResource FontText}"/>
+    <Setter Property="FontSize" Value="13"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="Padding" Value="14,7"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="FocusVisualStyle" Value="{DynamicResource FocusRing}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="RadioButton">
+          <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="10" Padding="{TemplateBinding Padding}">
+            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Ctl}"/>
+              <Setter Property="Foreground" Value="{DynamicResource Tx}"/>
+            </Trigger>
+            <Trigger Property="IsChecked" Value="True">
+              <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccSoft}"/>
+              <Setter Property="Foreground" Value="{DynamicResource AccText}"/>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
 </ResourceDictionary>

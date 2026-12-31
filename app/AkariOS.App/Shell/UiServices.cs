@@ -201,7 +201,7 @@ public sealed class ContentDetailsDialog(IDialogService dialogs) : ITweakDetails
     }
 }
 
-/// <summary>One-click's hand-off (Start-AkariOneClick): the preset Program runs in a console once the window closes.</summary>
+/// <summary>One-click's hand-off (Start-AkariOneClick): the preset the window's install screen runs (InstallRunViewModel).</summary>
 public sealed class OneClickHandoff(Action<Core.Presets.Preset> start)
 {
     public void Start(Core.Presets.Preset preset) => start(preset);

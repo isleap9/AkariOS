@@ -744,7 +744,7 @@ public sealed class IsoBuilderTests : IDisposable
     // ---- the other changes, closing
 
     [Fact]
-    public async Task Optimize_changes_wait_for_a_long_job_and_a_Guided_Run_or_a_restart_is_refused()
+    public async Task Optimize_changes_wait_for_a_long_job_and_One_click_or_a_restart_is_refused()
     {
         var (t, iso, _, _) = Picked(fixtures: true);
         t.Work.Hold = true;
@@ -756,11 +756,10 @@ public sealed class IsoBuilderTests : IDisposable
         Assert.Null(t.Fix("Plain"));
         Assert.Equal(1, t.Catalogue.Queued);
 
-        // Install AkariOS and the PC's restart: refused, saying what runs
-        t.Install.Selection["fix-plain"] = new Core.Tweaks.Pending("fix-plain", "Plain", Core.Tweaks.TweakMode.Apply, null, false, "Default", "Optimized");
-        await t.Install.ApplyAsync();
-        Assert.Equal("Copying the ISO and reading its editions is still running. Apply these when it is done.", t.Dialogs.Asked[^1]);
-        Assert.False(t.Install.Running);
+        // One-click and the PC's restart: refused, saying what runs
+        await t.Install.StartOneClickAsync();
+        Assert.Equal("Wait until the changes running now are done, then start One-click.", t.Dialogs.Asked[^1]);
+        Assert.Empty(t.OneClicks);
         await t.Catalogue.RestartPcAsync();
         Assert.Equal("Copying the ISO and reading its editions is still running. Restart when it is done.", t.Dialogs.Asked[^1]);
         Assert.Equal(0, t.Shutdown.Restarts);

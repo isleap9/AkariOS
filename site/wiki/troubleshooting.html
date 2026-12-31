@@ -100,16 +100,18 @@
       <p class="lead">Most problems leave a clear line in the log and can be fixed from the app. This page covers the common ones. For a bug report, save a support file first (see below).</p>
       <h2 id="first-steps-for-any-problem">First steps for any problem</h2>
       <ol>
-      <li><strong>Settings &gt; Recovery &gt; Save a support file</strong> saves a zip of the logs, state, settings, run record and <code>system.txt</code> with your names removed. Attach it to an issue: https://github.com/isleap9/AkariOS/issues</li>
-      <li>Find the log:</li>
+      <li><strong>Settings &gt; Recovery &gt; Save a support file</strong> saves a zip of the logs, state, settings, run record and <code>system.txt</code> with your names removed. Attach it to an issue: <a href="https://github.com/isleap9/AkariOS/issues" target="_blank" rel="noopener">https://github.com/isleap9/AkariOS/issues</a></li>
+      <li>Find the log:
       <ul>
       <li>PowerShell app: <code>%LOCALAPPDATA%\Akari\akari.log</code> (older half <code>akari.log.1</code>; Settings &gt; Recovery &gt; Logs opens the folder)</li>
       <li>native app: <code>%LOCALAPPDATA%\AkariOS.Native\akari.log</code></li>
-      </ul>
+      </ul></li>
       <li>Note what you were doing and any error text on screen or in the log.</li>
       <li>Ask in the <a href="https://discord.gg/px2W4VyQK4" target="_blank" rel="noopener">Discord</a> if you want to talk it through.</li>
-      </ul>
+      </ol>
       <h2 id="installation-and-startup">Installation and startup</h2>
+      <h3 id="does-akarios-work-on-windows-10">Does AkariOS work on Windows 10?</h3>
+      <p>No. Since 2.5.0 only Windows 11 is supported and tested. The app doesn't block Windows 10, but nothing is checked there: don't update, and stay on <a href="https://github.com/isleap9/AkariOS/releases/tag/v2.4.0" target="_blank" rel="noopener">2.4.0</a>.</p>
       <h3 id="windows-says-windows-protected-your-pc-or-smartscreen-blocks-it">Windows says &quot;Windows protected your PC&quot; or SmartScreen blocks it</h3>
       <p><code>AkariOS.exe</code>, <code>AkariOS-Native-Setup.exe</code> and the native exe are not code-signed. Click <strong>More info</strong>, then <strong>Run anyway</strong>. If you downloaded the zip, right-click the zip &gt; <strong>Properties</strong> &gt; <strong>Unblock</strong> before extracting.</p>
       <h3 id="my-antivirus-flags-akarios">My antivirus flags AkariOS</h3>
@@ -119,7 +121,7 @@
       <h3 id="the-powershell-app-starts-but-the-window-is-blank-or-closes">The PowerShell app starts but the window is blank or closes</h3>
       <p>Run <code>Akari.ps1</code> from an elevated PowerShell to see the console errors, or read <code>%LOCALAPPDATA%\Akari\akari.log</code>. A crashed launch writes the error there (and shows a message box if WPF loaded). Common causes: missing <code>UI</code>/<code>Tweaks</code> folders after a partial extraction (extract the whole zip) or Windows PowerShell 5.1 not available.</p>
       <h3 id="the-native-app-wont-start-or-closes-at-launch">The native app won't start or closes at launch</h3>
-      <p>Run it from a normal, elevated command prompt (<code>&quot;C:\Program Files\AkariOS\AkariOS-Native.exe&quot;</code>) and read <code>%LOCALAPPDATA%\AkariOS.Native\akari.log</code>. If it was installed over an old copy, reinstall <code>AkariOS-Native-Setup.exe</code>. The native app requires 64-bit Windows 10 or 11; the installer checks the version.</p>
+      <p>Run it from a normal, elevated command prompt (<code>&quot;C:\Program Files\AkariOS\AkariOS-Native.exe&quot;</code>) and read <code>%LOCALAPPDATA%\AkariOS.Native\akari.log</code>. If it was installed over an old copy, reinstall <code>AkariOS-Native-Setup.exe</code>. The native app requires 64-bit Windows 11.</p>
       <h3 id="my-update-fails-or-says-it-is-blocked">My update fails or says it is blocked</h3>
       <ul>
       <li><strong>Developer copy:</strong> a folder with <code>.git</code> (PowerShell app) or an unpublished native build can't self-update; use <code>git pull</code> or a release build.</li>
@@ -144,11 +146,11 @@
       <ul>
       <li>Antivirus or a Windows policy protected the key or file.</li>
       <li>A service or feature was already removed by another change (it often counts as done).</li>
-      <li>The PC is not in the state the Tweak needs (for example a GPU vendor Tweak on another card, or a Windows 10/11-only Tweak).</li>
+      <li>The PC is not in the state the Tweak needs (for example a GPU vendor Tweak on another card, or a laptop-only Tweak on a desktop).</li>
       <li>A winget install failed (see app installs below).</li>
       </ul>
       <h3 id="my-setting-went-back-to-windows-default-after-an-update">My setting went back to Windows' default after an update</h3>
-      <p>Windows updates can reset some settings. Open <strong>Settings &gt; Recovery &gt; Check my setup</strong> (or click <strong>Review</strong> on Home's drift InfoBar). It finds settings AkariOS set that no longer match and opens Guided's Tweaks step with them ticked so you can re-apply them. Both apps keep their own <code>expected.json</code>.</p>
+      <p>Windows updates can reset some settings. In the PowerShell app, open <strong>Settings &gt; Recovery &gt; Check my setup</strong> (or click <strong>Review</strong> on Home's drift InfoBar). It finds settings AkariOS set that no longer match and opens Guided's Tweaks step with them ticked so you can re-apply them. In the native app, open the page in Optimize and use <strong>Apply recommended</strong>.</p>
       <h3 id="undo-the-last-run-says-nothing-can-be-undone">Undo the last run says nothing can be undone</h3>
       <p>Undo covers settings from the last <strong>Guided Run</strong> or <strong>run in phases</strong> (One-click, CLI presets). Single changes made in Optimize are reverted from their own cards (turn the switch off or pick Windows default). Actions, app removals and installs can't be undone by Undo; the dialog lists them. If the last record was already undone, it is renamed <code>.undone</code> and the next Undo goes one record further back.</p>
       <h3 id="i-want-my-original-values-back-for-one-tweak">I want my original values back for one Tweak</h3>
@@ -160,7 +162,7 @@
       <h3 id="defender-uac-or-another-security-setting-wont-stay-changed">Defender, UAC or another security setting won't stay changed</h3>
       <p>These keys are protected from a normal administrator; AkariOS writes them as TrustedInstaller and uses Safe Mode where needed (Defender settings in One-click). If an antivirus or Windows Tamper Protection blocks it, the change fails and the log says so. Turn off Tamper Protection/third-party protection or revert the change, and reboot once Windows asks.</p>
       <h3 id="the-whole-one-click-run-stopped-after-a-restart">The whole one-click run stopped after a restart</h3>
-      <p>Uninterrupted runs resume by themselves. If you powered off mid-phase, Windows may not have run the RunOnce yet: start AkariOS again; if <code>run.json</code> exists, the PowerShell app can continue with <code>Akari.ps1 -Resume</code> (native: <code>AkariOS-Native.exe --resume</code>). Otherwise start the setup again. Check <code>akari.log</code> for the stop reason (a Safe Mode failure logs it).</p>
+      <p>Uninterrupted runs resume by themselves. If you powered off mid-phase, Windows may not have run the RunOnce yet: start AkariOS again and a saved One-click continues in the install screen. A preset started from the command line continues with <code>Akari.ps1 -Resume</code> (native: <code>AkariOS-Native.exe --resume</code>). If nothing was saved, start the setup again. Check <code>akari.log</code> for the stop reason (a Safe Mode failure logs it).</p>
       <h2 id="apps-and-store">Apps and Store</h2>
       <h3 id="an-app-install-fails">An app install fails</h3>
       <ol>
@@ -169,7 +171,7 @@
       <li>Some installers need a restart before the app works; the result says so.</li>
       <li>Portable packages (CPU-Z, OCCT, O&amp;O ShutUp10++) are installed for all users automatically when run elevated. If an app still can't be found, install it normally from its website.</li>
       <li>Read <code>akari.log</code> for winget's exact error.</li>
-      </ul>
+      </ol>
       <h3 id="a-removed-store-app-wont-come-back">A removed Store app won't come back</h3>
       <p>Go to <strong>Downloads &gt; Windows apps</strong> (or <strong>Restore removed apps</strong> in Downloads), find the app marked <strong>Removed</strong>, and click <strong>Install</strong>. It needs the Microsoft Store and internet. Some apps are no longer on the Store or are installed by Windows on demand; <strong>Optimize &gt; Advanced &gt; Features</strong> or Windows' own Store handles those.</p>
       <h3 id="a-feature-windows-feature-optional-feature-cant-be-removed-or-added">A feature (Windows feature / optional feature) can't be removed or added</h3>
@@ -202,7 +204,8 @@
       <ul>
       <li><strong>No Legacy page:</strong> the old frozen AkariOS-Ultimate scripts are only in the PowerShell app.</li>
       <li><strong>Graphics cards page shows no live numbers or tuning:</strong> NVIDIA's library (NVML) is needed for live numbers on NVIDIA cards; other makers show facts and profiles where supported. The app still works without it.</li>
-      <li><strong>One-click closes the window then opens a console:</strong> this is expected; the console runs the preset and closes when done. Collect <code>akari.log</code> if it fails.</li>
+      <li><strong>A console opens in the middle of One-click:</strong> this is expected in Safe Mode, in both apps; the install screen comes back with normal Windows. Collect <code>akari.log</code> if it fails.</li>
+      <li><strong>No Guided, Import / Export or Check my setup:</strong> they are only in the PowerShell app since 2.5.0.</li>
       <li><strong>Competitive Mode didn't put things back:</strong> if the app closed or crashed during a session, the next launch offers to put the changed settings back and lists any notes in <code>akari.log</code>.</li>
       </ul>
       <h2 id="where-to-get-help">Where to get help</h2>
@@ -231,7 +234,7 @@
         <svg viewBox="0 0 344 336" aria-hidden="true"><polygon fill="#F5F5F5" points="22,312 172,22 254,190 222,208 172,108 74,312"/><polygon fill="#E5262D" points="122,312 266,204 324,312 282,312 250,252 170,312"/></svg>
         <span>AkariOS</span>
       </a>
-      <p class="footer-version">These docs describe AkariOS <span class="ver">v2.4.0</span></p>
+      <p class="footer-version">These docs describe AkariOS <span class="ver">v2.5.0</span></p>
     </div>
     <ul class="footer-links">
       <li><a href="../index.html">Home</a></li>

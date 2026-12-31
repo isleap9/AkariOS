@@ -12,6 +12,7 @@
     <!-- non-script data files the handlers copy or read (images, .reg, .txt, .xml, .nip, .cfg, app configs, presets) -->
     <EmbeddedResource Include="$(AkariSrc)Tweaks\*\**\*" Exclude="$(AkariSrc)Tweaks\*\**\*.ps1;$(AkariSrc)Tweaks\*\**\*.psd1" LogicalName="src/Tweaks/%(RecursiveDir)%(Filename)%(Extension)" />
     <EmbeddedResource Include="$(AkariSrc)Presets\*.json" LogicalName="src/Presets/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Presets\AkariOS-Lite.json" LogicalName="src/Presets/AkariOS-Lite.json" />
     <EmbeddedResource Include="$(AkariSrc)OneClick\*" LogicalName="src/OneClick/%(Filename)%(Extension)" />
     <EmbeddedResource Include="$(AkariSrc)Assets\ascii.txt" LogicalName="src/Assets/ascii.txt" />
   </ItemGroup>

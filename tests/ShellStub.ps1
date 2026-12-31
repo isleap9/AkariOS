@@ -10,8 +10,6 @@ $StepBack = [Windows.Controls.Button]::new(); $StepNext = [Windows.Controls.Butt
 $StepLabel = [Windows.Controls.TextBlock]::new(); $StepFill = [Windows.Shapes.Rectangle]::new()
 $Heading = [Windows.Controls.TextBlock]::new(); $Crumbs = [Windows.Controls.StackPanel]::new(); $PageHeader = [Windows.Controls.Grid]::new()
 $HeaderLead = [Windows.Controls.TextBlock]::new(); $HeaderActions = [Windows.Controls.ContentControl]::new()
-$PageFooterHost = [Windows.Controls.ContentControl]::new()
-function Set-AkariPageFooter($Content) { $PageFooterHost.Content = $Content }
 $Search = [Windows.Controls.TextBox]::new()
 $Layer = [Windows.Controls.Border]::new()
 $script:History = [Collections.Generic.List[object]]::new()
@@ -24,7 +22,7 @@ function Set-AkariHeader($Parts, [string]$Lead = '', $Actions = $null) {
     $p = @($Parts)
     if (-not $p.Count) { $Heading.Text = ''; return }
     for ($i = 0; $i -lt $p.Count - 1; $i++) { [void]$Crumbs.Children.Add([Windows.Controls.TextBlock]@{ Text = $(if ($p[$i] -is [array]) { $p[$i][0] } else { $p[$i] }) }) }
-    $Heading.Text = if ($p[-1] -is [array]) { $p[-1][0] } else { $p[-1] }
+    $Heading.Text = if ($p[-1] -is [array]) { $p[-1][0] } elseif ($p[-1] -is [hashtable]) { "$($p[-1].First)$($p[-1].Accent)" } else { $p[-1] }
 }
 function Push-AkariHistory { $script:History.Add(@{ Cat = $script:Cat; Mode = $script:Mode; Step = $script:Step }) }
 function Set-AkariFooter([bool]$On) { $StepFooter.Visibility = if ($On) { 'Visible' } else { 'Collapsed' } }

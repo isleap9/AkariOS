@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Settings, recovery &amp; undo · AkariOS Wiki</title>
-<meta name="description" content="Settings is the gear item in the sidebar (called Settings in the PowerShell app and Settings in the native app). It holds Appearance, Settings files, Recovery and About. Its page h">
+<meta name="description" content="Settings is at the bottom of the sidebar in both apps. It holds Appearance, Recovery and About, plus Settings files in the PowerShell app.">
 <meta name="theme-color" content="#0a0a0c">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Settings, recovery &amp; undo · AkariOS Wiki">
-<meta property="og:description" content="Settings is the gear item in the sidebar (called Settings in the PowerShell app and Settings in the native app). It holds Appearance, Settings files, Recovery and About. Its page h">
+<meta property="og:description" content="Settings is at the bottom of the sidebar in both apps. It holds Appearance, Recovery and About, plus Settings files in the PowerShell app.">
 <meta property="og:image" content="https://raw.githubusercontent.com/isleap9/AkariOS/main/src/Assets/AkariLogo.png">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -97,16 +97,16 @@
     <article class="docs-content">
       <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Wiki</a><span class="sep">/</span><span>Settings, recovery &amp; undo</span></nav>
       <h1>Settings, recovery &amp; undo, <span class="g">built to be undone.</span></h1>
-      <p class="lead"><strong>Settings</strong> is the gear item in the sidebar (called <strong>Settings</strong> in the PowerShell app and <strong>Settings</strong> in the native app). It holds Appearance, Settings files, Recovery and About. Its page has these sections in the PowerShell app; the native app has its own Settings page with the same tools and a few look differences.</p>
+      <p class="lead"><strong>Settings</strong> is at the bottom of the sidebar in both apps. It holds Appearance, Recovery and About, plus Settings files in the PowerShell app.</p>
       <h2 id="appearance">Appearance</h2>
       <p>In the PowerShell app:</p>
       <ul>
-      <li><strong>App theme:</strong> Light, Dark, Use system setting. Switching cross-fades and follows Windows' theme changes while set to system.</li>
+      <li><strong>App theme:</strong> Light, Dark, System. Switching cross-fades and follows Windows' theme changes while set to system.</li>
       <li><strong>Accent colour:</strong> <strong>Akari crimson</strong>, or follow Windows' accent colour. The whole app updates at once.</li>
       <li><strong>Animation effects:</strong> follows Windows; turn it off in the app to stop the motion immediately.</li>
       </ul>
-      <p>The native app has <strong>App theme</strong> (Light, Dark, System) and follows Windows' animation effects (reduced motion) automatically. Its red, black and white look is the Rust UI design ported to WPF.</p>
-      <h2 id="settings-files">Settings files</h2>
+      <p>The native app has <strong>App theme</strong> (Light, Dark, System) and follows Windows' animation effects (reduced motion) automatically.</p>
+      <h2 id="settings-files-powershell-app">Settings files (PowerShell app)</h2>
       <ul>
       <li><strong>Import settings</strong> and <strong>Export settings</strong>: see <a href="import-export.html">Import / Export</a>. Exported files are presets and can be loaded on another PC through Guided.</li>
       </ul>
@@ -126,14 +126,13 @@
       <li>After a successful Undo the record is renamed <code>&lt;name&gt;.undone</code> so the next Undo goes one Run further back. The newest 10 records are kept (undone ones count).</li>
       <li>The Undo asks first with the list of what will change, then runs as a job and reports failures. Explorer restarts once if needed.</li>
       </ul>
-      <h3 id="check-my-setup">Check my setup</h3>
+      <h3 id="check-my-setup-powershell-app">Check my setup (PowerShell app)</h3>
       <p>Windows updates can reset some values. The drift check compares <code>expected.json</code> - what AkariOS last set - with the live States:</p>
       <ul>
       <li>It runs in the background at launch, only when Windows' build or update revision changed since the last check.</li>
       <li><strong>Check my setup</strong> runs it by hand at any time.</li>
       <li>When settings drifted back, Home shows an InfoBar with <strong>Review</strong> (and <code>Settings</code> offers the review). Review opens <strong>Guided's Tweaks step</strong> with the drifted settings already ticked, so you can see them and apply them again.</li>
       <li>Unknown States are ignored; Actions, Group Entries and Tweaks this PC no longer meets are left out.</li>
-      <li>The two apps keep separate <code>expected.json</code> files next to their own <code>state.json</code>.</li>
       </ul>
       <h3 id="save-a-support-file">Save a support file</h3>
       <p>Saves <code>AkariOS-support-&lt;yyyyMMdd-HHmm&gt;.zip</code> where you choose. It contains the logs, <code>activity.json</code>, <code>state.json</code>, <code>settings.json</code>, <code>run.json</code> when there is one, the last used preset, and <code>system.txt</code> with: AkariOS version, Windows build, edition, chassis, VM or not, Safe Mode, admin, GPUs and driver versions. Profile paths and your user and computer names are replaced with <code>&lt;user&gt;</code> and <code>&lt;pc&gt;</code> in every text file. Nothing is uploaded anywhere: you attach the zip to an issue yourself.</p>
@@ -145,7 +144,7 @@
       <li>The update check runs quietly at launch. When a newer release is found and you are on Home, a prompt shows the notes with <strong>Update now / Later</strong>; later it stays in Home's update InfoBar.</li>
       <li><strong>Update now</strong> downloads the release, verifies its SHA-256 and version, closes AkariOS, installs the update and opens it again. Your settings and presets stay.</li>
       <li>The PowerShell app updates the folder it runs from (<code>C:\AkariOS</code>, or the portable folder). It refuses to update while a Run in phases is saved, changes are applying or a job is running, and a developer copy with a <code>.git</code> folder is blocked.</li>
-      <li>The native app updates its installed copy with the release's setup silently and relaunches. It refuses a developer build, a saved Run in phases, a busy shell or a Guided Run.</li>
+      <li>The native app updates its installed copy with the release's setup silently and relaunches. It refuses a developer build, a saved Run in phases or while changes are running.</li>
       <li>The update needs GitHub's release API; rate limits show when they reset. If you installed through the one-liner, running it again also updates.</li>
       <li>Also in About: links (GitHub, Report a bug, Discord, License), the credits and a link to <code>CREDITS.md</code> (every credit, tweak by tweak).</li>
       </ul>
@@ -192,7 +191,7 @@
       <h2 id="keyboard-shortcuts">Keyboard shortcuts</h2>
       <ul>
       <li><strong>Ctrl+F</strong> or <strong>Ctrl+E</strong> opens the search and focuses it (and opens the pane when compact); <strong>Enter</strong> opens the results or selected suggestion.</li>
-      <li><strong>Alt+Left</strong> goes back in page history (the title bar's Back button does the same).</li>
+      <li><strong>Alt+Left</strong> goes back in page history (the mouse's Back button does the same).</li>
       <li><strong>/</strong> focuses the wiki search on the website.</li>
       </ul>
       <h2 id="related-pages">Related pages</h2>
@@ -222,7 +221,7 @@
         <svg viewBox="0 0 344 336" aria-hidden="true"><polygon fill="#F5F5F5" points="22,312 172,22 254,190 222,208 172,108 74,312"/><polygon fill="#E5262D" points="122,312 266,204 324,312 282,312 250,252 170,312"/></svg>
         <span>AkariOS</span>
       </a>
-      <p class="footer-version">These docs describe AkariOS <span class="ver">v2.4.0</span></p>
+      <p class="footer-version">These docs describe AkariOS <span class="ver">v2.5.0</span></p>
     </div>
     <ul class="footer-links">
       <li><a href="../index.html">Home</a></li>

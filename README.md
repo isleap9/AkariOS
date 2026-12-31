@@ -10,12 +10,12 @@
 
 **Windows, tuned for games.**
 
-Debloat and optimize Windows 10 22H2 and Windows 11 for gaming. You see every change before it happens,<br>
+Debloat and optimize Windows 11 for gaming. You see every change before it happens,<br>
 and almost every change can be put back to the Windows default.
 
 [![Release](https://img.shields.io/github/v/release/isleap9/AkariOS?style=flat-square&color=ff6b7d&label=release)](https://github.com/isleap9/AkariOS/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/isleap9/AkariOS/total?style=flat-square&color=27272a)](https://github.com/isleap9/AkariOS/releases)
-[![Windows](https://img.shields.io/badge/Windows-10%2022H2%20%7C%2011-0078D4?style=flat-square&logo=windows11&logoColor=white)](#requirements)
+[![Windows](https://img.shields.io/badge/Windows-11-0078D4?style=flat-square&logo=windows11&logoColor=white)](#requirements)
 [![PowerShell](https://img.shields.io/badge/PowerShell-5.1-5391FE?style=flat-square&logo=powershell&logoColor=white)](#requirements)
 [![License](https://img.shields.io/github/license/isleap9/AkariOS?style=flat-square&color=27272a)](LICENSE)
 [![Discord](https://img.shields.io/badge/Discord-join-5865F2?style=flat-square&logo=discord&logoColor=white)](https://discord.gg/px2W4VyQK4)
@@ -49,7 +49,7 @@ latest version.
 - **440+** revertible tweaks in **33** categories
 - **290** apps to install through winget
 - **148** preinstalled Store apps to remove
-- One-click or Guided setup, restarts handled for you
+- One-click, Lite or Guided setup, restarts handled for you
 - Your own Windows 11 ISO and install USB answer file
 
 </td>
@@ -74,7 +74,7 @@ latest version.
 | ⚡ **One-line install** *(recommended)* | The command above | Installs to `C:\AkariOS` with shortcuts, verified by SHA-256. Run again to update. |
 | 📦 **Portable zip** | `AkariOS-<version>.zip` | Unpack anywhere and run `AkariOS.exe`, a small launcher that starts `Akari.ps1` as administrator. |
 | 📜 **Individual scripts** | `AkariOS-Scripts-<version>.zip` | Every tweak as its own PowerShell script, made from the app's own tweak files. |
-| **Native app** | `AkariOS-Native-Setup.exe` | A WPF app on .NET 10 with its own installer and uninstaller. Shares presets with the PowerShell app. |
+| **Native app** | `AkariOS-Native-Setup.exe` | A WPF app on .NET 10 with its own installer and uninstaller. Adds One-click Lite, graphics card tuning and Competitive Mode. |
 
 All four are on [Releases](https://github.com/isleap9/AkariOS/releases/latest). The PowerShell app and the native app
 update themselves from their About / Settings pages.
@@ -96,7 +96,7 @@ Installers menu; Store apps, Optional features and Windows features list what is
 
 ### Requirements
 
-- Windows 10 22H2 or Windows 11
+- Windows 11 (Windows 10 is no longer supported since 2.5.0; [2.4.0](https://github.com/isleap9/AkariOS/releases/tag/v2.4.0) is the last release for it)
 - Windows PowerShell 5.1 (built into Windows)
 - An administrator account
 - The first time, a PC you can reinstall, ideally a fresh install
@@ -107,10 +107,11 @@ Installers menu; Store apps, Optional features and Windows features list what is
 
 | Mode | For | What happens |
 |---|---|---|
-| **One-click** | A fresh install | The full AkariOS setup in one go. Restarts and Safe Mode are handled for you, with step timings and a live log. |
-| **Guided** | A PC you already use | Pick the apps to remove and the tweaks to apply, review every change, then apply them in one go. |
+| **One-click Standard** | A fresh install | The full AkariOS setup in one go. Pick a browser and start, or change every option under Customize. Restarts and Safe Mode are handled for you. |
+| **One-click Lite** *(native app)* | A lighter setup | Fewer apps removed and fewer tweaks, no Safe Mode and no driver clean. |
+| **Guided** *(PowerShell app)* | A PC you already use | Pick the apps to remove and the tweaks to apply, review every change, then apply them in one go. |
 
-One-click runs the `AkariOS` preset in three phases:
+One-click Standard runs the `AkariOS` preset in three phases, with its progress in the window:
 
 | Phase | Boot | Does |
 |:-:|---|---|
@@ -134,7 +135,7 @@ When it's done, Home shows before and after numbers: RAM in use, processes, runn
 | 💽 **Disk space** | What fills a drive: its biggest folders and files, scanned in the background. Read only. |
 | 💿 **ISO Builder** | Your own Windows 11 ISO, after zoicware's zISO Tweaker: apps, features and Windows AI removed, updates and Defender your way, this PC's drivers, an answer file and AkariOS built in. Downloads the ISO too: UUP Dump for 23H2 to 26H2 in any language and edition, Massgrave for LTSC and IoT LTSC. Lite and Minimal modes after Tiny11 Builder. |
 | 🔌 **Install USB** | An `autounattend.xml` for a Windows install USB (accounts, language, edition, disk, bloatware), a PowerShell port of Christoph Schneegans' generator. |
-| 🔁 **Import / Export** | Save this PC's settings to a file and load them on another PC, reviewed in Guided before anything changes. |
+| 🔁 **Import / Export** *(PowerShell app)* | Save this PC's settings to a file and load them on another PC, reviewed in Guided before anything changes. |
 
 ### The catalogue
 
@@ -218,10 +219,11 @@ own values. Installs, cleanups and removed apps can't be undone, and AkariOS tel
 </details>
 
 <details>
-<summary><b>One-click or Guided?</b></summary>
+<summary><b>One-click, Lite or Guided?</b></summary>
 <br>
-One-click is the full AkariOS setup for a fresh install; it restarts into Safe Mode and back on its own. Guided is for a
-PC you already use: you choose every app and tweak and review the list first. Optimize and Quick toggles change settings
+One-click Standard is the full AkariOS setup for a fresh install; it restarts into Safe Mode and back on its own. One-click
+Lite (native app) is a lighter setup without Safe Mode. Guided (PowerShell app) is for a PC you already use: you choose
+every app and tweak and review the list first. Optimize and Quick toggles change settings
 one at a time.
 </details>
 
@@ -229,6 +231,13 @@ one at a time.
 <summary><b>Where are my settings?</b></summary>
 <br>
 In <code>%LOCALAPPDATA%\Akari</code>: settings, presets, the log and run history. They survive updates.
+</details>
+
+<details>
+<summary><b>Does it work on Windows 10?</b></summary>
+<br>
+Not any more: since 2.5.0 AkariOS supports Windows 11 only. On Windows 10, stay on
+<a href="https://github.com/isleap9/AkariOS/releases/tag/v2.4.0">2.4.0</a> and don't update.
 </details>
 
 ## Development
@@ -281,7 +290,7 @@ AkariOS builds on the work of
 [Tiny11 Builder](https://github.com/ntdevlabs/tiny11builder),
 [NVIDIA Profile Inspector](https://github.com/Orbmu2k/nvidiaProfileInspector),
 [Display Driver Uninstaller](https://www.wagnardsoft.com/display-driver-uninstaller-ddu) and
-[Fluent System Icons](https://github.com/microsoft/fluentui-system-icons).
+[Lucide](https://lucide.dev).
 [CREDITS.md](CREDITS.md) lists each tweak's source.
 
 ## License

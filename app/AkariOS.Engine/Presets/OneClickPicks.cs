@@ -3,6 +3,40 @@ using AkariOS.Core.Tweaks;
 
 namespace AkariOS.Core.Presets;
 
+/// <summary>One-click Lite's answers: one per prompt of the lite setup script (its asked parts), the browser to install
+/// in place of Chrome, whether to also remove WebView2, and whether to change Win32PrioritySeparation to 0x26.</summary>
+public sealed record LiteChoices
+{
+    public string? Browser { get; init; } = OneClickPicks.LiteBrowser;
+    public bool Install7Zip { get; init; } = true;
+    public bool RemoveApps { get; init; } = true;
+    public bool RemoveXbox { get; init; } = true;
+    public bool RemoveOneDrive { get; init; } = true;
+    public bool Location { get; init; } = true;
+    public bool AppPermissions { get; init; } = true;
+    public bool BackgroundApps { get; init; } = true;
+    public bool ClipboardHistory { get; init; } = true;
+    public bool DefenderSamples { get; init; } = true;
+    public bool DarkTheme { get; init; } = true;
+    public bool Transparency { get; init; } = true;
+    public bool ShowFiles { get; init; } = true;
+    public bool ExplorerThisPc { get; init; } = true;
+    public bool ClassicContextMenu { get; init; } = true;
+    public bool CleanTaskbar { get; init; } = true;
+    public bool MouseKeys { get; init; } = true;
+    public bool SharedAccess { get; init; } = true;
+    public bool PowerUltimate { get; init; } = true;
+    public bool UsbSuspend { get; init; } = true;
+    public bool Hibernate { get; init; } = true;
+    public bool ChangePriority { get; init; } = true;
+    public bool BitLocker { get; init; } = true;
+    public bool MemoryCompression { get; init; } = true;
+    public bool CleanTemp { get; init; } = true;
+    public bool ReservedStorage { get; init; } = true;
+    public bool DiskCleanup { get; init; } = true;
+    public bool RemoveWebView2 { get; init; }
+}
+
 /// <summary>One-click's answers (New-AkariOneClickPicks' shape). The defaults are the preset as it is, but for the timer
 /// resolution service: One-click installs it only when asked.</summary>
 public sealed record OneClickChoices
@@ -77,6 +111,13 @@ public static class OneClickPicks
     public static readonly string[] Everyday = ["Microsoft.WindowsCalculator", "Microsoft.WindowsCamera", "Microsoft.ZuneMusic",
         "Microsoft.WindowsSoundRecorder", "Microsoft.WindowsAlarms", "Microsoft.MicrosoftStickyNotes"];
     public const string Timer = "performance-timer-resolution";
+
+    // ---- One-click Lite (the lite setup script's own preset)
+    public const string LitePreset = "AkariOS Lite";
+    public const string LiteBrowser = "install-google-chrome";
+    public const string LiteEdge = "remove-edge";
+    public const string LiteWebView2 = "remove-webview2";
+    public const string LitePriority = "win32-priority-separation";
 
     /// <summary>$AkariOneClickRegExtra: reg.reg values a left-out Tweak sets through code, not Registry rows.</summary>
     public static readonly IReadOnlyDictionary<string, string[]> RegExtra = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase)
@@ -303,5 +344,212 @@ public static class OneClickPicks
         var text = string.Join("\n", lines);
         if (p.Chassis == Chassis.Laptop) text += "\n\nThis PC is a laptop: the Ultimate Performance power plan is left out, so your power plan and battery life stay as they are.";
         return text;
+    }
+
+    // ---- One-click Lite: the lite setup script (akari-setup2.ps1) as a preset
+
+    private static readonly string[] LiteXboxApps = [.. Xbox, "Microsoft.GamingServices"];
+
+    private static OneClickQuestion YesNo(string key, string title, string text, string yes, string no) =>
+        new(key, title, text, [new(yes, true, Rec), new(no, false)], 0);
+
+    /// <summary>One-click Lite's questions: every prompt of the lite setup script (its asked parts), with the browser
+    /// question in Chrome's place, the WebView2 question when Edge is removed and the Win32PrioritySeparation question.
+    /// The power plan prompt is left out on a laptop.</summary>
+    public static IReadOnlyList<OneClickQuestion> LiteQuestions(IReadOnlyList<Tweak> browsers, string? currentPriority = null, bool laptop = false)
+    {
+        var list = browsers.OrderBy(b => b.Id != LiteBrowser).ToList();
+        var browser = new List<OneClickOption>();
+        foreach (var b in list) browser.Add(new OneClickOption(b.Name, b.Id, b.Id == LiteBrowser ? Rec : ""));
+        browser.Add(new OneClickOption("No browser", null));
+        var q = new List<OneClickQuestion>
+        {
+            new("Browser", "Browser", "Pick a browser to install.", browser, 0),
+            YesNo("Install7Zip", "7-Zip", "Install 7-Zip?", "Install 7-Zip", "Don't install it"),
+            YesNo("RemoveApps", "Store apps", "Remove the lite setup's Store app list?", "Remove the listed apps", "Don't remove Store apps"),
+            YesNo("RemoveXbox", "Xbox and Game Bar", "Remove Xbox, Game Bar and Game Pass support? Game Pass and Xbox sign-in will stop working.",
+                "Remove the Xbox apps", "Keep the Xbox apps"),
+            YesNo("RemoveOneDrive", "OneDrive", "Remove OneDrive?", "Remove OneDrive", "Keep OneDrive"),
+            YesNo("Location", "Location", "Turn off location?", "Turn off location", "Keep location on"),
+            YesNo("AppPermissions", "App permissions", "Block Store apps from accounts, contacts, calendar, email, calls and messages?",
+                "Block those permissions", "Leave them"),
+            YesNo("BackgroundApps", "Background apps", "Stop Store apps running in the background?", "Block background apps", "Keep background apps"),
+            YesNo("ClipboardHistory", "Clipboard history", "Turn off clipboard history (Win+V)?", "Turn it off", "Keep it on"),
+            YesNo("DefenderSamples", "Defender samples", "Stop Microsoft Defender sending samples (weaker malware detection)?",
+                "Stop sending samples", "Keep sending samples"),
+            YesNo("DarkTheme", "Theme", "Turn on dark theme?", "Turn on dark mode", "Leave the theme"),
+            YesNo("Transparency", "Transparency", "Turn off transparency?", "Turn transparency off", "Keep transparency"),
+            YesNo("ShowFiles", "File Explorer", "Show file extensions and hidden files?", "Show them", "Leave them"),
+            YesNo("ExplorerThisPc", "Explorer home", "Open File Explorer to This PC, without Home, Gallery and folder auto-discovery?",
+                "Open This PC", "Leave Explorer as it is"),
+            YesNo("ClassicContextMenu", "Context menu", "Use the classic right-click menu?", "Classic right-click menu", "Keep the Windows 11 menu"),
+            YesNo("CleanTaskbar", "Taskbar", "Clean the taskbar (no search or Task View, left aligned, End task on right-click)?",
+                "Clean the taskbar", "Leave the taskbar layout"),
+            YesNo("MouseKeys", "Mouse and keyboard", "Turn off mouse acceleration, the Sticky Keys shortcut and Num Lock at startup?",
+                "Turn them off", "Leave them"),
+            YesNo("SharedAccess", "Mobile hotspot", "Disable SharedAccess (this breaks Mobile hotspot)?", "Disable it", "Keep Mobile hotspot"),
+        };
+        if (!laptop)
+            q.Add(YesNo("PowerUltimate", "Power plan", "Switch to the AkariOS Power Plan (Ultimate Performance tuning)?",
+                "Use the AkariOS Power Plan", "Keep my power plan"));
+        q.Add(YesNo("UsbSuspend", "USB selective suspend", "Turn off USB selective suspend?", "Turn it off", "Keep it"));
+        q.Add(YesNo("Hibernate", "Hibernation", "Turn off hibernation and Fast Startup?", "Turn them off", "Keep them"));
+        q.Add(new("Priority", "Win32PrioritySeparation",
+            $"Windows' CPU scheduling value is {currentPriority ?? "not set"}. Change it to 0x26 (short, variable CPU quanta with a 3:1 foreground boost) or leave it as it is?",
+            [new("Change to 0x26", true, Rec), new("Leave it as it is", false)], 0));
+        q.Add(YesNo("BitLocker", "BitLocker", "Decrypt all BitLocker drives? Your files lose this protection.", "Decrypt the drives", "Keep BitLocker"));
+        q.Add(YesNo("MemoryCompression", "Memory compression", "Turn off memory compression (no FPS gain expected)?", "Turn it off", "Keep it"));
+        q.Add(YesNo("CleanTemp", "Temporary files", "Delete temporary files?", "Delete them", "Keep them"));
+        q.Add(YesNo("ReservedStorage", "Reserved storage", "Disable reserved storage?", "Disable it", "Keep it"));
+        q.Add(YesNo("DiskCleanup", "Disk Cleanup", "Run Disk Cleanup?", "Run Disk Cleanup", "Don't run it"));
+        q.Add(new("WebView2", "WebView2", "Microsoft Edge WebView2 is used by some apps (Teams, Widgets, some launchers). Remove it too when Microsoft Edge is removed?",
+            [new("Keep WebView2", false, Rec), new("Remove WebView2 too", true)], 0));
+        return q;
+    }
+
+    /// <summary>The Lite answers from the picked question indexes (by Key; missing = its Selected). On a laptop the power
+    /// plan question is absent and its pick stays off.</summary>
+    public static LiteChoices ToLiteChoices(IReadOnlyList<OneClickQuestion> questions, IReadOnlyDictionary<string, int> picked, bool laptop = false)
+    {
+        var c = new LiteChoices { Browser = null, PowerUltimate = !laptop };
+        foreach (var q in questions)
+        {
+            var v = q.Options[picked.TryGetValue(q.Key, out var i) ? i : q.Selected].Value;
+            c = q.Key switch
+            {
+                "Browser" => c with { Browser = (string?)v },
+                "Install7Zip" => c with { Install7Zip = (bool)v! },
+                "RemoveApps" => c with { RemoveApps = (bool)v! },
+                "RemoveXbox" => c with { RemoveXbox = (bool)v! },
+                "RemoveOneDrive" => c with { RemoveOneDrive = (bool)v! },
+                "Location" => c with { Location = (bool)v! },
+                "AppPermissions" => c with { AppPermissions = (bool)v! },
+                "BackgroundApps" => c with { BackgroundApps = (bool)v! },
+                "ClipboardHistory" => c with { ClipboardHistory = (bool)v! },
+                "DefenderSamples" => c with { DefenderSamples = (bool)v! },
+                "DarkTheme" => c with { DarkTheme = (bool)v! },
+                "Transparency" => c with { Transparency = (bool)v! },
+                "ShowFiles" => c with { ShowFiles = (bool)v! },
+                "ExplorerThisPc" => c with { ExplorerThisPc = (bool)v! },
+                "ClassicContextMenu" => c with { ClassicContextMenu = (bool)v! },
+                "CleanTaskbar" => c with { CleanTaskbar = (bool)v! },
+                "MouseKeys" => c with { MouseKeys = (bool)v! },
+                "SharedAccess" => c with { SharedAccess = (bool)v! },
+                "PowerUltimate" => c with { PowerUltimate = (bool)v! },
+                "UsbSuspend" => c with { UsbSuspend = (bool)v! },
+                "Hibernate" => c with { Hibernate = (bool)v! },
+                "Priority" => c with { ChangePriority = (bool)v! },
+                "BitLocker" => c with { BitLocker = (bool)v! },
+                "MemoryCompression" => c with { MemoryCompression = (bool)v! },
+                "CleanTemp" => c with { CleanTemp = (bool)v! },
+                "ReservedStorage" => c with { ReservedStorage = (bool)v! },
+                "DiskCleanup" => c with { DiskCleanup = (bool)v! },
+                "WebView2" => c with { RemoveWebView2 = (bool)v! },
+                _ => throw new ArgumentException($"unknown Lite question {q.Key}"),
+            };
+        }
+        return c;
+    }
+
+    /// <summary>The lite preset with Lite's picks: the picked browser in Chrome's place (none = no browser install);
+    /// every asked part left out when its answer is no; Microsoft Edge removed only when another browser is installed
+    /// (WebView2 too when asked; picking Edge keeps both); Win32PrioritySeparation left out when its value is left as
+    /// it is; no power plan on a laptop or when declined. Skip = the ids left out or replaced.</summary>
+    public static Preset ApplyLite(Preset preset, LiteChoices p)
+    {
+        var removeEdge = p.Browser is not null && p.Browser != Edge;
+        var xbox = LiteXboxApps.Select(n => $"appx/{n}").ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var drop = new HashSet<string>(StringComparer.Ordinal);
+        void Off(bool on, params string[] ids) { if (!on) foreach (var id in ids) drop.Add(id); }
+        Off(p.Install7Zip, "install-7-zip");
+        Off(p.RemoveXbox, [.. xbox, "lite-xbox", "lite-xbox-services", "lite-xbox-tasks"]);
+        Off(p.RemoveOneDrive, "remove-onedrive", "lite-onedrive-policy");
+        Off(p.Location, "lite-location");
+        Off(p.AppPermissions, "lite-app-permissions");
+        Off(p.BackgroundApps, "lite-background-apps");
+        Off(p.ClipboardHistory, "lite-clipboard-history");
+        Off(p.DefenderSamples, "lite-defender-samples");
+        Off(p.DarkTheme, "lite-dark-theme");
+        Off(p.Transparency, "lite-transparency");
+        Off(p.ShowFiles, "lite-show-files");
+        Off(p.ExplorerThisPc, "lite-explorer-this-pc");
+        Off(p.ClassicContextMenu, "lite-classic-context-menu");
+        Off(p.CleanTaskbar, "lite-clean-taskbar");
+        Off(p.MouseKeys, "lite-mouse-keys");
+        Off(p.SharedAccess, "lite-sharedaccess");
+        Off(p.PowerUltimate, "power-ultimate-plan");
+        Off(p.UsbSuspend, "lite-usb-suspend");
+        Off(p.Hibernate, "power-hibernate-off");
+        Off(p.ChangePriority, LitePriority);
+        Off(p.BitLocker, "lite-bitlocker-prevent", "performance-bitlocker-off");
+        Off(p.MemoryCompression, "disable-memory-compression");
+        Off(p.CleanTemp, "lite-clean-temp");
+        Off(p.ReservedStorage, "lite-reserved-storage");
+        Off(p.DiskCleanup, "lite-disk-cleanup");
+
+        var entries = new List<PresetEntry>();
+        var skip = new List<string>();
+        var webviewAdded = false;
+        foreach (var e in preset.Entries)
+        {
+            if (e.Id == LiteBrowser)
+            {
+                if (p.Browser is not null) entries.Add(e with { Id = p.Browser });
+                else skip.Add(e.Id);
+                continue;
+            }
+            if (e.Id == LiteEdge)
+            {
+                if (!removeEdge) { skip.Add(e.Id); continue; }
+                entries.Add(e);
+                if (p.RemoveWebView2) { entries.Add(new PresetEntry(LiteWebView2, null, false, e.Phase)); webviewAdded = true; }
+                continue;
+            }
+            var isXboxApp = xbox.Contains(e.Id);
+            if (e.Id.StartsWith("appx/", StringComparison.Ordinal) && ((!isXboxApp && !p.RemoveApps) || (isXboxApp && !p.RemoveXbox)))
+            {
+                skip.Add(e.Id);
+                continue;
+            }
+            if (drop.Contains(e.Id)) { skip.Add(e.Id); continue; }
+            entries.Add(e);
+        }
+        if (removeEdge && !entries.Any(e => e.Id == LiteEdge))
+        {
+            var phase = entries.Count > 0 ? entries[0].Phase : 0;
+            entries.Add(new PresetEntry(LiteEdge, null, false, phase));
+            if (p.RemoveWebView2 && !webviewAdded) entries.Add(new PresetEntry(LiteWebView2, null, false, phase));
+        }
+        return preset with { Entries = entries, Skip = skip };
+    }
+
+    /// <summary>The warning before One-click Lite starts, from its picks.</summary>
+    public static string LiteConfirmText(LiteChoices p)
+    {
+        var lines = new List<string>
+        {
+            "AkariOS Lite changes a lighter set of Windows settings.",
+            "- Run it on a fresh install or a PC you can reinstall. Undo (Settings > Recovery) puts settings back; removed apps stay removed.",
+            "- Your PC needs a restart when it finishes. Save your work and don't interrupt it.",
+            "- It needs an internet connection.",
+        };
+        if (p.Browser is null) lines.Add("- No browser is installed; Microsoft Edge and WebView2 stay.");
+        else if (p.Browser == Edge) lines.Add("- Microsoft Edge is the browser; it stays.");
+        else if (p.RemoveWebView2) lines.Add("- Microsoft Edge and WebView2 are removed.");
+        else lines.Add("- Microsoft Edge is removed; WebView2 stays.");
+        lines.Add(p.ChangePriority ? "- Win32PrioritySeparation is set to 0x26." : "- Win32PrioritySeparation is left as it is.");
+        lines.Add(p.PowerUltimate ? "- The AkariOS Power Plan is used." : "- The power plan is left as it is.");
+        return string.Join("\n", lines);
+    }
+
+    /// <summary>One-click Lite's notes for akari.log.</summary>
+    public static IEnumerable<string> LiteNotes(LiteChoices p)
+    {
+        yield return p.Browser is null ? "One-click Lite: no browser installed." : $"One-click Lite: browser {p.Browser}.";
+        if (p.Browser is null) yield return "One-click Lite: Microsoft Edge and WebView2 kept.";
+        else if (p.Browser == Edge) yield return "One-click Lite: Microsoft Edge kept.";
+        else yield return p.RemoveWebView2 ? "One-click Lite: Microsoft Edge and WebView2 removed." : "One-click Lite: Microsoft Edge removed, WebView2 kept.";
+        yield return p.ChangePriority ? "One-click Lite: Win32PrioritySeparation set to 0x26." : "One-click Lite: Win32PrioritySeparation left as it is.";
+        yield return p.PowerUltimate ? "One-click Lite: the AkariOS Power Plan is used." : "One-click Lite: the power plan is left as it is.";
     }
 }

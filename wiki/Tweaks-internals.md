@@ -84,7 +84,7 @@ One file per Tweak, at `src/Tweaks/<Section>/<Category>/<Name>.ps1` (data-list G
 
 ## Phases and restarts
 
-A Run with phases is saved to `run.json` in `%ProgramData%\Akari` (native: `%ProgramData%\AkariOS.Native`). Before a phase that ends in a restart, AkariOS sets Windows' Safe Boot when needed and a RunOnce entry (`Akari.ps1 -Resume`, or the native exe `--resume`) for the user's logon, then restarts. After the restart the Run picks up, runs the next phase and clears `run.json` when done. A failure in Safe Mode stops the Run and turns Safe Mode off so the PC isn't left stuck.
+A Run with phases is saved to `run.json` in `%ProgramData%\Akari` (native: `%ProgramData%\AkariOS.Native`). Before a phase that ends in a restart, AkariOS sets Windows' Safe Boot when needed and a RunOnce entry (`Akari.ps1 -Resume`, or the native exe `--resume`; One-click's normal-mode phases use `-ResumeWindow` / `--resume-window` to come back in the window) for the user's logon, then restarts. After the restart the Run picks up, runs the next phase and clears `run.json` when done. A failure in Safe Mode stops the Run and turns Safe Mode off so the PC isn't left stuck.
 
 ## Phases of One-click
 
@@ -92,10 +92,10 @@ The built-in AkariOS preset has three phases: **Preparation** (Normal), **Safe M
 
 ## Import / Export, history and originals
 
-- **Export** reads the States of one-file Toggles and Choices (not Actions, Entries, Apps, OneClick or Tools) and writes a preset with the applied Toggles and non-default Choices; **Import** loads a preset into Guided's Tweaks step.
+- **Export** (PowerShell app) reads the States of one-file Toggles and Choices (not Actions, Entries, Apps, OneClick or Tools) and writes a preset with the applied Toggles and non-default Choices; **Import** loads a preset into Guided's Tweaks step.
 - **History** (`%LOCALAPPDATA%\Akari\history\`) keeps the newest 10 Run records, with the rows the Run changed before its first change. **Undo** writes back the exact values for row-only Toggles and Choices, puts code-backed Tweaks back to Windows' default, and lists Actions as not undoable.
 - **Originals** (`%LOCALAPPDATA%\Akari\originals.json`) keeps each Toggle's values before AkariOS first changed it. **What it changes** shows them and can **Undo my change** back to them.
-- **Drift check** compares `expected.json` with live States at launch (when the Windows build changed) or on **Check my setup**, and opens Guided with the drifted settings ticked.
+- **Drift check** (PowerShell app) compares `expected.json` with live States at launch (when the Windows build changed) or on **Check my setup**, and opens Guided with the drifted settings ticked.
 
 ## The individual scripts and Unattend / ISO data
 

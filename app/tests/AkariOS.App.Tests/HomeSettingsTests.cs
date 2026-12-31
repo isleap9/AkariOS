@@ -49,11 +49,8 @@ public sealed class HomeSettingsTests : IDisposable
         // One-click asks for the AkariOS preset, which the fixtures don't have
         home.OneClickCommand.Execute(null);
         Assert.Equal("The AkariOS preset is missing from this build.", Assert.Single(t.Dialogs.Asked));
-        // Choose changes: Install AkariOS on Guided's first step
-        home.ChooseChangesCommand.Execute(null);
         home.OptimizeCommand.Execute(null);
-        Assert.Equal(["Install AkariOS", "Optimize"], t.Navigated);
-        Assert.Equal(("Guided", 0), (t.Install.Mode, t.Install.Step));
+        Assert.Equal(["Optimize"], t.Navigated);
     }
 
     [Fact]
@@ -200,26 +197,6 @@ public sealed class HomeSettingsTests : IDisposable
     }
 
     [Fact]
-    public async Task Export_writes_this_pcs_settings_as_a_preset()
-    {
-        var t = Make();
-        t.Card("fix-plain").IsOn = true;
-        var s = t.Settings(new Theme(), new Settings());
-        // cancelled: nothing written
-        await s.ExportAsync();
-        Assert.StartsWith($"AkariOS settings {Environment.MachineName} ", t.Picker.Suggested[0]);
-        t.Picker.SavePath = Path.Combine(_h.Dir, "mine.json");
-        await s.ExportAsync();
-        Assert.Contains("fix-plain", File.ReadAllText(t.Picker.SavePath));
-        Assert.Equal($"Exported 1 setting: {t.Picker.SavePath}", t.Toasts[0]);
-        Assert.False(t.Shell.IsBusy);
-        // its action opens the folder
-        t.Shell.Toasts[0].ActCommand.Execute(null);
-        Assert.Equal(_h.Dir, t.Open.Opened[^1]);
-        Assert.Empty(t.Shell.Toasts);
-    }
-
-    [Fact]
     public async Task Support_file_is_saved_where_the_user_picks()
     {
         var t = Make();
@@ -244,53 +221,13 @@ public sealed class HomeSettingsTests : IDisposable
     }
 
     [Fact]
-    public async Task The_drift_check_finds_settings_windows_changed_back_and_reviews_them_in_guided()
-    {
-        var t = Make();
-        var settings = new Settings();
-        var drift = t.Drift(settings);
-        var row = Assert.Single(t.Engine.Find("fix-plain")!.Registry!);
-        // nothing recorded yet: the launch check does nothing, the manual one says so
-        await drift.CheckAsync(manual: false);
-        Assert.False(settings.Values.ContainsKey(DriftCheck.BuildKey));
-        await drift.CheckAsync(manual: true);
-        Assert.Equal("Your setup is as AkariOS left it: AkariOS has not changed any settings on this PC yet.", t.Toasts[0]);
-
-        // applied from Optimize: recorded; then Windows puts it back
-        t.Card("fix-plain").IsOn = true;
-        Assert.Equal(Core.Tweaks.TweakMode.Apply, t.Engine.Expected!.All()["fix-plain"].Mode);
-        t.Engine.Registry.RemoveValue(row.Path, row.Name!);
-
-        // the launch check runs once per Windows build
-        await settings.SetAsync(DriftCheck.BuildKey, drift.BuildRevision());
-        await drift.CheckAsync(manual: false);
-        Assert.Empty(drift.Items);
-        await settings.SetAsync(DriftCheck.BuildKey, "older");
-        await drift.CheckAsync(manual: false);
-        Assert.Equal(["fix-plain"], drift.Items.Select(d => d.Id));
-        Assert.Equal(drift.BuildRevision(), settings.Values[DriftCheck.BuildKey]);
-        Assert.Equal("1 setting went back: Windows changed them back, most likely with an update.", t.Toasts[0]);
-
-        // Home's InfoBar, dismissible; Review = Guided's Tweaks step with it picked
-        var home = t.Home(drift: drift);
-        Assert.True(home.DriftBarOpen);
-        Assert.Equal("1 AkariOS setting went back to Windows' values", home.DriftTitle);
-        home.ReviewDriftCommand.Execute(null);
-        Assert.Equal(("Guided", 1), (t.Install.Mode, t.Install.Step));
-        Assert.Equal("Install AkariOS", t.Navigated[^1]);
-        Assert.Contains("fix-plain", t.Install.Selection.Keys);
-        home.DismissDriftCommand.Execute(null);
-        Assert.False(home.DriftBarOpen);
-    }
-
-    [Fact]
     public async Task Undo_puts_back_the_last_runs_values_after_asking()
     {
         var t = Make();
         var s = t.Settings(new Theme(), new Settings());
         // nothing yet
         await s.UndoAsync();
-        Assert.Equal("There is no Run to undo yet. Guided and One-click Runs are kept here, the last 10.", t.Dialogs.Asked[^1]);
+        Assert.Equal("There is no Run to undo yet. One-click Runs are kept here, the last 10.", t.Dialogs.Asked[^1]);
 
         var row = Assert.Single(t.Engine.Find("fix-plain")!.Registry!);
         t.Engine.Registry.SetValue(row.Path, row.Name!, 7, "DWord");

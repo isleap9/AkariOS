@@ -4,12 +4,12 @@
 
 ## How the Optimize pages work
 
-- **Sections:** Optimize, Customize, Hardware (shown as Graphics & Hardware), Advanced and Tools. Open a Section to see its Categories, then open a Category.
+- **Sections:** Optimize, Customize, Hardware (shown as Graphics & Hardware), Advanced and Tools. Pick a Section, then a Category, from the two rows of buttons at the top of the page.
 - **Cards:** each Tweak has a card with its name, description, id, badges (AkariOS, risk, restart, Safe Mode), its live State (**Optimized**, **Default**, **Custom** or **Unknown**) and its control:
   - a **switch** for a Toggle (On applies, Off reverts)
   - a **drop-down** for a Choice, with Recommended and Windows default marked beside the values
   - **Run** or **Open** for an Action
-- **Apply recommended:** each titled group on a setting page has **Apply recommended** (when something differs from AkariOS's value). It asks once, then queues every Toggle and Choice in the section that is off AkariOS's recommended value. Advanced and Safe Mode tweaks are left for their own switches.
+- **Apply recommended:** a setting page has one **Apply recommended** (when something differs from AkariOS's value). It asks once, then queues every AkariOS setting on the page that is off its recommended value. Advanced and Safe Mode tweaks are left for their own switches.
 - **What it changes** (the info button): shows every registry value a Toggle or Choice reads and writes, with **Now**, **Optimized / Recommended**, **Windows default** and **Before** AkariOS's first change. If AkariOS saved the original values, **Undo my change** puts *your* earlier values back.
 - **History:** the States are read in the background. Changes are queued in a job so they run one at a time. The first change of a session gets the restore point rule (see [Settings, recovery & undo](Settings-recovery)).
 - **Restart bars:** when a change needs Explorer restarted or Windows restarted, an InfoBar appears at the top of the page with **Restart Explorer** or **Restart now**.
@@ -17,7 +17,7 @@
 - **Search:** use the sidebar search (or Ctrl+F / Ctrl+E) for a Tweak name, id or text. Results are grouped by Section and Category, and the match is highlighted. A suggestion opens its card directly.
 - **Power plan presets:** above Optimize > Power plan are tiles for **AkariOS**, **Balanced** and **Battery saver**. One click asks once, then sets every power setting Choice on the page to the preset's values. The preset in use says **In use**.
 - **Services, Scheduled tasks, Startup, per-game settings and Disk space** are live lists under their Categories, described on their own pages below.
-- **Legacy (PowerShell app only):** the frozen old AkariOS-Ultimate scripts are still under Optimize's Legacy expander. They act right away and are kept for reference; `Tweaks/Ported.psd1` maps them to the one-file Tweaks that replace them. The native app does not include Legacy.
+- **Legacy (PowerShell app only):** the frozen old AkariOS-Ultimate scripts are the last Section of Optimize. They act right away and are kept for reference; `Tweaks/Ported.psd1` maps them to the one-file Tweaks that replace them. The native app does not include Legacy.
 
 ## Optimize
 
@@ -140,7 +140,7 @@ Optimize > Advanced > Scheduled tasks shows the tasks FR33THY and ZOICWARE turn 
 | **Cleanup** | Temporary files, Windows.old, event and Windows logs, NVIDIA shader cache, old duplicate drivers, Disk Cleanup, component store cleanup, disconnected devices, installed drivers (export or delete), and Disk space. |
 | **Fixes** | Windows Update reset, network reset, system corruption scan (CHKDSK, SFC, DISM), WinGet reinstall, AutoLogon. |
 | **Check** | BIOS, storage, RAM, GPU, OCCT, FurMark, mouse polling and monitor tests, bufferbloat, Autoruns, O&O ShutUp10++, installed programs, Windows and optional features. Links open the named tool (installing it through winget when it is missing). |
-| **Refresh** | Reinstall Windows 10/11 with Microsoft's Media Creation Tool, factory reset, Gaming Services repair, local account, network driver, restart to BIOS. |
+| **Refresh** | Reinstall Windows with Microsoft's Media Creation Tool, factory reset, Gaming Services repair, local account, network driver, restart to BIOS. |
 | **Panels** | Open classic Windows panels: Control Panel, Network Connections, Power Options, Device Manager and others. |
 
 Actions cannot be undone; they say so before they run and ask for confirmation where they change things.

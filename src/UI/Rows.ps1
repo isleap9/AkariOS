@@ -31,7 +31,7 @@ function New-Row($t) {
         foreach ($a in $t.Actions) {
             $sub += @"
 <Grid Margin="0,0,0,8"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-<StackPanel VerticalAlignment="Center"><TextBlock Text="$(& $e $a.Name)"/><TextBlock Text="$(& $e $a.Description)" Foreground="{DynamicResource Mu}" FontSize="12.5" TextWrapping="Wrap"/></StackPanel>
+<StackPanel VerticalAlignment="Center"><TextBlock Text="$(& $e $a.Name)"/><TextBlock Text="$(& $e $a.Description)" Foreground="{DynamicResource Mu}" FontSize="13" TextWrapping="Wrap"/></StackPanel>
 <Button Grid.Column="1" Tag="$id|Sub|$i" Content="$(& $e $a.Button)" Style="{DynamicResource Btn}"/></Grid>
 "@
             $i++
@@ -41,16 +41,16 @@ function New-Row($t) {
     $dotVis = if ($t.Kind -in 'Toggle', 'Choice') { 'Visible' } else { 'Hidden' }
     $xaml = @"
 <Border xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Background="{DynamicResource S1}" BorderBrush="{DynamicResource Bd}" BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,6">
+        Background="{DynamicResource Card}" BorderBrush="{DynamicResource CardBd}" BorderThickness="1" CornerRadius="16" Padding="18,14" Margin="0,0,0,8">
   <StackPanel>
   <Grid>
     <Grid.ColumnDefinitions><ColumnDefinition Width="22"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
     <Ellipse x:Name="Dot" Visibility="$dotVis" Width="9" Height="9" Stroke="{DynamicResource Mu}" StrokeThickness="1.5" HorizontalAlignment="Left" VerticalAlignment="Center"/>
     <StackPanel Grid.Column="1" VerticalAlignment="Center">
-      <TextBlock Text="$(& $e $t.Name)" FontWeight="SemiBold"/>
-      <TextBlock Text="$(& $e $t.Description)" Foreground="{DynamicResource Mu}" FontSize="12.5" TextWrapping="Wrap"/>
+      <TextBlock Text="$(& $e $t.Name)" FontFamily="{DynamicResource FontDisplay}" FontSize="15" FontWeight="SemiBold"/>
+      <TextBlock Text="$(& $e $t.Description)" Foreground="{DynamicResource Mu}" FontSize="13" TextWrapping="Wrap"/>
     </StackPanel>
-    <Border Grid.Column="2" BorderThickness="1" CornerRadius="3" Padding="7,1" Margin="12,0" VerticalAlignment="Center"
+    <Border Grid.Column="2" BorderThickness="1" CornerRadius="8" Padding="8,2" Margin="12,0" VerticalAlignment="Center"
             BorderBrush="{DynamicResource $riskKey}"><TextBlock Text="$($t.Risk)" FontSize="12" Foreground="{DynamicResource $riskKey}"/></Border>
     <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">$btns</StackPanel>
   </Grid>

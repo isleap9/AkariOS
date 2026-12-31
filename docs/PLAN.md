@@ -1,6 +1,6 @@
 # AkariOS — Project Plan
 
-> One PowerShell app, one repo, for debloating and optimizing Windows 10/11 for gaming.
+> One PowerShell app, one repo, for debloating and optimizing Windows 11 for gaming.
 > Replaces **Akari-OS** (one-click, WinSux-based) and **AkariOS-Ultimate** (script menu + GUI, Ultimate-based).
 
 ---
@@ -45,7 +45,7 @@ MIT code may be reused with attribution. Keep a `CREDITS.md` listing every upstr
 - **One tweak per file.** No monolithic scripts. Exception: Groups whose Entries all have the same shape may be one data file ([ADR 0002](docs/adr/0002-data-list-groups.md)).
 - **Own tweaks** on top of the FR33THY base, e.g. `Win32PrioritySeparation`, `SvcHostSplitThreshold` (both become Choices; the tuner panels go away).
 - **Restore point:** created **before** the first change of a Run (once per GUI session). The old Akari-OS made it at the end. If creation fails, Akari enables System Protection on C: and bypasses the 24h throttle; if it still fails, the GUI asks and the CLI warns and continues (`-RequireRestorePoint` stops instead).
-- **Supported OS:** Windows 10 22H2 and Windows 11. Win11-only tweaks use `Requires = 'Win11'`.
+- **Supported OS:** Windows 11 (Windows 10 support dropped in 2.5.0). Win11-only tweaks use `Requires = 'Win11'`.
 - **Laptops:** when a battery is detected, `Requires = 'Desktop'` tweaks stay visible with a warning, are Skipped by Presets, and can be applied by hand after a confirmation.
 
 ---

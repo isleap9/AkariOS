@@ -143,10 +143,14 @@ public static partial class Program
     [STAThread]
     public static int Main(string[] args)
     {
-        // RunOnce after a restart: the saved Run goes on for the user it started for
+        // RunOnce after a restart: the saved Run goes on for the user it started for (a Safe Mode phase of a window Run
+        // and every Run of the console start here too)
         if (Cli.IsResume(args))
             return InConsole((console, log) => console.Resume(new Core.Runs.RunStore(Core.Runs.RunStore.Default, () => { }).Get,
                 sid => Engine.Live(CatalogAssembly.Codes, log, CatalogFiles.Live, sid)));
+
+        // a window Run (Install AkariOS) going on in normal mode: the window opens on the install screen
+        var resumeWindow = Cli.IsResumeWindow(args);
 
         // an AkariOS ISO's first sign-in: the rest of the AkariOS preset, in One-click's console
         if (Cli.IsFirstSignIn(args))
@@ -159,7 +163,7 @@ public static partial class Program
         // a game's Competitive Mode shortcut: the session, no window (akari.log has its lines)
         if (Cli.IsCompetitive(args)) return Competitive(args);
 
-        if (Cli.IsCli(args))
+        if (!resumeWindow && Cli.IsCli(args))
         {
             // a WinExe has no console: write to the one it was started from
             AttachConsole(-1);
@@ -178,17 +182,13 @@ public static partial class Program
 
         try
         {
-            new App().Run();
+            new App { ResumeWindow = resumeWindow }.Run();
         }
         catch (Exception e)
         {
             Crash("AkariOS could not start", e);
             return 1;
         }
-
-        // One-click closed the window: its console runs the AkariOS preset's phases (a fresh engine, its log printed)
-        if (App.OneClick is { } preset)
-            return InConsole((console, log) => console.OneClick(Engine.Live(CatalogAssembly.Codes, log, CatalogFiles.Live), preset));
         return 0;
     }
 }

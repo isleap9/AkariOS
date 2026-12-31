@@ -27,6 +27,8 @@ Describe 'One-click steps' {
     Mock Stop-Process { }
     Mock Start-Sleep { }
     Mock New-AkariRestorePoint { @{ Ok = $true; Message = '' } }
+    # .NET loads its JSON assembly on first use, which fails once %SystemRoot% points into TestDrive: load it now
+    '{ "a": "b" }' | ConvertFrom-Json | Out-Null
     $real = @{ SystemRoot = $env:SystemRoot; ProgramFiles = $env:ProgramFiles; ProgramData = $env:ProgramData }
     $env:SystemRoot = "$TestDrive\Windows"; $env:ProgramFiles = "$TestDrive\PF"; $env:ProgramData = "$TestDrive\PD"
 

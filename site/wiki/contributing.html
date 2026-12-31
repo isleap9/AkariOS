@@ -97,11 +97,11 @@
     <article class="docs-content">
       <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Wiki</a><span class="sep">/</span><span>Development &amp; contributing</span></nav>
       <h1>Development &amp; contributing, <span class="g">build with us.</span></h1>
-      <p class="lead">AkariOS is MIT-licensed and open to contributions: new tweaks, fixes, docs and tests. This page is the quick tour; <a href="https://github.com/isleap9/AkariOS/blob/main/AGENTS.md" target="_blank" rel="noopener">undefined</a> is the full contributor and coding-agent guide.</p>
+      <p class="lead">AkariOS is MIT-licensed and open to contributions: new tweaks, fixes, docs and tests. This page is the quick tour; <a href="https://github.com/isleap9/AkariOS/blob/main/AGENTS.md" target="_blank" rel="noopener"><code>AGENTS.md</code></a> is the full contributor and coding-agent guide.</p>
       <h2 id="the-repository">The repository</h2>
       <pre><code>src/            what the PowerShell app runs from: Akari.ps1, Core/, UI/, Tweaks/, Presets/, OneClick/, Assets/
 tests/          Pester 3.4 suites (they never change this PC: test keys, TestDrive and mocks)
-build/          Bootstrap.ps1 (the one-liner), Launcher.cs, Scripts.ps1, Native.ps1, AkariOS-Native.iss, Icons.ps1
+build/          Bootstrap.ps1 (the one-liner), Launcher.cs, Scripts.ps1, Native.ps1, AkariOS-Native.iss, LucideIcons.ps1
 app/            the native app: C# WPF on .NET 10, its engine, catalogue and tests
 native/         the Rust + Slint UI reference (not built, not shipped)
 docs/           PLAN.md, GLOSSARY.md, ADRs (docs/adr) and plans (docs/plans)
@@ -127,7 +127,7 @@ graphify-out/   the project's knowledge graph</code></pre>
       <li>Add its test in <code>tests/</code> (Apply, Revert, State detection, and every block through mocked helpers). Run both test suites.</li>
       <li>Credit the upstream source in <code>CREDITS.md</code> when porting a tweak.</li>
       <li>Update <code>AGENTS.md</code> when the layout or a Core API changes (rule 10), and the site/wiki when it is user-facing.</li>
-      </ul>
+      </ol>
       <p>Never copy code from Winhance (PolyForm Shield) or AkariOS-Companion; ideas and layout only.</p>
       <h2 id="the-native-app">The native app</h2>
       <p>The native app is C# WPF on .NET 10 (<code>app/AkariOS.App</code>, engine in <code>app/AkariOS.Core</code> / <code>AkariOS.Engine</code> / <code>AkariOS.Catalog</code>). It has no webview, no HTML/CSS/JS UI and no Rust runtime; the <code>native/</code> folder is the design reference only. Its look is the red, black and white UI with Inter and Space Grotesk (see <code>app/AkariOS.App/Look/Theme.*.xaml</code>) and Motion tokens. <code>app/AGENTS.md</code> explains the projects and how to add pages, tests and tweak handlers. Build the portable exe and installer with:</p>
@@ -137,20 +137,20 @@ graphify-out/   the project's knowledge graph</code></pre>
       <ul>
       <li><code>site/index.html</code> is the website; <code>site/assets/</code> has its CSS, logo and favicon; <code>site/wiki/</code> is the docs/wiki HTML.</li>
       <li><code>.github/workflows/pages.yml</code> publishes <code>site/</code> to GitHub Pages on every push to <code>main</code> that touches it.</li>
-      <li>Update the version shown in <code>site/</code> (<code>2.4.0</code> and the release pill) when the version in <code>src/Core/Version.ps1</code> changes; update the tweak/category/app counts in <code>site/index.html</code> and <code>README.md</code> with big catalogue changes.</li>
+      <li>Update the version shown in <code>site/</code> (<code>2.5.0</code> and the release pill) when the version in <code>src/Core/Version.ps1</code> changes; update the tweak/category/app counts in <code>site/index.html</code> and <code>README.md</code> with big catalogue changes.</li>
       <li><code>wiki/*.md</code> is the source Markdown for the wiki (the GitHub Wiki and the mirrored pages in <code>site/wiki/</code>). Keep the sidebar, <code>Home.md</code> and the site's copy in step when adding a page.</li>
       </ul>
       <h2 id="decisions-and-plans">Decisions and plans</h2>
-      <p>Architecture decisions are recorded as ADRs in <code>docs/adr/</code>; large changes get a plan in <code>docs/plans/</code>. Recent ones cover the native app's WPF with the Rust UI (ADR 0020, plan <code>2026-12-28-native-wpf-rust-ui.md</code>), features in both apps (ADR 0017), the reworked catalogue, safe Windows update modes, registry parts, startup speed and the ISO wizard. Read them before changing those areas.</p>
+      <p>Architecture decisions are recorded as ADRs in <code>docs/adr/</code>; large changes get a plan in <code>docs/plans/</code>. Recent ones cover the native app's WPF with the Rust UI (ADR 0020, plan <code>2026-12-28-native-wpf-rust-ui.md</code>), the same look in the PowerShell app (ADR 0022), the in-window install screen (ADR 0021 and 0023), features in both apps (ADR 0017), the reworked catalogue, safe Windows update modes, registry parts, startup speed and the ISO wizard. Read them before changing those areas.</p>
       <h2 id="releases">Releases</h2>
       <p>Releases are made from git tags:</p>
       <ol>
       <li>Bump <code>$AkariVersion</code> in <code>src/Core/Version.ps1</code> and update the site/README version.</li>
       <li>Commit and push <code>main</code>.</li>
       <li>Tag the version and push the tag:</li>
-      </ul>
-      <pre><code>   git tag -a v2.4.0 -m &quot;AkariOS 2.4.0&quot;
-   git push origin v2.4.0</code></pre>
+      </ol>
+      <pre><code>   git tag -a v2.5.0 -m &quot;AkariOS 2.5.0&quot;
+   git push origin v2.5.0</code></pre>
       <p><code>.github/workflows/release.yml</code> runs both test suites, checks the tag matches <code>$AkariVersion</code>, and builds:</p>
       <ul>
       <li><code>AkariOS-&lt;version&gt;.zip</code> (the PowerShell app folder plus <code>LICENSE</code> and <code>CREDITS.md</code>)</li>
@@ -160,7 +160,7 @@ graphify-out/   the project's knowledge graph</code></pre>
       </ul>
       <p>It creates a draft GitHub release with those assets and notes from the annotated tag. Publishing the draft makes it the latest release for the one-liner, both updaters and the website's version pill.</p>
       <h2 id="license-and-credit">License and credit</h2>
-      <p>AkariOS is MIT licensed. AkariOS builds on FR33THY Ultimate and WinSux, Win11Debloat, ZOICWARE and zISO Tweaker, winutil, Sophia Script, Christoph Schneegans' unattend generator, Tiny11 Builder, NVIDIA Profile Inspector, Display Driver Uninstaller, Fluent System Icons, Lucide, Inter and Space Grotesk. <code>CREDITS.md</code> lists every ported tweak with its source.</p>
+      <p>AkariOS is MIT licensed. AkariOS builds on FR33THY Ultimate and WinSux, Win11Debloat, ZOICWARE and zISO Tweaker, winutil, Sophia Script, Christoph Schneegans' unattend generator, Tiny11 Builder, NVIDIA Profile Inspector, Display Driver Uninstaller, Lucide, Inter and Space Grotesk. <code>CREDITS.md</code> lists every ported tweak with its source.</p>
 <nav class="pager" aria-label="More pages">
         <a class="pager-prev" href="troubleshooting.html"><span>Previous</span>Troubleshooting</a>
         <span></span>
@@ -181,7 +181,7 @@ graphify-out/   the project's knowledge graph</code></pre>
         <svg viewBox="0 0 344 336" aria-hidden="true"><polygon fill="#F5F5F5" points="22,312 172,22 254,190 222,208 172,108 74,312"/><polygon fill="#E5262D" points="122,312 266,204 324,312 282,312 250,252 170,312"/></svg>
         <span>AkariOS</span>
       </a>
-      <p class="footer-version">These docs describe AkariOS <span class="ver">v2.4.0</span></p>
+      <p class="footer-version">These docs describe AkariOS <span class="ver">v2.5.0</span></p>
     </div>
     <ul class="footer-links">
       <li><a href="../index.html">Home</a></li>

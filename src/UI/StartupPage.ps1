@@ -139,9 +139,9 @@ function New-AkariStartupRow($i) {
     $e = @{ Item = $i; Busy = ''; Error = '' }
     $card = [Windows.Controls.Border]::new()
     $card.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'SettingCard')
-    $card.Padding = [Windows.Thickness]::new(18, 10, 18, 10)
+    $card.Padding = [Windows.Thickness]::new(14, 10, 14, 10)
     $card.MinHeight = 0
-    $card.Margin = [Windows.Thickness]::new(0, 0, 0, 4)
+    $card.Margin = [Windows.Thickness]::new(0, 0, 0, 8)
     $dp = [Windows.Controls.DockPanel]::new()
     $sw = [Windows.Controls.Primitives.ToggleButton]::new()
     $sw.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'CatSwitch')
@@ -165,8 +165,8 @@ function New-AkariStartupRow($i) {
     # the name, then the publisher, the location and the status, the command (mono), the State line
     $text = [Windows.Controls.StackPanel]::new()
     $text.VerticalAlignment = 'Center'
-    $name = New-AkariText $i.Name 14
-    $name.FontWeight = 'SemiBold'
+    $name = New-AkariText $i.Name 15 'Tx' 'SemiBold'
+    Set-AkariFont $name 'Display'
     [void]$text.Children.Add($name)
     $meta = [Windows.Controls.WrapPanel]::new()
     $meta.Margin = [Windows.Thickness]::new(0, 3, 0, 0)

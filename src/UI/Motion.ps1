@@ -164,66 +164,31 @@ function Start-AkariPageEntrance($Elements) {
     }
 }
 
-# WinUI's decelerate curve cubic-bezier(0,0,0,1) at time $T (0..1): x = s^3, y = 3s^2 - 2s^3. Pure.
-function Get-AkariEaseValue([double]$T) {
-    if ($T -le 0) { return 0 } elseif ($T -ge 1) { return 1 }
-    $s = [Math]::Pow($T, 1 / 3)
-    3 * $s * $s - 2 * $s * $s * $s
-}
-
-# the nav indicator's path from $From to $To (its top, px) over the prototype's 300 ms: @(@{ T; Y; Scale }), $Steps
-# samples. It stretches over both items (|d| + 16 px tall at the halfway point, the old item's edge kept), then shrinks
-# onto the new one; the whole move on cubic-bezier(0,0,0,1), as the prototype's keyframes eased as one. Pure.
-function Get-AkariPillPath([double]$From, [double]$To, [int]$Steps = 24, [double]$Height = 16) {
-    $d = $To - $From
-    $grow = ([Math]::Abs($d) + $Height) / $Height
+# the nav pill's way from $From to $To (its top, px): @(@{ T; Y }), $Steps samples of the native app's BackEase
+# (EaseOut, amplitude 0.25): it runs a little past the new item and settles back. Pure.
+function Get-AkariPillPath([double]$From, [double]$To, [int]$Steps = 24) {
     foreach ($i in 0..$Steps) {
-        $t = $i / $Steps
-        $p = Get-AkariEaseValue $t
-        if ($d -ge 0) {
-            # down: the top stays on the old item while it grows, then slides to the new one as it shrinks
-            $y = if ($p -le 0.5) { $From } else { $From + $d * ($p - 0.5) * 2 }
-        } else {
-            # up: the top slides to the new item while it grows, the bottom stays on the old one
-            $y = if ($p -le 0.5) { $From + $d * $p * 2 } else { $To }
-        }
-        $sc = if ($p -le 0.5) { 1 + ($grow - 1) * $p * 2 } else { $grow - ($grow - 1) * ($p - 0.5) * 2 }
-        @{ T = $t; Y = $y; Scale = $sc }
+        $t = $i / $Steps; $r = 1 - $t
+        @{ T = $t; Y = $From + ($To - $From) * (1 - ($r * $r * $r - $r * 0.25 * [Math]::Sin([Math]::PI * $r))) }
     }
 }
 
-# moves the nav indicator ($Pill: a 16 px Border in a Canvas, TransformGroup [ScaleTransform, TranslateTransform],
-# origin at its top) to $Y: the stretch above over 300 ms, or a jump (first placement, motion off, -not $Animate)
+# slides the nav's pill ($Pill: a Border in a Canvas, a TranslateTransform) to $Y over 420 ms (Get-AkariPillPath), or
+# puts it there: its first place, motion off, -not $Animate
 function Move-AkariNavPill($Pill, [double]$Y, [bool]$Animate = $true) {
-    $tg = $Pill.RenderTransform
-    $sc = $tg.Children[0]; $tr = $tg.Children[1]
+    $tr = $Pill.RenderTransform
     $from = [double]$tr.Y
     $jump = (-not $Animate -or -not $script:AkariMotionOn -or $Pill.Visibility -ne 'Visible' -or [Math]::Abs($from - $Y) -lt 1)
     $Pill.Visibility = 'Visible'
-    $tr.BeginAnimation([Windows.Media.TranslateTransform]::YProperty, $null); $sc.BeginAnimation([Windows.Media.ScaleTransform]::ScaleYProperty, $null)
-    $tr.Y = $Y; $sc.ScaleY = 1
+    $tr.BeginAnimation([Windows.Media.TranslateTransform]::YProperty, $null)
+    $tr.Y = $Y
     if ($jump) { return }
-    $ay = [Windows.Media.Animation.DoubleAnimationUsingKeyFrames]::new(); $as = [Windows.Media.Animation.DoubleAnimationUsingKeyFrames]::new()
+    $ay = [Windows.Media.Animation.DoubleAnimationUsingKeyFrames]::new()
     foreach ($k in Get-AkariPillPath $from $Y) {
-        $kt = [Windows.Media.Animation.KeyTime]::FromTimeSpan([TimeSpan]::FromMilliseconds(300 * $k.T))
-        [void]$ay.KeyFrames.Add([Windows.Media.Animation.LinearDoubleKeyFrame]::new($k.Y, $kt))
-        [void]$as.KeyFrames.Add([Windows.Media.Animation.LinearDoubleKeyFrame]::new($k.Scale, $kt))
+        [void]$ay.KeyFrames.Add([Windows.Media.Animation.LinearDoubleKeyFrame]::new($k.Y, [Windows.Media.Animation.KeyTime]::FromTimeSpan([TimeSpan]::FromMilliseconds(420 * $k.T))))
     }
-    $ay.FillBehavior = 'Stop'; $as.FillBehavior = 'Stop'
+    $ay.FillBehavior = 'Stop'
     $tr.BeginAnimation([Windows.Media.TranslateTransform]::YProperty, $ay)
-    $sc.BeginAnimation([Windows.Media.ScaleTransform]::ScaleYProperty, $as)
-}
-
-# a SelectorBar's underline (a 16 x 3 Border in a Canvas under the items, .selbar .ul): centred under $Target, sliding
-# there over Motion.Slow, or jumping on its first placement. $true when placed
-function Move-AkariUnderline($Line, $Target, [bool]$Animate = $true) {
-    if (-not $Target -or $Target.ActualWidth -le 0) { return $false }
-    $p = $Target.TranslatePoint([Windows.Point]::new(0, 0), $Line.Parent)
-    $x = $p.X + $Target.ActualWidth / 2 - 8
-    $jump = -not $Animate -or $Line.Visibility -ne 'Visible'
-    $Line.Visibility = 'Visible'
-    Start-AkariMotion $Line Slide $(if ($jump) { $x }) $x -Speed Slow
-    $true
 }
 
 # ADR 0008's three animated sizes (the nav pane's width, an expander's body, an InfoBar): $Element's Height (or Width)
@@ -394,18 +359,6 @@ function Reset-AkariScroll($Viewer) {
     $st = $script:AkariScrolls[$Viewer.GetHashCode()]
     if ($st) { $st.Active = $false; $st.Target = 0.0 }
     $Viewer.ScrollToTop()
-}
-
-# turns an icon once around its centre over $Ms on the decelerate curve (Install USB's Refresh); motion off = nothing
-function Start-AkariSpin($Element, [double]$Ms = 800) {
-    if (-not $Element -or -not $script:AkariMotionOn) { return }
-    $Element.RenderTransformOrigin = [Windows.Point]::new(0.5, 0.5)
-    if ($Element.RenderTransform -isnot [Windows.Media.RotateTransform]) { $Element.RenderTransform = [Windows.Media.RotateTransform]::new() }
-    $a = [Windows.Media.Animation.DoubleAnimationUsingKeyFrames]::new()
-    [void]$a.KeyFrames.Add([Windows.Media.Animation.DiscreteDoubleKeyFrame]::new(0, [Windows.Media.Animation.KeyTime]::FromTimeSpan([TimeSpan]::Zero)))
-    [void]$a.KeyFrames.Add([Windows.Media.Animation.SplineDoubleKeyFrame]::new(360, [Windows.Media.Animation.KeyTime]::FromTimeSpan([TimeSpan]::FromMilliseconds($Ms)), $AkariMotion['Motion.Ease']))
-    $a.FillBehavior = 'Stop'
-    $Element.RenderTransform.BeginAnimation([Windows.Media.RotateTransform]::AngleProperty, $a)
 }
 
 # a busy loop: $Target's $Property from $From to $To every $Seconds, forever (the progress ring, the skeletons'

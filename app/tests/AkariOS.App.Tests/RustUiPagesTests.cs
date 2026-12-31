@@ -51,4 +51,41 @@ public sealed class RustUiPagesTests : IDisposable
             }
         });
     }
+
+    [Fact]
+    public void Install_run_view_builds_with_a_finished_install()
+    {
+        var t = _h.Make(AppHarness.Fixtures().Add("src/Presets/AkariOS.json",
+            """{ "Name": "AkariOS", "Description": "The setup", "Tweaks": [ "fix-plain", "fix-dark" ] }"""));
+        t.InstallRun.Start(t.Engine.Presets.Find("AkariOS")!);
+        Wpf.Run(() =>
+        {
+            var view = new InstallRunView { DataContext = t.InstallRun };
+            var panel = new StackPanel { Width = 1000 };
+            panel.Children.Add(view);
+            panel.Measure(new Size(1000, 800));
+            panel.Arrange(new Rect(0, 0, 1000, 800));
+            view.RaiseEvent(new RoutedEventArgs(FrameworkElement.LoadedEvent));
+            view.UpdateLayout();
+            Assert.True(view.ActualHeight > 0);
+        });
+    }
+
+    [Fact]
+    public void Install_page_Customize_renders_its_grouped_rows()
+    {
+        var t = _h.Make(AppHarness.Fixtures());
+        t.Install.OpenCustomize(OneClickTier.Standard);
+        Wpf.Run(() =>
+        {
+            var page = new InstallPage(t.Install);
+            var panel = new StackPanel { Width = 1000 };
+            panel.Children.Add(page);
+            panel.Measure(new Size(1000, 4000));
+            panel.Arrange(new Rect(0, 0, 1000, 4000));
+            page.RaiseEvent(new RoutedEventArgs(FrameworkElement.LoadedEvent));
+            page.UpdateLayout();
+            Assert.True(page.ActualHeight > 0);
+        });
+    }
 }

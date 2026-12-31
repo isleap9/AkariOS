@@ -224,9 +224,10 @@ function Get-AkariSettingPill($Tweak, [string]$State, [string]$Busy, [bool]$Safe
     switch ($State) { 'Optimized' { 'Recommended' } 'Default' { 'Windows default' } 'Custom' { 'Custom' } default { '' } }
 }
 
-# Apply recommended may set it with the others: off AkariOS's value, not Advanced, not Safe Mode. Pure.
+# Apply recommended may set it with the others: one of AkariOS's own settings, off its value, not Advanced, not Safe
+# Mode (the native CanApplyRecommended). Pure.
 function Test-AkariApplyRecommended($Tweak, [string]$Pill) {
-    $Pill -in 'Windows default', 'Custom' -and $Tweak.Risk -ne 'Advanced' -and -not $Tweak.SafeMode
+    [bool]$Tweak.AkariOS -and $Pill -in 'Windows default', 'Custom' -and $Tweak.Risk -ne 'Advanced' -and -not $Tweak.SafeMode
 }
 
 # a section heading's count: '' with no pill shown, else All as recommended / 1 differs / n differ. Pure.

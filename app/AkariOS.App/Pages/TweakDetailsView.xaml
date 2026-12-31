@@ -16,6 +16,10 @@
                   <ColumnDefinition Width="90"/>
                   <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="Auto"/>
+                  <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
                 <TextBlock Text="Now" Style="{StaticResource Caption}"/>
                 <TextBlock Grid.Column="1" Text="{Binding Now}" Style="{StaticResource Body}"/>
                 <TextBlock Grid.Row="1" Text="Default" Style="{StaticResource Caption}" Margin="0,4,0,0"/>

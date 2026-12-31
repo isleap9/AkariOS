@@ -115,13 +115,13 @@ public sealed partial class HomeViewModel : ViewModelBase, INavigationAware
     private readonly ISystemStats? _systemStats;
 
     public HomeViewModel(IShellNavigator shell, CatalogueViewModel catalogue, HomeStats stats, UpdateService updates, ActivityLog activity, InstallViewModel install,
-        DriftCheck? drift = null, MetricsAfter? metrics = null, ISystemStats? systemStats = null)
-        : this(shell, catalogue, stats, updates, activity, install, () => DateTime.Now, drift, metrics, systemStats) { }
+        MetricsAfter? metrics = null, ISystemStats? systemStats = null)
+        : this(shell, catalogue, stats, updates, activity, install, () => DateTime.Now, metrics, systemStats) { }
 
     public HomeViewModel(IShellNavigator shell, CatalogueViewModel catalogue, HomeStats stats, UpdateService updates, ActivityLog activity, InstallViewModel install, Func<DateTime> now,
-        DriftCheck? drift = null, MetricsAfter? metrics = null, ISystemStats? systemStats = null)
+        MetricsAfter? metrics = null, ISystemStats? systemStats = null)
     {
-        (_shell, _catalogue, Stats, Updates, _activity, _install, _now, Drift, _metrics, _systemStats) = (shell, catalogue, stats, updates, activity, install, now, drift, metrics, systemStats);
+        (_shell, _catalogue, Stats, Updates, _activity, _install, _now, _metrics, _systemStats) = (shell, catalogue, stats, updates, activity, install, now, metrics, systemStats);
         var tweaks = catalogue.Tweaks.ToDictionary(t => t.Id);
         QuickSettings = QuickIds.Where(tweaks.ContainsKey).Select(id => catalogue.Card(tweaks[id])).ToList();
         Title = "Home";
@@ -208,9 +208,6 @@ public sealed partial class HomeViewModel : ViewModelBase, INavigationAware
 
     public UpdateService Updates { get; }
 
-    /// <summary>The drift check (X3): its InfoBar shows while settings went back and it isn't dismissed.</summary>
-    public DriftCheck? Drift { get; }
-
     private readonly MetricsAfter? _metrics;
 
     /// <summary>X6: "Since AkariOS", the numbers before the last Run and after its restart (Metrics.Diff).</summary>
@@ -229,13 +226,9 @@ public sealed partial class HomeViewModel : ViewModelBase, INavigationAware
         SinceNote = r is null ? "" : $"Before \"{r.Name}\" and after its restart. These numbers change from one boot to the next: read them as a rough guide.";
     }
 
-    public bool DriftBarOpen => Drift?.Found == true;
-    public string DriftTitle => Drift?.Title ?? "";
-    public string DriftMessage => DriftCheck.Message;
-
     public string Overline => $"AkariOS {AkariInfo.Version}";
     public string Headline => "Windows, tuned for games";
-    public string Lead => "Debloat and optimize Windows 10 and 11 in one go, or pick each change yourself. Every Toggle and Choice goes back to Windows' default.";
+    public string Lead => "Debloat and optimize Windows 11 in one go. Every Toggle and Choice goes back to Windows' default.";
 
     public IReadOnlyList<TweakCardViewModel> QuickSettings { get; }
     public bool HasQuickSettings => QuickSettings.Count > 0;
@@ -264,8 +257,6 @@ public sealed partial class HomeViewModel : ViewModelBase, INavigationAware
         UpdateBar();
         Updates.PropertyChanged += OnUpdates;
         _activity.Added += OnActivity;
-        if (Drift is not null) Drift.PropertyChanged += OnDrift;
-        OnDrift(null, null);
         ReadSince();
         if (_metrics is not null) _metrics.Changed += ReadSince;
     }
@@ -274,23 +265,7 @@ public sealed partial class HomeViewModel : ViewModelBase, INavigationAware
     {
         Updates.PropertyChanged -= OnUpdates;
         _activity.Added -= OnActivity;
-        if (Drift is not null) Drift.PropertyChanged -= OnDrift;
         if (_metrics is not null) _metrics.Changed -= ReadSince;
-    }
-
-    private void OnDrift(object? s, System.ComponentModel.PropertyChangedEventArgs? e)
-    {
-        OnPropertyChanged(nameof(DriftBarOpen));
-        OnPropertyChanged(nameof(DriftTitle));
-    }
-
-    [RelayCommand]
-    private void ReviewDrift() => Drift?.Review();
-
-    [RelayCommand]
-    private void DismissDrift()
-    {
-        if (Drift is not null) Drift.Dismissed = true;
     }
 
     private void OnUpdates(object? s, System.ComponentModel.PropertyChangedEventArgs e) => UpdateBar();
@@ -319,14 +294,6 @@ public sealed partial class HomeViewModel : ViewModelBase, INavigationAware
     /// <summary>Start One-click: asked, then handed to the console (the window closes).</summary>
     [RelayCommand]
     private Task OneClick() => _install.StartOneClickAsync();
-
-    /// <summary>Choose changes: Install AkariOS on Guided's first step.</summary>
-    [RelayCommand]
-    private void ChooseChanges()
-    {
-        _install.Guide();
-        _shell.Open("Install AkariOS");
-    }
 
     [RelayCommand]
     private void SeeAll() => _shell.Open(NavTable.Quick);

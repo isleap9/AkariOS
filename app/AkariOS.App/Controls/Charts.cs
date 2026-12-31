@@ -118,6 +118,9 @@ public sealed class LiquidGauge : FrameworkElement
     public Brush BaseBrush { get => (Brush)GetValue(BaseBrushProperty); set => SetValue(BaseBrushProperty, value); }
     public Brush WaveBrush { get => (Brush)GetValue(WaveBrushProperty); set => SetValue(WaveBrushProperty, value); }
 
+    /// <summary>A drop at the middle of the liquid (Install AkariOS: a phase done, the install done).</summary>
+    public void Splash(double strength = 1) => _surface.Splash(strength);
+
     protected override void OnRender(DrawingContext dc)
     {
         base.OnRender(dc);

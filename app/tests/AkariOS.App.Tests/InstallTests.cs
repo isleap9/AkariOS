@@ -1,439 +1,311 @@
 using AkariOS.App.ViewModels;
-using AkariOS.Core.Runs;
-using AkariOS.Core.Tweaks;
-using Microsoft.UI.Xaml;
+using AkariOS.Core.Machine;
+using AkariOS.Core.Presets;
 
 namespace AkariOS.App.Tests;
 
-/// <summary>Install AkariOS (Steps.ps1; the WPF app's InstallPage) on fixture Tweaks: the chooser, Guided's Apps, Tweaks
-/// and Review steps, the Run with its restore point, the run page and the result, Quick select, Import, One-click.</summary>
+/// <summary>Install AkariOS (Steps.ps1; the WPF app's InstallPage): the two One-click choices, the shared browser row,
+/// their confirmation and Customize screen, the restore point and the preset handed to the console.</summary>
 public sealed class InstallTests : IDisposable
 {
     private readonly AppHarness _h = new();
 
     public void Dispose() => _h.Dispose();
 
-    // the fixtures, a legacy app removal, an app install, the AkariOS preset
+    // the fixtures and the AkariOS preset
     private AppTest Make() => _h.Make(AppHarness.Fixtures()
-        .AddTweaks(
-            Core.Tests.FixtureTweaks.Create("fix-legacy", name: "Legacy thing", kind: TweakKind.Action, section: "Apps", category: "Remove",
-                description: "A fixture.", button: "Remove", blocks: ["Apply"], source: "src/Tweaks/Apps/Remove/Legacy.ps1"),
-            Core.Tests.FixtureTweaks.Create("fix-app", name: "An app", kind: TweakKind.Action, section: "Apps", category: "Install",
-                risk: Risk.Caution, description: "A fixture.", button: "Install", appType: "Utilities", winget: ["Fix.App"],
-                source: "src/Tweaks/Apps/Install/App.ps1"))
         .Add("src/Presets/AkariOS.json", """{ "Name": "AkariOS", "Description": "The setup", "Tweaks": [ "fix-plain", { "fix-pick": 3 } ] }"""));
 
-    private static InstallViewModel Guided(AppTest t)
-    {
-        var i = t.Install;
-        i.Guide();
-        return i;
-    }
+    private static List<string> Ids(Preset p) => p.Entries.Select(e => e.Id).ToList();
 
-    private static InstallViewModel OnTweaks(AppTest t)
-    {
-        var i = Guided(t);
-        i.NextCommand.Execute(null);
-        Assert.True(i.IsTweaks);
-        return i;
-    }
+    private static OneClickOptionRow Row(InstallViewModel vm, string key) =>
+        vm.CustomSections.SelectMany(s => s.Rows).Single(r => r.Key == key);
 
     [Fact]
-    public void Starts_on_the_chooser_and_walks_the_steps()
+    public void Chooser_explains_both_one_click_setups()
     {
         var t = Make();
         var i = t.Install;
-        Assert.True(i.IsChoosing);
-        Assert.Equal(("Install AkariOS", false), (i.Heading, i.ShowFooter));
-        i.Guide();
-        Assert.Equal(("Apps", "Step 1 of 3 · Apps", "Next"), (i.Heading, i.StepLabel, i.NextText));
-        Assert.Equal(["Current", "", ""], i.Stepper.Select(s => s.State));
-        i.NextCommand.Execute(null);
-        Assert.Equal(("Tweaks", "Review (0)", false), (i.Heading, i.NextText, i.CanNext));
-        Assert.Equal(["Done", "Current", ""], i.Stepper.Select(s => s.State));
-        i.BackCommand.Execute(null);
-        i.BackCommand.Execute(null);
-        Assert.True(i.IsChoosing);
-        // Back on the chooser: Home
-        i.BackCommand.Execute(null);
-        Assert.Equal(["Home"], t.Navigated);
+        Assert.Equal(InstallViewModel.Phases.Count, i.PhaseList.Count);
+        Assert.Equal(InstallViewModel.LitePhases.Count, i.LitePhaseList.Count);
+        Assert.Contains("browser", i.Subheading);
+        Assert.Contains("Win32PrioritySeparation", InstallViewModel.LiteWarning);
     }
 
     [Fact]
-    public void Tweaks_step_reads_the_states_and_picks_into_the_selection()
+    public async Task Missing_preset_says_so()
+    {
+        var t = _h.Make(AppHarness.Fixtures());
+        await t.Install.StartOneClickAsync(OneClickTier.Standard);
+        Assert.Contains("AkariOS preset is missing", t.Dialogs.Asked[^1]);
+        await t.Install.StartOneClickAsync(OneClickTier.Lite);
+        Assert.Contains("AkariOS Lite preset is missing", t.Dialogs.Asked[^1]);
+        Assert.Empty(t.OneClicks);
+    }
+
+    [Fact]
+    public async Task Standard_makes_the_restore_point_and_hands_the_preset_over()
     {
         var t = Make();
-        var i = OnTweaks(t);
-        var s = i.Tweaks;
-        Assert.False(s.IsReading);
-        Assert.Equal(["Optimize", "Customize"], s.Sections.Select(x => x.Section));
-        // a Toggle checked = Apply; its card counts it; Review (1)
-        s.Rows["fix-plain"].IsChecked = true;
-        var p = i.Selection["fix-plain"];
-        Assert.Equal((TweakMode.Apply, "Default", "Optimized"), (p.Mode, p.From, p.To));
-        Assert.Equal("1 of 5 on  ·  1 change", s.Sections[0].Categories.Single(c => c.Name == "Test").CountText);
-        Assert.Equal(("Review (1)", true), (i.NextText, i.CanNext));
-        // unchecked again: no change
-        s.Rows["fix-plain"].IsChecked = false;
-        Assert.Empty(i.Selection);
-        Assert.Equal("0 of 5 on", s.Sections[0].Categories.Single(c => c.Name == "Test").CountText);
-    }
-
-    [Fact]
-    public void A_category_counts_what_is_on_this_pc_already()
-    {
-        var t = Make();
-        t.Engine.Registry.SetValue(@"HKCU:\Software\AkariFix", "Plain", 1u, "DWord");
-        var i = OnTweaks(t);
-        var test = i.Tweaks.Sections[0].Categories.Single(c => c.Name == "Test");
-        Assert.Equal("1 of 5 on", test.CountText);
-        // switched back: off, and a change
-        i.Tweaks.Rows["fix-plain"].IsChecked = false;
-        Assert.Equal("0 of 5 on  ·  1 change", test.CountText);
-    }
-
-    [Fact]
-    public void A_tweak_that_asks_is_unchecked_when_declined()
-    {
-        var t = Make();
-        var s = OnTweaks(t).Tweaks;
-        s.Rows["fix-asking"].IsChecked = true;
-        Assert.Equal("Really change it?", Assert.Single(t.Dialogs.Asked));
-        Assert.False(s.Rows["fix-asking"].IsChecked);
-        Assert.Empty(t.Install.Selection);
-        t.Dialogs.Answers.Enqueue("Continue");
-        s.Rows["fix-asking"].IsChecked = true;
-        Assert.True(t.Install.Selection.ContainsKey("fix-asking"));
-    }
-
-    [Fact]
-    public void A_choice_starts_on_no_change_and_a_riskier_value_asks()
-    {
-        var t = Make();
-        var row = OnTweaks(t).Tweaks.Rows["fix-pick"];
-        Assert.Equal(["No change", "One (Recommended)", "Two (Windows default)", "Three"], row.Choices.Select(c => c.Label));
-        Assert.Same(row.Choices[0], row.SelectedChoice);
-        row.SelectedChoice = row.Choices[3];
-        Assert.Contains("'Three' is marked Advanced", Assert.Single(t.Dialogs.Asked));
-        Assert.Same(row.Choices[0], row.SelectedChoice);
-        row.SelectedChoice = row.Choices[1];
-        var p = t.Install.Selection["fix-pick"];
-        Assert.Equal((TweakMode.Apply, "One", false), (p.Mode, p.To, p.HasValue));
-        row.SelectedChoice = row.Choices[0];
-        Assert.Empty(t.Install.Selection);
-    }
-
-    [Fact]
-    public void Show_current_state_starts_applied_tweaks_checked()
-    {
-        var t = Make();
-        t.Engine.Registry.SetValue(@"HKCU:\Software\AkariFix", "Plain", 1, "DWord");
-        var s = OnTweaks(t).Tweaks;
-        Assert.True(s.Rows["fix-plain"].IsChecked);
-        // unchecking an applied one reverts it
-        s.Rows["fix-plain"].IsChecked = false;
-        Assert.Equal(TweakMode.Revert, t.Install.Selection["fix-plain"].Mode);
-        s.UseState = false;
-        Assert.False(s.Rows["fix-plain"].IsChecked);
-        Assert.Empty(t.Install.Selection);
-    }
-
-    [Fact]
-    public void Filter_hides_rows_categories_and_sections_and_opens_what_it_matches()
-    {
-        var t = Make();
-        var s = OnTweaks(t).Tweaks;
-        var all = s.Sections.SelectMany(x => x.Categories).ToList();
-        // the first two Categories start open (Get-AkariTweaksView)
-        Assert.Equal(all.Select((_, i) => i < 2), all.Select(c => c.IsExpanded));
-        s.Query = "dark";
-        Assert.Equal(Visibility.Collapsed, s.Rows["fix-plain"].Shows);
-        Assert.Equal([Visibility.Collapsed, Visibility.Visible], s.Sections.Select(x => x.Shows));
-        Assert.All(all.Where(c => c.Shows == Visibility.Visible), c => Assert.True(c.IsExpanded));
-        s.Query = "";
-        Assert.All(s.Sections, x => Assert.Equal(Visibility.Visible, x.Shows));
-    }
-
-    [Fact]
-    public void A_row_shows_its_description_badges_and_marks()
-    {
-        var t = Make();
-        var s = OnTweaks(t).Tweaks;
-        var dark = s.Rows["fix-dark"];
-        Assert.Equal(("A fixture.", true), (dark.Description, dark.HasDescription));
-        Assert.Equal(("Caution", true), (dark.RiskBadge, dark.HasRiskBadge));
-        Assert.False(s.Rows["fix-plain"].HasRiskBadge);
-        Assert.True(s.Rows["fix-safe"].InSafeMode);
-        Assert.True(s.Rows["fix-reboots"].Reboots);
-        Assert.Equal("1 Tweak", s.Sections.SelectMany(x => x.Categories).Single(c => c.Name == "Look").Subtitle);
-    }
-
-    [Fact]
-    public void An_editable_choice_takes_a_typed_number()
-    {
-        var t = _h.Make(AppHarness.Fixtures().AddTweak(Core.Tests.FixtureTweaks.Create("fix-typed", name: "Typed", kind: TweakKind.Choice,
-            section: "Advanced", category: "Tuning", description: "A fixture.",
-            registry: [Core.Tests.FixtureTweaks.ValueRow(@"HKCU:\Software\AkariFix", "Typed", "DWord", null)],
-            choices: [Core.Tests.FixtureTweaks.Choice(2, "Two"), Core.Tests.FixtureTweaks.Choice(38, "Games")],
-            recommended: 38, @default: 2, edit: true, source: "src/Tweaks/Advanced/Tuning/Typed.ps1")));
-        var row = OnTweaks(t).Tweaks.Rows["fix-typed"];
-        Assert.True(row.Type("0x28"));
-        Assert.Equal("40 (typed)", ((ChoiceItem)row.SelectedChoice!).Label);
-        Assert.Equal((40u, true), (t.Install.Selection["fix-typed"].Value, t.Install.Selection["fix-typed"].HasValue));
-        Assert.False(row.Type("lots"));
-        Assert.Equal("40 (typed)", ((ChoiceItem)row.SelectedChoice!).Label);
-    }
-
-    [Fact]
-    public void Apps_step_lists_removals_and_installs_and_picks_into_the_selection()
-    {
-        var t = Make();
-        var a = Guided(t).Apps;
-        Assert.False(a.IsReading);
-        Assert.Equal(["Store apps (0)", "Optional features (0)", "Windows features (0)", "Legacy apps (1)"], a.RemoveTables.Select(x => x.Title));
-        Assert.True(a.FeaturesRead);
-        Assert.Equal(["Utilities (1)", "Restore removed apps (0)"], a.InstallTables.Select(x => x.Title));
-        // Guided shows the installs as one grid of cards (New-AkariAppCard): the same rows, their category under the name
-        Assert.Equal(a.InstallTables.SelectMany(x => x.Rows), a.InstallItems);
-        Assert.Equal(Core.Tweaks.AppLists.DownloadCategory(a.Rows["fix-app"].Tweak), a.Rows["fix-app"].Category);
-        Assert.True(a.Rows["fix-app"].IsCautionInstall);
-        a.SelectRecommendedCommand.Execute(null);
-        Assert.True(a.Rows["fix-legacy"].IsChecked);
-        a.Rows["fix-app"].IsChecked = true;
-        Assert.Equal("1 to remove, 1 to install", a.StatusText);
-        a.ClearRemovalsCommand.Execute(null);
-        Assert.Equal(["fix-app"], t.Install.Selection.Keys);
-    }
-
-    [Fact]
-    public void Review_groups_the_changes_and_warns_about_a_restart()
-    {
-        var t = Make();
-        var i = Guided(t);
-        i.Apps.Rows["fix-legacy"].IsChecked = true;
-        i.NextCommand.Execute(null);
-        i.Tweaks.Rows["fix-plain"].IsChecked = true;
-        i.Tweaks.Rows["fix-reboots"].IsChecked = true;
-        i.NextCommand.Execute(null);
-        Assert.True(i.IsReview);
-        Assert.Equal(("1", "0", "2"), (i.RemoveCount, i.InstallCount, i.TweakCount));
-        Assert.Equal(["Remove", "Install", "Tweaks"], i.Review.Select(g => g.Title));
-        Assert.Equal(["Legacy thing"], i.Review[0].Rows.Select(r => r.Name));
-        Assert.Equal("Default → Optimized", i.Review[2].Rows[0].Line);
-        Assert.Equal("", i.RestartNote);
-        Assert.Equal("Apply 3 changes", i.NextText);
-    }
-
-    [Fact]
-    public void Review_puts_the_apps_beside_the_Tweaks_and_says_so_when_it_changes()
-    {
-        var t = Make();
-        var i = Guided(t);
-        var changed = new List<string?>();
-        i.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
-        i.Apps.Rows["fix-legacy"].IsChecked = true;
-        i.NextCommand.Execute(null);
-        i.Tweaks.Rows["fix-plain"].IsChecked = true;
-        i.NextCommand.Execute(null);
-        Assert.Equal(["Remove", "Install"], i.ReviewSide.Select(g => g.Title));
-        Assert.Equal(["Tweaks"], i.ReviewMain.Select(g => g.Title));
-        Assert.Equal(["Legacy thing"], i.ReviewSide[0].Rows.Select(r => r.Name));
-        Assert.Contains(nameof(InstallViewModel.ReviewSide), changed);
-        Assert.Contains(nameof(InstallViewModel.ReviewMain), changed);
-    }
-
-    [Fact]
-    public async Task Apply_runs_after_a_restore_point_and_shows_the_result()
-    {
-        var t = Make();
-        var i = OnTweaks(t);
-        i.Tweaks.Rows["fix-plain"].IsChecked = true;
-        i.Tweaks.Rows["fix-pick"].SelectedChoice = i.Tweaks.Rows["fix-pick"].Choices[1];
-        i.NextCommand.Execute(null);
-        await i.NextCommand.ExecuteAsync(null);
-        Assert.True(i.IsResult);
-        Assert.Equal((1u, 1u), (t.Fix("Plain"), t.Fix("Pick")));
-        Assert.Single(t.Points.Points);
-        Assert.Equal(["Create a restore point", "Plain", "Pick"], i.RunItems.Select(r => r.Name));
-        Assert.All(i.RunItems, r => Assert.Equal(RunState.Applied, r.State));
-        Assert.Equal(("2 changes applied", "Everything went through.", "2", "0"), (i.ResultTitle, i.ResultText, i.OkCount, i.BadCount));
-        // Explorer once; Recent activity; Last used; the shell free again
-        Assert.Equal(1, t.Explorer.Restarts);
-        Assert.Equal("Guided run", t.Activity.All()[0].Title);
-        Assert.Equal(["fix-plain", "fix-pick"], t.Engine.Presets.LastUsed()!.Entries.Select(e => e.Id));
-        Assert.False(t.Shell.Locked || t.Shell.IsBusy);
-        Assert.Equal("All done: 2 changes applied.", t.Toasts[0]);
-        // Done: the chooser, Home
-        i.DoneCommand.Execute(null);
-        Assert.True(i.IsChoosing);
-        Assert.Empty(i.Selection);
-        Assert.Equal("Home", t.Navigated[^1]);
-    }
-
-    [Fact]
-    public async Task A_refused_restore_point_asks_before_going_on_without_one()
-    {
-        var t = Make();
-        t.Points.Refuse = true;
-        var i = OnTweaks(t);
-        i.Tweaks.Rows["fix-plain"].IsChecked = true;
-        i.NextCommand.Execute(null);
-        // Cancel: back on Review, nothing changed
-        await i.ApplyAsync();
-        Assert.True(i.IsReview);
-        Assert.Null(t.Fix("Plain"));
-        Assert.Contains("could not create a restore point", t.Dialogs.Asked[^1]);
-        t.Dialogs.Answers.Enqueue("Apply anyway");
-        await i.ApplyAsync();
-        Assert.True(i.IsResult);
-        Assert.Equal(1u, t.Fix("Plain"));
-        // the session's restore point is settled: the next Run doesn't try again
-        Assert.True(t.Restore.Done);
-    }
-
-    [Fact]
-    public async Task While_a_run_applies_the_catalogue_waits_and_closing_asks()
-    {
-        var t = Make();
-        var i = OnTweaks(t);
-        i.Tweaks.Rows["fix-plain"].IsChecked = true;
-        i.NextCommand.Execute(null);
-        t.Work.Hold = true;
-        await i.ApplyAsync();
-        Assert.True(i.IsRun);
-        Assert.True(t.Shell.Locked);
-        Assert.Equal(RunState.Working, i.RunItems[0].State);
-        // Optimize's change waits in its queue (W6: queued, not refused) and runs once the Run is done
-        t.Work.Hold = false;
-        await t.Catalogue.ChangeAsync(t.Engine.Find("fix-dark")!, TweakMode.Apply);
-        Assert.Equal(("Waiting\u2026", (object?)null), (t.Card("fix-dark").StateLine, t.Fix("Dark")));
-        // closing asks once, naming both
-        Assert.False(await t.Closing.CanCloseAsync());
-        Assert.Equal(Shell.ClosingGuard.Question(["Applying 1 change", "1 change from Optimize waiting"]), t.Dialogs.Asked[^1]);
-        while (t.Work.Held.TryDequeue(out var run)) run();
-        Assert.True(i.IsResult);
-        Assert.Equal(1u, t.Fix("Dark"));
-        Assert.False(t.Closing.MustAsk);
-        Assert.True(await t.Closing.CanCloseAsync());
-    }
-
-    [Fact]
-    public void Quick_select_replaces_the_picks_and_saves_presets()
-    {
-        var t = Make();
-        var i = OnTweaks(t);
-        i.Tweaks.Rows["fix-dark"].IsChecked = true;
-        var akari = i.Tweaks.Presets().Single(p => p.Builtin);
-        Assert.Equal("AkariOS (recommended)", TweaksStepViewModel.PresetLabel(akari));
-        i.QuickSelect(akari);
-        Assert.Equal(["fix-plain", "fix-pick"], i.Selection.Keys);
-        Assert.True(i.Tweaks.Rows["fix-plain"].IsChecked);
-        Assert.Equal("Three", ((ChoiceItem)i.Tweaks.Rows["fix-pick"].SelectedChoice!).Label);
-        // saved under the name asked for: Quick select lists it
-        t.Names.Enqueue("Mine");
-        i.Tweaks.SavePresetCommand.Execute(null);
-        Assert.Contains(i.Tweaks.Presets(), p => p.Name == "Mine" && !p.Builtin);
-    }
-
-    [Fact]
-    public async Task Import_opens_guided_tweaks_with_the_files_changes()
-    {
-        var t = Make();
-        var file = Path.Combine(_h.Dir, "exported.json");
-        File.WriteAllText(file, """{ "Name": "PC", "Tweaks": [ "fix-dark" ] }""");
-        t.Picker.OpenPath = file;
-        await t.Install.ImportAsync();
-        Assert.Equal(("Guided", 1), (t.Install.Mode, t.Install.Step));
-        Assert.Equal(["fix-dark"], t.Install.Selection.Keys);
-        Assert.Equal("Install AkariOS", t.Navigated[^1]);
-        Assert.True(File.Exists(Path.Combine(t.Engine.Presets.UserFolder, "exported.json")));
-        // a file with no settings says so
-        File.WriteAllText(file, "{}");
-        await t.Install.ImportAsync();
-        Assert.Contains("no AkariOS settings", t.Dialogs.Asked[^1]);
-    }
-
-    [Fact]
-    public async Task One_click_asks_makes_the_restore_point_and_hands_the_preset_over()
-    {
-        var t = Make();
-        await t.Install.StartOneClickAsync();
+        await t.Install.StartOneClickAsync(OneClickTier.Standard);
         Assert.Contains("Undo (Settings > Recovery) puts settings back", t.Dialogs.Asked[^1]);
         Assert.Empty(t.OneClicks);
         t.Dialogs.Answers.Enqueue("Start One-click");
-        await t.Install.StartOneClickAsync();
+        await t.Install.StartOneClickAsync(OneClickTier.Standard);
         Assert.Equal("AkariOS", Assert.Single(t.OneClicks).Name);
         Assert.Single(t.Points.Points);
         Assert.False(t.Shell.IsBusy);
     }
 
     [Fact]
-    public async Task One_click_asks_one_question_at_a_time_then_the_summary_then_warns()
+    public async Task Standard_uses_the_recommended_picks_after_one_confirmation()
     {
-        static List<string> Ids(Core.Presets.Preset p) => p.Entries.Select(e => e.Id).ToList();
-        // the real AkariOS preset on a desktop, every recommended answer: Helium, the power plan kept, no timer service
         var t = _h.Make();
         t.Dialogs.Answers.Enqueue("Start One-click");
-        await t.Install.StartOneClickAsync();
-        var first = t.Steps[0];
-        Assert.StartsWith("Browser (1 of ", first.Title);
-        Assert.Equal("Helium (Recommended)", first.Options[0]);
-        Assert.Equal("No browser", first.Options[^1]);
-        Assert.Contains("Firefox", first.Options);
-        Assert.False(first.Back);
-        Assert.True(t.Steps[1].Back);
-        Assert.StartsWith("Microsoft Edge (2 of ", t.Steps[1].Title);
-        var sum = t.Steps[^1];
-        Assert.Equal("One-click: your choices", sum.Title);
-        Assert.Equal("Continue", sum.Next);
-        Assert.Contains("- Timer resolution service: Don't install it", sum.Message);
-        Assert.Equal(t.Steps.Count - 1, t.Steps.Count(s => s.Title.Contains(" of ")));
+        await t.Install.StartOneClickAsync(OneClickTier.Standard);
+        Assert.Empty(t.Steps);
+        var asked = Assert.Single(t.Dialogs.Asked);
+        Assert.Contains("Install Helium and remove Microsoft Edge", asked);
+        Assert.Contains("Undo (Settings > Recovery) puts settings back", asked);
         var desktop = Assert.Single(t.OneClicks);
         Assert.Contains("install-helium", Ids(desktop));
         Assert.Contains("power-ultimate-plan", Ids(desktop));
         Assert.Contains("remove-edge", Ids(desktop));
         Assert.DoesNotContain("performance-timer-resolution", Ids(desktop));
         Assert.Contains("performance-timer-resolution", desktop.Skip);
+    }
 
-        // a laptop: Keep my drivers first, told so, no power plan; Firefox in Helium's place, in the same phase
-        var l = _h.Make(chassis: Core.Machine.Chassis.Laptop);
-        l.Dialogs.Answers.Enqueue("Start One-click");
-        l.Picks.Enqueue("Firefox");
-        await l.Install.StartOneClickAsync();
-        Assert.Equal(1, l.Steps.Single(s => s.Title.StartsWith("Graphics drivers")).Selected);
-        Assert.Contains("This PC is a laptop", l.Dialogs.Asked[0]);
-        var laptop = Assert.Single(l.OneClicks);
-        Assert.DoesNotContain("power-ultimate-plan", Ids(laptop));
-        Assert.DoesNotContain("install-helium", Ids(laptop));
-        Assert.DoesNotContain("oneclick-ddu-clean", Ids(laptop));
-        Assert.Equal(0, laptop.Entries.Single(e => e.Id == "install-firefox").Phase);
+    [Fact]
+    public async Task Lite_uses_the_recommended_picks_and_hands_the_lite_preset_over()
+    {
+        var t = _h.Make();
+        t.Dialogs.Answers.Enqueue("Start One-click");
+        await t.Install.StartOneClickAsync(OneClickTier.Lite);
+        Assert.Empty(t.Steps);
+        var asked = Assert.Single(t.Dialogs.Asked);
+        Assert.Contains("Install Helium and remove Microsoft Edge (WebView2 stays)", asked);
+        Assert.Contains("Win32PrioritySeparation is set to 0x26", asked);
 
-        // Edge keeps Edge; no browser installs none
-        l.Dialogs.Answers.Enqueue("Start One-click");
-        l.Picks.Enqueue("Microsoft Edge");
-        await l.Install.StartOneClickAsync();
-        Assert.DoesNotContain("remove-edge", Ids(l.OneClicks[^1]));
-        l.Dialogs.Answers.Enqueue("Start One-click");
-        l.Picks.Enqueue(InstallViewModel.NoBrowser);
-        await l.Install.StartOneClickAsync();
-        Assert.DoesNotContain(Ids(l.OneClicks[^1]), id => Core.Presets.OneClickPicks.Browsers(l.Engine.Loaded.Tweaks).Any(b => b.Id == id));
-        Assert.Contains("remove-edge", Ids(l.OneClicks[^1]));
+        var preset = Assert.Single(t.OneClicks);
+        Assert.Equal("AkariOS Lite", preset.Name);
+        Assert.Contains("install-helium", Ids(preset));
+        Assert.DoesNotContain("install-google-chrome", Ids(preset));
+        Assert.Contains("install-7-zip", Ids(preset));
+        Assert.Contains("remove-edge", Ids(preset));
+        Assert.DoesNotContain("remove-webview2", Ids(preset));
+        Assert.Contains("win32-priority-separation", Ids(preset));
+        Assert.Contains("power-ultimate-plan", Ids(preset));
+        Assert.DoesNotContain("lite-power-ultimate", Ids(preset));
+        Assert.Contains("lite-usb-suspend", Ids(preset));
+        Assert.Contains("lite-privacy", Ids(preset));
+        Assert.Contains("appx/Microsoft.WindowsCalculator", Ids(preset));
+        Assert.Single(t.Points.Points);
+        Assert.False(t.Shell.IsBusy);
+    }
 
-        // Back keeps the answer and asks again; then other answers; Cancel anywhere launches nothing
-        var b = _h.Make();
-        b.Dialogs.Answers.Enqueue("Start One-click");
-        foreach (var a in new[] { "Brave", "Keep Microsoft Edge", "<Back>", "<Back>", "Firefox", "Remove Microsoft Edge (Recommended)", "Keep OneDrive" }) b.Picks.Enqueue(a);
-        await b.Install.StartOneClickAsync();
-        Assert.Equal(1, b.Steps.Where(s => s.Title.StartsWith("Microsoft Edge")).ElementAt(1).Selected);
-        var picked = Ids(Assert.Single(b.OneClicks));
-        Assert.Contains("install-firefox", picked);
-        Assert.Contains("remove-edge", picked);
-        Assert.DoesNotContain("remove-onedrive", picked);
+    [Fact]
+    public async Task Lite_on_a_laptop_leaves_out_the_power_plan_and_its_question()
+    {
+        var t = _h.Make(chassis: Chassis.Laptop);
+        t.Dialogs.Answers.Enqueue("Start One-click");
+        await t.Install.StartOneClickAsync(OneClickTier.Lite);
+        Assert.Empty(t.Steps);
+        t.Install.OpenCustomize(OneClickTier.Lite);
+        Assert.DoesNotContain(t.Install.CustomSections.SelectMany(s => s.Rows), r => r.Key == "PowerUltimate");
+        var preset = Assert.Single(t.OneClicks);
+        Assert.DoesNotContain("power-ultimate-plan", Ids(preset));
+    }
+
+    [Fact]
+    public async Task Lite_cancel_launches_nothing()
+    {
         var c = _h.Make();
-        c.Picks.Enqueue("Helium (Recommended)");
-        c.Picks.Enqueue("<Cancel>");
-        await c.Install.StartOneClickAsync();
+        await c.Install.StartOneClickAsync(OneClickTier.Lite);
         Assert.Empty(c.OneClicks);
-        Assert.Empty(c.Dialogs.Asked);
+        Assert.Single(c.Dialogs.Asked);
+        Assert.Contains("Install Helium", c.Dialogs.Asked[0]);
+    }
+
+    [Fact]
+    public async Task Browser_row_offers_four_browsers_and_applies_the_pick_to_both()
+    {
+        var t = _h.Make();
+        Assert.Equal(["Helium", "Google Chrome", "Brave", "Firefox"], t.Install.BrowserOptions.Select(o => o.Label));
+        Assert.All(t.Install.BrowserOptions, o => Assert.True(o.HasIcon));
+        Assert.True(t.Install.BrowserOptions[0].IsSelected);
+
+        var firefox = t.Install.BrowserOptions.Single(o => o.Id == "install-firefox");
+        firefox.IsSelected = true;
+        Assert.False(t.Install.BrowserOptions[0].IsSelected);
+
+        t.Dialogs.Answers.Enqueue("Start One-click");
+        await t.Install.StartOneClickAsync(OneClickTier.Standard);
+        var standard = Ids(Assert.Single(t.OneClicks));
+        Assert.Contains("install-firefox", standard);
+        Assert.DoesNotContain("install-helium", standard);
+
+        t.OneClicks.Clear();
+        t.Dialogs.Answers.Enqueue("Start One-click");
+        await t.Install.StartOneClickAsync(OneClickTier.Lite);
+        var lite = Ids(Assert.Single(t.OneClicks));
+        Assert.Contains("install-firefox", lite);
+        Assert.DoesNotContain("install-google-chrome", lite);
+        Assert.Contains("Install Firefox and remove Microsoft Edge", t.Dialogs.Asked[^1]);
+    }
+
+    [Fact]
+    public void Customize_lists_the_picks_in_groups_with_one_selected_each()
+    {
+        var t = _h.Make();
+        t.Install.OpenCustomize(OneClickTier.Standard);
+        Assert.True(t.Install.IsCustomizing);
+        Assert.False(t.Install.IsChoosing);
+        Assert.Equal("Customize One-click Standard", t.Install.CustomTitle);
+        Assert.Equal(["Apps", "Security and drivers", "Windows", "Look and feel", "Extras"],
+            t.Install.CustomSections.Select(s => s.Title));
+        var standardRows = t.Install.CustomSections.SelectMany(s => s.Rows).ToList();
+        Assert.Contains(standardRows, r => r.Key == "KeepEdge");
+        Assert.Contains(standardRows, r => r.Key == "Security");
+        Assert.All(standardRows, r => Assert.Single(r.Options, o => o.IsSelected));
+
+        t.Install.OpenCustomize(OneClickTier.Lite);
+        Assert.Equal("Customize One-click Lite", t.Install.CustomTitle);
+        Assert.Equal(["Apps", "Privacy", "Interface", "System", "Cleanup"],
+            t.Install.CustomSections.Select(s => s.Title));
+        var liteRows = t.Install.CustomSections.SelectMany(s => s.Rows).ToList();
+        Assert.Contains(liteRows, r => r.Key == "Location");
+        Assert.Contains(liteRows, r => r.Key == "Priority");
+        Assert.All(liteRows, r => Assert.Single(r.Options, o => o.IsSelected));
+    }
+
+    [Fact]
+    public async Task Customize_changes_are_used_by_the_start_and_reset_returns_recommended()
+    {
+        var t = _h.Make();
+        t.Install.OpenCustomize(OneClickTier.Standard);
+        var edge = Row(t.Install, "KeepEdge");
+        var keep = edge.Options.Single(o => o.Label == "Keep Microsoft Edge");
+        keep.IsSelected = true;
+        Assert.False(edge.Options[0].IsSelected);
+        t.Install.BrowserOptions.Single(o => o.Id == "install-firefox").IsSelected = true;
+
+        t.Dialogs.Answers.Enqueue("Start One-click");
+        await t.Install.StartOneClickAsync(OneClickTier.Standard);
+        Assert.Empty(t.Steps);
+        var asked = t.Dialogs.Asked[^1];
+        Assert.Contains("Install Firefox and keep Microsoft Edge", asked);
+        var custom = Assert.Single(t.OneClicks);
+        Assert.DoesNotContain("remove-edge", Ids(custom));
+        Assert.Contains("install-firefox", Ids(custom));
+
+        t.Install.ResetToRecommended();
+        Assert.True(t.Install.BrowserOptions.Single(o => o.Id == "install-helium").IsSelected);
+        Assert.False(t.Install.BrowserOptions.Single(o => o.Id == "install-firefox").IsSelected);
+        var edgeAfter = Row(t.Install, "KeepEdge");
+        Assert.True(edgeAfter.Options[0].IsSelected);
+        Assert.False(edgeAfter.Options[1].IsSelected);
+        t.Install.BackToChooser();
+        Assert.False(t.Install.IsCustomizing);
+        Assert.True(t.Install.IsChoosing);
+        Assert.Contains("Choose how much AkariOS does", t.Install.Subheading);
+    }
+
+    [Fact]
+    public async Task Customize_Lite_change_is_used_and_lite_runs_without_popups()
+    {
+        var t = _h.Make();
+        t.Install.OpenCustomize(OneClickTier.Lite);
+        var webview = Row(t.Install, "WebView2");
+        webview.Options.Single(o => o.Label.StartsWith("Remove WebView2", StringComparison.Ordinal)).IsSelected = true;
+        t.Dialogs.Answers.Enqueue("Start One-click");
+        await t.Install.StartOneClickAsync(OneClickTier.Lite);
+        Assert.Empty(t.Steps);
+        Assert.Contains("remove Microsoft Edge and WebView2", t.Dialogs.Asked[^1]);
+        Assert.Contains("remove-webview2", Ids(Assert.Single(t.OneClicks)));
+    }
+
+    [Fact]
+    public void Lite_picks_choose_or_leave_out_each_script_part()
+    {
+        var t = _h.Make();
+        var preset = t.Engine.Presets.Find(OneClickPicks.LitePreset)!;
+
+        // Firefox + remove WebView2 too
+        var firefox = Ids(OneClickPicks.ApplyLite(preset, new LiteChoices { Browser = "install-firefox", RemoveWebView2 = true }));
+        Assert.Contains("install-firefox", firefox);
+        Assert.DoesNotContain("install-google-chrome", firefox);
+        Assert.Contains("remove-edge", firefox);
+        Assert.Contains("remove-webview2", firefox);
+        Assert.True(firefox.IndexOf("remove-webview2") > firefox.IndexOf("remove-edge"));
+
+        // No browser: no browser install, Edge and WebView2 stay; no apps and no Xbox
+        var none = Ids(OneClickPicks.ApplyLite(preset, new LiteChoices
+        {
+            Browser = null, RemoveWebView2 = true, RemoveApps = false, RemoveXbox = false,
+        }));
+        Assert.DoesNotContain(none, id => OneClickPicks.Browsers(t.Engine.Loaded.Tweaks).Any(b => b.Id == id));
+        Assert.DoesNotContain("remove-edge", none);
+        Assert.DoesNotContain("remove-webview2", none);
+        Assert.DoesNotContain(none, id => id.StartsWith("appx/", StringComparison.Ordinal));
+        Assert.DoesNotContain("lite-xbox", none);
+        Assert.DoesNotContain("lite-xbox-services", none);
+        Assert.DoesNotContain("lite-xbox-tasks", none);
+
+        // Microsoft Edge as browser: Edge and WebView2 stay
+        var edge = Ids(OneClickPicks.ApplyLite(preset, new LiteChoices { Browser = "install-microsoft-edge" }));
+        Assert.Contains("install-microsoft-edge", edge);
+        Assert.DoesNotContain("remove-edge", edge);
+        Assert.DoesNotContain("remove-webview2", edge);
+
+        // every asked part off: only the script's unasked steps remain
+        var off = Ids(OneClickPicks.ApplyLite(preset, new LiteChoices
+        {
+            Browser = null, Install7Zip = false, RemoveApps = false, RemoveXbox = false, RemoveOneDrive = false,
+            Location = false, AppPermissions = false, BackgroundApps = false, ClipboardHistory = false, DefenderSamples = false,
+            DarkTheme = false, Transparency = false, ShowFiles = false, ExplorerThisPc = false, ClassicContextMenu = false,
+            CleanTaskbar = false, MouseKeys = false, SharedAccess = false, PowerUltimate = false, UsbSuspend = false,
+            Hibernate = false, ChangePriority = false, BitLocker = false, MemoryCompression = false, CleanTemp = false,
+            ReservedStorage = false, DiskCleanup = false,
+        }));
+        Assert.DoesNotContain("install-7-zip", off);
+        Assert.DoesNotContain("power-ultimate-plan", off);
+        Assert.DoesNotContain("win32-priority-separation", off);
+        Assert.DoesNotContain("remove-onedrive", off);
+        Assert.DoesNotContain("remove-edge", off);
+        Assert.Equal(["install-vcredist", "lite-privacy", "lite-ads", "lite-system", "lite-services", "lite-tasks"], off);
+    }
+
+    [Fact]
+    public void The_real_Lite_preset_names_only_known_Tweaks()
+    {
+        var t = _h.Make();
+        var preset = t.Engine.Presets.Find(OneClickPicks.LitePreset);
+        Assert.NotNull(preset);
+        var resolved = PresetStore.Resolve(preset!, t.Engine.Loaded.Tweaks);
+        Assert.Empty(resolved.Unknown);
+        Assert.NotEmpty(resolved.Items);
+        foreach (var id in new[]
+        {
+            "install-7-zip", "install-vcredist", "appx/Microsoft.Edge.GameAssist", "appx/Microsoft.GamingServices",
+            "lite-xbox", "lite-xbox-services", "lite-xbox-tasks", "remove-onedrive", "lite-onedrive-policy",
+            "lite-privacy", "lite-location", "lite-app-permissions", "lite-background-apps", "lite-clipboard-history",
+            "lite-defender-samples", "lite-ads", "lite-dark-theme", "lite-transparency", "lite-show-files",
+            "lite-explorer-this-pc", "lite-classic-context-menu", "lite-clean-taskbar", "lite-mouse-keys",
+            "lite-system", "lite-services", "lite-sharedaccess", "lite-tasks", "power-ultimate-plan",
+            "lite-usb-suspend", "power-hibernate-off", "win32-priority-separation", "lite-bitlocker-prevent",
+            "performance-bitlocker-off", "disable-memory-compression", "lite-clean-temp", "lite-reserved-storage",
+            "lite-disk-cleanup", "remove-edge",
+        })
+            Assert.Contains(resolved.Items, i => i.Id == id);
+        // every Lite Tweak with code behind it has its class in the app's catalog
+        foreach (var id in new[]
+        {
+            "lite-location", "lite-defender-samples", "lite-services", "lite-xbox-services", "lite-sharedaccess",
+            "lite-tasks", "lite-xbox-tasks", "lite-usb-suspend", "lite-disk-cleanup", "lite-clean-temp", "lite-reserved-storage",
+        })
+        {
+            Assert.NotNull(t.Engine.Find(id));
+            Assert.True(AkariOS.Catalog.CatalogAssembly.Codes.ContainsKey(id), id);
+        }
     }
 }

@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Import / Export · AkariOS Wiki</title>
-<meta name="description" content="Import / Export saves this PC's AkariOS settings to a JSON file and loads them on another PC. Both are in Settings &gt; Settings files (and the Home tile in the PowerShell app). Apps ">
+<meta name="description" content="Import / Export saves this PC's AkariOS settings to a JSON file and loads them on another PC. Both are in the PowerShell app, under Settings &gt; Settings files; the native app no l">
 <meta name="theme-color" content="#0a0a0c">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Import / Export · AkariOS Wiki">
-<meta property="og:description" content="Import / Export saves this PC's AkariOS settings to a JSON file and loads them on another PC. Both are in Settings &gt; Settings files (and the Home tile in the PowerShell app). Apps ">
+<meta property="og:description" content="Import / Export saves this PC's AkariOS settings to a JSON file and loads them on another PC. Both are in the PowerShell app, under Settings &gt; Settings files; the native app no l">
 <meta property="og:image" content="https://raw.githubusercontent.com/isleap9/AkariOS/main/src/Assets/AkariLogo.png">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -97,7 +97,7 @@
     <article class="docs-content">
       <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Wiki</a><span class="sep">/</span><span>Import / Export</span></nav>
       <h1>Import / Export, <span class="g">take it with you.</span></h1>
-      <p class="lead"><strong>Import / Export</strong> saves this PC's AkariOS settings to a JSON file and loads them on another PC. Both are in <strong>Settings &gt; Settings files</strong> (and the Home tile in the PowerShell app). Apps are not part of it.</p>
+      <p class="lead"><strong>Import / Export</strong> saves this PC's AkariOS settings to a JSON file and loads them on another PC. Both are in the <strong>PowerShell app</strong>, under <strong>Settings &gt; Settings files</strong>; the native app no longer has them since 2.5.0, but can still run an exported file from the command line. Apps are not part of it.</p>
       <h2 id="export">Export</h2>
       <p><strong>Settings &gt; Settings files &gt; Export settings</strong> asks where to save the file and writes a preset named after this PC, for example <code>Exported from MYPC.json</code>.</p>
       <p>It contains:</p>
@@ -109,7 +109,7 @@
       <p>It does not include: Actions, Group Entries (removed apps/features), apps to install, OneClick steps, Tools, or Legacy scripts. Those can't be reproduced by a settings file.</p>
       <p>The file is an ordinary preset, so it can also be run from the command line: <code>Akari.ps1 -Preset &quot;Exported from MYPC.json&quot;</code> or <code>AkariOS-Native.exe --preset &quot;Exported from MYPC.json&quot;</code>.</p>
       <h2 id="import">Import</h2>
-      <p><strong>Settings &gt; Settings files &gt; Import settings</strong> (or the Home tile in the PowerShell app) asks for a file: an exported settings file or any AkariOS preset.</p>
+      <p><strong>Settings &gt; Settings files &gt; Import settings</strong> asks for a file: an exported settings file or any AkariOS preset.</p>
       <ul>
       <li>AkariOS reads the file's entries and opens <strong>Install AkariOS &gt; Guided</strong> on its <strong>Tweaks</strong> step with those changes picked.</li>
       <li>A copy of the file is saved into <code>%LOCALAPPDATA%\Akari\presets</code> so it stays in Quick select (a warning is logged if that fails).</li>
@@ -138,7 +138,7 @@
   &quot;Exported&quot;: {
     &quot;Computer&quot;: &quot;MYPC&quot;,
     &quot;Date&quot;: &quot;2026-12-29 10:00&quot;,
-    &quot;AkariVersion&quot;: &quot;2.4.0&quot;,
+    &quot;AkariVersion&quot;: &quot;2.5.0&quot;,
     &quot;WindowsBuild&quot;: &quot;27700&quot;
   }
 }</code></pre>
@@ -176,7 +176,7 @@
         <svg viewBox="0 0 344 336" aria-hidden="true"><polygon fill="#F5F5F5" points="22,312 172,22 254,190 222,208 172,108 74,312"/><polygon fill="#E5262D" points="122,312 266,204 324,312 282,312 250,252 170,312"/></svg>
         <span>AkariOS</span>
       </a>
-      <p class="footer-version">These docs describe AkariOS <span class="ver">v2.4.0</span></p>
+      <p class="footer-version">These docs describe AkariOS <span class="ver">v2.5.0</span></p>
     </div>
     <ul class="footer-links">
       <li><a href="../index.html">Home</a></li>

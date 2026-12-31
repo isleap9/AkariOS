@@ -65,6 +65,34 @@ public sealed class LiquidSurfaceTests
     }
 
     [Fact]
+    public void A_splash_pushes_the_middle_down_then_ripples_out_and_settles()
+    {
+        var s = new LiquidSurface();
+        s.Splash(1);
+        Run(s, 0.2, false);
+        var mid = s[LiquidSurface.Resolution / 2];
+        Assert.True(mid < -1, $"middle {mid:0.0}");
+        Run(s, 8.0, false);
+        var most = 0.0;
+        for (var i = 0; i < LiquidSurface.Resolution; i++) most = Math.Max(most, Math.Abs(s[i]));
+        Assert.True(most < 0.25, $"most {most:0.00}");
+
+        // a bigger splash moves further and nothing snaps outside the bounds
+        var big = new LiquidSurface();
+        big.Splash(2);
+        for (var t = 0.0; t < 1; t += 1 / 60.0)
+        {
+            big.Update(1 / 60.0, false, 0, 0, Center, Center, Radius, Width);
+            for (var i = 0; i < LiquidSurface.Resolution; i++) Assert.InRange(big[i], -28, 28);
+        }
+        // nothing at all for no strength
+        var still = new LiquidSurface();
+        still.Splash(0);
+        Run(still, 0.2, false);
+        Assert.All(Enumerable.Range(0, LiquidSurface.Resolution), i => Assert.Equal(0, still[i]));
+    }
+
+    [Fact]
     public void Fast_pointer_moves_stay_finite_and_bounded()
     {
         var s = new LiquidSurface();

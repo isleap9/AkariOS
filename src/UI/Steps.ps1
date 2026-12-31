@@ -1,4 +1,4 @@
-# Steps: the Install AkariOS page (the prototype's PAGES.install). It opens on a chooser: One-click or Guided.
+﻿# Steps: the Install AkariOS page (the prototype's PAGES.install). It opens on a chooser: One-click or Guided.
 # Guided = Apps -> Tweaks -> Review & Apply (docs\PLAN.md section 4), with a step header and a footer that slides up.
 # Nothing changes while choosing: rows write into the Selection, Review lists it, Apply runs it once on the run page,
 # then the result (step 3). Also the Legacy page list, Downloads' uninstall and installed read.
@@ -670,23 +670,48 @@ function Confirm-AkariOneClick($Picks) {
     Confirm-AkariDialog (Get-AkariOneClickConfirmText $Picks) 'Start One-click' 'Cancel' 'Warning' 'Start One-click now?'
 }
 
-function Start-AkariOneClick {
+# One-click with optional picks: the Standard card and the Customize screen call this with theirs; no argument =
+# the recommended picks with the chosen browser. One confirmation, then the same console hand-off as before.
+function Start-AkariOneClick($Picks = $null) {
     $path = "$Root\Presets\AkariOS.json"
     if (-not (Test-Path $path)) { Show-AkariMessage "Missing: $path" 'Error'; return }
     if ($script:Busy) { Show-AkariMessage "$($script:BusyLabel) is still running. Start One-click when it is done." 'Info' 'One-click'; return }
     $chassis = try { Get-AkariChassis } catch { 'Desktop' }
     $isHome = try { (Get-AkariEdition) -like 'Core*' } catch { $false }
-    $picks = Read-AkariOneClickPicks $chassis $isHome
-    if ($null -eq $picks) { return }
-    if (-not (Confirm-AkariOneClick $picks)) { return }
-    foreach ($n in Get-AkariOneClickNotes $picks) { Write-ErrLog $n }
-    # Akari.ps1 applies them to the preset in the console (Get-AkariOneClickPreset)
-    $script:OneClickPicks = $picks
-    # asked here, in the window; Akari.ps1 makes it in the console before phase 1
-    $script:OneClickRestore = Get-AkariRestoreChoice 'OneClick'
+    if ($null -eq $Picks) { $Picks = Get-AkariOneClickDefaultPicks $chassis $isHome }
+    if (-not (Confirm-AkariOneClick $Picks)) { return }
+    foreach ($n in Get-AkariOneClickNotes $Picks) { Write-ErrLog $n }
+    # the picks, then the install screen in the window (UI\InstallRun.ps1, ADR 0023); the restore point rule is asked
+    # here, the job makes the restore point first
+    $script:OneClickPicks = $Picks
+    $restore = Get-AkariRestoreChoice 'OneClick'
     Write-ErrLog "One-click started: $path"
-    $script:OneClickPath = $path
-    $window.Close()
+    Start-AkariInstallRun -Path $path -Picks $Picks -Restore $restore
+}
+
+# the recommended picks for Standard: each question on its default, the browser from the chooser's browser row.
+function Get-AkariOneClickDefaultPicks([string]$Chassis, [bool]$IsHome) {
+    $questions = @(Get-AkariOneClickQuestions @(Get-AkariOneClickBrowsers $script:Tweaks) $Chassis $IsHome)
+    $picked = @{}
+    foreach ($q in $questions) {
+        if ($q.Key -eq 'Browser') {
+            for ($i = 0; $i -lt $q.Options.Count; $i++) { if ($q.Options[$i].Value -eq $script:OneClickBrowser) { $picked['Browser'] = $i } }
+        } else { $picked[$q.Key] = [int]$q.Selected }
+    }
+    ConvertTo-AkariOneClickPicks $questions $picked $Chassis
+}
+
+# the picks from the Customize screen: each chip's picked option index, the rest on its default.
+function Get-AkariOneClickCustomPicks([string]$Chassis, [bool]$IsHome) {
+    $questions = @(Get-AkariOneClickQuestions @(Get-AkariOneClickBrowsers $script:Tweaks) $Chassis $IsHome)
+    $picked = @{}
+    foreach ($q in $questions) {
+        if ($q.Key -eq 'Browser') {
+            for ($i = 0; $i -lt $q.Options.Count; $i++) { if ($q.Options[$i].Value -eq $script:OneClickBrowser) { $picked['Browser'] = $i } }
+        } elseif ($script:OneClickPicked.ContainsKey($q.Key)) { $picked[$q.Key] = [int]$script:OneClickPicked[$q.Key] }
+        else { $picked[$q.Key] = [int]$q.Selected }
+    }
+    ConvertTo-AkariOneClickPicks $questions $picked $Chassis
 }
 
 # the five phases of One-click, as the chooser explains them
@@ -698,89 +723,225 @@ $AkariOneClickPhases = @(
     @('Finish', 'Rebuilds performance counters, applies the final registry set, restarts one last time'))
 
 # Install AkariOS: two large tiles (One-click recommended, Guided), what One-click does in five phases, and the warning
+# the Customize screen's question groups (the native app's Standard groups)
+$AkariOneClickGroups = @(
+    @{ Title = 'Apps'; Keys = @('KeepEdge', 'KeepOneDrive', 'StoreApps', 'KeepXbox') }
+    @{ Title = 'Security and drivers'; Keys = @('Security', 'Drivers') }
+    @{ Title = 'Windows'; Keys = @('Update', 'Notifications', 'Ipv4Only') }
+    @{ Title = 'Look and feel'; Keys = @('Theme', 'Wallpaper', 'Taskbar', 'Animations') }
+    @{ Title = 'Extras'; Keys = @('TimerResolution') }
+)
+if ($null -eq $script:OneClickCustom) { $script:OneClickCustom = $false }
+if ($null -eq $script:OneClickPicked) { $script:OneClickPicked = @{} }
+if (-not $script:OneClickBrowser) { $script:OneClickBrowser = $AkariOneClickBrowser }
+
+# a setup's card: its icon tile ($Rec = Acc and an Acc edge), the title and a badge, a line, the facts ticked, its buttons
+function New-AkariOneClickCard([string]$Icon, [string]$Title, [string]$Caption, [string]$Text, $Facts, $Actions, [switch]$Rec) {
+    $b = [Windows.Controls.Border]::new()
+    $b.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'RowCard')
+    $b.Padding = [Windows.Thickness]::new(20)
+    $b.Margin = [Windows.Thickness]::new(7)
+    if ($Rec) { $b.SetResourceReference([Windows.Controls.Border]::BorderBrushProperty, 'Acc') }
+    $sp = [Windows.Controls.StackPanel]::new()
+    $hd = [Windows.Controls.WrapPanel]::new()
+    $tile = New-AkariBlob $Icon 42 $(if ($Rec) { 'AccT' } else { 'AccText' }) $(if ($Rec) { 'Acc' } else { 'S1' })
+    if (-not $Rec) { $tile.BorderThickness = [Windows.Thickness]::new(1); $tile.SetResourceReference([Windows.Controls.Border]::BorderBrushProperty, 'Line') }
+    $tile.Margin = [Windows.Thickness]::new(0, 0, 12, 0)
+    [void]$hd.Children.Add($tile)
+    $t = New-AkariText $Title 20 'Tx' 'SemiBold'; Set-AkariFont $t 'Display'; $t.VerticalAlignment = 'Center'; [void]$hd.Children.Add($t)
+    if ($Caption) {
+        $c = New-AkariText $Caption 12 $(if ($Rec) { 'AccText' } else { 'Mu' }) 'SemiBold'; $c.TextWrapping = 'NoWrap'
+        $bd = New-AkariCountBadge $c; $bd.Padding = [Windows.Thickness]::new(8, 2, 8, 2); $bd.Margin = [Windows.Thickness]::new(10, 0, 0, 0)
+        if (-not $Rec) { $bd.SetResourceReference([Windows.Controls.Border]::BackgroundProperty, 'S1') }
+        [void]$hd.Children.Add($bd)
+    }
+    [void]$sp.Children.Add($hd)
+    $d = New-AkariText $Text 13 'Mu'; $d.Margin = [Windows.Thickness]::new(0, 10, 0, 12); [void]$sp.Children.Add($d)
+    foreach ($f in @($Facts)) {
+        $row = [Windows.Controls.DockPanel]::new(); $row.Margin = [Windows.Thickness]::new(0, 0, 0, 9)
+        $ic = New-AkariIcon 'check' 16 'AccText'; $ic.Margin = [Windows.Thickness]::new(0, 0, 6, 0); $ic.VerticalAlignment = 'Center'
+        [void]$row.Children.Add($ic)
+        [void]$row.Children.Add((New-AkariText $f 13 'Tx'))
+        [void]$sp.Children.Add($row)
+    }
+    $bar = [Windows.Controls.WrapPanel]::new(); $bar.Margin = [Windows.Thickness]::new(0, 12, 0, 0)
+    foreach ($a in @($Actions)) { if ($a) { $a.Margin = [Windows.Thickness]::new(0, 0, 8, 0); [void]$bar.Children.Add($a) } }
+    [void]$sp.Children.Add($bar)
+    $b.Child = $sp
+    $b
+}
+
+# one option chip (the Selector's look); Tag = @{ Key; Index }
+function New-AkariOneClickChip([string]$Key, [int]$Index, [string]$Text, [bool]$On) {
+    $r = [Windows.Controls.RadioButton]::new()
+    $r.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'Selector')
+    $r.GroupName = "oc-$Key"; $r.Content = $Text; $r.Margin = [Windows.Thickness]::new(0, 0, 8, 8)
+    $r.Tag = @{ Key = $Key; Index = $Index }
+    $r.IsChecked = $On
+    $r.Add_Checked({ param($s, $e) if ($s.IsChecked) { $script:OneClickPicked[[string]$s.Tag.Key] = [int]$s.Tag.Index } })
+    $r
+}
+
+# the browser row: browser chips (Helium first) and nothing else; the chosen browser is kept for the session
+function New-AkariOneClickBrowserRow {
+    $browsers = @(Get-AkariOneClickBrowserChips $script:Tweaks $script:OneClickBrowser)
+    if (-not $browsers.Count) { return $null }
+    $ids = @($browsers | ForEach-Object { [string]$_.Id })
+    if ($script:OneClickBrowser -notin $ids) { $script:OneClickBrowser = $ids[0] }
+    $b = [Windows.Controls.Border]::new()
+    $b.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'RowCard')
+    $b.Margin = [Windows.Thickness]::new(0, 0, 0, 14)
+    $sp = [Windows.Controls.StackPanel]::new()
+    $t = New-AkariText 'Browser' 15 'Tx' 'SemiBold'; Set-AkariFont $t 'Display'; [void]$sp.Children.Add($t)
+    $cap = New-AkariText 'Installed by One-click. Helium is recommended.' 12 'Mu'; $cap.Margin = [Windows.Thickness]::new(0, 2, 0, 8)
+    [void]$sp.Children.Add($cap)
+    $wp = [Windows.Controls.WrapPanel]::new()
+    foreach ($br in $browsers) {
+        $r = [Windows.Controls.RadioButton]::new()
+        $r.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'BrowserChip')
+        $r.GroupName = 'oc-browser'; $r.Content = New-AkariAppIcon $br 24; $r.ToolTip = [string]$br.Name
+        [Windows.Automation.AutomationProperties]::SetName($r, [string]$br.Name)
+        $r.Tag = [string]$br.Id
+        $r.IsChecked = ([string]$br.Id -eq $script:OneClickBrowser)
+        $r.Add_Checked({ param($s, $e) if ($s.IsChecked) { $script:OneClickBrowser = [string]$s.Tag } })
+        [void]$wp.Children.Add($r)
+    }
+    [void]$sp.Children.Add($wp)
+    $b.Child = $sp
+    $b
+}
+
+# the browsers the page offers: the native app's four, and the one picked; every browser when the catalogue has none of
+# them. Pure
+$AkariOneClickBrowserIds = 'install-helium', 'install-google-chrome', 'install-brave', 'install-firefox'
+function Get-AkariOneClickBrowserChips($Tweaks, [string]$Current) {
+    $all = @(Get-AkariOneClickBrowsers $Tweaks)
+    $some = @($all | Where-Object { $_.Id -in $AkariOneClickBrowserIds -or $_.Id -eq $Current } | Sort-Object { $i = [array]::IndexOf($AkariOneClickBrowserIds, [string]$_.Id); if ($i -lt 0) { 99 } else { $i } })
+    if ($some.Count) { $some } else { $all }
+}
+
+# the Customize screen: grouped rows of chips, Reset to recommended / Back / Start One-click
+function Show-AkariOneClickCustomize {
+    Set-AkariHeader @('Install AkariOS') 'Pick what One-click Standard does. Recommended options are already selected.'
+    $chassis = try { Get-AkariChassis } catch { 'Desktop' }
+    $isHome = try { (Get-AkariEdition) -like 'Core*' } catch { $false }
+    $browsers = @(Get-AkariOneClickBrowsers $script:Tweaks)
+    $browserRow = New-AkariOneClickBrowserRow
+    if ($browserRow) { [void]$StepBody.Children.Add($browserRow) }
+    [void]$StepBody.Children.Add((New-AkariSection 'Customize One-click Standard' -First))
+    $questions = @(Get-AkariOneClickQuestions $browsers $chassis $isHome)
+    $byKey = @{}; foreach ($q in $questions) { $byKey[$q.Key] = $q }
+    $first = $true
+    foreach ($grp in $AkariOneClickGroups) {
+        $rows = @($grp.Keys | Where-Object { $byKey.ContainsKey($_) } | ForEach-Object { $byKey[$_] })
+        if (-not $rows.Count) { continue }
+        [void]$StepBody.Children.Add((New-AkariSection $grp.Title -First:$first)); $first = $false
+        foreach ($q in $rows) {
+            $card = [Windows.Controls.Border]::new()
+            $card.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'RowCard')
+            $row = [Windows.Controls.StackPanel]::new()
+            $t = New-AkariText ([string]$q.Title) 15 'Tx' 'SemiBold'; Set-AkariFont $t 'Display'; [void]$row.Children.Add($t)
+            if ($q.Text) { $tx = New-AkariText ([string]$q.Text) 12 'Mu'; $tx.Margin = [Windows.Thickness]::new(0, 2, 0, 0); [void]$row.Children.Add($tx) }
+            $wp = [Windows.Controls.WrapPanel]::new(); $wp.Margin = [Windows.Thickness]::new(0, 10, 0, 0)
+            $sel = if ($script:OneClickPicked.ContainsKey($q.Key)) { [int]$script:OneClickPicked[$q.Key] } else { [int]$q.Selected }
+            for ($i = 0; $i -lt $q.Options.Count; $i++) {
+                [void]$wp.Children.Add((New-AkariOneClickChip ([string]$q.Key) $i (Get-AkariOneClickOptionText $q.Options[$i]) ($i -eq $sel)))
+            }
+            [void]$row.Children.Add($wp)
+            $card.Child = $row
+            [void]$StepBody.Children.Add($card)
+        }
+    }
+    $bar = [Windows.Controls.StackPanel]::new(); $bar.Orientation = 'Horizontal'; $bar.Margin = [Windows.Thickness]::new(0, 12, 0, 0)
+    $start = New-AkariBarButton 'Start One-click' { Start-AkariOneClick (Get-AkariOneClickCustomPicks (Get-AkariChassis) ((Get-AkariEdition) -like 'Core*')) } 'Accent'
+    $reset = New-AkariBarButton 'Reset to recommended' { $script:OneClickPicked = @{}; $script:OneClickBrowser = $AkariOneClickBrowser; Show-Page } 'Btn'
+    $back = New-AkariBarButton 'Back' { $script:OneClickCustom = $false; Show-Page } 'Ghost'
+    foreach ($x in $start, $reset, $back) { $x.Margin = [Windows.Thickness]::new(0, 0, 8, 0); [void]$bar.Children.Add($x) }
+    [void]$StepBody.Children.Add($bar)
+}
+
 function Show-AkariChooser {
-    Set-AkariHeader @('Install AkariOS') 'Two ways to optimize Windows. Both make a restore point first.'
+    if ($script:OneClickCustom) { Show-AkariOneClickCustomize; return }
+    Set-AkariHeader @('Install AkariOS') 'Choose how much AkariOS does, and which browser it installs. A restore point is made first.'
+    $browserRow = New-AkariOneClickBrowserRow
+    if ($browserRow) { [void]$StepBody.Children.Add($browserRow) }
     $g = [Windows.Controls.Primitives.UniformGrid]::new()
     $g.Columns = 2
-    $g.Margin = [Windows.Thickness]::new(-4)
-    [void]$g.Children.Add((New-AkariTile 'zap' 'One-click' 'The full AkariOS setup in one go: removes bloat, cleans and reinstalls graphics drivers, applies every AkariOS Tweak, including the ones that need Safe Mode. Your PC restarts several times.' 'Recommended for a fresh install' { Start-AkariOneClick } -Rec -Big))
-    [void]$g.Children.Add((New-AkariTile 'wand' 'Guided' 'Pick the apps to remove and install and the Tweaks to apply, review everything, then apply it in one go. Nothing changes until you press Apply.' 'For a PC you already use' { Start-AkariGuided } -Big))
+    $g.Margin = [Windows.Thickness]::new(-7, -7, -7, 9)
+    $oc = New-AkariOneClickCard 'zap' 'One-click Standard' 'Recommended' 'The full AkariOS setup.' @('Driver clean in Safe Mode', 'Debloat, AkariOS tweaks and apps', 'Every restart handled') @(
+        (New-AkariBarButton 'Start One-click' { $script:OneClickCustom = $false; Start-AkariOneClick } 'Accent'),
+        (New-AkariBarButton 'Customize...' { $script:OneClickCustom = $true; Show-Page } 'Ghost')) -Rec
+    $gd = New-AkariOneClickCard 'sliders-horizontal' 'Guided' 'Pick it yourself' 'For a PC you already use.' @('Pick the apps and tweaks', 'Review everything first', 'Nothing changes until you press Apply') @(
+        (New-AkariBarButton 'Choose changes' { Start-AkariGuided } 'Btn'))
+    [void]$g.Children.Add($oc); [void]$g.Children.Add($gd)
     [void]$StepBody.Children.Add($g)
     $script:ChooserTiles = $g
     if (Get-Command Update-AkariHomeWidth -ErrorAction SilentlyContinue) { Update-AkariHomeWidth $Layer.ActualWidth }
-    [void]$StepBody.Children.Add((New-AkariSection 'What One-click does'))
-    $ex = New-AkariExpander 'list-checks' 'Five phases, about 20 minutes' 'Akari runs them in its own console and restarts the PC between them'
-    $ph = [Windows.Controls.StackPanel]::new()
-    for ($i = 0; $i -lt $AkariOneClickPhases.Count; $i++) {
-        $row = [Windows.Controls.Border]::new()
-        $row.Padding = [Windows.Thickness]::new(0, 10, 0, 10)
-        if ($i) { $row.BorderThickness = [Windows.Thickness]::new(0, 1, 0, 0); $row.SetResourceReference([Windows.Controls.Border]::BorderBrushProperty, 'Div') }
-        $dp = [Windows.Controls.DockPanel]::new()
-        $n = [Windows.Controls.Border]::new()
-        $n.Width = 24; $n.Height = 24; $n.CornerRadius = [Windows.CornerRadius]::new(12); $n.Margin = [Windows.Thickness]::new(0, 0, 12, 0)
-        $n.SetResourceReference([Windows.Controls.Border]::BackgroundProperty, 'AccSoft')
-        $nt = New-AkariText "$($i + 1)" 12 'AccText' 'SemiBold'; $nt.HorizontalAlignment = 'Center'; $nt.VerticalAlignment = 'Center'
-        $n.Child = $nt
-        [Windows.Controls.DockPanel]::SetDock($n, 'Left'); [void]$dp.Children.Add($n)
-        $tx = [Windows.Controls.StackPanel]::new(); $tx.VerticalAlignment = 'Center'
-        [void]$tx.Children.Add((New-AkariText $AkariOneClickPhases[$i][0] 14))
-        [void]$tx.Children.Add((New-AkariText $AkariOneClickPhases[$i][1] 12 'Mu'))
-        [void]$dp.Children.Add($tx)
-        $row.Child = $dp
-        [void]$ph.Children.Add($row)
-    }
-    [void]$ex.Body.Children.Add((New-AkariExpanderRow $ph $null 16))
-    [void]$StepBody.Children.Add($ex.Card)
-    $w = New-AkariInfoBar 'Warn' 'Undo covers settings only' 'Settings > Recovery > Undo the last run puts settings back; removed apps and drivers stay removed. Use One-click on a fresh install or a PC you can reinstall.'
-    $w.Bar.Margin = [Windows.Thickness]::new(0, 16, 0, 0)
-    [void]$StepBody.Children.Add($w.Bar)
+    # folded until asked for
+    $fold = New-AkariFold 'What One-click Standard does' $false '' 14
+    $ph = [Windows.Controls.Border]::new()
+    $ph.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'RowCard')
+    $ph.Margin = [Windows.Thickness]::new(0, 6, 0, 8); $ph.Padding = [Windows.Thickness]::new(18, 14, 18, 8)
+    $list = [Windows.Controls.StackPanel]::new()
+    for ($i = 0; $i -lt $AkariOneClickPhases.Count; $i++) { [void]$list.Children.Add((New-AkariPhaseRow ($i + 1) $AkariOneClickPhases[$i][0] $AkariOneClickPhases[$i][1])) }
+    $ph.Child = $list
+    [void]$fold.Body.Children.Add($ph)
+    [void]$StepBody.Children.Add($fold.Box)
+    $n = [Windows.Controls.Border]::new()
+    $n.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'RowCard')
+    $n.MinHeight = 0; $n.Margin = [Windows.Thickness]::new(0, 10, 0, 0)
+    $n.Child = New-AkariText 'AkariOS changes a lot of Windows. The next step lists what will change; a restore point is made before anything runs. Undo (Settings > Recovery) puts settings back; removed apps and drivers stay removed.' 12 'Mu'
+    [void]$StepBody.Children.Add($n)
 }
 
-# Guided's step header (.steps): numbered 20 px circles joined by 32 px lines, the current one Acc, done ones ticked
-# on AccSoft; the names in Caption (the current one in Tx). $Names: Guided's steps, or another flow's (the ISO Builder)
+# a phase of One-click in its own row: the number on AccSoft, the name, what it does
+function New-AkariPhaseRow([int]$Number, [string]$Name, [string]$Text) {
+    $row = [Windows.Controls.Border]::new()
+    $row.CornerRadius = [Windows.CornerRadius]::new(12); $row.BorderThickness = [Windows.Thickness]::new(1)
+    $row.Padding = [Windows.Thickness]::new(12, 9, 12, 9); $row.Margin = [Windows.Thickness]::new(0, 0, 0, 6)
+    $row.SetResourceReference([Windows.Controls.Border]::BackgroundProperty, 'S1')
+    $row.SetResourceReference([Windows.Controls.Border]::BorderBrushProperty, 'Line')
+    $dp = [Windows.Controls.DockPanel]::new()
+    $n = [Windows.Controls.Border]::new()
+    $n.Width = 26; $n.Height = 26; $n.CornerRadius = [Windows.CornerRadius]::new(13); $n.Margin = [Windows.Thickness]::new(0, 0, 10, 0); $n.VerticalAlignment = 'Center'
+    $n.SetResourceReference([Windows.Controls.Border]::BackgroundProperty, 'AccSoft')
+    $nt = New-AkariText "$Number" 12 'AccText' 'SemiBold'; $nt.HorizontalAlignment = 'Center'; $nt.VerticalAlignment = 'Center'
+    $n.Child = $nt
+    [void]$dp.Children.Add($n)
+    $nm = New-AkariText $Name 14 'Tx' 'SemiBold'; $nm.VerticalAlignment = 'Center'; $nm.Margin = [Windows.Thickness]::new(0, 0, 16, 0); $nm.TextWrapping = 'NoWrap'
+    [void]$dp.Children.Add($nm)
+    $d = New-AkariText $Text 13 'Mu'; $d.VerticalAlignment = 'Center'
+    [void]$dp.Children.Add($d)
+    $row.Child = $dp
+    $row
+}
+
+# a flow's step header (the native app's): a chip per step, its number in a circle and its name; the current one tinted
+# with an Acc edge, the done ones edged. $Names: Guided's steps, or another flow's (the ISO Builder). Each chip's Tag =
+# Current, Done or ''
 function New-AkariStepsHeader([int]$Step, $Names = $AkariStepNames) {
-    $sp = [Windows.Controls.StackPanel]::new()
-    $sp.Orientation = 'Horizontal'
-    $sp.Margin = [Windows.Thickness]::new(0, -8, 0, 20)
+    $wp = [Windows.Controls.WrapPanel]::new(); $wp.Margin = [Windows.Thickness]::new(0, 0, 0, 10)
     for ($i = 0; $i -lt @($Names).Count; $i++) {
         $state = if ($i -eq $Step) { 'Current' } elseif ($i -lt $Step) { 'Done' } else { '' }
-        if ($i) {
-            $l = [Windows.Controls.Border]::new(); $l.Width = 32; $l.Height = 1; $l.Margin = [Windows.Thickness]::new(8, 0, 8, 0); $l.VerticalAlignment = 'Center'
-            $l.SetResourceReference([Windows.Controls.Border]::BackgroundProperty, 'Div')
-            [void]$sp.Children.Add($l)
-        }
-        $s = New-AkariStepItem ($i + 1) @($Names)[$i] $state
-        [void]$sp.Children.Add($s)
+        $b = [Windows.Controls.Border]::new()
+        $b.CornerRadius = [Windows.CornerRadius]::new(12); $b.BorderThickness = [Windows.Thickness]::new(1)
+        $b.Padding = [Windows.Thickness]::new(12, 8, 12, 8); $b.Margin = [Windows.Thickness]::new(0, 0, 8, 8)
+        $b.Tag = $state
+        $b.SetResourceReference([Windows.Controls.Border]::BackgroundProperty, $(if ($state -eq 'Current') { 'AccSoft' } else { 'S1' }))
+        $b.SetResourceReference([Windows.Controls.Border]::BorderBrushProperty, $(switch ($state) { 'Current' { 'Acc' } 'Done' { 'AccBd' } default { 'Line' } }))
+        $sp = [Windows.Controls.StackPanel]::new(); $sp.Orientation = 'Horizontal'
+        $n = [Windows.Controls.Border]::new(); $n.Width = 22; $n.Height = 22; $n.CornerRadius = [Windows.CornerRadius]::new(11); $n.Margin = [Windows.Thickness]::new(0, 0, 8, 0)
+        $n.SetResourceReference([Windows.Controls.Border]::BackgroundProperty, 'S2')
+        $nt = New-AkariText "$($i + 1)" 11 $(if ($state) { 'AccText' } else { 'Mu' }) 'SemiBold'
+        $nt.HorizontalAlignment = 'Center'; $nt.VerticalAlignment = 'Center'; $nt.LineHeight = [double]::NaN
+        $n.Child = $nt
+        $t = New-AkariText @($Names)[$i] 13 $(if ($state) { 'Tx' } else { 'Mu' }) $(if ($state -eq 'Current') { 'SemiBold' } else { '' })
+        $t.VerticalAlignment = 'Center'; $t.TextWrapping = 'NoWrap'
+        [void]$sp.Children.Add($n); [void]$sp.Children.Add($t)
+        $b.Child = $sp
+        [void]$wp.Children.Add($b)
     }
-    $sp
-}
-function New-AkariStepItem([int]$Number, [string]$Name, [string]$State) {
-    $sp = [Windows.Controls.StackPanel]::new()
-    $sp.Orientation = 'Horizontal'
-    $sp.Tag = $State
-    $c = [Windows.Controls.Border]::new()
-    $c.Width = 20; $c.Height = 20; $c.CornerRadius = [Windows.CornerRadius]::new(10); $c.Margin = [Windows.Thickness]::new(0, 0, 8, 0)
-    $c.VerticalAlignment = 'Center'
-    $c.Tag = $State
-    switch ($State) {
-        'Current' { $c.SetResourceReference([Windows.Controls.Border]::BackgroundProperty, 'Acc') }
-        'Done' { $c.SetResourceReference([Windows.Controls.Border]::BackgroundProperty, 'AccSoft') }
-        default { $c.BorderThickness = [Windows.Thickness]::new(1); $c.SetResourceReference([Windows.Controls.Border]::BorderBrushProperty, 'Line') }
-    }
-    if ($State -eq 'Done') {
-        $ic = New-AkariIcon 'check' 12 'AccText'
-        $ic.HorizontalAlignment = 'Center'; $ic.VerticalAlignment = 'Center'
-        $c.Child = $ic
-    } else {
-        $t = New-AkariText ([string]$Number) 11 $(if ($State -eq 'Current') { 'AccT' } else { 'Tx' }) 'SemiBold'
-        $t.HorizontalAlignment = 'Center'; $t.VerticalAlignment = 'Center'; $t.LineHeight = [double]::NaN
-        $c.Child = $t
-    }
-    [void]$sp.Children.Add($c)
-    $lb = New-AkariText $Name 12 $(if ($State -eq 'Current') { 'Tx' } else { 'Mu' })
-    $lb.VerticalAlignment = 'Center'; $lb.TextWrapping = 'NoWrap'
-    [void]$sp.Children.Add($lb)
-    $sp
+    $wp
 }
 
 # a summary card (.sum .c): the number in Title type, its label in Caption
@@ -999,8 +1160,8 @@ function Set-AkariRunState($It, [string]$State) {
     $s.Children.Clear()
     $lab, $brush, $icon = switch ($State) {
         'run' { 'Working', 'Mu', '' }
-        'ok' { 'Applied', 'Ok', 'circle-check.Filled' }
-        'bad' { 'Failed', 'Bad', 'error-circle.Filled' }
+        'ok' { 'Applied', 'Ok', 'circle-check' }
+        'bad' { 'Failed', 'Bad', 'error-circle' }
         'skip' { 'Skipped', 'Ter', '' }
         'already' { 'Already', 'Ter', '' }
         default { 'Waiting', 'Ter', '' }
@@ -1206,7 +1367,7 @@ function Start-AkariInstalledRead {
 
 # called by the Shell timer when that read has ended
 function Complete-AkariInstalledRead($Shared) {
-    if ($null -ne $Shared.Ids) { Set-AkariAppsInstalled @($Shared.Ids) }
+    if ($null -ne $Shared.Ids) { Set-AkariAppsInstalled @($Shared.Ids); if ($script:DlView -and $script:DlSort -like '*nstalled first') { Set-AkariDownloadsOrder; Set-AkariDownloadsFilter $false } }
 }
 
 # the result page: a success InfoBar, "Restart to finish" with Restart now, Applied / Failed / Skipped cards, then

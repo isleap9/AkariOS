@@ -1,6 +1,6 @@
 # Remove apps
 
-**Remove apps** is the removal side of Downloads > Windows apps and of Guided's Apps step. It removes preinstalled Store apps, optional features, Windows features and the separate legacy app removals you don't want. What you remove can be installed again where Windows or the Store allows it.
+**Remove apps** is the removal side of Downloads > Windows apps and of Guided's Apps step (PowerShell app). It removes preinstalled Store apps, optional features, Windows features and the separate legacy app removals you don't want. What you remove can be installed again where Windows or the Store allows it.
 
 Open it from **Downloads > Windows apps**, or use the Remove part of **Guided setup**.
 
@@ -11,7 +11,7 @@ Open it from **Downloads > Windows apps**, or use the Remove part of **Guided se
 | **Store apps** | Preinstalled Store apps (UWP/MSIX packages) for every user and their provisioned copy. | Names, descriptions and risk levels come from Win11Debloat's list. The keep-list keeps the Microsoft Store, Photos, Paint, Notepad, Snipping Tool, Calculator, the runtimes and the frameworks apps need. |
 | **Optional features** | Windows optional features (capabilities) through DISM: language speech/OCR/handwriting, Media Player Legacy, IE mode, WordPad, OpenSSH Client, PowerShell ISE, Fax & Scan and more. | A capability that isn't on this Windows is left out. |
 | **Windows features** | Windows features through DISM: .NET Framework 3.5, Internet Explorer 11, Media Features, XPS/PDF printing, Work Folders, SMB 1.0, WCF bits, SMB Direct and others. | Features on the keep-list (Search, Defender, .NET 4.8, DirectPlay) are not offered for removal. |
-| **Legacy apps** | Separate removals shipped as Actions: Microsoft Edge, WebView2 Runtime, OneDrive, Remote Desktop Connection, the old Windows 10 Snipping Tool, GameInput, Update Health Tools, the Update for x64, Brlapi, and Edge Update where it applies. | Each says why it is separate. Edge and WebView2 are separate so you can keep WebView2 while removing Edge. |
+| **Legacy apps** | Separate removals shipped as Actions: Microsoft Edge, WebView2 Runtime, OneDrive, Remote Desktop Connection, the old Snipping Tool, GameInput, Update Health Tools, the Update for x64, Brlapi, and Edge Update where it applies. | Each says why it is separate. Edge and WebView2 are separate so you can keep WebView2 while removing Edge. |
 
 ## Selecting and removing
 

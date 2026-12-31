@@ -93,13 +93,14 @@ function Click($b) { $b.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Contr
 $script:Cat = 'Install AkariOS'; Show-Page
 $tiles = $StepBody.Children[0]
 "chooser=$($tiles.Children.Count)|$($Heading.Text)|$($StepFooter.Visibility)|$($tiles.Children[0].BorderBrush -eq $res.FindResource('Acc'))"
-"chooserParts=$(($StepBody.Children | ForEach-Object { $_.GetType().Name }) -join ',')|$($StepBody.Children[3].Tag)|$($HeaderLead.Text)"
+"chooserParts=$(($StepBody.Children | ForEach-Object { $_.GetType().Name }) -join ',')|$($HeaderLead.Text)"
 # One-click: the choices dialog, then the warning (Start-Process, the window and the dialog are stubs: nothing is launched)
 $realRoot = $Root; $Root = 'X:\Akari'
 function Test-Path($p) { $true }
 function Write-ErrLog($m) { }
 function Start-Process { $script:newWindow = $true }
 function Get-AkariRestoreChoice { $false }
+function Start-AkariInstallRun { param([string]$Path, $Picks = $null, [bool]$Restore = $true, [switch]$Resume) $script:OneClickPath = $Path; $script:OneClickPicks = $Picks; $script:InstallStarted = $true }
 $window = [pscustomobject]@{}; $window | Add-Member ScriptMethod Close { $script:closed = $true }
 function Get-AkariChassis { 'Laptop' }
 function Get-AkariEdition { 'Professional' }
@@ -114,57 +115,76 @@ $script:Tweaks = @($hold) + @(
     ConvertTo-AkariTweak @{ Id = 'install-vivaldi'; Name = 'Vivaldi'; Section = 'Apps'; Category = 'Install'; Kind = 'Action'; AppType = 'Browsers'; Apply = { } } 'x' $false
     ConvertTo-AkariTweak @{ Id = 'install-helium'; Name = 'Helium'; Section = 'Apps'; Category = 'Install'; Kind = 'Action'; AppType = 'Browsers'; Apply = { } } 'x' $false
     ConvertTo-AkariTweak @{ Id = 'install-brave'; Name = 'Brave'; Section = 'Apps'; Category = 'Install'; Kind = 'Action'; AppType = 'Browsers'; Apply = { } } 'x' $false)
-$bare = { param($d) $d.Title -replace ' \(\d+ of \d+\)$', '' }
-# every question with its own answer, then Cancel on the summary: nothing launched
-$script:Dlgs = [Collections.Generic.List[object]]::new()
-$script:OnDlg = { param($d) if ($d.Title -eq 'One-click: your choices') { 'Cancel' } else { 'Next' } }
-function Confirm-AkariOneClick { $script:Confirmed = $true; $true }
-Click $tiles.Children[0]
-$titles = @($script:Dlgs | ForEach-Object { & $bare $_ }) -join ','
-$opts = @($script:Dlgs | Where-Object { (& $bare $_) -in 'Browser', 'Graphics drivers', 'Windows Update', 'Timer resolution service' } |
-    ForEach-Object { (@($_.Tag.Choices | ForEach-Object { "$($_.Content)$(if ($_.IsChecked) { '@' })" }) -join '/') }) -join ';'
-$sum = $script:Dlgs[$script:Dlgs.Count - 1]
-"pickCancel=$titles|$($script:Dlgs[0].Title)|$($script:Dlgs[0].Buttons)|$($script:Dlgs[1].Buttons)|$($sum.Buttons)|$([bool]$script:OneClickPath)|$([bool]$script:Confirmed)"
-"pickOptions=$opts"
-"pickSummary=$($sum.Message -match '- Graphics drivers: Keep my drivers')|$($sum.Message -match '- Timer resolution service: Don''t install it')"
-# Cancel on a question stops at once
-$script:Dlgs = [Collections.Generic.List[object]]::new()
-$script:OnDlg = { param($d) 'Cancel' }
-Click $tiles.Children[0]
-"pickStop=$($script:Dlgs.Count)|$([bool]$script:OneClickPath)|$([bool]$script:Confirmed)"
-# the warning declined: nothing launched; it was given the picks
-$script:Dlgs = [Collections.Generic.List[object]]::new()
-$script:OnDlg = { param($d) if ($d.Title -eq 'One-click: your choices') { 'Continue' } else { 'Next' } }
+function All-Kids($e) {
+    if ($e -is [Windows.Controls.Border]) { if ($e.Child) { All-Kids $e.Child } }
+    elseif ($e -is [Windows.Controls.Panel]) { foreach ($c in $e.Children) { $c; All-Kids $c } }
+    elseif ($e -is [Windows.Controls.ContentControl]) { if ($e.Content -is [Windows.UIElement]) { $e.Content; All-Kids $e.Content } }
+}
+function Find-Btn($root, $text) { foreach ($b in @($root) + @(All-Kids $root)) { if ($b -is [Windows.Controls.Button] -and "$($b.Content)" -eq $text) { return $b } } }
+function Pick-Chip($root, $label) { foreach ($r in @($root) + @(All-Kids $root)) { if ($r -is [Windows.Controls.RadioButton] -and "$($r.Content)" -like "$label*") { $r.IsChecked = $true; return $r } } }
+# the pure questions: Helium first then by name, No browser last; a laptop starts on Keep my drivers; Pro gets Security updates only; no timer service at first
+$qs = @(Get-AkariOneClickQuestions @(Get-AkariOneClickBrowsers $script:Tweaks) 'Laptop' $false)
+"pickOptions=$(@($qs | Where-Object { $_.Key -in 'Browser','Drivers','Update','TimerResolution' } | ForEach-Object { (@($_.Options | ForEach-Object { "$(Get-AkariOneClickOptionText $_)" }) -join '/') }) -join ';')"
+
+"pickSummary=$((Get-AkariOneClickSummary $qs @{}) -match '- Graphics drivers: Keep my drivers')|$((Get-AkariOneClickSummary $qs @{}) -match '- Timer resolution service: Don''t install it')"
+# re-render the chooser with browsers known: browser row, two compact cards, phases, warning
+Show-Page
+$ch = $StepBody.Children[0]
+"chooserWithBrowsers=$($StepBody.Children.Count)|$($ch.GetType().Name)|$(@(All-Kids $ch | Where-Object { $_ -is [Windows.Controls.RadioButton] }).Count)|$((Find-Btn $StepBody 'Start One-click') -ne $null)|$((Find-Btn $StepBody 'Customize...') -ne $null)"
+"chooserParts2=$(($StepBody.Children | ForEach-Object { $_.GetType().Name }) -join ',')|$($HeaderLead.Text)"
+# Standard: pick Brave in the browser row, start; warning declined -> nothing launched
+@(All-Kids $StepBody | Where-Object { $_ -is [Windows.Controls.RadioButton] -and $_.Tag -eq 'install-brave' })[0].IsChecked = $true
 function Confirm-AkariOneClick { $script:ConfirmPicks = $args[0]; $false }
-Click $tiles.Children[0]
+Click (Find-Btn $StepBody 'Start One-click')
 "declinedLaunch=$([bool]$script:OneClickPath)|$($script:ConfirmPicks.Chassis)|$($script:ConfirmPicks.Drivers)|$($script:ConfirmPicks.Browser)|$($script:ConfirmPicks.TimerResolution)|$($script:ConfirmPicks.Update)"
-# accepted with other picks, going Back once from the drivers to the security question
-$script:Dlgs = [Collections.Generic.List[object]]::new()
-$script:Want = @{ 'Browser' = 2; 'Windows Security' = 1; 'Graphics drivers' = 0; 'Xbox and Game Pass' = 1; 'Wallpaper' = 1; 'Taskbar' = 1; 'Timer resolution service' = 1; 'Windows Update' = 1 }
-$script:WentBack = $false
-$script:OnDlg = { param($d)
-    $t = & $bare $d
-    if ($script:Want.ContainsKey($t)) { for ($i = 0; $i -lt $d.Tag.Choices.Count; $i++) { $d.Tag.Choices[$i].IsChecked = ($i -eq $script:Want[$t]) } }
-    if ($t -eq 'Graphics drivers' -and -not $script:WentBack) { $script:WentBack = $true; return 'Back' }
-    if ($t -eq 'One-click: your choices') { 'Continue' } else { 'Next' } }
+# Standard accepted: the picks go to the console and the window closes
 function Confirm-AkariOneClick { $true }
-Click $tiles.Children[0]
+$script:closed = $false; $script:newWindow = $false
+Click (Find-Btn $StepBody 'Start One-click')
+$pk = $script:OneClickPicks
+"standard=$($pk.Browser)|$($pk.Chassis)|$($pk.Drivers)|$($pk.Update)|$($pk.TimerResolution)"
+# Customize: grouped chips on the page; Reset to recommended, Back returns, Start uses the chosen chips
+$script:OneClickPath = $null; $script:closed = $false
+Show-Page
+Click (Find-Btn $StepBody 'Customize...')
+"customHead=$($Heading.Text)|$($HeaderLead.Text)|$($StepFooter.Visibility)"
+$reset = Find-Btn $StepBody 'Reset to recommended'; $back = Find-Btn $StepBody 'Back'; $start = Find-Btn $StepBody 'Start One-click'
+"customControls=$($reset -ne $null)|$($back -ne $null)|$($start -ne $null)|$($null -eq (Find-Btn $StepBody 'Customize...'))"
+Pick-Chip $StepBody 'Only turn off virtualization-based security' | Out-Null
+Pick-Chip $StepBody 'Black wallpaper' | Out-Null
+Pick-Chip $StepBody 'Security updates only' | Out-Null
+Pick-Chip $StepBody 'Keep the Xbox apps' | Out-Null
+Pick-Chip $StepBody 'Leave the taskbar layout as it is' | Out-Null
+Pick-Chip $StepBody 'Install the timer resolution service' | Out-Null
+Click $reset
+$rec = @(@(All-Kids $StepBody) | Where-Object { $_ -is [Windows.Controls.RadioButton] -and "$($_.Content)" -like 'AkariOS optimization*' -and $_.IsChecked }).Count
+"customReset=$rec"
+Pick-Chip $StepBody 'Only turn off virtualization-based security' | Out-Null
+Pick-Chip $StepBody 'Black wallpaper' | Out-Null
+Pick-Chip $StepBody 'Security updates only' | Out-Null
+Pick-Chip $StepBody 'Keep the Xbox apps' | Out-Null
+Pick-Chip $StepBody 'Leave the taskbar layout as it is' | Out-Null
+Pick-Chip $StepBody 'Install the timer resolution service' | Out-Null
+Click (Find-Btn $StepBody 'Back')
+"customBack=$($Heading.Text)"
+Click (Find-Btn $StepBody 'Customize...')
+Click (Find-Btn $StepBody 'Start One-click')
 $script:Tweaks = $hold
 $pk = $script:OneClickPicks
-"pickBack=$(@($script:Dlgs | Where-Object { (& $bare $_) -eq 'Windows Security' }).Count)|$(@($script:Dlgs | Where-Object { (& $bare $_) -eq 'Windows Security' })[1].Tag.Choices[1].IsChecked)"
-"launched=$script:OneClickPath"; "closed=$script:closed"; "newWindow=$([bool]$script:newWindow)"; "picks=$($pk.Browser)|$($pk.Chassis)|$($pk.Security)|$($pk.Drivers)|$($pk.KeepXbox)|$($pk.Wallpaper)|$($pk.Taskbar)|$($pk.TimerResolution)|$($pk.Update)|$($pk.Theme)"
+"launched=$script:OneClickPath"; "installStarted=$([bool]$script:InstallStarted)|$([bool]$script:closed)|$([bool]$script:newWindow)"; "picks=$($pk.Browser)|$($pk.Chassis)|$($pk.Security)|$($pk.Drivers)|$($pk.KeepXbox)|$($pk.Wallpaper)|$($pk.Taskbar)|$($pk.TimerResolution)|$($pk.Update)|$($pk.Theme)"
 # the warning follows the picks
 $full = Get-AkariOneClickConfirmText (New-AkariOneClickPicks 'Desktop')
 $light = Get-AkariOneClickConfirmText @{ Security = 'Windows'; Drivers = $false; Chassis = 'Laptop' }
 "confirmText=$($full -match 'Safe Mode')|$($full -match 'Graphics and audio')|$($full -match 'reduced on purpose')|$($light -match 'Safe Mode')|$($light -match 'Graphics and audio')|$($light -match 'reduced')|$($light -match 'laptop')"
 Remove-Item Function:\Test-Path, Function:\New-AkariDialog, Function:\Invoke-AkariDialog; $Root = $realRoot
 Initialize-AkariSteps
-Click $tiles.Children[1]
+$script:OneClickCustom = $false; Show-Page
+Click (Find-Btn $StepBody 'Choose changes')
 "mode=$script:Mode|$script:Step|$($StepFooter.Visibility)|$($StepNext.Content)|$($StepBack.Content)|$($StepLabel.Text -replace '[^ -~]', '.')|$(@($Crumbs.Children | ForEach-Object { $_.Text }) -join '>')>$($Heading.Text)"
 Click $StepNext
 "s1=$script:Step|$($StepNext.Content)|$($StepNext.IsEnabled)|$($script:TweakRows.Count)|$($script:TweakCards.Count)|$($StepLabel.Text -replace '[^ -~]', '.')|$($StepBack.Content)"
 $hdr = $StepBody.Children[0]
-"stepper=$(@($hdr.Children | Where-Object { $_ -is [Windows.Controls.StackPanel] } | ForEach-Object { $c = $_.Children[0]; "$($_.Tag):$(if ($c.Child -is [Windows.Controls.TextBlock]) { $c.Child.Text } else { 'check' }):$($_.Children[1].Text)" }) -join '|')"
+"stepper=$(@($hdr.Children | ForEach-Object { "$($_.Tag):$($_.Child.Children[0].Child.Text):$($_.Child.Children[1].Text)" }) -join '|')"
 "legStart=$($script:TweakRows['leg'].Control.IsChecked)"; "optStart=$($script:TweakRows['opt'].Control.IsChecked)"
 "counts=$(($script:TweakCards | ForEach-Object { $_.Count.Text }) -join ',')"
 $script:TweakRows['tog'].Control.IsChecked = $true; Step-AkariCheck 'tog'
@@ -208,35 +228,43 @@ Click $StepBack; Click $StepBack
     } finally { Remove-Item $k -Recurse -Force -ErrorAction SilentlyContinue }
 
     It 'runs without errors' { $out['error'] | Should BeNullOrEmpty }
-    It 'opens on the chooser: One-click (recommended) and Guided tiles, the five phases, the warning; no footer' {
+    It 'opens on the chooser: compact One-click (recommended) and Guided cards, the phases folded, the note; no footer' {
         $out.chooser | Should Be '2|Install AkariOS|Collapsed|True'
-        $out.chooserParts | Should Be 'UniformGrid,TextBlock,Border,Border|Warn|Two ways to optimize Windows. Both make a restore point first.'
-    }
-    It 'One-click asks its questions one at a time (n of m), Back from the second, then the summary; Cancel there launches nothing' {
-        $out.pickCancel | Should Be ('Browser,Microsoft Edge,OneDrive,Store apps,Xbox and Game Pass,Windows Security,Graphics drivers,Windows Update,Notifications,IPv6,Theme,Wallpaper,Taskbar,Animations,Timer resolution service,One-click: your choices|' +
-            'Browser (1 of 15)|Cancel/Next|Cancel/Back/Next|Cancel/Back/Continue|False|False')
+        $out.chooserParts | Should Be 'UniformGrid,StackPanel,Border|Choose how much AkariOS does, and which browser it installs. A restore point is made first.'
     }
     It 'One-click''s options: Helium first then by name, No browser last; a laptop starts on Keep my drivers; Pro gets Security updates only; no timer service at first' {
-        $out.pickOptions | Should Be ('Helium (Recommended)@/Brave/Vivaldi/No browser;Clean them with DDU/Keep my drivers (Recommended)@;' +
-            'Pause updates for a year, no driver updates (Recommended)@/Security updates only/Leave Windows Update as it is;Don''t install it (Recommended)@/Install the timer resolution service')
+        $out.pickOptions | Should Be ('Helium (Recommended)/Brave/Vivaldi/No browser;Clean them with DDU/Keep my drivers (Recommended);' +
+            'Pause updates for a year, no driver updates (Recommended)/Security updates only/Leave Windows Update as it is;Don''t install it (Recommended)/Install the timer resolution service')
     }
     It 'One-click''s summary lists every answer' { $out.pickSummary | Should Be 'True|True' }
-    It 'Cancel on a question stops at once' { $out.pickStop | Should Be '1|False|False' }
-    It 'One-click then warns with the picks; No launches nothing' { $out.declinedLaunch | Should Be 'False|Laptop|False|install-helium|False|Paused' }
-    It 'Back goes to the question before with its answer kept' { $out.pickBack | Should Be '2|True' }
-    It 'One-click hands the picks to the console' { $out.picks | Should Be 'install-vivaldi|Laptop|Vbs|True|True|Black|Windows|True|SecurityOnly|AkariOS' }
-    It 'One-click''s warning names Safe Mode, the drivers and the security only when picked' { $out.confirmText | Should Be 'True|True|True|False|False|False|True' }
-    It 'One-click runs in Akari''s own console, no new window' { $out.newWindow | Should Be 'False' }
-    It 'One-click Yes hands the AkariOS preset to the console and closes the window' {
-        $out.launched | Should Match 'Presets\\AkariOS\.json'
-        $out.closed | Should Be 'True'
+    It 'the chooser with browsers has the browser row, the two cards and their buttons' {
+        $out.chooserWithBrowsers | Should Be '4|Border|2|True|True'
+        $out.chooserParts2 | Should Be 'Border,UniformGrid,StackPanel,Border|Choose how much AkariOS does, and which browser it installs. A restore point is made first.'
     }
+    It 'Standard starts with the recommended picks and the browser row pick; No launches nothing' {
+        $out.declinedLaunch | Should Be 'False|Laptop|False|install-brave|False|Paused'
+    }
+    It 'Standard accepted starts the in-window install screen with the picks (window stays open)' {
+        $out.standard | Should Be 'install-brave|Laptop|False|Paused|False'
+        $out.launched | Should Match 'Presets\\AkariOS\.json'
+        $out.installStarted | Should Be 'True|False|False'
+    }
+    It 'Customize is a page (not a dialog): grouped chips, Reset to recommended, Back and Start One-click' {
+        $out.customHead | Should Be 'Install AkariOS|Pick what One-click Standard does. Recommended options are already selected.|Collapsed'
+        $out.customControls | Should Be 'True|True|True|True'
+        $out.customReset | Should Be 1
+        $out.customBack | Should Be 'Install AkariOS'
+    }
+    It 'Customize picks go to the install screen' {
+        $out.picks | Should Be 'install-helium|Laptop|Vbs|False|True|Black|Windows|True|SecurityOnly|AkariOS'
+    }
+    It 'One-click''s warning names Safe Mode, the drivers and the security only when picked' { $out.confirmText | Should Be 'True|True|True|False|False|False|True' }
     It 'Guided starts on Apps: the footer slides up with Step 1 of 3, Cancel and Next, a breadcrumb' {
         $out.mode | Should Be 'Guided|0|Visible|Next|Cancel|Step 1 of 3 . Apps|Install AkariOS>Apps'
     }
     It 'Tweaks: a row per Tweak in an expander per Category, the step header numbers the steps, Apps done' {
         $out.s1 | Should Be '1|Next|True|4|3|Step 2 of 3 . Tweaks|Back'
-        $out.stepper | Should Be 'Done:check:Apps|Current:2:Tweaks|:3:Review & Apply'
+        $out.stepper | Should Be 'Done:1:Apps|Current:2:Tweaks|:3:Review & Apply'
     }
     It 'starts an Optimized Tweak checked and an unread one unchecked; each expander says how many are picked' {
         $out.optStart | Should Be 'True'
@@ -255,7 +283,7 @@ Click $StepBack; Click $StepBack
         $out.chOpened | Should Be 'False|True|Ch'
     }
     It 'Review: three summary cards and the changes, Apply n changes; planned in order: Apply, Revert, Choice' {
-        $out.review | Should Be '2|StackPanel,UniformGrid,Border,Border,Border|Apply 3 changes|Step 3 of 3 . Review & Apply'
+        $out.review | Should Be '2|WrapPanel,UniformGrid,Border,Border,Border|Apply 3 changes|Step 3 of 3 . Review & Apply'
         $out.reviewPanels | Should Be 'True,True,True'
         $out.sums | Should Be '0,0,3'
         $out.plan | Should Be 'tog:Apply,opt:Revert,ch:Apply'
@@ -669,15 +697,16 @@ function Click($b) { $b.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Contr
 $script:Cat = 'Remove apps'; Show-Page
 $w = $script:Win
 "winPage=$script:Cat|$script:DlSection|$($Heading.Text)|$(@($w.Rows.Keys) -join ',')|$($w.Go.IsEnabled)|$($w.Grids['Store apps'].Visibility),$($w.Grids['Legacy apps'].Visibility)"
-"winGone=$($w.Rows['appx/Akari.Test.Gone'].Row.Visibility)|$($w.Rows['appx/Akari.Test.Gone'].Act.Children[0].Text)|$($w.Rows['appx/Akari.Test.Gone'].Act.Children[1].Text)"
+"winGone=$($w.Rows['appx/Akari.Test.Gone'].Row.Visibility)|$($w.Rows['appx/Akari.Test.Gone'].Act.Children[0].Children[1].Text)|$($w.Rows['appx/Akari.Test.Gone'].Act.Children[1].Text)"
 $e = $w.Rows['appx/Akari.Test.Opt']; Click $e.Row
-"winPicked=$($w.Go.IsEnabled),$($w.GoText.Text),$($w.Count.Text)|$($e.Row.BorderThickness.Left)|$($script:WinSel.Contains('appx/Akari.Test.Opt'))|$($script:Sel.Contains('appx/Akari.Test.Opt'))"
-$w.Filter.Text = 'Safe'
+"winPicked=$($w.Go.IsEnabled),$($w.GoText.Text),$($w.Count.Text)|$($e.Row.BorderBrush -eq $res.FindResource('Acc'))|$($script:WinSel.Contains('appx/Akari.Test.Opt'))|$($script:Sel.Contains('appx/Akari.Test.Opt'))"
+$script:DlFilterBox.Text = 'Safe'
 "winSearch=$(@($w.Rows.Values | Where-Object { $_.Row.Visibility -eq 'Visible' }).Count)|$($w.Grids['Store apps'].Children.Count)"
-$w.Filter.Text = ''
+$script:DlFilterBox.Text = ''
 Complete-AkariFeatureRead @('App.StepsRecorder~~~~0.0.1.0') @('WorkFolders-Client')
 "winFeatures=$($w.Grids['Optional features'].Tag.Cards.Count),$($w.Grids['Windows features'].Tag.Cards.Count)|$($w.Notes['Optional features'].Text)"
 function Get-AkariRestoreChoice { $false }
+function Start-AkariInstallRun { param([string]$Path, $Picks = $null, [bool]$Restore = $true, [switch]$Resume) $script:OneClickPath = $Path; $script:OneClickPicks = $Picks; $script:InstallStarted = $true }
 $script:answer = $false; Start-AkariWindowsRemove
 "rmCancel=$($null -eq $script:Job)|$script:askedTitle|$($script:asked -replace "`n", '/')"
 $script:answer = $true; Start-AkariWindowsRemove
@@ -701,18 +730,18 @@ Complete-AkariInstall ([hashtable]::Synchronized(@{ Outcomes = @([pscustomobject
 # Downloads > External apps: the store cards by category, Install queued one at a time, the installed ones marked
 $script:DlSection = 'External'; Show-Page
 "dlPage=$($Heading.Text)|$(@($script:DlCards.Keys) -join ',')|$($script:Job.Kind)"
-"dlStart=$($script:DlCards['inst'].Act.Children[1].GetType().Name)|$($script:DlCards['inst'].Act.Children[0].Text)"
+"dlStart=$($script:DlCards['inst'].Act.Children[1].GetType().Name)|$($script:DlCards['inst'].Act.Children[0].Children[0].Text)"
 $script:Busy = $false; $script:Job = $null
 Complete-AkariInstalledRead ([hashtable]::Synchronized(@{ Ids = @('inst') }))
 "dlMarked=$($script:DlCards['inst'].State)|$($script:DlCards['instc'].State)|$($script:DlCards['inst'].Check.Visibility)|$($null -ne $script:DlCards['inst'].Row.ContextMenu)"
-$script:DlFilter = 'Gaming'; Set-AkariDownloadsFilter $false
-"dlGaming=$($script:DlCards['inst'].Row.Visibility),$($script:DlCards['instc'].Row.Visibility)|$($script:DlGrid.Children.Count)|$($script:DlGrid.Children[0].Children.Count)"
-$script:DlFilter = 'All'; $script:DlQuery = 'zz'; Set-AkariDownloadsFilter $false
+$script:DlQuery = 'Inst app'; Set-AkariDownloadsFilter $false
+"dlSearch=$($script:DlCards['inst'].Row.Visibility),$($script:DlCards['instc'].Row.Visibility)|$(@($script:DlGroups.Keys | ForEach-Object { "$($_):$($script:DlGroups[$_].Box.Visibility)" }) -join ',')"
+$script:DlQuery = 'zz'; Set-AkariDownloadsFilter $false
 "dlNone=$($script:DlEmpty.Visibility)|$($script:DlEmpty.Tag.Text)"
 $script:DlQuery = ''; Set-AkariDownloadsFilter $false
 # several at once: a click on a card picks it (an installed one can't be), then Install (n)
 Click $script:DlCards['instc'].Row; Click $script:DlCards['inst'].Row
-"dlPicked=$($script:DlParts.GoText.Text)|$($script:DlParts.Count.Text)|$($script:DlCards['instc'].Selected),$($script:DlCards['inst'].Selected)|$($script:DlCards['instc'].Row.BorderThickness.Left)"
+"dlPicked=$($script:DlParts.GoText.Text)|$($script:DlParts.Count.Text)|$($script:DlCards['instc'].Selected),$($script:DlCards['inst'].Selected)|$($script:DlCards['instc'].Row.BorderBrush -eq $res.FindResource('Acc'))"
 Install-AkariSelected
 "dlInstalling=$($script:DlCards['instc'].State)|$($script:Job.Kind)|$($script:Job.Shared.Plan[0].Id)|$($script:Job.Shared.SkipRestore)|$($script:DlParts.GoText.Text)|$($script:DlCards['instc'].Check.Visibility)"
 $script:Busy = $false; $script:Job = $null
@@ -782,7 +811,7 @@ $script:answer = $true; Start-AkariUpdateApps
         $out.winGone | Should Be "Visible|Removed|Can't be put back here"
     }
     It 'a click on a card ticks its Remove, in Windows apps'' own Selection, outlined in the accent' {
-        $out.winPicked | Should Be 'True,Remove (1),1 selected|2|True|False'
+        $out.winPicked | Should Be 'True,Remove (1),1 selected|True|True|False'
     }
     It 'searches Windows apps and lays the shown cards out again' { $out.winSearch | Should Be '1|1' }
     It 'gets the features from the one read, as cards' { $out.winFeatures | Should Be '1,1|' }
@@ -802,14 +831,14 @@ $script:answer = $true; Start-AkariUpdateApps
         $out.dlStart | Should Be 'Button|winget: Akari.Test.Inst'
         $out.dlMarked | Should Be 'Installed||Collapsed|True'
     }
-    It 'External apps filters by category and search, one grid row for the shown cards, with an empty state' {
-        $out.dlGaming | Should Be 'Visible,Collapsed|1|1'
+    It 'External apps: a fold per type; the search hides what doesn''t match and emptied folds, with an empty state' {
+        $out.dlSearch | Should Be 'Visible,Collapsed|Game launchers:Visible,Utilities:Collapsed'
         $out.dlNone | Should Be 'Visible|No apps match "zz"'
     }
     It 'finds the way back for a removal: the Store reinstall by package, a legacy app''s install, none for a feature' { $out.restoreIx | Should Be 'store/X|install-od|True' }
     It 'fits as many columns of the minimum width as the grid''s width allows' { $out.gridCols | Should Be '1,2,3,4' }
     It 'picks cards with a click (not an installed one); Install (n) queues them, no restore point' {
-        $out.dlPicked | Should Be 'Install (1)|1 selected|True,False|2'
+        $out.dlPicked | Should Be 'Install (1)|1 selected|True,False|True'
         $out.dlInstalling | Should Be 'Installing|Install|instc|True|Install|Collapsed'
         $out.dlInstalled | Should Be 'Installed|Installed Paid app|0|Paid app is installed'
     }

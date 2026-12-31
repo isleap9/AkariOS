@@ -1,44 +1,47 @@
-# Cards: the WinUI building blocks every page uses (plan docs/plans/2026-11-19-winui-3.md, the prototype
+﻿# Cards: the WinUI building blocks every page uses (plan docs/plans/2026-11-19-winui-3.md, the prototype
 # docs/design/akarios-prototype.html): Fluent icons, badges and marks, Settings cards, expanders, InfoBars, the
 # SelectorBar, section headers, the progress ring; and the Guided Tweaks rows (a check box per Toggle, a combobox
 # starting on "No change" per Choice). Cards make no Core calls; UI\Steps.ps1 wires their events to the Selection.
 # Styles come from UI\Controls.xaml and UI\MainWindow.xaml.
 
-# Category icons (the prototype's CAT_ICON, as UI\Icons.xaml keys); a Category not listed here gets 'settings'
+# Category icons (UI\Icons.xaml keys), the native app's Look/CategoryIconConverter; a Category not listed gets 'settings'
 $AkariCategoryGlyphs = @{
-    Gaming = 'gamepad-2'; Performance = 'gauge'; Power = 'power'; 'Power plan' = 'sliders-horizontal'; Privacy = 'eye-off'; Network = 'globe'; Update = 'refresh-cw'; 'Visual effects' = 'sparkle'
-    Security = 'shield'; Display = 'monitor'; Tuning = 'cpu'; Graphics = 'monitor'; Input = 'keyboard'; Accessibility = 'accessibility'
-    Apps = 'apps'; 'Context menu' = 'list-bullet'; Explorer = 'folder'; Notifications = 'bell'; Sound = 'volume-2'; Start = 'layout-grid'
-    System = 'app-window'; Taskbar = 'panel-bottom'; Theme = 'paint-brush'; Features = 'apps'; 'Scheduled tasks' = 'calendar'
-    Services = 'settings'; Check = 'circle-check'; Cleanup = 'broom'; Startup = 'rocket'; Drivers = 'download'; Fixes = 'wrench'; Panels = 'app-window'
-    Refresh = 'arrow-reset'; Setup = 'rocket'
+    Gaming = 'gamepad-2'; Performance = 'gauge'; Power = 'zap'; 'Power plan' = 'zap'; Privacy = 'shield'; Network = 'wifi'; Update = 'refresh-cw'
+    'Visual effects' = 'sparkle'; Security = 'lock'; Display = 'monitor'; Tuning = 'sliders-horizontal'; Graphics = 'monitor'; Input = 'mouse'
+    Accessibility = 'eye'; Apps = 'layout-grid'; 'Context menu' = 'list'; Explorer = 'folder'; Notifications = 'bell'; Sound = 'volume-2'
+    Start = 'layout-grid'; System = 'cpu'; Taskbar = 'panel-bottom'; Theme = 'palette'; Region = 'globe'; Features = 'package'
+    'Scheduled tasks' = 'calendar'; Services = 'settings'; Check = 'shield-check'; Cleanup = 'trash-2'; Startup = 'play'; Drivers = 'package'
+    Fixes = 'wrench'; Panels = 'layout-grid'; Refresh = 'rotate-cw'; Setup = 'save'
     # Legacy pages
     Windows = 'app-window'; Hardware = 'cpu'; Advanced = 'flask-conical'
 }
-# Optimize's sections (the prototype's SEC_ICON); each has a .Filled icon for the selected nav item
-$AkariSectionIcons = [ordered]@{ Optimize = 'gauge'; Customize = 'paint-brush'; Hardware = 'cpu'; Advanced = 'shield'; Tools = 'toolbox' }
+# Optimize's Sections
+$AkariSectionIcons = [ordered]@{ Optimize = 'sliders-horizontal'; Customize = 'palette'; Hardware = 'cpu'; Advanced = 'shield'; Tools = 'wrench' }
 
 # a Category's icon name
 function Get-AkariCategoryIcon([string]$Category) { if ($AkariCategoryGlyphs.ContainsKey($Category)) { $AkariCategoryGlyphs[$Category] } else { 'settings' } }
 
-# a Fluent System Icon (UI\Icons.xaml, Ic.<name>, built by build\Icons.ps1): its filled 20 x 20 path in $Brush, scaled
-# to $Size by a Viewbox. $Brush 'Inherit': the text colour of the control it sits in (a nav item, a disabled menu row)
+# a Lucide icon (UI\Icons.xaml, Ic.<name>, built by build\LucideIcons.ps1): its 24 x 24 outline in $Brush, stroke 2,
+# scaled to $Size by a Viewbox. $Brush 'Inherit': the text colour of the control it sits in (a nav item, a button)
 function New-AkariIcon([string]$Name, [double]$Size = 16, [string]$Brush = 'Tx') {
     $p = [Windows.Shapes.Path]::new()
-    $p.Width = 20; $p.Height = 20
+    $p.Width = 24; $p.Height = 24
+    $p.StrokeThickness = 2; $p.StrokeStartLineCap = 'Round'; $p.StrokeEndLineCap = 'Round'; $p.StrokeLineJoin = 'Round'
     $p.SetResourceReference([Windows.Shapes.Path]::DataProperty, "Ic.$Name")
     if ($Brush -eq 'Inherit') {
         $bd = [Windows.Data.Binding]::new('Foreground')
         $bd.RelativeSource = [Windows.Data.RelativeSource]::new([Windows.Data.RelativeSourceMode]::FindAncestor, [Windows.Controls.Control], 1)
-        [void][Windows.Data.BindingOperations]::SetBinding($p, [Windows.Shapes.Shape]::FillProperty, $bd)
-    } else { $p.SetResourceReference([Windows.Shapes.Shape]::FillProperty, $Brush) }
+        [void][Windows.Data.BindingOperations]::SetBinding($p, [Windows.Shapes.Shape]::StrokeProperty, $bd)
+    } else { $p.SetResourceReference([Windows.Shapes.Shape]::StrokeProperty, $Brush) }
     $v = [Windows.Controls.Viewbox]::new(); $v.Width = $Size; $v.Height = $Size
     $v.Child = $p
     $v.Tag = $Name
     $v
 }
+# an icon (New-AkariIcon) in another brush
+function Set-AkariIconBrush($Icon, [string]$Brush) { $Icon.Child.SetResourceReference([Windows.Shapes.Shape]::StrokeProperty, $Brush) }
 
-# points an icon at another Fluent icon: one from New-AkariIcon, or a Path in XAML
+# points an icon at another icon: one from New-AkariIcon, or a Path in XAML
 function Set-AkariIcon($Icon, [string]$Name) {
     $p = if ($Icon -is [Windows.Shapes.Path]) { $Icon } else { $Icon.Child }
     $p.SetResourceReference([Windows.Shapes.Path]::DataProperty, "Ic.$Name")
@@ -64,8 +67,9 @@ function New-AkariText([string]$Text, [double]$Size = 14, [string]$Brush = 'Tx',
 
 # a section header between groups of cards (.sect): Body Strong, 30 px above, 8 below ($First: no space above)
 function New-AkariSection([string]$Text, [switch]$First) {
-    $t = New-AkariText $Text 14 'Tx' 'SemiBold'
-    $t.Margin = [Windows.Thickness]::new(1, $(if ($First) { 0 } else { 30 }), 0, 8)
+    $t = New-AkariText $Text 16 'Tx' 'SemiBold'
+    Set-AkariFont $t 'Display'
+    $t.Margin = [Windows.Thickness]::new(2, $(if ($First) { 0 } else { 22 }), 0, 10)
     $t
 }
 
@@ -79,6 +83,7 @@ function Get-AkariAccentColors($Palette, [string]$Theme) {
     if ($Theme -eq 'Light') { $acc = 4; $text = 5; $on = 255; $soft = 0x14 } else { $acc = 1; $text = 0; $on = 0; $soft = 0x1F }
     @{
         Acc = (& $c $acc 255); AccH = (& $c $acc 0xE6); AccP = (& $c $acc 0xCC); AccSoft = (& $c $acc $soft)
+        Fill = (& $c $acc 255); AccBd = (& $c $acc 255); AccBd2 = (& $c $acc 0xCC)
         AccText = (& $c $text 255); Info = (& $c $text 255); AccT = @(255, $on, $on, $on)
     }
 }
@@ -132,11 +137,60 @@ function New-AkariMarks($Tweak) {
     $sp
 }
 
+# the same marks with their words (a Tweak's own card, a quick row): a 13 px icon and its name in Caption
+function New-AkariMarkText([string]$Icon, [string]$Text, [string]$Brush = 'Mu', [string]$Tip = '') {
+    $sp = [Windows.Controls.StackPanel]::new(); $sp.Orientation = 'Horizontal'; $sp.VerticalAlignment = 'Center'
+    $sp.Margin = [Windows.Thickness]::new(0, 0, 12, 0)
+    $ic = New-AkariIcon $Icon 14 $Brush; $ic.Margin = [Windows.Thickness]::new(0, 0, 5, 0); $ic.VerticalAlignment = 'Center'
+    [void]$sp.Children.Add($ic)
+    $t = New-AkariText $Text 12 $Brush; $t.VerticalAlignment = 'Center'; $t.TextWrapping = 'NoWrap'
+    [void]$sp.Children.Add($t)
+    if ($Tip) { $sp.ToolTip = $Tip }
+    $sp
+}
+
+# a count in a tinted badge (a quick panel's "2 of 6 on", a list's number): $Text a TextBlock
+function New-AkariCountBadge($Text) {
+    $b = [Windows.Controls.Border]::new()
+    $b.CornerRadius = [Windows.CornerRadius]::new(8); $b.Padding = [Windows.Thickness]::new(9, 3, 9, 3); $b.VerticalAlignment = 'Center'
+    $b.SetResourceReference([Windows.Controls.Border]::BackgroundProperty, 'AccSoft')
+    $b.Child = $Text
+    $b
+}
+
+# where a setting stands (Get-AkariSettingPill's words) in a small pill: Set-AkariPill
+function New-AkariPill {
+    $b = [Windows.Controls.Border]::new()
+    $b.CornerRadius = [Windows.CornerRadius]::new(8); $b.Padding = [Windows.Thickness]::new(8, 2, 8, 2)
+    $b.HorizontalAlignment = 'Left'; $b.VerticalAlignment = 'Center'; $b.Margin = [Windows.Thickness]::new(0, 0, 10, 0); $b.Visibility = 'Collapsed'
+    $b.Child = New-AkariText '' 12 'Mu'
+    $b.Child.TextWrapping = 'NoWrap'
+    $b
+}
+function Set-AkariPill($Pill, [string]$Kind) {
+    if (-not $Kind) { $Pill.Visibility = 'Collapsed'; return }
+    $fg, $bg = switch ($Kind) { 'Recommended' { 'Ok', 'OkSoft' } 'Custom' { 'Tx', 'WarnSoft' } default { 'Mu', 'S2' } }
+    $Pill.Child.Text = $(if ($Kind -eq 'Custom') { 'Custom value' } else { $Kind })
+    $Pill.Child.SetResourceReference([Windows.Controls.TextBlock]::ForegroundProperty, $fg)
+    $Pill.SetResourceReference([Windows.Controls.Border]::BackgroundProperty, $bg)
+    $Pill.Visibility = 'Visible'
+}
+
+# a setting's card of its own (the native RowCard): a red icon, the title, a line under it, $End on the right.
+# Returns @{ Card; Title; Desc; End; Icon }
+function New-AkariRowCard([string]$Icon, [string]$Title, [string]$Desc = '', $End = $null) {
+    $c = New-AkariSettingsCard $Icon $Title $Desc $End 'RowCard'
+    if ($c.Icon) { $c.Icon.Width = 18; $c.Icon.Height = 18; Set-AkariIconBrush $c.Icon 'AccText'; $c.Icon.Margin = [Windows.Thickness]::new(0, 0, 14, 0) }
+    $c.Title.FontSize = 15; $c.Title.FontWeight = 'SemiBold'; Set-AkariFont $c.Title 'Display'
+    $c.Desc.FontSize = 13; $c.Desc.LineHeight = 18; Set-AkariFont $c.Desc 'Text'
+    $c
+}
+
 # a badge (.badge, 20 px, 4 px corners, Caption): AkariOS (Sub with a CtlBd stroke, Mu text), Caution (WarnSoft, a
 # filled Warn warning icon, Tx text), Advanced (solid Warn, WarnT text)
 function New-AkariBadge([string]$Kind) {
     $b = [Windows.Controls.Border]::new()
-    $b.CornerRadius = [Windows.CornerRadius]::new(4)
+    $b.CornerRadius = [Windows.CornerRadius]::new(6)
     $b.Height = 20
     $b.Padding = [Windows.Thickness]::new(8, 0, 8, 0)
     $b.Margin = [Windows.Thickness]::new(0, 0, 12, 0)
@@ -148,7 +202,7 @@ function New-AkariBadge([string]$Kind) {
     }
     $b.SetResourceReference([Windows.Controls.Border]::BackgroundProperty, $bg)
     $sp = [Windows.Controls.StackPanel]::new(); $sp.Orientation = 'Horizontal'; $sp.VerticalAlignment = 'Center'
-    if ($Kind -eq 'Caution') { $i = New-AkariIcon 'triangle-alert.Filled' 12 'Warn'; $i.Margin = [Windows.Thickness]::new(0, 0, 4, 0); [void]$sp.Children.Add($i) }
+    if ($Kind -eq 'Caution') { $i = New-AkariIcon 'triangle-alert' 12 'Warn'; $i.Margin = [Windows.Thickness]::new(0, 0, 4, 0); [void]$sp.Children.Add($i) }
     $t = New-AkariText $Kind 12 $fg
     $t.TextWrapping = 'NoWrap'
     [void]$sp.Children.Add($t)
@@ -213,6 +267,8 @@ function New-AkariExpander([string]$Icon, [string]$Title, [string]$Desc = '', [b
     $count.TextWrapping = 'NoWrap'; $count.VerticalAlignment = 'Center'; $count.Margin = [Windows.Thickness]::new(0, 0, 12, 0)
     $ends = @($End) + $count
     $h = New-AkariSettingsCard $Icon $Title $Desc $ends 'Plain'
+    if ($h.Icon) { $h.Icon.Width = 18; $h.Icon.Height = 18; Set-AkariIconBrush $h.Icon 'AccText'; $h.Icon.Margin = [Windows.Thickness]::new(0, 0, 10, 0) }
+    $h.Title.FontSize = 15; $h.Title.FontWeight = 'SemiBold'; Set-AkariFont $h.Title 'Display'
     $head = [Windows.Controls.Primitives.ToggleButton]::new()
     $head.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'ExpHead')
     $inner = $h.Card.Child; $h.Card.Child = $null
@@ -302,15 +358,15 @@ function New-AkariInfoBar([string]$Kind, [string]$Title, [string]$Text = '', $Ac
         default { 'info', 'Info', 'InfoSoft' }
     }
     $b = [Windows.Controls.Border]::new()
-    $b.CornerRadius = [Windows.CornerRadius]::new(4)
+    $b.CornerRadius = [Windows.CornerRadius]::new(16)
     $b.BorderThickness = [Windows.Thickness]::new(1)
-    $b.SetResourceReference([Windows.Controls.Border]::BorderBrushProperty, 'Bd')
-    $b.SetResourceReference([Windows.Controls.Border]::BackgroundProperty, $fill)
+    $b.SetResourceReference([Windows.Controls.Border]::BorderBrushProperty, $(if ($Kind -eq 'Info') { 'Line' } else { $brush }))
+    $b.SetResourceReference([Windows.Controls.Border]::BackgroundProperty, $(if ($Kind -eq 'Info') { 'S1' } else { $fill }))
     $b.Padding = [Windows.Thickness]::new(16, 12, 16, 12)
     $b.Margin = [Windows.Thickness]::new(0, 0, 0, 16)
     $b.ClipToBounds = $true
     $dp = [Windows.Controls.DockPanel]::new()
-    $ic = New-AkariIcon "$icon.Filled" 16 $brush
+    $ic = New-AkariIcon "$icon" 18 $brush
     $ic.Margin = [Windows.Thickness]::new(0, 0, 12, 0); $ic.VerticalAlignment = 'Center'
     [Windows.Controls.DockPanel]::SetDock($ic, 'Left'); [void]$dp.Children.Add($ic)
     $acts = [Windows.Controls.StackPanel]::new(); $acts.Orientation = 'Horizontal'; $acts.VerticalAlignment = 'Center'
@@ -330,6 +386,7 @@ function New-AkariInfoBar([string]$Kind, [string]$Title, [string]$Text = '', $Ac
     $t = [Windows.Controls.TextBlock]::new()
     $t.TextWrapping = 'Wrap'; $t.VerticalAlignment = 'Center'
     $r1 = [Windows.Documents.Run]::new($Title); $r1.FontWeight = 'SemiBold'
+    if ($Kind -in 'Warn', 'Bad') { $r1.SetResourceReference([Windows.Documents.TextElement]::ForegroundProperty, $brush) }
     $r2 = [Windows.Documents.Run]::new($Text); $r2.SetResourceReference([Windows.Documents.TextElement]::ForegroundProperty, 'Mu')
     [void]$t.Inlines.Add($r1); [void]$t.Inlines.Add([Windows.Documents.Run]::new('  ')); [void]$t.Inlines.Add($r2)
     [void]$dp.Children.Add($t)
@@ -351,41 +408,28 @@ function Hide-AkariInfoBar($Bar) {
     $Bar.Margin = [Windows.Thickness]::new(0)
 }
 
-# a SelectorBar (WinUI, .selbar): $Items as Selector radio buttons, $Current picked, over a 16 x 3 Acc underline that
-# slides to the picked one (Move-AkariUnderline); $OnPick { param($Value) } runs on a pick.
-# Returns @{ Bar; Items; Line }
-function New-AkariSelectorBar([string[]]$Items, [string]$Current, [scriptblock]$OnPick) {
-    $g = [Windows.Controls.Grid]::new()
-    $g.Margin = [Windows.Thickness]::new(0, 0, 0, 16)
-    $g.HorizontalAlignment = 'Left'
+# a row of chips (the native ChipRadio): $Items as Selector radio buttons, $Current picked; $OnPick { param($Value) }
+# runs on a pick. $Labels: the text shown, when it isn't the value itself. Returns @{ Bar; Items (= Bar); State }
+function New-AkariSelectorBar([string[]]$Items, [string]$Current, [scriptblock]$OnPick, [string[]]$Labels = @()) {
     $row = [Windows.Controls.WrapPanel]::new()
-    $cv = [Windows.Controls.Canvas]::new(); $cv.IsHitTestVisible = $false
-    $line = [Windows.Controls.Border]::new()
-    $line.Width = 16; $line.Height = 3; $line.CornerRadius = [Windows.CornerRadius]::new(1.5)
-    $line.SetResourceReference([Windows.Controls.Border]::BackgroundProperty, 'Acc')
-    $line.Visibility = 'Hidden'
-    [Windows.Controls.Canvas]::SetTop($line, 35)
-    [void]$cv.Children.Add($line)
+    $row.Margin = [Windows.Thickness]::new(0, 0, 0, 4)
     $group = 'sel' + [guid]::NewGuid().ToString('N')
-    foreach ($i in $Items) {
+    for ($n = 0; $n -lt $Items.Count; $n++) {
         $rb = [Windows.Controls.RadioButton]::new()
         $rb.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'Selector')
-        $rb.Content = $i; $rb.Tag = $i; $rb.GroupName = $group
-        $rb.IsChecked = ($i -eq $Current)
+        $rb.Content = if ($n -lt $Labels.Count) { $Labels[$n] } else { $Items[$n] }
+        $rb.Tag = $Items[$n]; $rb.GroupName = $group
+        $rb.IsChecked = ($Items[$n] -eq $Current)
         [void]$row.Children.Add($rb)
     }
-    [void]$g.Children.Add($row); [void]$g.Children.Add($cv)
-    $state = @{ Line = $line; Row = $row; OnPick = $OnPick; Quiet = $false }
+    $state = @{ OnPick = $OnPick; Quiet = $false }
     $row.Tag = $state
     $row.AddHandler([Windows.Controls.Primitives.ToggleButton]::CheckedEvent, [Windows.RoutedEventHandler]{
         param($s, $e)
         $st = $s.Tag
-        [void](Move-AkariUnderline $st.Line $e.OriginalSource $true)
         if (-not $st.Quiet -and $st.OnPick) { & $st.OnPick ([string]$e.OriginalSource.Tag) }
     })
-    $row.Add_Loaded({ param($s, $e) $c = @($s.Children | Where-Object { $_.IsChecked })[0]; [void](Move-AkariUnderline $s.Tag.Line $c $false) })
-    $row.Add_SizeChanged({ param($s, $e) $c = @($s.Children | Where-Object { $_.IsChecked })[0]; [void](Move-AkariUnderline $s.Tag.Line $c $false) })
-    @{ Bar = $g; Items = $row; Line = $line; State = $state }
+    @{ Bar = $row; Items = $row; State = $state }
 }
 
 # picks $Value on a SelectorBar without running its OnPick (scrolling moves the selection)
@@ -400,14 +444,43 @@ function New-AkariFilterBox([string]$Hint, [double]$Width, [scriptblock]$Changed
     $sb = [Windows.Controls.Grid]::new(); $sb.Width = $Width
     $q = [Windows.Controls.TextBox]::new()
     $q.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'Flat')
-    $q.Padding = [Windows.Thickness]::new(10, 5, 32, 6)
-    $h = New-AkariText $Hint 14 'Ter'
-    $h.IsHitTestVisible = $false; $h.Margin = [Windows.Thickness]::new(12, 0, 0, 1); $h.VerticalAlignment = 'Center'
-    $ic = New-AkariIcon 'search' 14 'Mu'; $ic.HorizontalAlignment = 'Right'; $ic.Margin = [Windows.Thickness]::new(0, 0, 10, 0); $ic.IsHitTestVisible = $false
+    $q.Padding = [Windows.Thickness]::new(34, 7, 14, 8)
+    $h = New-AkariText $Hint 13 'Mu'
+    $h.IsHitTestVisible = $false; $h.Margin = [Windows.Thickness]::new(37, 0, 0, 1); $h.VerticalAlignment = 'Center'
+    $ic = New-AkariIcon 'search' 16 'Mu'; $ic.HorizontalAlignment = 'Left'; $ic.Margin = [Windows.Thickness]::new(14, 0, 0, 0); $ic.IsHitTestVisible = $false
     [void]$sb.Children.Add($q); [void]$sb.Children.Add($h); [void]$sb.Children.Add($ic)
     $q.Tag = @{ Hint = $h; Changed = $Changed }
     $q.Add_TextChanged({ param($s, $a) $s.Tag.Hint.Visibility = if ($s.Text) { 'Collapsed' } else { 'Visible' }; & $s.Tag.Changed $s.Text.Trim() })
     @{ Box = $sb; Text = $q }
+}
+
+# a folded section with no card of its own (the native plain expander: Downloads' app types, "What One-click Standard
+# does"): $Title in Display, then $Badge (a text block shown in a small badge). Returns @{ Box; Head; Body; Count }
+function New-AkariFold([string]$Title, [bool]$Open = $true, [string]$Badge = '', [double]$Size = 16) {
+    $box = [Windows.Controls.StackPanel]::new()
+    $head = [Windows.Controls.Primitives.ToggleButton]::new()
+    $head.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'FoldHead')
+    $row = [Windows.Controls.StackPanel]::new(); $row.Orientation = 'Horizontal'
+    $t = New-AkariText $Title $Size 'Tx' 'SemiBold'; Set-AkariFont $t 'Display'; $t.VerticalAlignment = 'Center'
+    [void]$row.Children.Add($t)
+    $count = $null
+    if ($Badge) {
+        $count = New-AkariText $Badge 12 'Mu'; $count.TextWrapping = 'NoWrap'
+        $b = New-AkariCountBadge $count; $b.Margin = [Windows.Thickness]::new(10, 0, 0, 0); $b.Padding = [Windows.Thickness]::new(8, 1, 8, 1)
+        $b.SetResourceReference([Windows.Controls.Border]::BackgroundProperty, 'Ctl')
+        [void]$row.Children.Add($b)
+    }
+    $head.Content = $row; $head.IsChecked = $Open
+    $body = [Windows.Controls.StackPanel]::new()
+    if (-not $Open) { $body.Height = 0; $body.ClipToBounds = $true }
+    $head.Tag = $body
+    $head.Add_Click({
+        param($s, $e)
+        $s.Tag.ClipToBounds = -not $s.IsChecked
+        Set-AkariSize $s.Tag Height $(if ($s.IsChecked) { 'Auto' } else { 0 }) Base
+    })
+    [void]$box.Children.Add($head); [void]$box.Children.Add($body)
+    @{ Box = $box; Head = $head; Body = $body; Count = $count }
 }
 
 # a button with its text and click (an InfoBar's action, Open log, Done)
@@ -435,12 +508,13 @@ function New-AkariRing([double]$Size = 16) {
     $p
 }
 
-# an icon on an 8 px AccSoft square (.tile .ico): the tiles, the phases. $Brush / $Fill: the icon colour and the square's
+# an icon on a rounded AccSoft square with a red edge (.tile .ico): the tiles, the phases. $Brush / $Fill: the icon colour and the square's
 function New-AkariBlob([string]$Icon, [double]$Size = 40, [string]$Brush = 'AccText', [string]$Fill = 'AccSoft') {
     $b = [Windows.Controls.Border]::new()
     $b.Width = $Size; $b.Height = $Size
-    $b.CornerRadius = [Windows.CornerRadius]::new(8)
+    $b.CornerRadius = [Windows.CornerRadius]::new([Math]::Round($Size * 0.29))
     $b.SetResourceReference([Windows.Controls.Border]::BackgroundProperty, $Fill)
+    if ($Fill -eq 'AccSoft') { $b.BorderThickness = [Windows.Thickness]::new(1); $b.SetResourceReference([Windows.Controls.Border]::BorderBrushProperty, 'AccBd') }
     $b.VerticalAlignment = 'Center'
     $i = New-AkariIcon $Icon ([Math]::Round($Size / 2)) $Brush
     $i.HorizontalAlignment = 'Center'; $i.VerticalAlignment = 'Center'
@@ -571,3 +645,15 @@ function Set-AkariRowControl($e, $Target) {
         }
     } finally { $e.Muted = $false }
 }
+
+# the liquid gauge (UI\LiquidGauge.cs, the native app's): Percent is its level, the surface follows the pointer near it;
+# a still level with the animations off
+function New-AkariLiquidGauge([double]$Size) {
+    Add-AkariDashType $AkariUiDir
+    $g = [Akari.LiquidGauge]::new((Test-AkariMotionOn))
+    $g.Width = $Size; $g.Height = $Size
+    $g.SetResourceReference([Akari.LiquidGauge]::BaseBrushProperty, 'Deep')
+    $g.SetResourceReference([Akari.LiquidGauge]::WaveBrushProperty, 'Acc')
+    $g
+}
+$AkariUiDir = $PSScriptRoot

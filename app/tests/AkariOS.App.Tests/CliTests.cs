@@ -63,7 +63,8 @@ public sealed class CliTests : IDisposable
     private sealed class FakeBoot : IRunBoot
     {
         public List<string> Steps { get; } = [];
-        public void Next(string boot) => Steps.Add($"next {boot}");
+        public List<(string Boot, bool Window)> Nexts { get; } = [];
+        public void Next(string boot, bool window = false) { Nexts.Add((boot, window)); Steps.Add($"next {boot}"); }
         public void SafeBoot(bool on) => Steps.Add($"safeboot {on}");
         public void Restart(int seconds) => Steps.Add($"restart {seconds}");
     }
@@ -170,7 +171,7 @@ public sealed class CliTests : IDisposable
         Assert.Equal(0, new RunConsole(console, new StringReader("\n"), new QuietConsole()).Resume(Store.Get, _ => Make()));
         Assert.Equal(["next SafeMode", "restart 5", "clear", "safeboot False"], _boot.Steps);
         Assert.Null(Store.Get());
-        Assert.Contains("AkariOS is continuing...", console.ToString());
+        Assert.Contains("AkariOS is continuing in Safe Mode...", console.ToString());
         Assert.Contains("Press Enter to close this window.", console.ToString());
         Assert.Contains("Done: 1 applied", _log.Lines);
     }
@@ -184,14 +185,17 @@ public sealed class CliTests : IDisposable
     }
 
     [Fact]
-    public void One_click_runs_its_preset_in_the_console()
+    public void A_safe_mode_phase_of_a_window_run_still_resumes_in_the_console()
     {
-        var console = new StringWriter();
+        // Install AkariOS runs in the window; a Safe Mode phase resumes here, with the banner saying so
         var e = Make();
-        Assert.Equal(0, new RunConsole(console, new StringReader("\n"), new QuietConsole()).OneClick(e, e.Presets.Find("AkariOS")!));
-        Assert.Contains("AkariOS One-click is running...", console.ToString());
+        var made = PresetRuns.Make(e.Presets.Find("AkariOS")!, e.Loaded, e.Services.Apps, revert: false, sid: "");
+        made.Run.Window = true;
+        var console = new StringWriter();
+        Assert.Equal(0, new RunConsole(console, new StringReader("\n"), new QuietConsole()).Resume(() => made.Run, _ => e));
+        Assert.Contains("AkariOS is continuing...", console.ToString());
+        Assert.Equal([("SafeMode", true)], _boot.Nexts);
         Assert.Equal(["next SafeMode", "restart 5"], _boot.Steps);
-        // restarting: no summary, no Enter to wait for
         Assert.DoesNotContain("Press Enter", console.ToString());
     }
 

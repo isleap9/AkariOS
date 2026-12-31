@@ -204,25 +204,20 @@ public sealed class RunConsole(TextWriter output, TextReader input, IConsoleLook
         output.WriteLine();
     }
 
-    /// <summary>--resume: the saved Run goes on (its user's HKCU: the engine is made for its Sid).</summary>
+    /// <summary>--resume: the saved Run goes on (its user's HKCU: the engine is made for its Sid). A window Run
+    /// (Install AkariOS) resumes here for its Safe Mode phases; its normal-mode phases open the window instead.</summary>
     public int Resume(Func<PhaseRun?> saved, Func<string, Engine> engine)
     {
-        Banner("AkariOS is continuing...");
         var run = saved();
         if (run is null)
         {
+            Banner("AkariOS is continuing...");
             output.WriteLine("Nothing to continue.");
             return Wait(0);
         }
         var e = engine(run.Sid);
+        Banner(e.InSafeMode() ? "AkariOS is continuing in Safe Mode..." : "AkariOS is continuing...");
         return Finish(e, run, e.Phases(new Relay(ShowProgress)).Start(run));
-    }
-
-    /// <summary>One-click: the AkariOS preset's Run from its first phase (the restore point was made in the window).</summary>
-    public int OneClick(Engine e, Preset preset)
-    {
-        Banner("AkariOS One-click is running...");
-        return RunPreset(e, preset);
     }
 
     /// <summary>An AkariOS ISO's first sign-in: the AkariOS preset as One-click runs it (what the image already has comes

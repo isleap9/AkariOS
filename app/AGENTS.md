@@ -1,4 +1,29 @@
-﻿## 2026-12-28: final native app — WPF with the Rust UI, no webview, CLI One-click (ADR 0020)
+﻿## 2026-12-30: Install AkariOS in the window, no terminal (ADR 0021)
+
+The native app's Install AkariOS runs in the window instead of the console (`docs/adr/0021-native-install-screen.md`):
+`OneClickHandoff` (App.Register) starts `ViewModels/InstallRunViewModel`; the `InstallPage` stays beneath the
+overlay. `Pages/InstallRunView` (hosted in `MainWindow.xaml` as `InstallRunHost` over the workspace, bound to
+`MainWindow.InstallRun`) shows the Dashboard's `LiquidGauge` / `LiquidSurface` as the hero: level = overall progress
+across the phases, interactive, `LiquidSurface.Splash(strength)` (`LiquidGauge.Splash`) on a phase starting after
+the first and on Done; around it the phase, the Tweak running now, a per-phase `ProgressBar`, the phase strip, the
+counters and the last five Outcomes (`Recent`). States: `InstallRunState` Idle / Preparing / Working / Restarting /
+Done / Stopped / Failed. Restarting drains the liquid over the 5 s countdown (`ITimers`, `RestartingIn`). `ShellState.Locked`
+while running, `ClosingGuard` refuses to close while `IsRunning`, the overlay hides the shell (`OnPreviewKey` guard).
+Engine: `PhaseRun.Window` in `run.json`; `IRunBoot.Next(boot, window)` writes `--resume-window` only for a
+normal-mode phase of a window Run, else `--resume` (Safe Mode phases resume in the console via `RunConsole.Resume`,
+banner "continuing in Safe Mode..."); `RunWatcher` on `Engine.Phases(progress, watch)` (`Phase`, `Each`,
+`Restarting` with `RestartNotice`) fired from `Phases.Start` (before `Boot.Restart(5)` sleeps); `Cli.IsResumeWindow`
+/ `Program` starts the WPF app for `--resume-window`; `App.ResumeWindow` + `AfterStart` calls
+`InstallRunViewModel.ResumeIfSaved` (also for any saved window Run on a normal launch). Removed: `App.OneClick`,
+the post-window console block in `Program.Main`, `MainWindow.CloseForOneClick`, `RunConsole.OneClick`.
+`ResumeEngine` makes the engine for a resumed Run's user (`Engine.Live(..., sid)`). Tests `InstallRunTests`,
+`RunsTests`, `LiquidSurfaceTests`, `RustUiPagesTests`.
+
+## 2026-12-30: Install AkariOS chooser revamp (no question wizard)
+
+`Pages/InstallPage.xaml` + `ViewModels/InstallViewModel.cs`: two compact One-click cards (Standard, Lite), one shared browser row (Helium default, Google Chrome, Brave, Firefox) and folded phase details; no big warning boxes. Starting a card uses the recommended picks after one confirmation dialog (`ViewModels/OneClickText.cs`: the picks in a few lines, then `OneClickPicks` warnings), then the restore point and the install screen handoff (see the section above). `Customize...` opens one in-page grouped options screen (`ViewModels/OneClickOptions.cs`, `CustomSections` / `BrowserOptions`): every question from `OneClickPicks` as chips, recommended selected, with Reset to recommended, Back and Start. Picks last the app session only. The UI no longer calls `IChoiceDialog` (`AskQuestionsAsync` is gone; `ChoiceDialog` is left registered but unused). Tests `InstallTests`, `RustUiPagesTests`.
+
+## 2026-12-28: final native app — WPF with the Rust UI, no webview, CLI One-click (ADR 0020)
 
 `app/` is the active native app again: C# WPF on .NET 10, no WebView2/Tauri/HTML UI/Rust. The existing C# engine,
 catalogue, view models, tests and CLI stay. The look is the Rust UI in `native/` (reference only: `native/src/css/tokens.css`, `native/src/theme.rs`,

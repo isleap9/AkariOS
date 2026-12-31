@@ -154,9 +154,9 @@ function New-AkariTaskRow($t) {
     $e = @{ Task = $t; Busy = ''; Error = ''; Muted = $false }
     $card = [Windows.Controls.Border]::new()
     $card.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'SettingCard')
-    $card.Padding = [Windows.Thickness]::new(18, 10, 18, 10)
+    $card.Padding = [Windows.Thickness]::new(14, 10, 14, 10)
     $card.MinHeight = 0
-    $card.Margin = [Windows.Thickness]::new(0, 0, 0, 4)
+    $card.Margin = [Windows.Thickness]::new(0, 0, 0, 8)
     $dp = [Windows.Controls.DockPanel]::new()
     $sw = [Windows.Controls.Primitives.ToggleButton]::new()
     $sw.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'CatSwitch')
@@ -170,8 +170,8 @@ function New-AkariTaskRow($t) {
     # the name, then the folder (mono), the status and the author, the description, the State line
     $text = [Windows.Controls.StackPanel]::new()
     $text.VerticalAlignment = 'Center'
-    $name = New-AkariText $t.Name 14
-    $name.FontWeight = 'SemiBold'
+    $name = New-AkariText $t.Name 15 'Tx' 'SemiBold'
+    Set-AkariFont $name 'Display'
     [void]$text.Children.Add($name)
     $meta = [Windows.Controls.WrapPanel]::new()
     $meta.Margin = [Windows.Thickness]::new(0, 3, 0, 0)

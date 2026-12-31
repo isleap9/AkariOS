@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tweaks &amp; internals · AkariOS Wiki</title>
-<meta name="description" content="AkariOS is built around a small engine and a data-driven catalogue: every Tweaks is a file that returns a PowerShell hashtable, and the GUI, the CLI, the presets and the individual">
+<meta name="description" content="AkariOS is built around a small engine and a data-driven catalogue: every Tweaks is a file that returns a PowerShell hashtable, and the GUI, the CLI, the presets and the individu">
 <meta name="theme-color" content="#0a0a0c">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Tweaks &amp; internals · AkariOS Wiki">
-<meta property="og:description" content="AkariOS is built around a small engine and a data-driven catalogue: every Tweaks is a file that returns a PowerShell hashtable, and the GUI, the CLI, the presets and the individual">
+<meta property="og:description" content="AkariOS is built around a small engine and a data-driven catalogue: every Tweaks is a file that returns a PowerShell hashtable, and the GUI, the CLI, the presets and the individu">
 <meta property="og:image" content="https://raw.githubusercontent.com/isleap9/AkariOS/main/src/Assets/AkariLogo.png">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -97,7 +97,7 @@
     <article class="docs-content">
       <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Wiki</a><span class="sep">/</span><span>Tweaks &amp; internals</span></nav>
       <h1>Tweaks &amp; internals, <span class="g">data, not scripts.</span></h1>
-      <p class="lead">AkariOS is built around a small engine and a data-driven catalogue: every Tweaks is a file that returns a PowerShell hashtable, and the GUI, the CLI, the presets and the individual scripts are all built from those files. The vocabulary is in <a href="https://github.com/isleap9/AkariOS/blob/main/docs/GLOSSARY.md" target="_blank" rel="noopener">undefined</a>; the engine rules are in <a href="https://github.com/isleap9/AkariOS/blob/main/AGENTS.md" target="_blank" rel="noopener">undefined</a> and the decisions in <a href="https://github.com/isleap9/AkariOS/tree/main/docs/adr" target="_blank" rel="noopener">undefined</a>.</p>
+      <p class="lead">AkariOS is built around a small engine and a data-driven catalogue: every Tweaks is a file that returns a PowerShell hashtable, and the GUI, the CLI, the presets and the individual scripts are all built from those files. The vocabulary is in <a href="https://github.com/isleap9/AkariOS/blob/main/docs/GLOSSARY.md" target="_blank" rel="noopener"><code>docs/GLOSSARY.md</code></a>; the engine rules are in <a href="https://github.com/isleap9/AkariOS/blob/main/AGENTS.md" target="_blank" rel="noopener"><code>AGENTS.md</code></a> and the decisions in <a href="https://github.com/isleap9/AkariOS/tree/main/docs/adr" target="_blank" rel="noopener"><code>docs/adr/</code></a>.</p>
       <h2 id="tweak-files">Tweak files</h2>
       <p>One file per Tweak, at <code>src/Tweaks/&lt;Section&gt;/&lt;Category&gt;/&lt;Name&gt;.ps1</code> (data-list Groups have one data file instead). A Tweak returns a hashtable with an <code>Id</code>, <code>Name</code>, <code>Section</code>, <code>Category</code>, <code>Kind</code>, <code>Risk</code>, <code>Description</code>, and its setting:</p>
       <pre><code># src/Tweaks/Advanced/Tuning/Win32PrioritySeparation.ps1
@@ -180,15 +180,15 @@
       <li><code>-DryRun</code> reads States only and changes nothing.</li>
       </ul>
       <h2 id="phases-and-restarts">Phases and restarts</h2>
-      <p>A Run with phases is saved to <code>run.json</code> in <code>%ProgramData%\Akari</code> (native: <code>%ProgramData%\AkariOS.Native</code>). Before a phase that ends in a restart, AkariOS sets Windows' Safe Boot when needed and a RunOnce entry (<code>Akari.ps1 -Resume</code>, or the native exe <code>--resume</code>) for the user's logon, then restarts. After the restart the Run picks up, runs the next phase and clears <code>run.json</code> when done. A failure in Safe Mode stops the Run and turns Safe Mode off so the PC isn't left stuck.</p>
+      <p>A Run with phases is saved to <code>run.json</code> in <code>%ProgramData%\Akari</code> (native: <code>%ProgramData%\AkariOS.Native</code>). Before a phase that ends in a restart, AkariOS sets Windows' Safe Boot when needed and a RunOnce entry (<code>Akari.ps1 -Resume</code>, or the native exe <code>--resume</code>; One-click's normal-mode phases use <code>-ResumeWindow</code> / <code>--resume-window</code> to come back in the window) for the user's logon, then restarts. After the restart the Run picks up, runs the next phase and clears <code>run.json</code> when done. A failure in Safe Mode stops the Run and turns Safe Mode off so the PC isn't left stuck.</p>
       <h2 id="phases-of-one-click">Phases of One-click</h2>
       <p>The built-in AkariOS preset has three phases: <strong>Preparation</strong> (Normal), <strong>Safe Mode: Windows Security, UAC and drivers</strong> (Safe Mode) and <strong>Debloat and tweaks</strong> (Normal). The engine inserts extra Safe Mode phases for Safe Mode Tweaks and restarts where needed. Apps are removed in batches (Store apps once, optional features in one DISM call, Windows features in one DISM call, provisioned Store apps once after the last app).</p>
       <h2 id="import-export-history-and-originals">Import / Export, history and originals</h2>
       <ul>
-      <li><strong>Export</strong> reads the States of one-file Toggles and Choices (not Actions, Entries, Apps, OneClick or Tools) and writes a preset with the applied Toggles and non-default Choices; <strong>Import</strong> loads a preset into Guided's Tweaks step.</li>
+      <li><strong>Export</strong> (PowerShell app) reads the States of one-file Toggles and Choices (not Actions, Entries, Apps, OneClick or Tools) and writes a preset with the applied Toggles and non-default Choices; <strong>Import</strong> loads a preset into Guided's Tweaks step.</li>
       <li><strong>History</strong> (<code>%LOCALAPPDATA%\Akari\history\</code>) keeps the newest 10 Run records, with the rows the Run changed before its first change. <strong>Undo</strong> writes back the exact values for row-only Toggles and Choices, puts code-backed Tweaks back to Windows' default, and lists Actions as not undoable.</li>
       <li><strong>Originals</strong> (<code>%LOCALAPPDATA%\Akari\originals.json</code>) keeps each Toggle's values before AkariOS first changed it. <strong>What it changes</strong> shows them and can <strong>Undo my change</strong> back to them.</li>
-      <li><strong>Drift check</strong> compares <code>expected.json</code> with live States at launch (when the Windows build changed) or on <strong>Check my setup</strong>, and opens Guided with the drifted settings ticked.</li>
+      <li><strong>Drift check</strong> (PowerShell app) compares <code>expected.json</code> with live States at launch (when the Windows build changed) or on <strong>Check my setup</strong>, and opens Guided with the drifted settings ticked.</li>
       </ul>
       <h2 id="the-individual-scripts-and-unattend-iso-data">The individual scripts and Unattend / ISO data</h2>
       <ul>
@@ -223,7 +223,7 @@
         <svg viewBox="0 0 344 336" aria-hidden="true"><polygon fill="#F5F5F5" points="22,312 172,22 254,190 222,208 172,108 74,312"/><polygon fill="#E5262D" points="122,312 266,204 324,312 282,312 250,252 170,312"/></svg>
         <span>AkariOS</span>
       </a>
-      <p class="footer-version">These docs describe AkariOS <span class="ver">v2.4.0</span></p>
+      <p class="footer-version">These docs describe AkariOS <span class="ver">v2.5.0</span></p>
     </div>
     <ul class="footer-links">
       <li><a href="../index.html">Home</a></li>

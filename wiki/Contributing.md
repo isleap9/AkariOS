@@ -7,7 +7,7 @@ AkariOS is MIT-licensed and open to contributions: new tweaks, fixes, docs and t
 ```
 src/            what the PowerShell app runs from: Akari.ps1, Core/, UI/, Tweaks/, Presets/, OneClick/, Assets/
 tests/          Pester 3.4 suites (they never change this PC: test keys, TestDrive and mocks)
-build/          Bootstrap.ps1 (the one-liner), Launcher.cs, Scripts.ps1, Native.ps1, AkariOS-Native.iss, Icons.ps1
+build/          Bootstrap.ps1 (the one-liner), Launcher.cs, Scripts.ps1, Native.ps1, AkariOS-Native.iss, LucideIcons.ps1
 app/            the native app: C# WPF on .NET 10, its engine, catalogue and tests
 native/         the Rust + Slint UI reference (not built, not shipped)
 docs/           PLAN.md, GLOSSARY.md, ADRs (docs/adr) and plans (docs/plans)
@@ -65,12 +65,12 @@ Inno Setup 6 (`ISCC.exe`) is needed for the installer; `-Dev` makes a plain fold
 
 - `site/index.html` is the website; `site/assets/` has its CSS, logo and favicon; `site/wiki/` is the docs/wiki HTML.
 - `.github/workflows/pages.yml` publishes `site/` to GitHub Pages on every push to `main` that touches it.
-- Update the version shown in `site/` (`2.4.0` and the release pill) when the version in `src/Core/Version.ps1` changes; update the tweak/category/app counts in `site/index.html` and `README.md` with big catalogue changes.
+- Update the version shown in `site/` (`2.5.0` and the release pill) when the version in `src/Core/Version.ps1` changes; update the tweak/category/app counts in `site/index.html` and `README.md` with big catalogue changes.
 - `wiki/*.md` is the source Markdown for the wiki (the GitHub Wiki and the mirrored pages in `site/wiki/`). Keep the sidebar, `Home.md` and the site's copy in step when adding a page.
 
 ## Decisions and plans
 
-Architecture decisions are recorded as ADRs in `docs/adr/`; large changes get a plan in `docs/plans/`. Recent ones cover the native app's WPF with the Rust UI (ADR 0020, plan `2026-12-28-native-wpf-rust-ui.md`), features in both apps (ADR 0017), the reworked catalogue, safe Windows update modes, registry parts, startup speed and the ISO wizard. Read them before changing those areas.
+Architecture decisions are recorded as ADRs in `docs/adr/`; large changes get a plan in `docs/plans/`. Recent ones cover the native app's WPF with the Rust UI (ADR 0020, plan `2026-12-28-native-wpf-rust-ui.md`), the same look in the PowerShell app (ADR 0022), the in-window install screen (ADR 0021 and 0023), features in both apps (ADR 0017), the reworked catalogue, safe Windows update modes, registry parts, startup speed and the ISO wizard. Read them before changing those areas.
 
 ## Releases
 
@@ -81,8 +81,8 @@ Releases are made from git tags:
 3. Tag the version and push the tag:
 
    ```powershell
-   git tag -a v2.4.0 -m "AkariOS 2.4.0"
-   git push origin v2.4.0
+   git tag -a v2.5.0 -m "AkariOS 2.5.0"
+   git push origin v2.5.0
    ```
 
 `.github/workflows/release.yml` runs both test suites, checks the tag matches `$AkariVersion`, and builds:
@@ -96,4 +96,4 @@ It creates a draft GitHub release with those assets and notes from the annotated
 
 ## License and credit
 
-AkariOS is MIT licensed. AkariOS builds on FR33THY Ultimate and WinSux, Win11Debloat, ZOICWARE and zISO Tweaker, winutil, Sophia Script, Christoph Schneegans' unattend generator, Tiny11 Builder, NVIDIA Profile Inspector, Display Driver Uninstaller, Fluent System Icons, Lucide, Inter and Space Grotesk. `CREDITS.md` lists every ported tweak with its source.
+AkariOS is MIT licensed. AkariOS builds on FR33THY Ultimate and WinSux, Win11Debloat, ZOICWARE and zISO Tweaker, winutil, Sophia Script, Christoph Schneegans' unattend generator, Tiny11 Builder, NVIDIA Profile Inspector, Display Driver Uninstaller, Lucide, Inter and Space Grotesk. `CREDITS.md` lists every ported tweak with its source.

@@ -13,6 +13,10 @@ Most problems leave a clear line in the log and can be fixed from the app. This 
 
 ## Installation and startup
 
+### Does AkariOS work on Windows 10?
+
+No. Since 2.5.0 only Windows 11 is supported and tested. The app doesn't block Windows 10, but nothing is checked there: don't update, and stay on [2.4.0](https://github.com/isleap9/AkariOS/releases/tag/v2.4.0).
+
 ### Windows says "Windows protected your PC" or SmartScreen blocks it
 
 `AkariOS.exe`, `AkariOS-Native-Setup.exe` and the native exe are not code-signed. Click **More info**, then **Run anyway**. If you downloaded the zip, right-click the zip > **Properties** > **Unblock** before extracting.
@@ -31,7 +35,7 @@ Run `Akari.ps1` from an elevated PowerShell to see the console errors, or read `
 
 ### The native app won't start or closes at launch
 
-Run it from a normal, elevated command prompt (`"C:\Program Files\AkariOS\AkariOS-Native.exe"`) and read `%LOCALAPPDATA%\AkariOS.Native\akari.log`. If it was installed over an old copy, reinstall `AkariOS-Native-Setup.exe`. The native app requires 64-bit Windows 10 or 11; the installer checks the version.
+Run it from a normal, elevated command prompt (`"C:\Program Files\AkariOS\AkariOS-Native.exe"`) and read `%LOCALAPPDATA%\AkariOS.Native\akari.log`. If it was installed over an old copy, reinstall `AkariOS-Native-Setup.exe`. The native app requires 64-bit Windows 11.
 
 ### My update fails or says it is blocked
 
@@ -64,12 +68,12 @@ Open the log for the error. On Optimize, the card shows the failure and can be r
 
 - Antivirus or a Windows policy protected the key or file.
 - A service or feature was already removed by another change (it often counts as done).
-- The PC is not in the state the Tweak needs (for example a GPU vendor Tweak on another card, or a Windows 10/11-only Tweak).
+- The PC is not in the state the Tweak needs (for example a GPU vendor Tweak on another card, or a laptop-only Tweak on a desktop).
 - A winget install failed (see app installs below).
 
 ### My setting went back to Windows' default after an update
 
-Windows updates can reset some settings. Open **Settings > Recovery > Check my setup** (or click **Review** on Home's drift InfoBar). It finds settings AkariOS set that no longer match and opens Guided's Tweaks step with them ticked so you can re-apply them. Both apps keep their own `expected.json`.
+Windows updates can reset some settings. In the PowerShell app, open **Settings > Recovery > Check my setup** (or click **Review** on Home's drift InfoBar). It finds settings AkariOS set that no longer match and opens Guided's Tweaks step with them ticked so you can re-apply them. In the native app, open the page in Optimize and use **Apply recommended**.
 
 ### Undo the last run says nothing can be undone
 
@@ -93,7 +97,7 @@ These keys are protected from a normal administrator; AkariOS writes them as Tru
 
 ### The whole one-click run stopped after a restart
 
-Uninterrupted runs resume by themselves. If you powered off mid-phase, Windows may not have run the RunOnce yet: start AkariOS again; if `run.json` exists, the PowerShell app can continue with `Akari.ps1 -Resume` (native: `AkariOS-Native.exe --resume`). Otherwise start the setup again. Check `akari.log` for the stop reason (a Safe Mode failure logs it).
+Uninterrupted runs resume by themselves. If you powered off mid-phase, Windows may not have run the RunOnce yet: start AkariOS again and a saved One-click continues in the install screen. A preset started from the command line continues with `Akari.ps1 -Resume` (native: `AkariOS-Native.exe --resume`). If nothing was saved, start the setup again. Check `akari.log` for the stop reason (a Safe Mode failure logs it).
 
 ## Apps and Store
 
@@ -146,7 +150,8 @@ One-click can remove your graphics and audio drivers in Safe Mode with Display D
 
 - **No Legacy page:** the old frozen AkariOS-Ultimate scripts are only in the PowerShell app.
 - **Graphics cards page shows no live numbers or tuning:** NVIDIA's library (NVML) is needed for live numbers on NVIDIA cards; other makers show facts and profiles where supported. The app still works without it.
-- **One-click closes the window then opens a console:** this is expected; the console runs the preset and closes when done. Collect `akari.log` if it fails.
+- **A console opens in the middle of One-click:** this is expected in Safe Mode, in both apps; the install screen comes back with normal Windows. Collect `akari.log` if it fails.
+- **No Guided, Import / Export or Check my setup:** they are only in the PowerShell app since 2.5.0.
 - **Competitive Mode didn't put things back:** if the app closed or crashed during a session, the next launch offers to put the changed settings back and lists any notes in `akari.log`.
 
 ## Where to get help

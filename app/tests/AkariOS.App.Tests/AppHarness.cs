@@ -32,6 +32,15 @@ internal sealed record AppTest(Engine Engine, CatalogueViewModel Catalogue, Shel
         return p;
     }
 
+    /// <summary>Whether the PC is (now) in Safe Mode: tests switch it between a restart's phases.</summary>
+    public Action<bool> SetSafeMode { get; init; } = _ => { };
+
+    /// <summary>Install AkariOS's install screen (the window run): the test's engine for resumed Runs too.</summary>
+    private InstallRunViewModel? _installRun;
+    public InstallRunViewModel InstallRun =>
+        _installRun ??= new InstallRunViewModel(Engine, Work, Dialogs, Shell, Timers, new Navigator(Navigated),
+            new ResumeEngine(_ => Engine), Stats, Catalogue);
+
     public AppHarness.FakeDetails Details { get; init; } = null!;
     public AppHarness.FakeDeviceTools Tools { get; init; } = null!;
     public AppHarness.FakeUserProcess User { get; init; } = null!;
@@ -104,14 +113,6 @@ internal sealed record AppTest(Engine Engine, CatalogueViewModel Catalogue, Shel
         public void Open(string key) => opened.Add(key);
     }
 
-    /// <summary>Save as preset's name prompt: the queued answers (none = cancelled), the prompts asked.</summary>
-    public Queue<string> Names { get; } = new();
-
-    private sealed class Text(Queue<string> names) : ITextDialog
-    {
-        public Task<string?> AskAsync(string title, string message, string button) => Task.FromResult(names.TryDequeue(out var n) ? n : null);
-    }
-
     /// <summary>Presets handed to One-click's console (the window closed).</summary>
     public List<Preset> OneClicks { get; } = [];
 
@@ -150,26 +151,22 @@ internal sealed record AppTest(Engine Engine, CatalogueViewModel Catalogue, Shel
 
     private InstallViewModel? _install;
 
-    /// <summary>Install AkariOS: one per test, as the app's.</summary>
-    /// <summary>The drift check (X3) on these settings.</summary>
-    public DriftCheck Drift(AkariOS.Framework.Services.ISettingsService settings) => new(Engine, Work, Shell, settings, Install, new Navigator(Navigated));
-
-    public InstallViewModel Install => _install ??= new InstallViewModel(Engine, Work, Dialogs, new Text(Names), Shell, Restore, Catalogue, Stats, Activity,
-        new Navigator(Navigated), Open, Picker, new OneClickHandoff(OneClicks.Add), new Choice(Picks, PickOptions, Steps), Icons);
+    /// <summary>Install AkariOS: one per test, as the app's (its hand-off records the presets in OneClicks).</summary>
+    public InstallViewModel Install => _install ??= new InstallViewModel(Engine, Work, Dialogs, Shell, Restore, Catalogue,
+        new OneClickHandoff(OneClicks.Add), Icons);
 
     /// <summary>Home as the window opens it, at a fixed time (Recent activity's "when").</summary>
-    public HomeViewModel Home(DateTime? now = null, DriftCheck? drift = null)
+    public HomeViewModel Home(DateTime? now = null)
     {
         var h = new HomeViewModel(new Navigator(Navigated), Catalogue, new HomeStats(Engine, Work, Catalogue), Updates, Activity, Install,
-            () => now ?? new DateTime(2026, 11, 20, 12, 0, 0), drift);
+            () => now ?? new DateTime(2026, 11, 20, 12, 0, 0));
         h.OnNavigatedTo(null);
         return h;
     }
 
     /// <summary>Settings; its theme and settings stores are the framework's on a file in the test's folder.</summary>
     public SettingsViewModel Settings(AkariOS.Framework.Services.IThemeService theme, AkariOS.Framework.Services.ISettingsService settings) =>
-        new(theme, settings, Open, Picker, Dialogs, Work, Shell, Engine, Updates, new AccentChoice(Accent.Akari, Accents.Add), Install,
-            Drift(settings), Catalogue, Activity);
+        new(theme, settings, Open, Picker, Dialogs, Work, Shell, Engine, Updates, new AccentChoice(Accent.Akari, Accents.Add), Catalogue, Activity);
 }
 
 internal sealed class AppHarness : IDisposable
@@ -210,7 +207,8 @@ internal sealed class AppHarness : IDisposable
     internal sealed class FakeBoot : IRunBoot
     {
         public List<string> Steps { get; } = [];
-        public void Next(string boot) => Steps.Add($"next {boot}");
+        public List<(string Boot, bool Window)> Nexts { get; } = [];
+        public void Next(string boot, bool window = false) { Nexts.Add((boot, window)); Steps.Add($"next {boot}"); }
         public void SafeBoot(bool on) => Steps.Add($"safeboot {on}");
         public void Restart(int seconds) => Steps.Add($"restart {seconds}");
     }
@@ -306,9 +304,23 @@ internal sealed class AppHarness : IDisposable
     }
 
     /// <summary>files: fixture ones, else the repo's src/ (the real Tweaks and lists).</summary>
+    // the repo's src/ folder plus the catalog's embedded files (the native-only presets)
+    private sealed class TestFiles : ISourceFiles
+    {
+        private readonly FolderSourceFiles _disk = new(Core.Tests.Repo.Root);
+        private readonly AkariOS.Catalog.CatalogFiles _catalog = AkariOS.Catalog.CatalogFiles.Live;
+
+        public IReadOnlyList<string> List(string prefix) =>
+            _disk.List(prefix).Concat(_catalog.List(prefix)).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.Ordinal).ToList();
+
+        public bool Exists(string path) => _disk.Exists(path) || _catalog.Exists(path);
+
+        public byte[] ReadBytes(string path) => _disk.Exists(path) ? _disk.ReadBytes(path) : _catalog.ReadBytes(path);
+    }
+
     public AppTest Make(ISourceFiles? files = null, bool safeMode = false, Chassis chassis = Chassis.Desktop)
     {
-        files ??= new FolderSourceFiles(Core.Tests.Repo.Root);
+        files ??= new TestFiles();
         var (services, tasks) = (new FakeServiceManager(), new FakeTaskScheduler());
         var (packages, dism, winget) = (new FakePackages(), new FakeDism(), new FakeWinget());
         var trusted = new FakeTrustedInstaller(tasks);
@@ -319,6 +331,8 @@ internal sealed class AppHarness : IDisposable
         var apps = new Core.Apps.AppPackages(packages, dism, log);
         var (explorer, shutdown, points, boot) = (new FakeExplorer(), new FakeShutdown(), new FakeRestore(), new FakeBoot());
         var backup = new FakeBackup();
+        var safe = new bool[1];
+        safe[0] = safeMode;
         var runs = new RunStore(Path.Combine(Dir, "run.json"), () => boot.Steps.Add("clear"));
         var registry = new RegistryEngine(new RedirectedRegistryPaths(_root));
         var engine = new Engine
@@ -347,7 +361,7 @@ internal sealed class AppHarness : IDisposable
             SystemRestore = points,
             SystemBackup = backup,
             Shutdown = shutdown,
-            InSafeMode = () => safeMode,
+            InSafeMode = () => safe[0],
         };
         Assert.Equal("", string.Join(" / ", engine.Loaded.Problems.Select(p => $"{p.File}: {p.Message}")));
         var (dialogs, work, shell) = (new FakeDialogs(), new FakeBackground(), new ShellState());
@@ -368,6 +382,7 @@ internal sealed class AppHarness : IDisposable
             StartupList = new StartupListViewModel(engine, work, dialogs, catalogue, activity),
             Details = details, Activity = activity, Updates = updates, GitHub = github, Started = run.Started, Closed = closed,
             Backup = backup, Packages = packages, Dism = dism, Winget = winget, AssetDir = Path.Combine(Dir, "assets"),
+            SetSafeMode = value => safe[0] = value,
         };
     }
 

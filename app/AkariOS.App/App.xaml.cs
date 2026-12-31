@@ -35,8 +35,9 @@ public sealed class App : Application
 
     public static string AppName => "AkariOS";
 
-    /// <summary>One-click closed the window: Program runs this preset's phases in a console after it.</summary>
-    public static Preset? OneClick { get; set; }
+    /// <summary>Started by RunOnce after a restart of a window Run (Install AkariOS): the window opens on the install
+    /// screen and resumes the saved Run (a normal-mode phase; Safe Mode phases resume in the console).</summary>
+    public bool ResumeWindow { get; init; }
 
     protected override void OnStartup(StartupEventArgs args)
     {
@@ -51,7 +52,13 @@ public sealed class App : Application
             Shutdown();
             return;
         }
-        ThreadPool.RegisterWaitForSingleObject(_show, (_, _) => Dispatcher.BeginInvoke(() => MainWindow?.BringToFront()), null, -1, false);
+        // a second launch brings this window to the front; if a window Run (Install AkariOS) was waiting to resume
+        // (e.g. --resume-window lost the race to a manual start), it resumes here too
+        ThreadPool.RegisterWaitForSingleObject(_show, (_, _) => Dispatcher.BeginInvoke(() =>
+        {
+            MainWindow?.BringToFront();
+            Services?.GetService<InstallRunViewModel>()?.ResumeIfSaved();
+        }), null, -1, false);
 
         DispatcherUnhandledException += OnUnhandledException;
         Microsoft.Win32.SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
@@ -124,8 +131,10 @@ public sealed class App : Application
     {
         try
         {
+            // a window Run (Install AkariOS) saved across a restart goes on in the install screen right away
+            var run = Services.GetRequiredService<InstallRunViewModel>();
+            if (run.HasSavedRun || ResumeWindow) run.ResumeIfSaved(ResumeWindow);
             Services.GetRequiredService<UpdateService>().Check(manual: false);
-            _ = Services.GetRequiredService<DriftCheck>().CheckAsync(manual: false);
             _ = Services.GetRequiredService<MetricsAfter>().StartAsync();
             if (Services.GetRequiredService<IsoTools>().Build is { } iso)
                 _ = Task.Run(() =>
@@ -191,6 +200,12 @@ public sealed class App : Application
         services.AddSingleton<FirstRunRestore>();
         services.AddSingleton<RestoreRule>();
         services.AddSingleton<CatalogueViewModel>();
+        services.AddSingleton(sp =>
+        {
+            var log = sp.GetRequiredService<IAkariLog>();
+            return new ResumeEngine(sid => Engine.Live(CatalogAssembly.Codes, log, CatalogFiles.Live, string.IsNullOrEmpty(sid) ? null : sid));
+        });
+        services.AddSingleton<InstallRunViewModel>();
         services.AddSingleton<ServicesListViewModel>();
         services.AddSingleton<TasksListViewModel>();
         services.AddSingleton<StartupListViewModel>();
@@ -200,7 +215,6 @@ public sealed class App : Application
         services.AddSingleton<DriversListViewModel>();
         services.AddSingleton<DevicesListViewModel>();
         services.AddSingleton<DiskSpaceViewModel>();
-        services.AddSingleton<DriftCheck>();
         services.AddSingleton<MetricsAfter>();
         services.AddTransient<CataloguePageViewModel>();
         services.AddSingleton(_ => new AppIcons(AssetFiles.Default));
@@ -216,11 +230,8 @@ public sealed class App : Application
         services.AddSingleton<ITweakDetailsDialog>(sp => new ContentDetailsDialog(sp.GetRequiredService<IDialogService>()));
         services.AddSingleton<ITextDialog>(sp => new TextDialog(sp.GetRequiredService<IDialogService>()));
         services.AddSingleton<IChoiceDialog>(sp => new ChoiceDialog(sp.GetRequiredService<IDialogService>()));
-        services.AddSingleton(_ => new OneClickHandoff(p =>
-        {
-            OneClick = p;
-            MainWindow?.CloseForOneClick();
-        }));
+        // One-click's hand-off: the window stays open and shows the install screen (no console)
+        services.AddSingleton(sp => new OneClickHandoff(p => sp.GetRequiredService<InstallRunViewModel>().Start(p)));
 
         services.AddSingleton<MainWindow>();
         services.AddSingleton<IShellNavigator>(new WindowNavigator(() => MainWindow));

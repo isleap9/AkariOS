@@ -48,29 +48,28 @@ function New-AkariLink([string]$Text, [string]$Url) {
     $b
 }
 
-$AkariThemeLabels = [ordered]@{ Light = 'Light'; Dark = 'Dark'; System = 'Use system setting' }
+$AkariThemeLabels = [ordered]@{ Light = 'Light'; Dark = 'Dark'; System = 'System' }
 $AkariAccentLabels = [ordered]@{ Akari = 'Akari crimson'; Windows = 'Windows accent' }
 
 function Show-AkariSettings {
     Set-AkariHeader @('Settings') 'How AkariOS looks, your settings files, recovery and updates.'
     $p = @{}
-    # each section one list panel: rows of 64 px at least, split by hairlines, a hover fill
+    # each setting a card of its own (New-AkariRowCard), its control or button on the right
+    $add = { param($c) [void]$StepBody.Children.Add($c.Card) }
     [void]$StepBody.Children.Add((New-AkariSection 'Appearance' -First))
-    $ap = New-AkariListPanel
-    # App theme: Light / Dark / Use system setting radios on its row (a quick cross-fade on switch)
+    # App theme: Light / Dark / System pills (a quick cross-fade on switch)
     $radios = [Windows.Controls.StackPanel]::new()
     $radios.Orientation = 'Horizontal'
     foreach ($k in $AkariThemeLabels.Keys) {
         $r = [Windows.Controls.RadioButton]::new()
-        $r.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'Radio')
+        $r.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'PillRadio')
         $r.GroupName = 'theme'; $r.Content = $AkariThemeLabels[$k]; $r.Tag = $k
-        $r.Margin = [Windows.Thickness]::new(16, 0, 0, 0); $r.VerticalAlignment = 'Center'
+        $r.Margin = [Windows.Thickness]::new(6, 0, 0, 0); $r.VerticalAlignment = 'Center'
         $r.IsChecked = ($k -eq $script:ThemeSetting)
         $r.Add_Checked({ param($s, $e) if ([string]$s.Tag -ne $script:ThemeSetting) { Switch-AkariTheme ([string]$s.Tag) } })
         [void]$radios.Children.Add($r)
     }
-    $c0 = New-AkariSettingsCard 'sun-moon' 'App theme' 'Select which app theme to display' $radios 'ListRow'
-    Add-AkariListRow $ap $c0.Card -Hover
+    & $add (New-AkariRowCard 'palette' 'App theme' 'Select which app theme to display' $radios)
     $p.Theme = $radios
     # Accent colour, Animation effects
     $acc = [Windows.Controls.ComboBox]::new()
@@ -79,7 +78,7 @@ function Show-AkariSettings {
     foreach ($k in $AkariAccentLabels.Keys) { $it = [Windows.Controls.ComboBoxItem]::new(); $it.Content = $AkariAccentLabels[$k]; $it.Tag = $k; [void]$acc.Items.Add($it); if ($k -eq (Get-AkariAccentSetting)) { $acc.SelectedItem = $it } }
     $acc.Add_SelectionChanged({ param($s, $e) if ($s.SelectedItem) { Save-AkariSetting 'Accent' ([string]$s.SelectedItem.Tag); Set-AkariTheme $script:ThemeSetting } })
     $p.Accent = $acc
-    $c1 = New-AkariSettingsCard 'palette' 'Accent colour' 'Akari crimson, or your Windows accent' $acc 'ListRow'
+    & $add (New-AkariRowCard 'sparkles' 'Accent colour' 'Akari crimson, or your Windows accent' $acc)
     $anim = [Windows.Controls.Primitives.ToggleButton]::new()
     $anim.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'Switch')
     $anim.IsChecked = ([string](Read-AkariSettings).Animations -ne 'Off')
@@ -91,38 +90,24 @@ function Show-AkariSettings {
         $script:AkariMotionOn = $on -and (Test-AkariMotionOn)
     })
     $p.Animations = $anim
-    $c2 = New-AkariSettingsCard 'sparkle' 'Animation effects' 'Follows Windows; turn it off here for AkariOS only' $anim 'ListRow'
-    Add-AkariListRow $ap $c1.Card -Hover; Add-AkariListRow $ap $c2.Card -Hover
-    [void]$StepBody.Children.Add($ap.Card)
-    # Settings files
-    [void]$StepBody.Children.Add((New-AkariSection 'Settings files'))
-    $st = New-AkariListPanel
-    foreach ($x in @(
-        @('file-input', 'Import settings', 'Load choices you saved on another PC into Guided', { Start-AkariImport }),
-        @('file-output', 'Export settings', 'Save your current choices to a file', { Start-AkariExport }))) {
-        $c = New-AkariSettingsCard $x[0] $x[1] $x[2] (New-AkariIcon 'chevron-right' 12 'Mu') 'ListButton'
-        $c.Card.Add_Click($x[3])
-        Add-AkariListRow $st $c.Card -Hover
+    & $add (New-AkariRowCard 'sparkle' 'Animation effects' 'Follows Windows; turn it off here for AkariOS only' $anim)
+    # Settings files, Recovery: a card each, its button on the right
+    foreach ($sec in @(
+        @{ Title = 'Settings files'; Rows = @(
+            @('file-input', 'Import settings', 'Load choices you saved on another PC into Guided', 'Import...', { Start-AkariImport }),
+            @('file-output', 'Export settings', 'Save your current choices to a file', 'Export...', { Start-AkariExport })) },
+        @{ Title = 'Recovery'; Rows = @(
+            @('rotate-cw', 'System Restore', "Open Windows' restore points", 'Open', { Start-Process "$env:SystemRoot\System32\rstrui.exe" }),
+            @('folder', 'Logs', (Split-Path $AkariLogFile), 'Open folder', { Open-AkariLogFolder }),
+            @('rotate-ccw', 'Undo the last run', 'Put back the values the last Guided or One-click Run changed', 'Undo...', { Start-AkariUndo }),
+            @('shield-check', 'Check my setup', 'Find the AkariOS settings Windows changed back, e.g. after an update', 'Check', { Start-AkariDriftCheck $true }),
+            @('package', 'Save a support file', 'A zip of the logs and this PC''s details for a bug report; your names are left out', 'Save...', { Save-AkariSupportFile })) })) {
+        [void]$StepBody.Children.Add((New-AkariSection $sec.Title))
+        foreach ($x in $sec.Rows) { & $add (New-AkariRowCard $x[0] $x[1] $x[2] (New-AkariBarButton $x[3] $x[4])) }
     }
-    [void]$StepBody.Children.Add($st.Card)
-    # Recovery
-    [void]$StepBody.Children.Add((New-AkariSection 'Recovery'))
-    $st = New-AkariListPanel
-    foreach ($x in @(
-        @('arrow-reset', 'System Restore', "Open Windows' restore points", { Start-Process "$env:SystemRoot\System32\rstrui.exe" }),
-        @('document', 'Logs', 'Open the folder with akari.log', { Open-AkariLogFolder }),
-        @('rotate-ccw', 'Undo the last run', 'Put back the values the last Guided or One-click Run changed', { Start-AkariUndo }),
-        @('shield-check', 'Check my setup', 'Find the AkariOS settings Windows changed back, e.g. after an update', { Start-AkariDriftCheck $true }),
-        @('bug', 'Save a support file', 'A zip of the logs and this PC''s details for a bug report; your names are left out', { Save-AkariSupportFile }))) {
-        $c = New-AkariSettingsCard $x[0] $x[1] $x[2] (New-AkariIcon 'external-link' 12 'Mu') 'ListButton'
-        $c.Card.Add_Click($x[3])
-        Add-AkariListRow $st $c.Card -Hover
-    }
-    [void]$StepBody.Children.Add($st.Card)
     # About: the version, the update check, then the links and the credits
     [void]$StepBody.Children.Add((New-AkariSection 'About'))
     $d = $script:AboutData
-    $p.Status = [Windows.Controls.StackPanel]::new(); $p.Status.Orientation = 'Horizontal'; $p.Status.VerticalAlignment = 'Center'; $p.Status.Margin = [Windows.Thickness]::new(0, 0, 12, 0)
     $p.Update = [Windows.Controls.Button]::new()
     $p.Update.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'Accent')
     $p.Update.Content = 'Update now'
@@ -131,39 +116,52 @@ function Show-AkariSettings {
     $p.Check = [Windows.Controls.Button]::new()
     $p.Check.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'Btn')
     $p.Check.Content = 'Check for updates'
-    $p.Check.Margin = [Windows.Thickness]::new(0, 0, 4, 0)
     $p.Check.Add_Click({ Start-AkariUpdateCheck $true })
-    $ex = New-AkariExpander 'info' "AkariOS $AkariVersion" ([string]$d.License.Text) $false @($p.Status, $p.Update, $p.Check)
-    $p.Version = $ex.Title
+    $v = New-AkariRowCard 'info' "AkariOS $AkariVersion" ' ' @($p.Update, $p.Check)
+    $p.Version = $v.Title
+    # the update check's line stands under the version
+    $p.Status = [Windows.Controls.StackPanel]::new(); $p.Status.Orientation = 'Horizontal'; $p.Status.Margin = [Windows.Thickness]::new(0, 3, 0, 0)
+    $v.Desc.Visibility = 'Collapsed'
+    [void]$v.Text.Children.Add($p.Status)
+    & $add $v
+    # one card: what's new (when the check found a release), the links, the credits, the license
+    $card = [Windows.Controls.Border]::new()
+    $card.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'RowCard')
+    $card.Padding = [Windows.Thickness]::new(18)
+    $sp = [Windows.Controls.StackPanel]::new()
+    $head = { param($s) $t = New-AkariText $s 15 'Tx' 'SemiBold'; Set-AkariFont $t 'Display'; $t }
+    $rule = { $l = [Windows.Controls.Border]::new(); $l.Height = 1; $l.Margin = [Windows.Thickness]::new(0, 14, 0, 14); $l.SetResourceReference([Windows.Controls.Border]::BackgroundProperty, 'CardBd'); $l }
+    $p.Notes = New-AkariText '' 13 'Mu'; $p.Notes.Margin = [Windows.Thickness]::new(0, 4, 0, 0)
+    $p.NotesRow = [Windows.Controls.StackPanel]::new()
+    foreach ($x in (& $head "What's new"), $p.Notes, (& $rule)) { [void]$p.NotesRow.Children.Add($x) }
+    [void]$sp.Children.Add($p.NotesRow)
     # the links: GitHub, Report a bug, Discord (hidden while their Url is empty), View license, Full credits
+    [void]$sp.Children.Add((& $head 'Links'))
     $p.Links = [Windows.Controls.WrapPanel]::new()
-    $p.Links.Margin = [Windows.Thickness]::new(0, 6, 0, 4)
+    $p.Links.Margin = [Windows.Thickness]::new(0, 6, 0, 0)
     foreach ($l in @($d.Links) + @(@{ Name = 'View license'; Url = $d.License.Url }, @{ Name = 'Full credits'; Url = $d.FullCredits })) {
         $b = New-AkariLink $l.Name $l.Url
-        $b.Margin = [Windows.Thickness]::new(0, 0, 16, 0)
+        $b.Margin = [Windows.Thickness]::new(0, 0, 16, 4)
         $b.Visibility = if ($l.Url) { 'Visible' } else { 'Collapsed' }
         [void]$p.Links.Children.Add($b)
     }
-    [void]$ex.Body.Children.Add((New-AkariExpanderRow $p.Links))
-    # what's new, when the check found a release
-    $p.Notes = New-AkariText '' 12 'Mu'
-    $nh = [Windows.Controls.StackPanel]::new()
-    [void]$nh.Children.Add((New-AkariText "What's new" 14 'Tx' 'SemiBold'))
-    [void]$nh.Children.Add($p.Notes)
-    $p.NotesRow = New-AkariExpanderRow $nh
-    [void]$ex.Body.Children.Add($p.NotesRow)
+    [void]$sp.Children.Add($p.Links)
+    [void]$sp.Children.Add((& $rule))
     # the credits: the name (a link), what it gave AkariOS
+    [void]$sp.Children.Add((& $head 'Credits'))
     $p.Credits = [Collections.Generic.List[object]]::new()
     foreach ($c in $d.Credits) {
-        $t = [Windows.Controls.StackPanel]::new()
+        $t = [Windows.Controls.StackPanel]::new(); $t.Margin = [Windows.Thickness]::new(0, 8, 0, 0)
         [void]$t.Children.Add((New-AkariLink $c.Name $c.Url))
-        [void]$t.Children.Add((New-AkariText $c.Text 12 'Mu'))
-        $row = New-AkariExpanderRow $t
-        $p.Credits.Add($row)
-        [void]$ex.Body.Children.Add($row)
+        $ct = New-AkariText $c.Text 13 'Mu'; $ct.Margin = [Windows.Thickness]::new(0, 2, 0, 0)
+        [void]$t.Children.Add($ct)
+        $p.Credits.Add($t)
+        [void]$sp.Children.Add($t)
     }
-    $p.License = $ex.Desc
-    [void]$StepBody.Children.Add($ex.Card)
+    $p.License = New-AkariText ([string]$d.License.Text) 12 'Mu'; $p.License.Margin = [Windows.Thickness]::new(0, 14, 0, 0)
+    [void]$sp.Children.Add($p.License)
+    $card.Child = $sp
+    [void]$StepBody.Children.Add($card)
     $script:AboutParts = $p
     Update-AkariAboutUpdate
 }
@@ -181,7 +179,7 @@ function Update-AkariAboutUpdate {
     } else {
         $msg = if ($s) { $s.Message } else { 'Not checked yet' }
         $t = New-AkariText $msg 12 $(if ($s -and $s.Kind -eq 'Available') { 'AccText' } elseif ($s -and $s.Kind -eq 'Error') { 'Bad' } else { 'Mu' })
-        $t.MaxWidth = 280; $t.TextTrimming = 'CharacterEllipsis'; $t.TextWrapping = 'NoWrap'; $t.ToolTip = $msg
+        $t.TextTrimming = 'CharacterEllipsis'; $t.TextWrapping = 'NoWrap'; $t.ToolTip = $msg
         [void]$p.Status.Children.Add($t)
     }
     $p.Check.IsEnabled = -not $script:UpdateChecking

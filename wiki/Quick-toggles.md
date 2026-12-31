@@ -2,7 +2,7 @@
 
 **Quick toggles** puts the switches gamers reach for most on one page. Each one applies the moment you flip it, and each is the same Tweak as its card in Optimize with the same State, risk and Revert. A Tweak this PC can't use is left out.
 
-Open Quick toggles from the sidebar, or **See all** in Home's Quick settings.
+Open Quick toggles from the sidebar.
 
 ## The groups
 

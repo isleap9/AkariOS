@@ -9,7 +9,7 @@ namespace AkariOS.App.Shell;
 /// changes still waiting (Restart and apply / Discard).
 /// </summary>
 public sealed class ClosingGuard(ShellState shell, DownloadsViewModel downloads, CatalogueViewModel catalogue, IDialogService dialogs, GraphicsViewModel? graphics = null,
-    CompetitiveViewModel? competitive = null)
+    CompetitiveViewModel? competitive = null, InstallRunViewModel? installRun = null)
 {
     /// <summary>Whether closing has to ask first.</summary>
     public bool MustAsk => Running().Count > 0 || catalogue.MustAsk;
@@ -31,6 +31,12 @@ public sealed class ClosingGuard(ShellState shell, DownloadsViewModel downloads,
     /// <summary>The window is closing: false keeps it open.</summary>
     public async Task<bool> CanCloseAsync()
     {
+        // Install AkariOS runs in this window now: closing would stop it (and skip the restart it set up)
+        if (installRun?.IsRunning == true)
+        {
+            await dialogs.ShowInfoAsync("AkariOS is installing", "Wait until the install finishes or restarts the PC.");
+            return false;
+        }
         var running = Running();
         if (running.Count > 0)
         {

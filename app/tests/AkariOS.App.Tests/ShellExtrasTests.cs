@@ -193,24 +193,6 @@ public sealed class ShellExtrasTests : IDisposable
         public void Open(string key) { }
     }
 
-    [Fact]
-    public async Task Guided_titles_itself_Install_AkariOS_then_the_step_and_the_first_crumb_goes_back_to_the_chooser()
-    {
-        var t = _h.Make(AppHarness.Fixtures());
-        var i = t.Install;
-        Assert.Empty(i.Crumbs);
-        i.Guide();
-        Assert.Equal(["Install AkariOS", "Apps"], i.Crumbs);
-        await i.NextAsync();
-        Assert.Equal(["Install AkariOS", "Tweaks"], i.Crumbs);
-        i.Selection["fix-plain"] = new Core.Tweaks.Pending("fix-plain", "Plain", Core.Tweaks.TweakMode.Apply, null, false, "Default", "Optimized");
-        i.OpenCrumb(0);
-        Assert.True(i.IsChoosing);
-        Assert.Empty(i.Crumbs);
-        // the picks are kept
-        Assert.Single(i.Selection);
-    }
-
     private sealed class Settings : ISettingsService
     {
         public Dictionary<string, object?> Values { get; } = [];

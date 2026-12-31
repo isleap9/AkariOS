@@ -15,7 +15,7 @@ AkariOS is a Windows debloat and optimization tool built for gaming. It:
 It is **open source (MIT)** and comes in two apps that share the same tweaks, presets and rules:
 
 - the **PowerShell app**, built on Windows PowerShell 5.1 and WPF, which runs straight from the repository files
-- the **native app** (`AkariOS-Native.exe`), a C# WPF app on .NET 10 with its own installer, a modern red, black and white look, and the same tweak catalogue
+- the **native app** (`AkariOS-Native.exe`), a C# WPF app on .NET 10 with its own installer and the same tweak catalogue
 
 There is no server, account or telemetry. Every tweak lives in its own small file in the repository, and the GUI, the command line and the individual scripts are all built from those files.
 
@@ -23,9 +23,9 @@ There is no server, account or telemetry. Every tweak lives in its own small fil
 
 | | |
 |---|---|
-| **Windows** | Windows 10 22H2 or Windows 11 (Home, Pro, LTSC, IoT) |
+| **Windows** | Windows 11 (Home, Pro, LTSC, IoT). Windows 10 is no longer supported since 2.5.0. |
 | **PowerShell** | Windows PowerShell 5.1 (built into Windows) for the PowerShell app |
-| **Native app** | 64-bit Windows 10 or 11, .NET 10 runtime (bundled in the installer) |
+| **Native app** | 64-bit Windows 11, .NET 10 runtime (bundled in the installer) |
 | **Account** | An administrator account - elevation is requested for you |
 | **Internet** | Needed for apps, drivers and updates |
 | **First run** | Best on a fresh install, or a PC you can safely reinstall |
@@ -92,7 +92,7 @@ AkariOS is built so you can see, undo and repeat every change:
 - **What it changes.** Every Toggle and Choice card has an info button. It shows each registry value: now, optimized or recommended, Windows default, and what it was before AkariOS first changed it. **Undo my change** puts back those original values.
 - **Honest actions.** Installs, cleanups, removed apps and driver removals can't be undone - and they tell you before they run.
 - **Risk badges.** Every row is marked Safe, Caution or Advanced, so you know what you're changing before you click.
-- **See it first.** Guided shows every change before it happens, and each row shows the setting's live state on this PC.
+- **See it first.** Guided (PowerShell app) shows every change before it happens, and each row shows the setting's live state on this PC.
 
 > [!IMPORTANT]
 > Undo covers **settings** only. Removed Store apps can be put back from Downloads, but removed apps, cleanups and removed drivers stay removed. A clean graphics driver removal means you install a fresh driver afterwards.
@@ -103,8 +103,8 @@ The PowerShell app has these pages:
 
 | Page | What it does |
 |---|---|
-| **Home** | Start One-click or Guided, see "Since AkariOS" before/after metrics, quick settings and recent activity. |
-| **Install AkariOS** | One-click (the full AkariOS setup) or Guided (pick apps and tweaks yourself). See [One-click](One-click) and [Guided setup](Guided-setup). |
+| **Home** | The Dashboard: live CPU load and memory, this PC's system and storage, and "Since AkariOS" before/after numbers. |
+| **Install AkariOS** | One-click Standard (the full AkariOS setup) or Guided (pick apps and tweaks yourself). See [One-click](One-click) and [Guided setup](Guided-setup). |
 | **Optimize** | Every tweak by section and category, applied right away, plus Quick toggles, Services, Scheduled tasks, Startup, per-game settings, Disk space and Tools. See [Optimize & tweaks](Optimize). |
 | **Downloads** | Install apps through winget, update all apps, uninstall installed apps, or reinstall Store apps the debloat removed. See [Downloads](Downloads). |
 | **Install USB** | Generate an `autounattend.xml` for a Windows install USB. See [Install USB](Install-USB). |
@@ -113,7 +113,7 @@ The PowerShell app has these pages:
 
 The pages have their own guides in the sidebar, including [Quick toggles](Quick-toggles), [Remove apps](Remove-apps), [Per-game settings](Per-game-settings), [Startup, services & tasks](Startup-services-tasks) and [Disk space](Disk-space).
 
-The native app has the same install, optimize, downloads, USB and ISO tools, plus a Dashboard with live CPU and memory cards and a **Graphics cards** page. See [Native app](Native-app) for the differences.
+The native app has the same One-click, optimize, downloads, USB and ISO tools, plus **One-click Lite**, a **Graphics cards** page and Competitive Mode. Guided, Import / Export and Check my setup are in the PowerShell app only. See [Native app](Native-app) for the differences.
 
 ## Settings and logs
 
@@ -149,6 +149,6 @@ The native app has the same CLI with double-dash switches (`AkariOS-Native.exe -
 ## Next steps
 
 - Ready to set up a fresh PC? Read **[One-click](One-click)**.
-- Want to pick every change yourself? Read **[Guided setup](Guided-setup)**.
+- Want to pick every change yourself? Use the PowerShell app and read **[Guided setup](Guided-setup)**.
 - Trying the other app? Read **[Native app](Native-app)**.
 - Looking for a reference? Use the sidebar, or start with **[Command line & presets](Command-line)** and **[Tweaks & internals](Tweaks-internals)**.

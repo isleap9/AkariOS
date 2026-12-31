@@ -144,9 +144,9 @@ function New-AkariGameRow($g) {
     $e = @{ Game = $g; Busy = ''; Error = ''; Switches = @{} }
     $card = [Windows.Controls.Border]::new()
     $card.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'SettingCard')
-    $card.Padding = [Windows.Thickness]::new(18, 10, 18, 10)
+    $card.Padding = [Windows.Thickness]::new(14, 10, 14, 10)
     $card.MinHeight = 0
-    $card.Margin = [Windows.Thickness]::new(0, 0, 0, 4)
+    $card.Margin = [Windows.Thickness]::new(0, 0, 0, 8)
     $st = [Windows.Controls.StackPanel]::new()
     $head = [Windows.Controls.DockPanel]::new()
     if ($g.Source -eq 'Added') {
@@ -158,8 +158,8 @@ function New-AkariGameRow($g) {
         [Windows.Controls.DockPanel]::SetDock($rm, 'Right')
         [void]$head.Children.Add($rm)
     }
-    $name = New-AkariText $g.Name 14
-    $name.FontWeight = 'SemiBold'
+    $name = New-AkariText $g.Name 15 'Tx' 'SemiBold'
+    Set-AkariFont $name 'Display'
     [void]$head.Children.Add($name)
     [void]$st.Children.Add($head)
     $meta = New-AkariText "$($g.Source)  $($g.Exe)" 12 'Ter'

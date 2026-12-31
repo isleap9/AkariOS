@@ -1,8 +1,7 @@
-﻿# Shell: the window (plan docs/plans/2026-11-19-winui-3.md decision 5, the prototype docs/design/akarios-prototype.html):
-# chrome and caption buttons, the theme (Set-AkariTheme) and accent (Set-AkariAccent), Mica, the title bar's Back and
-# pane toggle, the NavigationView (pages, Optimize's sections, the stretching indicator, collapse), the search with its
-# suggestions, page switching and history, toasts, the busy toast, the background job and the timer that drains the log
-# queue. Dot-sourced by Akari.ps1 after UI\Pages.ps1.
+﻿# Shell: the window, the native app's (ADR 0022): the title bar and its caption buttons, the theme (Set-AkariTheme) and
+# accent (Set-AkariAccent), the sidebar (the pages in groups, the sliding red pill), the search with its suggestions,
+# the hero every page starts with (Set-AkariHeader), page switching and history, toasts, the status line, the background
+# job and the timer that drains the log queue. Dot-sourced by Akari.ps1 after UI\Pages.ps1.
 
 # ---- settings.json (next to akari.log): Theme (System / Dark / Light), Accent (Akari / Windows), Animations (On /
 # Off), SearchTip (seen)
@@ -30,35 +29,55 @@ if ([string](Read-AkariSettings).Animations -eq 'Off') {
 
 # ---- window
 $window = Get-AkariXaml "$Root\UI\MainWindow.xaml"
-# the WinUI controls and the fonts (UI\Controls.xaml), the Fluent icons (Ic.<name>, built by build\Icons.ps1)
+# the controls and the fonts (UI\Controls.xaml), the Lucide icons (Ic.<name>, built by build\LucideIcons.ps1)
 $window.Resources.MergedDictionaries.Add((Get-AkariXaml "$Root\UI\Controls.xaml"))
 $window.Resources.MergedDictionaries.Add((Get-AkariXaml "$Root\UI\Icons.xaml"))
-foreach ($n in 'Shell', 'Body', 'TopBar', 'BackBtn', 'PaneBtn', 'Logo', 'TitleText', 'AppVersionText', 'AppVersionRun', 'PaneHead', 'PaneLogo', 'LogoGlow',
-               'Nav', 'SearchBox', 'Search', 'SearchHint', 'SearchKey', 'NavFoot', 'NavList', 'NavLayer', 'NavPill', 'Layer', 'PageScroll', 'Page',
-               'PageHeader', 'Crumbs', 'Heading', 'HeaderLead', 'HeaderActions', 'CatBars', 'StepsPanel', 'StepBody', 'HomePanel', 'Rows', 'StepFooter', 'StepBack', 'StepNext',
-               'StepLabel', 'StepBar', 'StepFill', 'PageFooter', 'PageFooterHost', 'Toasts', 'BusyToast', 'BusyLogo', 'StatusText', 'StatusBar', 'StatusFill', 'StatusLoop',
+# the Rust UI's type (ADR 0022): Inter for text, Space Grotesk for headings, the TTFs in Assets\Fonts
+$akariFontUri = ([Uri](Join-Path $Root 'Assets\Fonts')).AbsoluteUri
+$window.Resources['FontDisplay'] = [Windows.Media.FontFamily]::new("$akariFontUri/#Space Grotesk")
+$window.Resources['FontText'] = [Windows.Media.FontFamily]::new("$akariFontUri/#Inter")
+$window.Resources['FontSmall'] = [Windows.Media.FontFamily]::new("$akariFontUri/#Inter")
+$window.Resources['FontMono'] = [Windows.Media.FontFamily]::new('Consolas')
+foreach ($n in 'Shell', 'Body', 'TopBar', 'Logo', 'TitleText', 'CapMin', 'CapMax', 'CapMaxIcon', 'CapClose', 'PaneHead', 'AccountName', 'AccountInitials', 'AccountPicture',
+               'Nav', 'SearchBox', 'Search', 'SearchHint', 'NavFoot', 'NavList', 'NavLayer', 'NavPill', 'Layer', 'PageScroll', 'Page',
+               'PageHeader', 'HeroTile', 'HeroGlyph', 'Crumbs', 'Heading', 'HeaderLead', 'HeaderActions', 'CatBars', 'StepsPanel', 'StepBody', 'HomePanel', 'Rows', 'StepFooter', 'StepBack', 'StepNext',
+               'StepLabel', 'StepBar', 'StepFill', 'Toasts', 'StatusLine', 'StatusDot', 'StatusRing', 'StatusText', 'StatusBar', 'StatusFill', 'StatusLoop', 'AppVersion', 'AppVersionText',
                'ModalOverlay') { Set-Variable $n $window.FindName($n) }
-$AppVersionText.Text = $AkariVersion; $AppVersionRun.Text = $AkariVersion
+$AppVersionText.Text = "AkariOS $AkariVersion"
+$AppVersion.Add_Click({ Select-AkariPage 'Settings' })
+
+# the sidebar's account (the native WindowsAccountProfile): the user's name, their Windows account picture, else the
+# name's first letter. Read only.
+function Get-AkariAccountPicture([string]$Sid) {
+    if (-not $Sid) { return $null }
+    try {
+        $k = Get-ItemProperty -LiteralPath "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\AccountPicture\Users\$Sid" -ErrorAction Stop
+        foreach ($v in 'Image192', 'Image64', 'Image48', 'Image40', 'Image32') {
+            $f = [string]$k.$v
+            if ($f -and (Test-Path -LiteralPath $f)) { return $f }
+        }
+    } catch { }
+    $null
+}
+$akariUser = [string]$env:USERNAME
+if (-not $akariUser) { $akariUser = 'AkariOS' }
+$AccountName.Text = $akariUser
+$AccountInitials.Text = $akariUser.Substring(0, 1).ToUpperInvariant()
+try {
+    $akariPic = Get-AkariAccountPicture ([Security.Principal.WindowsIdentity]::GetCurrent().User.Value)
+    if ($akariPic) { $AccountPicture.Source = Get-AkariBitmap $akariPic 96; $AccountPicture.Visibility = 'Visible' }
+} catch { Write-ErrLog "Account picture: $($_.Exception.Message)" }
+
+# the caption buttons, the window's own
+$CapMin.Add_Click({ $window.WindowState = 'Minimized' })
+$CapMax.Add_Click({ $window.WindowState = if ($window.WindowState -eq 'Maximized') { 'Normal' } else { 'Maximized' } })
+$CapClose.Add_Click({ $window.Close() })
 # the page glides on the mouse wheel (UI\Motion.ps1)
 Enable-AkariSmoothScroll $PageScroll
-# high contrast (SystemParameters.HighContrast, followed live): the nav icons' colours (Shell's $AkariNavColors) on the
-# system's text colour (keys in the window's own resources win over the theme dictionary), the pane logo's glow gone
-function Update-AkariContrast {
-    $hc = [bool][Windows.SystemParameters]::HighContrast
-    $navKeys = 'NavHome', 'NavInstall', 'NavOptimize', 'NavQuick', 'NavDownloads', 'NavUsb', 'NavIso', 'NavSettings'
-    if ($hc) { foreach ($k in $navKeys) { $window.Resources[$k] = [Windows.SystemColors]::WindowTextBrush } }
-    else { foreach ($k in $navKeys) { if ($window.Resources.Contains($k)) { $window.Resources.Remove($k) } } }
-    $LogoGlow.Visibility = if ($hc) { 'Collapsed' } else { 'Visible' }
-}
-Update-AkariContrast
-[Windows.SystemParameters]::add_StaticPropertyChanged([ComponentModel.PropertyChangedEventHandler]{
-    param($s, $e) if ($e.PropertyName -eq 'HighContrast') { $window.Dispatcher.BeginInvoke([Action] { Update-AkariContrast }) | Out-Null }
-})
-
 # ---- theme: UI\Theme.Dark.xaml or UI\Theme.Light.xaml, merged first into the window's resources (every brush is a
 # DynamicResource, so swapping the dictionary repaints the window); System follows Windows' app mode and changes with it
 $AkariThemes = @('System', 'Dark', 'Light')
-$script:ThemeDict = $null; $script:ThemeSetting = 'System'; $script:Theme = 'Dark'; $script:Mica = $false
+$script:ThemeDict = $null; $script:ThemeSetting = 'System'; $script:Theme = 'Dark'
 
 function Get-AkariThemeSetting {
     $t = [string](Read-AkariSettings).Theme
@@ -73,36 +92,15 @@ function Resolve-AkariTheme([string]$Theme) {
     if ($v -eq 1) { 'Light' } else { 'Dark' }
 }
 
-# the body and the frame follow the theme: Mica (Windows 11) shows through Tint; Windows 10 uses the solid Bg.
-# Attribute 20 (immersive dark mode) darkens the frame and Mica; no handle yet = before the window opens.
+# the window's frame: attribute 20 (immersive dark mode) follows the theme, attribute 33 = 2 asks Windows 11 for the
+# rounded corners a window with its own title bar doesn't get by itself (Windows 10 has none). No handle yet = before the window opens.
 function Update-AkariFrame {
-    $Body.SetResourceReference([Windows.Controls.Border]::BackgroundProperty, $(if ($script:Mica) { 'Tint' } else { 'Bg' }))
     $h = [Windows.Interop.WindowInteropHelper]::new($window).Handle
-    if ($h -ne [IntPtr]::Zero) { $v = [int]($script:Theme -eq 'Dark'); [void][Akari.Dwm]::DwmSetWindowAttribute($h, 20, [ref]$v, 4) }
-}
-
-# Windows draws the caption buttons (WindowChrome's UseAeroCaptionButtons) on the frame under the window's content:
-# Body leaves a hole where they are (DWMWA_CAPTION_BUTTON_BOUNDS, attribute 5, in device pixels from the window's
-# corner), so they show through on Mica (Windows 11) or the frame (Windows 10). No bounds = no hole.
-function Update-AkariCaptionHole {
-    $Body.Clip = $null
-    try {
-        $h = [Windows.Interop.WindowInteropHelper]::new($window).Handle
-        if ($h -eq [IntPtr]::Zero) { return }
-        $r = [int[]]::new(4)
-        if ([Akari.Dwm]::DwmGetWindowAttribute($h, 5, $r, 16) -ne 0 -or $r[2] -le $r[0]) { return }
-        $src = [Windows.Interop.HwndSource]::FromHwnd($h)
-        $m = $src.CompositionTarget.TransformFromDevice
-        $a = $window.TranslatePoint($m.Transform([Windows.Point]::new($r[0], $r[1])), $Body)
-        $b = $window.TranslatePoint($m.Transform([Windows.Point]::new($r[2], $r[3])), $Body)
-        $all = [Windows.Media.RectangleGeometry]::new([Windows.Rect]::new(0, 0, $Body.ActualWidth, $Body.ActualHeight))
-        $hole = [Windows.Media.RectangleGeometry]::new([Windows.Rect]::new($a, $b))
-        $Body.Clip = [Windows.Media.CombinedGeometry]::new('Exclude', $all, $hole)
-    } catch { Write-ErrLog "Caption buttons: $_" }
+    if ($h -ne [IntPtr]::Zero) { $v = [int]($script:Theme -eq 'Dark'); [void][Akari.Dwm]::DwmSetWindowAttribute($h, 20, [ref]$v, 4); $r = 2; [void][Akari.Dwm]::DwmSetWindowAttribute($h, 33, [ref]$r, 4) }
 }
 
 # the logo for the theme: Assets\AkariLogo-dark.png (white A) or AkariLogo-light.png (black A), each read once;
-# AkariLogo.png when the theme's file is missing. The title bar's, the busy toast's and every toast's.
+# AkariLogo.png when the theme's file is missing. The title bar's and every toast's.
 $script:LogoCache = @{}
 function Get-AkariLogo {
     $name = $script:Theme
@@ -119,7 +117,7 @@ function Get-AkariLogo {
 }
 function Update-AkariLogo {
     $img = Get-AkariLogo
-    foreach ($l in @($Logo, $PaneLogo, $BusyLogo) + @($script:LogoImages)) { if ($l) { $l.Source = $img } }
+    foreach ($l in @($Logo) + @($script:LogoImages)) { if ($l) { $l.Source = $img } }
 }
 $script:LogoImages = [Collections.Generic.List[object]]::new()
 # an Image of the logo that follows the theme (the hero's, the toasts')
@@ -144,8 +142,6 @@ function Set-AkariTheme([string]$Theme = 'System', [switch]$Save) {
     Set-AkariAccent
     Update-AkariFrame
     Update-AkariLogo
-    # the pane logo's glow: 0.33 dark, 0.25 light
-    $LogoGlow.Opacity = if ($name -eq 'Light') { 0.25 } else { 0.33 }
     if ($Save) { Save-AkariThemeSetting $Theme }
 }
 
@@ -181,16 +177,21 @@ function Set-AkariAccent {
         $b.Freeze()
         $script:ThemeDict[$k] = $b
     }
+    # the glows' colour and the hero tile's gradient
+    $script:ThemeDict['AccC'] = $script:ThemeDict['Acc'].Color
+    $hero = [Windows.Media.LinearGradientBrush]::new($script:ThemeDict['Acc'].Color, $script:ThemeDict['AccP'].Color, 45); $hero.Freeze()
+    $script:ThemeDict['HeroIcon'] = $hero
 }
 
 Set-AkariTheme (Get-AkariThemeSetting)
 Initialize-AkariSteps
 
-# every page: its nav glyph (a UI\Icons.xaml key); the title is the page's name unless it builds its own header
+# every page: its hero's icon (a UI\Icons.xaml key)
 $Pages = [ordered]@{
     Home                = @{ Glyph = 'house' }
     'Install AkariOS'   = @{ Glyph = 'zap' }
     Optimize            = @{ Glyph = 'sliders-horizontal' }
+    'Quick toggles'     = @{ Glyph = 'toggle-left' }
     Downloads           = @{ Glyph = 'download' }
     'Install USB'       = @{ Glyph = 'usb' }
     'ISO Builder'       = @{ Glyph = 'disc-3' }
@@ -206,10 +207,12 @@ $Pages = [ordered]@{
     Advanced   = @{ Glyph = 'flask-conical' }
 }
 
-# opens at the prototype's 1180 x 760 when the screen has room, else as big as the screen allows
+# opens at the native app's 1280 x 800 when the screen has room, else as big as the screen allows (its smallest size
+# gives way too, and the sidebar folds: Update-AkariWidth)
 $wa = [Windows.SystemParameters]::WorkArea
-$window.Width = [Math]::Max($window.MinWidth, [Math]::Min(1180, $wa.Width - 40))
-$window.Height = [Math]::Max($window.MinHeight, [Math]::Min(760, $wa.Height - 40))
+$window.MinWidth = [Math]::Min(1100, [Math]::Max(640, $wa.Width - 40)); $window.MinHeight = [Math]::Min(720, [Math]::Max(500, $wa.Height - 40))
+$window.Width = [Math]::Max($window.MinWidth, [Math]::Min(1280, $wa.Width - 40))
+$window.Height = [Math]::Max($window.MinHeight, [Math]::Min(800, $wa.Height - 40))
 
 # the window and taskbar icon: AkariLogo.ico (the one AkariOS.exe has), else AkariLogo.png
 $logoPath = "$Root\Assets\AkariLogo.ico"
@@ -219,31 +222,7 @@ if (Test-Path $logoPath) {
 }
 $window.Add_SourceInitialized({
     $h = [Windows.Interop.WindowInteropHelper]::new($window).Handle
-    # mica behind the whole window on windows 11; windows 10 keeps the solid body. So does a PC where DWM can't draw
-    # Mica and the clear body would show black (WinUI's MicaBackdrop falls back the same way): a virtual machine,
-    # WPF drawing in software (render tier 0: no GPU driver) or a Remote Desktop session.
-    $build = [Environment]::OSVersion.Version.Build
-    $noMica = $false
-    try {
-        $noMica = (Test-AkariVirtualMachine) -or ([Windows.Media.RenderCapability]::Tier -shr 16) -eq 0 -or
-                  [Windows.SystemParameters]::IsRemoteSession
-    } catch { Write-ErrLog "Mica check: $_" }
-    if ($noMica) { Write-ErrLog 'Mica off: a virtual machine, software rendering or Remote Desktop' }
-    if ($build -ge 22000 -and -not $noMica) {
-        [Windows.Interop.HwndSource]::FromHwnd($h).CompositionTarget.BackgroundColor = [Windows.Media.Colors]::Transparent
-        if ($build -ge 22621) {
-            # DWMWA_SYSTEMBACKDROP_TYPE = DWMSBT_MAINWINDOW (mica)
-            $v = 2
-            $r = [Akari.Dwm]::DwmSetWindowAttribute($h, 38, [ref]$v, 4)
-        } else {
-            # first windows 11 release: the older undocumented mica switch
-            $v = 1
-            $r = [Akari.Dwm]::DwmSetWindowAttribute($h, 1029, [ref]$v, 4)
-        }
-        if ($r -eq 0) { $script:Mica = $true }
-    }
     Update-AkariFrame
-    Update-AkariCaptionHole
     # follow Windows: its app mode (WM_SETTINGCHANGE "ImmersiveColorSet", Theme = System) and its accent colour
     # (WM_DWMCOLORIZATIONCOLORCHANGED, 0x320, Accent = Windows)
     try {
@@ -261,10 +240,9 @@ $window.Add_SourceInitialized({
 $window.Add_StateChanged({
     $max = ($window.WindowState -eq 'Maximized')
     $Shell.Margin = if ($max) { [Windows.Thickness]::new(8) } else { [Windows.Thickness]::new(0) }
-    $window.Dispatcher.BeginInvoke([Action] { Update-AkariCaptionHole }, 'Loaded') | Out-Null
+    Set-AkariIcon $CapMaxIcon $(if ($max) { 'copy' } else { 'square' })
+    $CapMax.ToolTip = if ($max) { 'Restore' } else { 'Maximize' }
 })
-$window.Add_SizeChanged({ Update-AkariCaptionHole })
-$window.Add_DpiChanged({ Update-AkariCaptionHole })
 
 # the live log is the console window next to Akari (no log panel in the window); akari.log keeps a copy
 function Add-Log([string]$m) {
@@ -273,177 +251,132 @@ function Add-Log([string]$m) {
     Write-ErrLog $m
 }
 
-# ---- the NavigationView: its items (a NavItem radio button each: the icon, regular and filled for the selected one in
-# AccText, the label, Optimize's chevron) and Optimize's sections indented under it (NavKids)
-$AkariNav = [ordered]@{ Home = 'house'; 'Install AkariOS' = 'zap'; Optimize = 'sliders-horizontal'; 'Quick toggles' = 'circle-check'; Downloads = 'download'; 'Install USB' = 'usb'; 'ISO Builder' = 'disc-3' }
-$AkariNavColors = @{ Home = 'NavHome'; 'Install AkariOS' = 'NavInstall'; Optimize = 'NavOptimize'; 'Quick toggles' = 'NavQuick'; Downloads = 'NavDownloads'; 'Install USB' = 'NavUsb'; 'ISO Builder' = 'NavIso'; Settings = 'NavSettings' }
+# ---- the sidebar (the native NavTable): the pages in groups, each a NavItem radio button with its icon and label in the
+# item's own colour, over the one red pill (NavPill), which slides to the picked one
+$AkariNav = [ordered]@{ Home = 'house'; 'Install AkariOS' = 'zap'; Optimize = 'sliders-horizontal'; 'Quick toggles' = 'toggle-left'; Downloads = 'download'; 'Install USB' = 'usb'; 'ISO Builder' = 'disc-3'; Settings = 'settings' }
+$AkariNavLabels = @{ Home = 'Dashboard' }
+# the caption above a group's first page
+$AkariNavGroups = @{ Home = 'Home'; 'Install AkariOS' = 'Tweaks'; Downloads = 'Tools'; Settings = 'App' }
 $script:NavItems = [ordered]@{}
+$script:NavCaptions = @()
 $script:NavSync = $false
 
-function New-AkariNavItem([string]$Page, [string]$Label, [string]$Icon, [double]$Indent = 0, [switch]$Parent) {
-    $g = [Windows.Controls.Grid]::new()
-    foreach ($w in 'Auto', '*', 'Auto') { $c = [Windows.Controls.ColumnDefinition]::new(); $c.Width = if ($w -eq '*') { [Windows.GridLength]::new(1, 'Star') } else { [Windows.GridLength]::Auto }; [void]$g.ColumnDefinitions.Add($c) }
-    $ic = [Windows.Controls.Grid]::new()
-    $ic.Margin = [Windows.Thickness]::new($Indent, 0, 0, 0)
-    $ic.RenderTransformOrigin = [Windows.Point]::new(0.5, 0.5)
-    # a page's icon in its own colour (the native app's; Nav<page> in the theme), Optimize's sections in Tx / AccText
-    $nc = $AkariNavColors[$Page]
-    $r = New-AkariIcon $Icon 16 $(if ($nc) { $nc } else { 'Tx' })
-    $f = New-AkariIcon "$Icon.Filled" 16 $(if ($nc) { $nc } else { 'AccText' })
-    $f.Visibility = 'Collapsed'
-    [void]$ic.Children.Add($r); [void]$ic.Children.Add($f)
-    [void]$g.Children.Add($ic)
+function New-AkariNavGroup([string]$Text) {
+    $t = New-AkariText $Text 11 'Ter' 'SemiBold'
+    $t.LineHeight = [double]::NaN; $t.Height = 22; $t.Margin = [Windows.Thickness]::new(12, 8, 12, 4)
+    $t
+}
+
+function New-AkariNavItem([string]$Page, [string]$Label, [string]$Icon) {
+    $dp = [Windows.Controls.DockPanel]::new()
+    $ic = New-AkariIcon $Icon 18 'Inherit'
+    $ic.Margin = [Windows.Thickness]::new(0, 0, 12, 0); $ic.VerticalAlignment = 'Center'
+    [Windows.Controls.DockPanel]::SetDock($ic, 'Left'); [void]$dp.Children.Add($ic)
     $lb = [Windows.Controls.TextBlock]::new()
-    $lb.Text = $Label; $lb.VerticalAlignment = 'Center'; $lb.Margin = [Windows.Thickness]::new(16, 0, 0, 1)
-    $lb.TextTrimming = 'CharacterEllipsis'
-    [Windows.Controls.Grid]::SetColumn($lb, 1); [void]$g.Children.Add($lb)
-    $chev = $null
-    if ($Parent) {
-        $chev = New-AkariIcon 'chevron-down' 12 'Mu'
-        $chev.RenderTransformOrigin = [Windows.Point]::new(0.5, 0.5)
-        $chev.RenderTransform = [Windows.Media.RotateTransform]::new()
-        [Windows.Controls.Grid]::SetColumn($chev, 2); [void]$g.Children.Add($chev)
-    }
+    $lb.Text = $Label; $lb.VerticalAlignment = 'Center'; $lb.TextTrimming = 'CharacterEllipsis'
+    [void]$dp.Children.Add($lb)
     $rb = [Windows.Controls.RadioButton]::new()
     $rb.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'NavItem')
     $rb.GroupName = 'nav'
-    $rb.Content = $g
+    $rb.Content = $dp
     $rb.Tag = $Page
-    $rb.Focusable = $true
-    # nav icons scale to 90 % while pressed (Motion.Fast)
-    $rb.Add_PreviewMouseLeftButtonDown({ param($s, $e) Start-AkariMotion $s.Content.Children[0] Scale $null 0.9 -Speed Fast })
-    $rb.Add_PreviewMouseLeftButtonUp({ param($s, $e) Start-AkariMotion $s.Content.Children[0] Scale $null 1 -Speed Fast })
-    $rb.Add_MouseLeave({ param($s, $e) Start-AkariMotion $s.Content.Children[0] Scale $null 1 -Speed Fast })
+    [Windows.Automation.AutomationProperties]::SetName($rb, $Label)
     $rb.Add_Click({ param($s, $e) Invoke-AkariNav ([string]$s.Tag) })
-    $item = @{ Button = $rb; Regular = $r; Filled = $f; Label = $lb; Chevron = $chev; Page = $Page }
+    $item = @{ Button = $rb; Icon = $ic; Label = $lb; Page = $Page }
     $script:NavItems[$Page] = $item
     $item
 }
 
 foreach ($k in $AkariNav.Keys) {
-    $it = New-AkariNavItem $k $k $AkariNav[$k] -Parent:($k -eq 'Optimize')
+    if ($AkariNavGroups.ContainsKey($k)) { $cap = New-AkariNavGroup $AkariNavGroups[$k]; $script:NavCaptions += $cap; [void]$NavList.Children.Add($cap) }
+    $it = New-AkariNavItem $k $(if ($AkariNavLabels.ContainsKey($k)) { $AkariNavLabels[$k] } else { $k }) $AkariNav[$k]
     [void]$NavList.Children.Add($it.Button)
-    if ($k -eq 'Optimize') {
-        # Optimize's sections, indented (the prototype's .kids, 48 px in): their height opens and closes (ADR 0008)
-        $script:NavKids = [Windows.Controls.StackPanel]::new()
-        $script:NavKids.ClipToBounds = $true
-        $script:NavKids.Height = 0
-        foreach ($s in $AkariSectionIcons.Keys) {
-            $kid = New-AkariNavItem "$AkariCataloguePrefix$s" $s $AkariSectionIcons[$s] 36
-            [void]$script:NavKids.Children.Add($kid.Button)
-        }
-        [void]$NavList.Children.Add($script:NavKids)
-    }
 }
-$settingsItem = New-AkariNavItem 'Settings' 'Settings' 'settings'
-[void]$NavFoot.Children.Add($settingsItem.Button)
-$script:KidsOpen = $false
+# the Restore point card: when AkariOS makes one
+$restoreCard = [Windows.Controls.Border]::new()
+$restoreCard.CornerRadius = [Windows.CornerRadius]::new(12); $restoreCard.BorderThickness = [Windows.Thickness]::new(1)
+$restoreCard.Margin = [Windows.Thickness]::new(10, 0, 10, 10); $restoreCard.Padding = [Windows.Thickness]::new(12)
+$restoreCard.SetResourceReference([Windows.Controls.Border]::BorderBrushProperty, 'Line')
+$restoreCard.Child = [Windows.Controls.StackPanel]::new()
+[void]$restoreCard.Child.Children.Add((New-AkariText 'Restore point' 12 'Mu'))
+$rv = New-AkariText 'Before changes' 12 'Tx' 'SemiBold'; $rv.Margin = [Windows.Thickness]::new(0, 2, 0, 0)
+[void]$restoreCard.Child.Children.Add($rv)
+[void]$NavFoot.Children.Add($restoreCard)
 
-# the nav item a page shows as selected: Settings, a section (its kid, or Optimize while the pane is collapsed),
-# Optimize for its landing page, the search, the Legacy pages; else the page's own item. Pure but for the tables.
-function Get-AkariNavKey([string]$Page, [bool]$Compact = $false) {
-    if ($Page -like "$AkariCataloguePrefix*") {
-        $sec = (Split-AkariCatalogueKey $Page).Section
-        if ($Compact) { return 'Optimize' }
-        return "$AkariCataloguePrefix$sec"
-    }
-    if ($Page -in 'Search', 'Optimize' -or ($Page -in $AkariLegacyPages -and $Page -ne 'Downloads')) { return 'Optimize' }
+# the nav item a page shows as selected: Optimize for its pages, the search and the Legacy pages; else its own. Pure.
+function Get-AkariNavKey([string]$Page) {
+    if ($Page -like "$AkariCataloguePrefix*" -or $Page -in 'Search', 'Optimize' -or ($Page -in $AkariLegacyPages -and $Page -ne 'Downloads')) { return 'Optimize' }
     if ($Page -eq 'Unattend Generator') { return 'Install USB' }
     if ($Page -eq 'About') { return 'Settings' }
     $Page
 }
 
-# Optimize's sections open or close under it: the chevron turns 180 degrees, the height animates (Motion.Base)
-function Set-AkariNavKids([bool]$Open) {
-    if ($script:Compact) { $Open = $false }
-    if ($Open -eq $script:KidsOpen) { return }
-    $script:KidsOpen = $Open
-    $ch = $script:NavItems['Optimize'].Chevron
-    Start-AkariTurn $ch.RenderTransform $(if ($Open) { 180 } else { 0 })
-    Set-AkariSize $script:NavKids Height $(if ($Open) { 'Auto' } else { 0 }) Base
-    # the indicator follows its item as the list moves
-    Start-AkariNavPillLater
-}
-
-# the selected item: Sub fill, the filled icon in AccText; the indicator stretches and slides to it
+# picks the page's item and slides the pill to it
 function Update-AkariNav([bool]$Animate = $true) {
-    $key = Get-AkariNavKey $script:Cat $script:Compact
+    $key = Get-AkariNavKey $script:Cat
     $script:NavSync = $true
-    try {
-        foreach ($it in $script:NavItems.Values) {
-            $on = ($it.Page -eq $key)
-            $it.Button.IsChecked = $on
-            $it.Regular.Visibility = if ($on) { 'Collapsed' } else { 'Visible' }
-            $it.Filled.Visibility = if ($on) { 'Visible' } else { 'Collapsed' }
-        }
-    } finally { $script:NavSync = $false }
+    try { foreach ($it in $script:NavItems.Values) { $it.Button.IsChecked = ($it.Page -eq $key) } } finally { $script:NavSync = $false }
     $script:NavKey = $key
-    if ($script:Cat -like "$AkariCataloguePrefix*" -or $script:Cat -in 'Search', 'Optimize') { Set-AkariNavKids $true }
-    Start-AkariNavPillLater $Animate
-}
-
-# the indicator once the layout is done (an item that just moved or appeared has no place yet)
-function Start-AkariNavPillLater([bool]$Animate = $true) {
+    # once the layout is done (an item that just appeared has no place yet)
     [void]$window.Dispatcher.BeginInvoke([Windows.Threading.DispatcherPriority]::Loaded, [Action[object]]{ param($a) Move-AkariNavIndicator $a }, $Animate)
 }
 function Move-AkariNavIndicator([bool]$Animate = $true) {
     $it = $script:NavItems[$script:NavKey]
-    if (-not $it) { return }
-    $b = $it.Button
-    # a section's kid hidden in a closed list: Optimize's item instead
-    if (-not $b.IsVisible -or $b.ActualHeight -le 0 -or ($script:NavKey -like "$AkariCataloguePrefix*" -and -not $script:KidsOpen)) { $b = $script:NavItems['Optimize'].Button }
-    if ($b.ActualHeight -le 0) { return }
-    $p = $b.TranslatePoint([Windows.Point]::new(0, 0), $NavLayer)
-    Move-AkariNavPill $NavPill ($p.Y + ($b.ActualHeight - 16) / 2) $Animate
+    if (-not $it -or $it.Button.ActualHeight -le 0) { return }
+    $NavPill.Width = $it.Button.ActualWidth
+    Move-AkariNavPill $NavPill $it.Button.TranslatePoint([Windows.Point]::new(0, 0), $NavLayer).Y $Animate
 }
 
-# a nav item was clicked: Optimize on its landing page opens or closes its sections; anything else opens its page
+# a nav item was clicked: its page
 function Invoke-AkariNav([string]$Page) {
     if ($script:NavSync) { return }
-    if ($Page -eq 'Optimize' -and $script:Cat -eq 'Optimize') { Set-AkariNavKids (-not $script:KidsOpen); return }
     Select-AkariPage $Page
 }
 
-# ---- the pane: 280 px, or 48 (icons only, a tooltip after 600 ms) with the pane toggle or under 1000 px of window
-$script:Compact = $false; $script:UserCompact = $null
+# ---- the sidebar on a small screen: under 1000 px of window it folds to 60 px of icons, each with a tooltip
+$script:Compact = $false
 function Set-AkariCompact([bool]$Compact) {
     if ($Compact -eq $script:Compact) { return }
     $script:Compact = $Compact
-    if ($Compact) { Set-AkariNavKids $false }
-    Set-AkariSize $Nav Width $(if ($Compact) { 48 } else { 280 }) Slow
-    $SearchBox.IsHitTestVisible = -not $Compact
-    # the pane's header goes in compact mode, as the native NavigationView's
-    $PaneHead.Visibility = if ($Compact) { 'Collapsed' } else { 'Visible' }
-    Start-AkariMotion $SearchBox Fade $null $(if ($Compact) { 0 } else { 1 }) -Speed Base
+    Set-AkariSize $Nav Width $(if ($Compact) { 60 } else { 232 }) Slow
+    $vis = if ($Compact) { 'Collapsed' } else { 'Visible' }
+    foreach ($e in @($PaneHead, $SearchBox, $NavFoot) + $script:NavCaptions) { $e.Visibility = $vis }
+    $NavLayer.Margin = if ($Compact) { [Windows.Thickness]::new(7, 12, 7, 8) } else { [Windows.Thickness]::new(10, 0, 10, 8) }
     foreach ($it in $script:NavItems.Values) {
-        Start-AkariMotion $it.Label Fade $null $(if ($Compact) { 0 } else { 1 }) -Speed Fast
-        if ($it.Chevron) { $it.Chevron.Visibility = if ($Compact) { 'Hidden' } else { 'Visible' } }
+        $it.Label.Visibility = $vis
         $it.Button.ToolTip = if ($Compact) { $it.Label.Text } else { $null }
-        $it.Button.Width = if ($Compact) { 40 } else { [double]::NaN }
-        $it.Button.HorizontalAlignment = if ($Compact) { 'Left' } else { 'Stretch' }
     }
-    $PaneBtn.ToolTip = if ($Compact) { 'Expand navigation' } else { 'Collapse navigation' }
-    # the indicator moves with the width change (Optimize's item while the sections are hidden)
-    $tm = [Windows.Threading.DispatcherTimer]::new()
-    $tm.Interval = [TimeSpan]::FromMilliseconds(260)
-    $tm.Add_Tick({ param($s, $e) $s.Stop(); Update-AkariNav $false })
-    $tm.Start()
+    Update-AkariNav $false
 }
-$PaneBtn.Add_Click({ $script:UserCompact = -not $script:Compact; Set-AkariCompact $script:UserCompact })
-function Update-AkariWidth([double]$Width) {
-    if ($Width -le 0) { return }
-    if ($null -eq $script:UserCompact) { Set-AkariCompact ($Width -lt 1000) }
-}
+function Update-AkariWidth([double]$Width) { if ($Width -gt 0) { Set-AkariCompact ($Width -lt 1000) } }
 $window.Add_SizeChanged({ Update-AkariWidth $window.ActualWidth })
 # the pages that fold on a narrow content layer (Home's tiles and facts)
 $Layer.Add_SizeChanged({ param($s, $e) Update-AkariHomeWidth $e.NewSize.Width })
 
 # ---- pages and history
 
-# the page header (the native app's rule): the last part is the heading; the parts before it, when there are any, are a
-# small line of links above it (Mu, Tx on hover) with a chevron after each. $Parts: strings, or @(label, page) for a
-# link. $Parts empty = no header (Home). -Lead = one line under the title (Mu), -Actions = the page's main actions (an
-# element) on the title's right, under the text below 640 px (Update-AkariHeaderLayout).
+# a title's two parts, as the hero shows them: the first in Tx, the last in AccText. "Quick toggles" -> Quick / toggles;
+# a title of one word has its own split. Pure.
+$AkariHeroSplits = @{ Downloads = 'Down', 'loads'; Settings = 'App ', 'settings' }
+function Get-AkariHeroTitle([string]$Title) {
+    if ($AkariHeroSplits.ContainsKey($Title)) { return $AkariHeroSplits[$Title] }
+    $i = $Title.IndexOf(' ')
+    if ($i -lt 0) { return @('', $Title) }
+    @($Title.Substring(0, $i + 1), $Title.Substring($i + 1))
+}
+# the hero's icon: the page's, a Catalogue page's Section's
+function Get-AkariHeroIcon([string]$Page) {
+    if ($Page -like "$AkariCataloguePrefix*") {
+        $k = Split-AkariCatalogueKey $Page
+        return $AkariSectionIcons[$k.Section]
+    }
+    if ($Pages.Contains($Page)) { $Pages[$Page].Glyph } else { 'house' }
+}
+
+# the hero at the top of a page (the native app's): the icon tile, the title (the last of $Parts), $Lead under it and
+# the page's main actions ($Actions, an element) on its right, under the text below 640 px. The parts before the last
+# are a small line of links above the title, for a page with no other way back: strings, or @(label, page).
+# The last may be @{ First; Accent }: its own split. $Parts empty = no hero.
 function Set-AkariHeader($Parts, [string]$Lead = '', $Actions = $null) {
     $Crumbs.Children.Clear()
     $parts = @($Parts)
@@ -454,6 +387,7 @@ function Set-AkariHeader($Parts, [string]$Lead = '', $Actions = $null) {
     $HeaderActions.Visibility = if ($null -ne $Actions) { 'Visible' } else { 'Collapsed' }
     if (-not $parts.Count) { $PageHeader.Visibility = 'Collapsed'; return }
     $PageHeader.Visibility = 'Visible'
+    Set-AkariIcon $HeroGlyph (Get-AkariHeroIcon $script:Cat)
     for ($i = 0; $i -lt $parts.Count - 1; $i++) {
         $p = $parts[$i]
         $b = [Windows.Controls.Button]::new()
@@ -468,12 +402,17 @@ function Set-AkariHeader($Parts, [string]$Lead = '', $Actions = $null) {
     }
     $Crumbs.Visibility = if ($parts.Count -gt 1) { 'Visible' } else { 'Collapsed' }
     $last = $parts[-1]
-    $Heading.Text = if ($last -is [array]) { $last[0] } else { $last }
+    $first, $accent = if ($last -is [hashtable]) { $last.First; $last.Accent } else { Get-AkariHeroTitle ([string]$(if ($last -is [array]) { $last[0] } else { $last })) }
+    $Heading.Inlines.Clear()
+    if ($first) { $Heading.Inlines.Add([Windows.Documents.Run]::new($first)) }
+    $run = [Windows.Documents.Run]::new($accent)
+    $run.SetResourceReference([Windows.Documents.TextElement]::ForegroundProperty, 'AccText')
+    $Heading.Inlines.Add($run)
 }
-# the header's actions: on the title's right, under the text below 640 px
+# the hero's actions: on its right, under the text below 640 px
 function Update-AkariHeaderLayout([double]$Width) {
     $narrow = $Width -lt 640
-    [Windows.Controls.Grid]::SetColumn($HeaderActions, $(if ($narrow) { 0 } else { 1 }))
+    [Windows.Controls.Grid]::SetColumn($HeaderActions, $(if ($narrow) { 1 } else { 2 }))
     [Windows.Controls.Grid]::SetRow($HeaderActions, $(if ($narrow) { 1 } else { 0 }))
     $HeaderActions.HorizontalAlignment = if ($narrow) { 'Left' } else { 'Right' }
     $HeaderActions.Margin = if ($narrow) { [Windows.Thickness]::new(0, 12, 0, 0) } else { [Windows.Thickness]::new(24, 0, 0, 0) }
@@ -482,29 +421,25 @@ $PageHeader.Add_SizeChanged({ param($s, $e) if ($e.WidthChanged) { Update-AkariH
 
 # a breadcrumb link: Install AkariOS goes back to its chooser
 function Open-AkariCrumb([string]$Page) {
-    if ($Page -eq 'Install AkariOS' -and $script:Mode -ne 'Choose') { Push-AkariHistory; $script:Mode = 'Choose'; $script:Step = 0; Show-Page; return }
-    # the ISO Builder's crumb: its Start step, the picks kept (UI\IsoBuilder.ps1)
-    if ($Page -eq 'ISO Builder' -and $script:Cat -eq 'ISO Builder') { Open-AkariIsoStart; return }
+    if ($Page -eq 'Install AkariOS') { if ($script:Mode -ne 'Choose' -or $script:OneClickCustom) { Push-AkariHistory }; $script:Mode = 'Choose'; $script:Step = 0; $script:OneClickCustom = $false; Show-Page; return }
     Select-AkariPage $Page
 }
 
-# Back (the title bar, Alt+Left) walks the history: pages, the search, and the steps of a flow
+# Back (Alt+Left, the mouse's Back button) walks the history: pages, the search, and the steps of a flow
 $script:History = [Collections.Generic.List[object]]::new()
 function Push-AkariHistory {
     $script:History.Add(@{ Cat = $script:Cat; Mode = $script:Mode; Step = $script:Step; Query = $script:Query })
-    $BackBtn.IsEnabled = $true
 }
 function Step-AkariHistoryBack {
     # not while the page is locked (a Run); a background change leaves it usable
     if (-not $script:History.Count -or -not $Page.IsEnabled) { return }
     $h = $script:History[$script:History.Count - 1]
     $script:History.RemoveAt($script:History.Count - 1)
-    $BackBtn.IsEnabled = [bool]$script:History.Count
     $script:Cat = $h.Cat; $script:Query = $h.Query
     if ($h.Cat -eq 'Install AkariOS' -and $h.Mode -in 'Choose', 'Guided' -and $script:Step -ne 3) { $script:Mode = $h.Mode; $script:Step = $h.Step }
     Show-Page
 }
-$BackBtn.Add_Click({ Step-AkariHistoryBack })
+$window.Add_PreviewMouseDown({ param($s, $e) if ($e.ChangedButton -eq 'XButton1') { Step-AkariHistoryBack; $e.Handled = $true } })
 
 # shows the current page ($script:Cat); a debug run logs how long each build took
 function Show-Page {
@@ -513,6 +448,7 @@ function Show-Page {
 }
 
 function Show-AkariPageNow {
+    if ($script:HomeTimer -and $script:Cat -ne 'Home') { $script:HomeTimer.Stop() }
     # a new page (or another search, or another step of a flow) comes in: scrolled to the top, each top-level child
     # rising from 16 px, staggered (Start-AkariPageEntrance)
     $key = "$($script:Cat)|$($script:Query)|$($script:Mode)|$($script:Step)|$(if ($script:Cat -eq 'ISO Builder') { $script:IsoState.Step })"
@@ -523,31 +459,24 @@ function Show-AkariPageNow {
     $Rows.Children.Clear(); $StepBody.Children.Clear()
     $StepsPanel.Visibility = 'Collapsed'; $HomePanel.Visibility = 'Collapsed'
     Set-AkariFooter $false
-    Set-AkariPageFooter $null
     switch -Wildcard ($script:Cat) {
-        'Home' { Set-AkariHeader @(); $HomePanel.Visibility = 'Visible'; Show-AkariHome }
+        'Home' { $HomePanel.Visibility = 'Visible'; Show-AkariHome }
         'Search' { Show-AkariCataloguePage $script:Query }
         "$AkariCataloguePrefix*" { Show-AkariCataloguePage '' }
+        'Optimize' { $script:Cat = Get-AkariOptimizeTarget; Show-AkariCataloguePage '' }
         default {
             $StepsPanel.Visibility = 'Visible'
             switch ($script:Cat) {
                 'Install AkariOS' { Show-AkariSteps }
-                'Optimize' { Show-AkariOptimize }
                 'Quick toggles' { Show-AkariQuick }
                 'Downloads' { Show-AkariDownloads }
                 'Install USB' { Show-AkariUnattend }
                 'ISO Builder' { Show-AkariIsoBuilder }
                 'Settings' { Show-AkariSettings }
                 default {
-                    # Optimize › Legacy: the legacy tweaks of this page, each row acting right away
+                    # Optimize's Legacy pages: the legacy Tweaks of this page, each row acting right away
                     $StepsPanel.Visibility = 'Collapsed'
-                    Set-AkariHeader @(@('Optimize', 'Optimize'), $script:Cat)
-                    foreach ($t in @(Get-AkariLegacyList $script:Tweaks $script:Cat '')) {
-                        if (-not $script:RowCache.ContainsKey($t.Id)) { $script:RowCache[$t.Id] = New-Row $t }
-                        [void]$Rows.Children.Add($script:RowCache[$t.Id])
-                        Update-Row $t
-                    }
-                    if (-not $Rows.Children.Count) { [void]$Rows.Children.Add((New-AkariEmpty 'search' 'Nothing here yet' '')) }
+                    Show-AkariLegacyPage $script:Cat
                 }
             }
         }
@@ -560,8 +489,12 @@ function Show-AkariPageNow {
 function Open-AkariPage([string]$Name, [string]$From) {
     if ($Name -eq 'Unattend Generator') { $Name = 'Install USB' }
     if ($Name -eq 'About') { $Name = 'Settings' }
+    if ($Name -eq 'Install AkariOS') { $script:OneClickCustom = $false }
     # the Remove apps page is Downloads' Windows apps now
     if ($Name -eq 'Remove apps') { $Name = 'Downloads'; $script:DlSection = 'Windows' }
+    # Optimize opens on a Category; a Section alone on its first one
+    if ($Name -eq 'Optimize') { $Name = Get-AkariOptimizeTarget }
+    if ($Name -like "$AkariCataloguePrefix*" -and $Name -notlike '*/*') { $Name = Get-AkariSectionTarget (Split-AkariCatalogueKey $Name).Section }
     if ($Name -ne $script:Cat -or $script:Query) { Push-AkariHistory }
     $script:Cat = $Name
     $script:Query = ''
@@ -569,17 +502,15 @@ function Open-AkariPage([string]$Name, [string]$From) {
     Show-Page
 }
 function Select-AkariPage([string]$Name) { Open-AkariPage $Name $script:Cat }
-# the Optimize page seen last (kept for callers): the landing page
-function Get-AkariOptimizeTarget { 'Optimize' }
-
-# ---- Guided's footer (.foot): slides up from the bottom when Guided shows, down when it leaves (Motion.Slow)
-# a page's own footer (Install USB): $Content (an element) in PageFooter, $null = none
-function Set-AkariPageFooter($Content) {
-    if ($Content -and $Content.Parent) { $Content.Parent.Content = $null }
-    $PageFooterHost.Content = $Content
-    $PageFooter.Visibility = if ($null -ne $Content) { 'Visible' } else { 'Collapsed' }
+# where Optimize opens: the Category page seen last this session, else its first one
+function Get-AkariOptimizeTarget { if ($script:CatShown) { $script:CatShown } else { Get-AkariSectionTarget $AkariCatalogueSections[0] } }
+# a Section's first Category page (its order: UI\Categories.psd1)
+function Get-AkariSectionTarget([string]$Section) {
+    $first = @(Get-AkariCategoryRows (Get-AkariCatalogueOf $script:Tweaks) $Section $script:CategoryInfo)[0]
+    if ($first) { $first.Key } else { "$AkariCataloguePrefix$Section/" }
 }
 
+# ---- Guided's footer (.foot): slides up from the bottom when Guided shows, down when it leaves (Motion.Slow)
 function Set-AkariFooter([bool]$On) {
     $was = $StepFooter.Visibility -eq 'Visible'
     if ($On -eq $was) { return }
@@ -595,9 +526,9 @@ function Set-AkariFooter([bool]$On) {
 function Show-AkariToast([string]$Title, [string]$Text = '') {
     $b = [Windows.Controls.Border]::new()
     $b.Width = 340; $b.Margin = [Windows.Thickness]::new(0, 8, 0, 0); $b.Padding = [Windows.Thickness]::new(16, 14, 16, 14)
-    $b.CornerRadius = [Windows.CornerRadius]::new(8); $b.BorderThickness = [Windows.Thickness]::new(1)
-    $b.SetResourceReference([Windows.Controls.Border]::BackgroundProperty, 'S2')
-    $b.SetResourceReference([Windows.Controls.Border]::BorderBrushProperty, 'Fly')
+    $b.CornerRadius = [Windows.CornerRadius]::new(14); $b.BorderThickness = [Windows.Thickness]::new(1)
+    $b.SetResourceReference([Windows.Controls.Border]::BackgroundProperty, 'Elevated')
+    $b.SetResourceReference([Windows.Controls.Border]::BorderBrushProperty, 'Line')
     $fx = [Windows.Media.Effects.DropShadowEffect]::new(); $fx.BlurRadius = 16; $fx.ShadowDepth = 8; $fx.Direction = 270
     # an Effect is not a FrameworkElement: its colour is the theme's ShadeFly now (a toast lives seconds)
     $fx.Color = $window.FindResource('ShadeFly')
@@ -641,25 +572,21 @@ function Hide-AkariToast($Toast) {
     $tm.Start()
 }
 
-# ---- running actions in a background runspace: the sticky busy toast (the job's label, its progress, else the
-# indeterminate bar). $Lock: the page can't be used meanwhile (the Catalogue keeps it usable: its changes queue up)
-# -Quiet: no toast (a background read that leaves the page usable)
+# ---- running actions in a background runspace: the status line says so (a ring, the job's label, its progress, else the
+# sliding bar; a green dot and "Ready" at rest). $Lock: the page can't be used meanwhile (the Catalogue keeps it usable:
+# its changes queue up). -Quiet: nothing shown (a background read that leaves the page usable)
 function Set-Busy([bool]$b, [string]$label = '', [bool]$Lock = $true, [switch]$Quiet) {
     $script:Busy = $b; $Page.IsEnabled = -not ($b -and $Lock); $StepFooter.IsEnabled = $Page.IsEnabled
-    $StatusText.Text = if ($b -and $label) { $label } elseif ($b) { 'Working' + [char]0x2026 } else { 'Ready' }
-    $script:BusyLabel = $StatusText.Text
-    if ($b -and -not $Quiet) {
-        if ($BusyToast.Visibility -ne 'Visible') {
-            $BusyToast.Visibility = 'Visible'
-            if ($Toasts.Children.IndexOf($BusyToast) -ne $Toasts.Children.Count - 1) { $Toasts.Children.Remove($BusyToast); [void]$Toasts.Children.Add($BusyToast) }
-            Start-AkariMotion $BusyToast Fade 0 1 -Speed Page
-            Start-AkariMotion $BusyToast Slide 40 0 -Speed Page
-        }
-    } else { $BusyToast.Visibility = 'Collapsed' }
+    $script:BusyLabel = if ($b -and $label) { $label } elseif ($b) { 'Working' + [char]0x2026 } else { 'Ready' }
+    $show = $b -and -not $Quiet
+    $StatusText.Text = if ($show) { $script:BusyLabel } else { 'Ready' }
+    $StatusDot.Visibility = if ($show) { 'Collapsed' } else { 'Visible' }
+    $StatusRing.Visibility = if ($show) { 'Visible' } else { 'Collapsed' }
+    $StatusBar.Visibility = $StatusRing.Visibility
     Set-AkariStatusProgress $null
 }
 
-# the busy toast's text and bar for a job's progress (Set-AkariProgress in the job: Done, Total, Step): a bar filled to
+# the status line's text and bar for a job's progress (Set-AkariProgress in the job: Done, Total, Step): a bar filled to
 # Done / Total with "label (n of total): step", or the sliding bar while the job doesn't say
 function Get-AkariProgressText([string]$Label, $Shared) {
     if (-not $Shared -or -not $Shared.Total) { return $Label }
@@ -676,7 +603,7 @@ function Set-AkariStatusProgress($Shared) {
     if ($on) {
         $share = [Math]::Min(1, [double]$Shared.Done / [double]$Shared.Total)
         Start-AkariMotion $StatusFill Fill $(if ($was) { $null } else { $share }) $share -Speed Slow
-        $StatusText.Text = Get-AkariProgressText $script:BusyLabel $Shared
+        if ($StatusBar.Visibility -eq 'Visible') { $StatusText.Text = Get-AkariProgressText $script:BusyLabel $Shared }
     }
 }
 
@@ -694,6 +621,7 @@ $timer.Interval = [TimeSpan]::FromMilliseconds(150)
 $timer.Add_Tick({
     $m = $null
     while ($script:Queue.TryDequeue([ref]$m)) { Add-Log $m }
+    if ($script:InstallRun) { Update-AkariInstallRun }
     $j = $script:Job
     if ($j -and $j.Shared -and -not $j.Handle.IsCompleted) {
         Set-AkariStatusProgress $j.Shared
@@ -722,6 +650,7 @@ $timer.Add_Tick({
             'AppsInstalled' { Complete-AkariInstalledRead $j.Shared; $show = $false }
             'Export' { Complete-AkariExport $j.Shared; $show = $false }
             'Undo' { Complete-AkariUndo $j.Shared; $show = $false }
+            'InstallRun' { Complete-AkariInstallRun $j; $show = $false }
         }
         # the ISO Builder's jobs (UI\IsoBuilder.ps1): after Set-Busy, so a finished step can start the next
         if ("$($j.Kind)" -like 'Iso*') { Complete-AkariIsoJob $j }
@@ -766,15 +695,15 @@ function Show-AkariSuggestions([string]$Query) {
     $outer.Margin = [Windows.Thickness]::new(16, 12, 16, 24)
     $b = [Windows.Controls.Border]::new()
     $b.Width = 360; $b.MaxHeight = 420; $b.Padding = [Windows.Thickness]::new(0, 4, 0, 4)
-    $b.CornerRadius = [Windows.CornerRadius]::new(8); $b.BorderThickness = [Windows.Thickness]::new(1)
-    $b.SetResourceReference([Windows.Controls.Border]::BackgroundProperty, 'S2')
-    $b.SetResourceReference([Windows.Controls.Border]::BorderBrushProperty, 'Fly')
+    $b.CornerRadius = [Windows.CornerRadius]::new(14); $b.BorderThickness = [Windows.Thickness]::new(1)
+    $b.SetResourceReference([Windows.Controls.Border]::BackgroundProperty, 'Elevated')
+    $b.SetResourceReference([Windows.Controls.Border]::BorderBrushProperty, 'Line')
     $sp = [Windows.Controls.StackPanel]::new()
     $script:SuggestRows = @()
     foreach ($t in $hits) {
         $r = [Windows.Controls.Border]::new()
         $r.Margin = [Windows.Thickness]::new(4, 2, 4, 2); $r.Padding = [Windows.Thickness]::new(12, 8, 12, 8)
-        $r.CornerRadius = [Windows.CornerRadius]::new(4)
+        $r.CornerRadius = [Windows.CornerRadius]::new(10)
         $r.Background = [Windows.Media.Brushes]::Transparent
         $r.Tag = $t.Id
         $dp = [Windows.Controls.DockPanel]::new()
@@ -795,7 +724,7 @@ function Show-AkariSuggestions([string]$Query) {
         [void]$tx.Children.Add($where)
         [void]$dp.Children.Add($tx)
         $r.Child = $dp
-        $r.Add_MouseEnter({ param($s, $e) $s.SetResourceReference([Windows.Controls.Border]::BackgroundProperty, 'Sub') })
+        $r.Add_MouseEnter({ param($s, $e) $s.SetResourceReference([Windows.Controls.Border]::BackgroundProperty, 'CtlH') })
         $r.Add_MouseLeave({ param($s, $e) if ($script:SuggestRows[$script:SuggestHi] -ne $s) { $s.Background = [Windows.Media.Brushes]::Transparent } })
         $r.Add_MouseLeftButtonUp({ param($s, $e) Open-AkariSuggestion ([string]$s.Tag) })
         [void]$sp.Children.Add($r)
@@ -820,7 +749,7 @@ function Set-AkariSuggestHi([int]$i) {
     if (-not $rows.Count) { return }
     $script:SuggestHi = ($i + $rows.Count) % $rows.Count
     for ($n = 0; $n -lt $rows.Count; $n++) {
-        if ($n -eq $script:SuggestHi) { $rows[$n].SetResourceReference([Windows.Controls.Border]::BackgroundProperty, 'Sub') } else { $rows[$n].Background = [Windows.Media.Brushes]::Transparent }
+        if ($n -eq $script:SuggestHi) { $rows[$n].SetResourceReference([Windows.Controls.Border]::BackgroundProperty, 'CtlH') } else { $rows[$n].Background = [Windows.Media.Brushes]::Transparent }
     }
 }
 
@@ -866,10 +795,8 @@ $Search.Add_PreviewKeyDown({
         'Escape' { $script:SearchQuiet = $true; try { $Search.Text = '' } finally { $script:SearchQuiet = $false }; $script:Suggest.IsOpen = $false; [void]$PageScroll.Focus(); $e.Handled = $true }
     }
 })
-$Search.Add_GotKeyboardFocus({ $SearchKey.Visibility = 'Collapsed' })
-$Search.Add_LostKeyboardFocus({ $SearchKey.Visibility = 'Visible' })
 function Enter-AkariSearch {
-    if ($script:Compact) { $script:UserCompact = $false; Set-AkariCompact $false }
+    if ($script:Compact) { Set-AkariCompact $false }
     [void]$Search.Focus()
     $Search.SelectAll()
 }
@@ -889,9 +816,9 @@ function Show-AkariSearchTip {
     $p.AllowsTransparency = $true; $p.PlacementTarget = $SearchBox; $p.Placement = 'Right'; $p.HorizontalOffset = 0; $p.VerticalOffset = -20
     $b = [Windows.Controls.Border]::new()
     $b.Width = 300; $b.Padding = [Windows.Thickness]::new(16); $b.Margin = [Windows.Thickness]::new(14, 12, 16, 24)
-    $b.CornerRadius = [Windows.CornerRadius]::new(8); $b.BorderThickness = [Windows.Thickness]::new(1)
-    $b.SetResourceReference([Windows.Controls.Border]::BackgroundProperty, 'S2')
-    $b.SetResourceReference([Windows.Controls.Border]::BorderBrushProperty, 'Fly')
+    $b.CornerRadius = [Windows.CornerRadius]::new(14); $b.BorderThickness = [Windows.Thickness]::new(1)
+    $b.SetResourceReference([Windows.Controls.Border]::BackgroundProperty, 'Elevated')
+    $b.SetResourceReference([Windows.Controls.Border]::BorderBrushProperty, 'Line')
     $sp = [Windows.Controls.StackPanel]::new()
     $t = New-AkariText 'Search every Tweak' 14 'Tx' 'SemiBold'; $t.Margin = [Windows.Thickness]::new(0, 0, 0, 4)
     [void]$sp.Children.Add($t)
@@ -961,6 +888,7 @@ function Get-AkariClosingText([string[]]$Lines) {
 }
 $window.Add_Closing({
     param($s, $ev)
+    if ($script:InstallRun -and $script:InstallRun.Active -and -not $script:InstallRun.Shared.Complete) { $ev.Cancel = $true; return }
     $lines = @(Get-AkariRunningLines)
     if ($lines.Count) {
         if (-not (Confirm-AkariDialog (Get-AkariClosingText $lines) 'Close anyway' 'Wait' 'Warning' 'Close AkariOS?')) { $ev.Cancel = $true; return }

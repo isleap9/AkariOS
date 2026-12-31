@@ -14,10 +14,15 @@ namespace AkariOS.App;
 public static class Cli
 {
     public const string Usage = "Options: --list | --apply id,id | --revert id,id | --preset <name|file.json> | --revert-preset <name|file.json> | --version | --dry-run --apply id,id"
-        + " (--resume: a Run in phases goes on after a restart; --first-sign-in: an AkariOS ISO's first sign-in; RunOnce starts both; --gpu-sign-in: the graphics cards' sign-in profiles and fan curves, a scheduled task starts it; --gpu-fans: the fan curves, the Graphics cards page starts it; --competitive <game.exe>: the game in Competitive Mode, no window, its desktop shortcut starts it)";
+        + " (--resume: a Run in phases goes on after a restart in a console; --resume-window: a window Run (Install AkariOS) goes on in the window; --first-sign-in: an AkariOS ISO's first sign-in; RunOnce starts all three; --gpu-sign-in: the graphics cards' sign-in profiles and fan curves, a scheduled task starts it; --gpu-fans: the fan curves, the Graphics cards page starts it; --competitive <game.exe>: the game in Competitive Mode, no window, its desktop shortcut starts it)";
 
-    /// <summary>A Run in phases going on after a restart: its own console window (Program).</summary>
-    public static bool IsResume(string[] args) => args.Length > 0 && string.Equals(args[0], "--resume", StringComparison.OrdinalIgnoreCase);
+    /// <summary>A Run in phases going on after a restart in its own console window (Program), or for a window Run in
+    /// the window's install screen: a normal-mode phase resumes in the window, a Safe Mode phase in the console.</summary>
+    public static bool IsResume(string[] args) => args.Length > 0 && string.Equals(args[0], RunBoot.ResumeArgument, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>A window Run (Install AkariOS) going on after a restart: the window opens on the install screen (Program).</summary>
+    public static bool IsResumeWindow(string[] args) =>
+        args.Length > 0 && string.Equals(args[0], RunBoot.ResumeWindowArgument, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>An AkariOS ISO's first sign-in (the Default user's RunOnce, Core.Iso.IsoWizard): the AkariOS preset in
     /// One-click's console (Program).</summary>

@@ -67,8 +67,9 @@ public sealed partial class MainWindow : Window, IShellNavigator, IDialogHost
     ];
 
     public MainWindow(INavigationService navigation, IThemeService theme, IMessenger messenger, CatalogueViewModel catalogue,
-        ClosingGuard closing, ShellState shell, SearchTip searchTip, FirstRunRestore firstRunRestore)
+        ClosingGuard closing, ShellState shell, SearchTip searchTip, FirstRunRestore firstRunRestore, InstallRunViewModel installRun)
     {
+        InstallRun = installRun;
         InitializeComponent();
         _firstRunRestore = firstRunRestore;
         _closingGuard = closing;
@@ -119,6 +120,9 @@ public sealed partial class MainWindow : Window, IShellNavigator, IDialogHost
 
     /// <summary>The busy line's state (bound in the status bar).</summary>
     public ShellState Shell { get; }
+
+    /// <summary>Install AkariOS's install screen (bound by InstallRunHost; covers the window while a window Run goes on).</summary>
+    public InstallRunViewModel InstallRun { get; }
 
     private void SetAccount()
     {
@@ -353,13 +357,6 @@ public sealed partial class MainWindow : Window, IShellNavigator, IDialogHost
             return $"page {_current}, tab {tab}, width {(int)ActualWidth}; last steps: {string.Join(" / ", _trail)}";
         }
         catch (Exception e) { return $"(the window's state could not be read: {e.Message})"; }
-    }
-
-    /// <summary>One-click: the window closes without asking (Program runs the preset in a console after it).</summary>
-    public void CloseForOneClick()
-    {
-        _closing = true;
-        Close();
     }
 
     public void BringToFront()
@@ -632,6 +629,8 @@ public sealed partial class MainWindow : Window, IShellNavigator, IDialogHost
             }
             return;
         }
+        // the install screen covers the shell: its keys stay its own
+        if (InstallRun.IsActive) return;
         if ((e.Key == Key.K || e.Key == Key.F || e.Key == Key.E) && Keyboard.Modifiers == ModifierKeys.Control)
         {
             Search.Focus();

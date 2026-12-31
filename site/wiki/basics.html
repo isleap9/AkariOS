@@ -110,17 +110,16 @@
       <p>It is <strong>open source (MIT)</strong> and comes in two apps that share the same tweaks, presets and rules:</p>
       <ul>
       <li>the <strong>PowerShell app</strong>, built on Windows PowerShell 5.1 and WPF, which runs straight from the repository files</li>
-      <li>the <strong>native app</strong> (<code>AkariOS-Native.exe</code>), a C# WPF app on .NET 10 with its own installer, a modern red, black and white look, and the same tweak catalogue</li>
+      <li>the <strong>native app</strong> (<code>AkariOS-Native.exe</code>), a C# WPF app on .NET 10 with its own installer and the same tweak catalogue</li>
       </ul>
       <p>There is no server, account or telemetry. Every tweak lives in its own small file in the repository, and the GUI, the command line and the individual scripts are all built from those files.</p>
       <h2 id="requirements">Requirements</h2>
       <div class="tablewrap">
         <table>
-          <thead><tr><th></th><th></th></tr></thead>
           <tbody>
-            <tr><td><strong>Windows</strong></td><td>Windows 10 22H2 or Windows 11 (Home, Pro, LTSC, IoT)</td></tr>
+            <tr><td><strong>Windows</strong></td><td>Windows 11 (Home, Pro, LTSC, IoT). Windows 10 is no longer supported since 2.5.0.</td></tr>
             <tr><td><strong>PowerShell</strong></td><td>Windows PowerShell 5.1 (built into Windows) for the PowerShell app</td></tr>
-            <tr><td><strong>Native app</strong></td><td>64-bit Windows 10 or 11, .NET 10 runtime (bundled in the installer)</td></tr>
+            <tr><td><strong>Native app</strong></td><td>64-bit Windows 11, .NET 10 runtime (bundled in the installer)</td></tr>
             <tr><td><strong>Account</strong></td><td>An administrator account - elevation is requested for you</td></tr>
             <tr><td><strong>Internet</strong></td><td>Needed for apps, drivers and updates</td></tr>
             <tr><td><strong>First run</strong></td><td>Best on a fresh install, or a PC you can safely reinstall</td></tr>
@@ -165,7 +164,7 @@
           </tbody>
         </table>
       </div>
-      <p>The full glossary lives in <a href="https://github.com/isleap9/AkariOS/blob/main/docs/GLOSSARY.md" target="_blank" rel="noopener">undefined</a> in the repository.</p>
+      <p>The full glossary lives in <a href="https://github.com/isleap9/AkariOS/blob/main/docs/GLOSSARY.md" target="_blank" rel="noopener"><code>docs/GLOSSARY.md</code></a> in the repository.</p>
       <h2 id="safety-first">Safety first</h2>
       <p>AkariOS is built so you can see, undo and repeat every change:</p>
       <ul>
@@ -175,7 +174,7 @@
       <li><strong>What it changes.</strong> Every Toggle and Choice card has an info button. It shows each registry value: now, optimized or recommended, Windows default, and what it was before AkariOS first changed it. <strong>Undo my change</strong> puts back those original values.</li>
       <li><strong>Honest actions.</strong> Installs, cleanups, removed apps and driver removals can't be undone - and they tell you before they run.</li>
       <li><strong>Risk badges.</strong> Every row is marked Safe, Caution or Advanced, so you know what you're changing before you click.</li>
-      <li><strong>See it first.</strong> Guided shows every change before it happens, and each row shows the setting's live state on this PC.</li>
+      <li><strong>See it first.</strong> Guided (PowerShell app) shows every change before it happens, and each row shows the setting's live state on this PC.</li>
       </ul>
       <div class="callout callout-tip">
         <p class="callout-title">Important</p>
@@ -187,8 +186,8 @@
         <table>
           <thead><tr><th>Page</th><th>What it does</th></tr></thead>
           <tbody>
-            <tr><td><strong>Home</strong></td><td>Start One-click or Guided, see &quot;Since AkariOS&quot; before/after metrics, quick settings and recent activity.</td></tr>
-            <tr><td><strong>Install AkariOS</strong></td><td>One-click (the full AkariOS setup) or Guided (pick apps and tweaks yourself). See <a href="one-click.html">One-click</a> and <a href="guided-setup.html">Guided setup</a>.</td></tr>
+            <tr><td><strong>Home</strong></td><td>The Dashboard: live CPU load and memory, this PC's system and storage, and &quot;Since AkariOS&quot; before/after numbers.</td></tr>
+            <tr><td><strong>Install AkariOS</strong></td><td>One-click Standard (the full AkariOS setup) or Guided (pick apps and tweaks yourself). See <a href="one-click.html">One-click</a> and <a href="guided-setup.html">Guided setup</a>.</td></tr>
             <tr><td><strong>Optimize</strong></td><td>Every tweak by section and category, applied right away, plus Quick toggles, Services, Scheduled tasks, Startup, per-game settings, Disk space and Tools. See <a href="optimize.html">Optimize &amp; tweaks</a>.</td></tr>
             <tr><td><strong>Downloads</strong></td><td>Install apps through winget, update all apps, uninstall installed apps, or reinstall Store apps the debloat removed. See <a href="downloads.html">Downloads</a>.</td></tr>
             <tr><td><strong>Install USB</strong></td><td>Generate an <code>autounattend.xml</code> for a Windows install USB. See <a href="install-usb.html">Install USB</a>.</td></tr>
@@ -198,7 +197,7 @@
         </table>
       </div>
       <p>The pages have their own guides in the sidebar, including <a href="quick-toggles.html">Quick toggles</a>, <a href="remove-apps.html">Remove apps</a>, <a href="per-game-settings.html">Per-game settings</a>, <a href="startup-services-tasks.html">Startup, services &amp; tasks</a> and <a href="disk-space.html">Disk space</a>.</p>
-      <p>The native app has the same install, optimize, downloads, USB and ISO tools, plus a Dashboard with live CPU and memory cards and a <strong>Graphics cards</strong> page. See <a href="native-app.html">Native app</a> for the differences.</p>
+      <p>The native app has the same One-click, optimize, downloads, USB and ISO tools, plus <strong>One-click Lite</strong>, a <strong>Graphics cards</strong> page and Competitive Mode. Guided, Import / Export and Check my setup are in the PowerShell app only. See <a href="native-app.html">Native app</a> for the differences.</p>
       <h2 id="settings-and-logs">Settings and logs</h2>
       <p>The PowerShell app keeps its settings, presets, logs and run history in <code>%LOCALAPPDATA%\Akari</code>, so they survive updates:</p>
       <ul>
@@ -224,7 +223,7 @@
       <h2 id="next-steps">Next steps</h2>
       <ul>
       <li>Ready to set up a fresh PC? Read <strong><a href="one-click.html">One-click</a></strong>.</li>
-      <li>Want to pick every change yourself? Read <strong><a href="guided-setup.html">Guided setup</a></strong>.</li>
+      <li>Want to pick every change yourself? Use the PowerShell app and read <strong><a href="guided-setup.html">Guided setup</a></strong>.</li>
       <li>Trying the other app? Read <strong><a href="native-app.html">Native app</a></strong>.</li>
       <li>Looking for a reference? Use the sidebar, or start with <strong><a href="command-line.html">Command line &amp; presets</a></strong> and <strong><a href="tweaks-internals.html">Tweaks &amp; internals</a></strong>.</li>
       </ul>
@@ -248,7 +247,7 @@
         <svg viewBox="0 0 344 336" aria-hidden="true"><polygon fill="#F5F5F5" points="22,312 172,22 254,190 222,208 172,108 74,312"/><polygon fill="#E5262D" points="122,312 266,204 324,312 282,312 250,252 170,312"/></svg>
         <span>AkariOS</span>
       </a>
-      <p class="footer-version">These docs describe AkariOS <span class="ver">v2.4.0</span></p>
+      <p class="footer-version">These docs describe AkariOS <span class="ver">v2.5.0</span></p>
     </div>
     <ul class="footer-links">
       <li><a href="../index.html">Home</a></li>

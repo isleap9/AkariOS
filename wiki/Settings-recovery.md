@@ -1,18 +1,18 @@
 # Settings, recovery & undo
 
-**Settings** is the gear item in the sidebar (called **Settings** in the PowerShell app and **Settings** in the native app). It holds Appearance, Settings files, Recovery and About. Its page has these sections in the PowerShell app; the native app has its own Settings page with the same tools and a few look differences.
+**Settings** is at the bottom of the sidebar in both apps. It holds Appearance, Recovery and About, plus Settings files in the PowerShell app.
 
 ## Appearance
 
 In the PowerShell app:
 
-- **App theme:** Light, Dark, Use system setting. Switching cross-fades and follows Windows' theme changes while set to system.
+- **App theme:** Light, Dark, System. Switching cross-fades and follows Windows' theme changes while set to system.
 - **Accent colour:** **Akari crimson**, or follow Windows' accent colour. The whole app updates at once.
 - **Animation effects:** follows Windows; turn it off in the app to stop the motion immediately.
 
-The native app has **App theme** (Light, Dark, System) and follows Windows' animation effects (reduced motion) automatically. Its red, black and white look is the Rust UI design ported to WPF.
+The native app has **App theme** (Light, Dark, System) and follows Windows' animation effects (reduced motion) automatically.
 
-## Settings files
+## Settings files (PowerShell app)
 
 - **Import settings** and **Export settings**: see [Import / Export](Import-Export). Exported files are presets and can be loaded on another PC through Guided.
 
@@ -38,7 +38,7 @@ Opens the log folder. The log is `akari.log` (the PowerShell app keeps the older
 - After a successful Undo the record is renamed `<name>.undone` so the next Undo goes one Run further back. The newest 10 records are kept (undone ones count).
 - The Undo asks first with the list of what will change, then runs as a job and reports failures. Explorer restarts once if needed.
 
-### Check my setup
+### Check my setup (PowerShell app)
 
 Windows updates can reset some values. The drift check compares `expected.json` - what AkariOS last set - with the live States:
 
@@ -46,7 +46,6 @@ Windows updates can reset some values. The drift check compares `expected.json` 
 - **Check my setup** runs it by hand at any time.
 - When settings drifted back, Home shows an InfoBar with **Review** (and `Settings` offers the review). Review opens **Guided's Tweaks step** with the drifted settings already ticked, so you can see them and apply them again.
 - Unknown States are ignored; Actions, Group Entries and Tweaks this PC no longer meets are left out.
-- The two apps keep separate `expected.json` files next to their own `state.json`.
 
 ### Save a support file
 
@@ -62,7 +61,7 @@ Separate from Undo the last run: every Toggle and Choice card has an info button
 - The update check runs quietly at launch. When a newer release is found and you are on Home, a prompt shows the notes with **Update now / Later**; later it stays in Home's update InfoBar.
 - **Update now** downloads the release, verifies its SHA-256 and version, closes AkariOS, installs the update and opens it again. Your settings and presets stay.
 - The PowerShell app updates the folder it runs from (`C:\AkariOS`, or the portable folder). It refuses to update while a Run in phases is saved, changes are applying or a job is running, and a developer copy with a `.git` folder is blocked.
-- The native app updates its installed copy with the release's setup silently and relaunches. It refuses a developer build, a saved Run in phases, a busy shell or a Guided Run.
+- The native app updates its installed copy with the release's setup silently and relaunches. It refuses a developer build, a saved Run in phases or while changes are running.
 - The update needs GitHub's release API; rate limits show when they reset. If you installed through the one-liner, running it again also updates.
 - Also in About: links (GitHub, Report a bug, Discord, License), the credits and a link to `CREDITS.md` (every credit, tweak by tweak).
 
@@ -107,7 +106,7 @@ Installed app copies: PowerShell app in `C:\AkariOS` (one-liner) or the unpacked
 ## Keyboard shortcuts
 
 - **Ctrl+F** or **Ctrl+E** opens the search and focuses it (and opens the pane when compact); **Enter** opens the results or selected suggestion.
-- **Alt+Left** goes back in page history (the title bar's Back button does the same).
+- **Alt+Left** goes back in page history (the mouse's Back button does the same).
 - **/** focuses the wiki search on the website.
 
 ## Related pages

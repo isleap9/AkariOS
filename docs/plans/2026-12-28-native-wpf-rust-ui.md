@@ -197,6 +197,15 @@ Final UI pass (2026-12-29): all pages share the 32 px page frame and the Rust ca
 - App tests: 264 pass, 0 failed; full native solution: 958 pass. Fresh dev publish:
   `dist\AkariOS-Native-dev\AkariOS-Native.exe`.
 
+### Phase 5 — Install AkariOS in the window (2026-12-30, ADR 0021)
+- One-click no longer closes the window for a console: `OneClickHandoff` starts `InstallRunViewModel` and the window
+  shows `Pages/InstallRunView` (the Dashboard's `LiquidGauge` filling with overall progress; splash on phase change
+  and on Done; restarting drains the liquid over the 5 s countdown; Done / Stopped / Failed results in the screen).
+- Normal-mode phases resume in the window after a restart (`--resume-window`, `PhaseRun.Window` in `run.json`,
+  `RunBoot.Next(boot, window)`); Safe Mode phases resume in the console (`--resume`) so the user sees the install is
+  still going. `RunWatcher` on `Engine.Phases` gives the screen the phases, each Outcome and the restart notice.
+- Tests: `InstallRunTests`, `RunsTests`, `LiquidSurfaceTests`, `RustUiPagesTests`.
+
 Remaining (the user's VM check; rule 12: never run the GUI/CLI on the developer's PC):
-- Elevated start, One-click console handoff, Guided run, Settings, Downloads, Install USB, ISO Builder,
-  dark / light / reduced motion.
+- Elevated start, Install AkariOS install screen (Standard, Lite, restart into Safe Mode console, window resumes),
+  Settings, Downloads, Install USB, ISO Builder, dark / light / reduced motion.

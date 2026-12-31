@@ -464,6 +464,12 @@ function Add-AkariDwmType {
 '@ -Name Dwm -Namespace Akari
 }
 
+# the Dashboard's live numbers and the liquid gauge (UI\Dashboard.cs, UI\LiquidGauge.cs), one compile
+function Add-AkariDashType([string]$UiDir) {
+    if ('Akari.LiquidGauge' -as [type]) { return }
+    Add-Type -Path "$UiDir\Dashboard.cs", "$UiDir\LiquidGauge.cs" -ReferencedAssemblies PresentationFramework, PresentationCore, WindowsBase, System.Xaml -ErrorAction Stop
+}
+
 # ---- the background load (the GUI): the Tweaks, Legacy, Ported's Problems and the Catalogue in a runspace of their own
 # The result is handed over (Done set) as soon as it is ready, its blocks already freed; only then a missed cache is
 # written (~3 s) and the files unblocked, while the window opens.
@@ -498,6 +504,7 @@ function Start-AkariTweaksLoad([string]$Root) {
             $catalogue = New-AkariCatalogue $all
             # the window's Dwm calls compiled here too (types are the whole process's)
             try { Add-AkariDwmType } catch { Write-ErrLog "The window's Dwm calls were not compiled in the background: $($_.Exception.Message)" }
+            try { Add-AkariDashType "$AkariRoot\UI" } catch { Write-ErrLog "The Dashboard's types were not compiled in the background: $($_.Exception.Message)" }
             # freed here: an unbound block binds to the runspace that runs it, and the main thread then changes nothing
             # the cache write below reads
             foreach ($t in $all) { Reset-AkariBlockBinding $t }

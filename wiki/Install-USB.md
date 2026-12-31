@@ -38,7 +38,7 @@ The form has the generator's sections as expanders. The first one is open at sta
 | **Account lockout policy** | Lockout threshold and duration. |
 | **File Explorer tweaks** | File extensions, hidden files, This PC on open, compact view and more. |
 | **Start menu and taskbar** | Taskbar layout, Start pins, search box, taskbar buttons and tray. |
-| **Start tiles (Windows 10)** | A Start layout XML for Windows 10. |
+| **Start tiles (Windows 10)** | A Start layout XML, only for a Windows 10 USB. |
 | **Start pins (Windows 11)** | Start pins JSON for Windows 11. |
 | **System tweaks** | UAC, Game DVR, hibernation, power options and other system settings. |
 | **Visual effects** | Animations, transparency and visual effects. |

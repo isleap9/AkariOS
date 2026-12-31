@@ -155,7 +155,7 @@ function Test-AkariWhiteLogo([Windows.Media.Imaging.BitmapSource]$Image) {
 # a row's icon ($Size px): the image (a mask in the text colour when it is black-or-white), or the box placeholder
 # (an optional or Windows feature: settings, else box)
 function New-AkariAppIcon($Tweak, [double]$Size = 28, $Logos = $script:AppLogos) {
-    $file = Get-AkariAppIconFile $Tweak $Logos (Join-Path $Root 'Assets\Apps')
+    $file = Get-AkariAppIconFile $Tweak $Logos ([IO.Path]::Combine($Root, 'Assets\Apps'))
     $icon = $null
     if ($file) {
         try {
@@ -176,15 +176,8 @@ function New-AkariAppIcon($Tweak, [double]$Size = 28, $Logos = $script:AppLogos)
         } catch { $icon = $null }
     }
     if (-not $icon) {
-        # no logo: the prototype's .ph, a box icon on a Sub square
-        $icon = [Windows.Controls.Border]::new()
-        $icon.Width = $Size; $icon.Height = $Size
-        $icon.CornerRadius = [Windows.CornerRadius]::new($(if ($Size -lt 40) { 6 } else { 8 }))
-        $icon.SetResourceReference([Windows.Controls.Border]::BackgroundProperty, 'Sub')
-        $kind = if ($Tweak.Group -in 'capability', 'feature') { 'settings' } else { 'box' }
-        $g = New-AkariIcon $kind ([Math]::Round($Size / 2)) 'Mu'
-        $g.HorizontalAlignment = 'Center'; $g.VerticalAlignment = 'Center'
-        $icon.Child = $g
+        # no logo: a box (a gear for a Windows feature) in the accent, as the native app's
+        $icon = New-AkariIcon $(if ($Tweak.Group -in 'capability', 'feature') { 'settings' } else { 'box' }) $Size 'AccText'
     }
     $icon.HorizontalAlignment = 'Left'
     $icon.VerticalAlignment = 'Center'
@@ -199,10 +192,10 @@ function New-AkariAppRow($Item) {
     if ($t.Category -ne 'Remove') { return New-AkariAppCard $Item 'Check' }
     $e = @{ Tweak = $t; Installed = $Item.Installed; Muted = $false }
     $b = [Windows.Controls.Border]::new()
-    $b.SetResourceReference([Windows.Controls.Border]::BackgroundProperty, 'S1')
-    $b.SetResourceReference([Windows.Controls.Border]::BorderBrushProperty, 'Bd')
+    $b.SetResourceReference([Windows.Controls.Border]::BackgroundProperty, 'Card')
+    $b.SetResourceReference([Windows.Controls.Border]::BorderBrushProperty, 'CardBd')
     $b.BorderThickness = [Windows.Thickness]::new(1)
-    $b.CornerRadius = [Windows.CornerRadius]::new(4)
+    $b.CornerRadius = [Windows.CornerRadius]::new(14)
     $b.MinHeight = 60
     $b.Padding = [Windows.Thickness]::new(16, 8, 16, 8)
     $b.Margin = [Windows.Thickness]::new(0, 0, 0, 4)
@@ -227,7 +220,7 @@ function New-AkariAppRow($Item) {
     [void]$end.Children.Add($src)
     [Windows.Controls.DockPanel]::SetDock($end, 'Right'); [void]$dp.Children.Add($end)
     $txt = [Windows.Controls.StackPanel]::new(); $txt.VerticalAlignment = 'Center'
-    $name = New-AkariText $t.Name 14
+    $name = New-AkariText $t.Name 15 'Tx' 'SemiBold'; Set-AkariFont $name 'Display'
     if ($t.Keep) { $name.ToolTip = 'Kept by the AkariOS pick (FR33THY''s keep-list)' }
     [void]$txt.Children.Add($name)
     [void]$txt.Children.Add((New-AkariText $(if ($t.Description) { $t.Description } else { 'Not in Akari''s list: found on this PC' }) 12 'Mu'))
@@ -273,10 +266,10 @@ function New-AkariAppCard($Item, [string]$Mode = 'Check') {
     $t = $Item.Tweak
     $e = @{ Tweak = $t; Installed = $Item.Installed; Muted = $false; State = '' }
     $b = [Windows.Controls.Border]::new()
-    $b.SetResourceReference([Windows.Controls.Border]::BackgroundProperty, 'S1')
-    $b.SetResourceReference([Windows.Controls.Border]::BorderBrushProperty, 'Bd')
+    $b.SetResourceReference([Windows.Controls.Border]::BackgroundProperty, 'Card')
+    $b.SetResourceReference([Windows.Controls.Border]::BorderBrushProperty, 'CardBd')
     $b.BorderThickness = [Windows.Thickness]::new(1)
-    $b.CornerRadius = [Windows.CornerRadius]::new(8)
+    $b.CornerRadius = [Windows.CornerRadius]::new(16)
     $b.Padding = [Windows.Thickness]::new(14)
     $b.Margin = [Windows.Thickness]::new(4)
     $b.Tag = $t.Id
@@ -289,9 +282,9 @@ function New-AkariAppCard($Item, [string]$Mode = 'Check') {
     [Windows.Controls.DockPanel]::SetDock($act, 'Right'); [void]$dp.Children.Add($act)
     $txt = [Windows.Controls.StackPanel]::new(); $txt.VerticalAlignment = 'Center'
     # the name wraps (.app .n b); a Caution install's warning icon follows it
-    $nm = New-AkariText $t.Name 14
+    $nm = New-AkariText $t.Name 15 'Tx' 'SemiBold'; Set-AkariFont $nm 'Display'
     if ($m = Get-AkariInstallMark $t) {
-        $e.Caution = New-AkariIcon 'triangle-alert.Filled' 12 $m.Brush
+        $e.Caution = New-AkariIcon 'triangle-alert' 12 $m.Brush
         $e.Caution.Margin = [Windows.Thickness]::new(6, 0, 0, -1); $e.Caution.ToolTip = $m.Tip
         [void]$nm.Inlines.Add([Windows.Documents.InlineUIContainer]::new($e.Caution))
     }
@@ -319,70 +312,17 @@ function New-AkariAppCard($Item, [string]$Mode = 'Check') {
     $e
 }
 
-# a Downloads card's action ($State): '' = the Install button, Waiting / Installing = the ring, Installed = the green
-# mark that pops in from 80 % (Motion.Slow), Failed = a red mark with the reason as its tooltip and Install again
-function Set-AkariAppCardState($e, [string]$State, [string]$Why = '') {
-    $e.State = $State
-    $a = $e.Act
-    $a.Children.Clear()
-    $sp = [Windows.Controls.StackPanel]::new(); $sp.Orientation = 'Horizontal'; $sp.HorizontalAlignment = 'Right'; $sp.VerticalAlignment = 'Center'
-    switch ($State) {
-        { $_ -in 'Waiting', 'Installing' } {
-            [void]$sp.Children.Add((New-AkariRing 16))
-            $l = New-AkariText $State 12 'Mu'; $l.Margin = [Windows.Thickness]::new(8, 0, 0, 0); $l.TextWrapping = 'NoWrap'
-            [void]$sp.Children.Add($l)
-        }
-        'Installed' {
-            $i = New-AkariIcon 'circle-check.Filled' 16 'Ok'; $i.Margin = [Windows.Thickness]::new(0, 0, 6, 0)
-            [void]$sp.Children.Add($i)
-            $l = New-AkariText 'Installed' 12 'Ok'; $l.TextWrapping = 'NoWrap'
-            [void]$sp.Children.Add($l)
-            if ($e.Tweak.Winget -and -not $e.Tweak.RemoveWith) {
-                # winutil W4's Uninstall, one app at a time: right-click
-                $m = [Windows.Controls.ContextMenu]::new()
-                $u = [Windows.Controls.MenuItem]::new(); $u.Header = 'Uninstall'; $u.Tag = $e.Tweak.Id
-                $u.Icon = New-AkariIcon 'trash-2' 16 'Inherit'
-                $u.Add_Click({ param($s, $x) Start-AkariUninstall @(Find-AkariTweak ([string]$s.Tag)) })
-                [void]$m.Items.Add($u)
-                $e.Row.ContextMenu = $m
-            }
-            if ($e.Popped) { Start-AkariMotion $sp Pop 0.8 1 -Speed Slow }
-        }
-        'Failed' {
-            $i = New-AkariIcon 'error-circle.Filled' 16 'Bad'; $i.Margin = [Windows.Thickness]::new(0, 0, 6, 0)
-            [void]$sp.Children.Add($i)
-            $l = New-AkariText 'Failed' 12 'Bad'; $l.TextWrapping = 'NoWrap'
-            [void]$sp.Children.Add($l)
-            $sp.ToolTip = $Why
-            $sp.Cursor = 'Hand'; $sp.Tag = $e.Tweak.Id
-            $sp.Add_MouseLeftButtonUp({ param($s, $x) Add-AkariInstall ([string]$s.Tag) })
-        }
-        default {
-            $btn = [Windows.Controls.Button]::new()
-            $btn.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'Btn')
-            $c = [Windows.Controls.StackPanel]::new(); $c.Orientation = 'Horizontal'
-            $i = New-AkariIcon 'download' 16 'Inherit'; $i.Margin = [Windows.Thickness]::new(0, 0, 8, 0)
-            [void]$c.Children.Add($i); [void]$c.Children.Add((New-AkariText 'Install' 14 'Tx'))
-            $btn.Content = $c
-            $btn.Tag = $e.Tweak.Id
-            $btn.Add_Click({ param($s, $x) Add-AkariInstall ([string]$s.Tag) })
-            [void]$sp.Children.Add($btn)
-            $e.Row.ContextMenu = $null
-        }
-    }
-    [void]$a.Children.Add($sp)
-}
-
 # a grid of cards that fills its width (the native app's CardGridLayout): as many columns of at least $Min px as fit,
-# 8 px apart, each row as tall as its tallest card (a row = a Grid of star columns), laid out again when its width or
+# $Gap px apart ($Max: at most that many, 0 = any number), each row as tall as its tallest card (a row = a Grid of star columns), laid out again when its width or
 # the shown cards change (Update-AkariCardGrid). Cards go in with Add-AkariGridCard; a Collapsed card takes no cell.
-function New-AkariCardGrid([double]$Min = 220) {
+function New-AkariCardGrid([double]$Min = 220, [double]$Gap = 8, [int]$Max = 0) {
     $g = [Windows.Controls.StackPanel]::new()
-    $g.Margin = [Windows.Thickness]::new(-4)
-    $g.Tag = @{ Cards = [Collections.Generic.List[object]]::new(); Min = $Min; Cols = 3 }
+    $g.Margin = [Windows.Thickness]::new(-$Gap / 2)
+    $g.Tag = @{ Cards = [Collections.Generic.List[object]]::new(); Min = $Min; Gap = $Gap; Max = $Max; Cols = $(if ($Max) { $Max } else { 3 }) }
     $g.Add_SizeChanged({
         param($s, $a)
-        $n = Get-AkariGridColumns $a.NewSize.Width $s.Tag.Min
+        $n = Get-AkariGridColumns $a.NewSize.Width $s.Tag.Min $s.Tag.Gap
+        if ($s.Tag.Max) { $n = [Math]::Min($n, $s.Tag.Max) }
         if ($n -ne $s.Tag.Cols) { $s.Tag.Cols = $n; Update-AkariCardGrid $s }
     })
     $g
@@ -394,7 +334,10 @@ function Get-AkariGridColumns([double]$Width, [double]$Min, [double]$Gap = 8) {
     [Math]::Max(1, [int][Math]::Floor(($Width + $Gap) / ([Math]::Max(1, $Min) + $Gap)))
 }
 
-function Add-AkariGridCard($Grid, $Card) { $Grid.Tag.Cards.Add($Card) }
+function Add-AkariGridCard($Grid, $Card) {
+    $Card.Margin = [Windows.Thickness]::new($Grid.Tag.Gap / 2)
+    $Grid.Tag.Cards.Add($Card)
+}
 
 # the shown cards in rows of the grid's column count, in the order they were added
 function Update-AkariCardGrid($Grid) {
@@ -774,10 +717,11 @@ function Get-AkariAppsView {
 # acts right away, queued one at a time with no restore point; several picked at once, Install (n))
 $AkariDownloadSections = [ordered]@{ Windows = 'Windows apps'; External = 'External apps' }
 $script:DlSection = 'Windows'
-$script:DlView = $null; $script:DlCards = [ordered]@{}; $script:DlFilter = 'All'; $script:DlQuery = ''; $script:InstallQueue = [Collections.Generic.List[string]]::new()
+$AkariDownloadSorts = 'Name (A to Z)', 'Name (Z to A)', 'Installed first', 'Not installed first'
+$script:DlView = $null; $script:DlCards = [ordered]@{}; $script:DlGroups = [ordered]@{}; $script:DlQuery = ''; $script:DlSort = 'Name (A to Z)'; $script:DlFilterBox = $null; $script:InstallQueue = [Collections.Generic.List[string]]::new()
 # Windows apps: its view and cards (@{ View; Rows (id -> card); Grids, Notes (list -> grid / note); Count; Go; GoText;
 # Pick; FeaturesFilled }), its own Selection, the list shown, Only installed (off: removed apps may come back), the search
-$script:Win = $null; $script:WinSel = $null; $script:WinList = 'Store apps'; $script:WinOnly = $false; $script:WinQuery = ''
+$script:Win = $null; $script:WinSel = $null; $script:WinList = 'Store apps'; $script:WinOnly = $false
 
 # what puts a removal back: @{ 'pkg:<package>' = the store Group's Entry; 'rm:<removal id>' = the install naming it in
 # RemoveWith }. Pure.
@@ -821,38 +765,49 @@ function New-AkariBusyLine([string]$Text, [bool]$Moving) {
 # Line; Act; Icon }
 function New-AkariStoreFrame($Tweak, [string]$Desc) {
     $b = [Windows.Controls.Button]::new()
-    $b.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'CardButton')
-    $b.Margin = [Windows.Thickness]::new(4); $b.Padding = [Windows.Thickness]::new(16)
+    $b.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'StoreCard')
     $b.VerticalAlignment = 'Stretch'
     $b.Tag = $Tweak.Id
-    $g = [Windows.Controls.Grid]::new(); $g.MinHeight = 132
+    $g = [Windows.Controls.Grid]::new()
     foreach ($h in 'Auto', '*', 'Auto') { $rd = [Windows.Controls.RowDefinition]::new(); $rd.Height = [Windows.GridLengthConverter]::new().ConvertFromString($h); $g.RowDefinitions.Add($rd) }
     $top = [Windows.Controls.DockPanel]::new()
-    $icon = New-AkariAppIcon $Tweak 48
-    $icon.Margin = [Windows.Thickness]::new(0, 0, 12, 0)
+    $icon = [Windows.Controls.Border]::new()
+    $icon.Width = 60; $icon.Height = 60; $icon.CornerRadius = [Windows.CornerRadius]::new(16); $icon.BorderThickness = [Windows.Thickness]::new(1)
+    $icon.SetResourceReference([Windows.Controls.Border]::BackgroundProperty, 'Ctl')
+    $icon.SetResourceReference([Windows.Controls.Border]::BorderBrushProperty, 'CtlBd')
+    $icon.Margin = [Windows.Thickness]::new(0, 0, 12, 0); $icon.VerticalAlignment = 'Center'
+    $icon.Child = New-AkariAppIcon $Tweak 36
+    $icon.Child.HorizontalAlignment = 'Center'
     [Windows.Controls.DockPanel]::SetDock($icon, 'Left'); [void]$top.Children.Add($icon)
     $txt = [Windows.Controls.StackPanel]::new(); $txt.VerticalAlignment = 'Center'
-    $nm = New-AkariText $Tweak.Name 14 'Tx' 'SemiBold'
-    $nm.MaxHeight = 40; $nm.TextTrimming = 'CharacterEllipsis'
+    $nm = New-AkariText $Tweak.Name 15 'Tx' 'SemiBold'; Set-AkariFont $nm 'Display'
+    $nm.MaxHeight = 42; $nm.TextTrimming = 'CharacterEllipsis'
     [void]$txt.Children.Add($nm)
-    $line = [Windows.Controls.StackPanel]::new(); $line.Orientation = 'Horizontal'; $line.Margin = [Windows.Thickness]::new(0, 2, 0, 0)
+    $line = [Windows.Controls.StackPanel]::new(); $line.Orientation = 'Horizontal'; $line.Margin = [Windows.Thickness]::new(0, 3, 0, 0)
     [void]$txt.Children.Add($line)
     [void]$top.Children.Add($txt)
-    $d = New-AkariText $Desc 12 'Mu'
-    $d.MaxHeight = 34; $d.TextTrimming = 'CharacterEllipsis'; $d.Margin = [Windows.Thickness]::new(0, 10, 0, 0)
+    $d = New-AkariText $Desc 13 'Mu'
+    $d.LineHeight = 20; $d.MaxHeight = 40; $d.TextTrimming = 'CharacterEllipsis'; $d.Margin = [Windows.Thickness]::new(0, 12, 0, 0)
     [Windows.Controls.Grid]::SetRow($d, 1)
-    $act = [Windows.Controls.Grid]::new(); $act.MinHeight = 32; $act.Margin = [Windows.Thickness]::new(0, 10, 0, 0)
+    $act = [Windows.Controls.Grid]::new(); $act.MinHeight = 24; $act.Margin = [Windows.Thickness]::new(0, 12, 0, 0)
     [Windows.Controls.Grid]::SetRow($act, 2)
     [void]$g.Children.Add($top); [void]$g.Children.Add($d); [void]$g.Children.Add($act)
     $b.Content = $g
     @{ Row = $b; Top = $top; Text = $txt; Line = $line; Act = $act; Icon = $icon }
 }
 
-# a ticked or picked card: an AccSoft tint and a 2 px accent outline
+# a store card's box, at the right of its first row
+function Add-AkariStoreCheck($Frame, $Check, [string]$Tip) {
+    $Check.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'Check')
+    $Check.VerticalAlignment = 'Top'; $Check.Margin = [Windows.Thickness]::new(8, 0, 0, 0); $Check.ToolTip = $Tip
+    [Windows.Controls.DockPanel]::SetDock($Check, 'Right')
+    $Frame.Top.Children.Insert(1, $Check)
+}
+
+# a ticked or picked card: an AccSoft tint and an accent edge
 function Set-AkariStoreCardLook($Card, [bool]$On) {
-    $Card.SetResourceReference([Windows.Controls.Control]::BackgroundProperty, $(if ($On) { 'AccSoft' } else { 'S1' }))
-    $Card.SetResourceReference([Windows.Controls.Control]::BorderBrushProperty, $(if ($On) { 'Acc' } else { 'Bd' }))
-    $Card.BorderThickness = [Windows.Thickness]::new($(if ($On) { 2 } else { 1 }))
+    $Card.SetResourceReference([Windows.Controls.Control]::BackgroundProperty, $(if ($On) { 'AccSoft' } else { 'CardGradient' }))
+    $Card.SetResourceReference([Windows.Controls.Control]::BorderBrushProperty, $(if ($On) { 'Acc' } else { 'CardBd' }))
 }
 
 # the action row's two ends: $Left at the left, $Right at the right
@@ -861,18 +816,19 @@ function Set-AkariCardActions($Act, $Left, $Right) {
     if ($Left) { $Left.HorizontalAlignment = 'Left'; $Left.VerticalAlignment = 'Center'; [void]$Act.Children.Add($Left) }
     if ($Right) { $Right.HorizontalAlignment = 'Right'; $Right.VerticalAlignment = 'Center'; [void]$Act.Children.Add($Right) }
 }
-function New-AkariIconText([string]$Icon, [string]$Text, [string]$Brush) {
+# a 6 px dot in $Brush and a Mu caption: Installed / Removed
+function New-AkariDotText([string]$Text, [string]$Brush) {
     $sp = [Windows.Controls.StackPanel]::new(); $sp.Orientation = 'Horizontal'
-    $i = New-AkariIcon $Icon 14 $Brush; $i.Margin = [Windows.Thickness]::new(0, 0, 6, 0); $i.VerticalAlignment = 'Center'
-    [void]$sp.Children.Add($i)
-    $t = New-AkariText $Text 12 $Brush; $t.TextWrapping = 'NoWrap'; $t.VerticalAlignment = 'Center'
-    [void]$sp.Children.Add($t)
+    $d = [Windows.Shapes.Ellipse]::new(); $d.Width = 6; $d.Height = 6; $d.Margin = [Windows.Thickness]::new(0, 0, 6, 0); $d.VerticalAlignment = 'Center'
+    $d.SetResourceReference([Windows.Shapes.Shape]::FillProperty, $Brush)
+    $t = New-AkariText $Text 12 'Mu'; $t.TextWrapping = 'NoWrap'; $t.VerticalAlignment = 'Center'
+    [void]$sp.Children.Add($d); [void]$sp.Children.Add($t)
     $sp
 }
 function New-AkariSmallButton([string]$Text, [string]$Icon, [string]$Style, [string]$Tag, [scriptblock]$Click) {
     $btn = [Windows.Controls.Button]::new()
     $btn.SetResourceReference([Windows.FrameworkElement]::StyleProperty, $Style)
-    $btn.MinWidth = 0; $btn.Padding = [Windows.Thickness]::new(12, 4, 12, 4)
+    $btn.MinWidth = 0; $btn.MinHeight = 32; $btn.Height = [double]::NaN; $btn.Padding = [Windows.Thickness]::new(12, 4, 12, 4); $btn.Margin = [Windows.Thickness]::new(0)
     if ($Icon) {
         $c = [Windows.Controls.StackPanel]::new(); $c.Orientation = 'Horizontal'
         $i = New-AkariIcon $Icon 14 'Inherit'; $i.Margin = [Windows.Thickness]::new(0, 0, 6, 0)
@@ -896,13 +852,13 @@ function New-AkariWindowsCard($Item) {
     $f = New-AkariStoreFrame $t $(if ($t.Description) { $t.Description } else { 'Not in Akari''s list: found on this PC' })
     $dot = $AkariAppDots[[string]$t.Risk]
     if ($dot) {
-        $di = New-AkariIcon $dot.Icon 12 $dot.Brush; $di.ToolTip = $dot.Label; $di.Margin = [Windows.Thickness]::new(0, 0, 6, 0); $di.VerticalAlignment = 'Center'
+        $di = New-AkariIcon $dot.Icon 14 $dot.Brush; $di.ToolTip = $dot.Label; $di.Margin = [Windows.Thickness]::new(0, 0, 6, 0); $di.VerticalAlignment = 'Center'
         [void]$f.Line.Children.Add($di)
     }
-    $src = New-AkariText (Get-AkariAppSource $t) 12 'Mu'; $src.TextWrapping = 'NoWrap'; $src.TextTrimming = 'CharacterEllipsis'; $src.MaxWidth = 200
+    $src = New-AkariText (Get-AkariAppSource $t) 12 'Mu'; $src.TextWrapping = 'NoWrap'; $src.TextTrimming = 'CharacterEllipsis'; $src.MaxWidth = 130
     [void]$f.Line.Children.Add($src)
-    if (-not $e.Installed) { $f.Icon.Opacity = 0.6 }
-    $f.Row.ToolTip = if ($t.Keep) { "$($t.Name): kept by the AkariOS pick (FR33THY's keep-list)" } else { $t.Name }
+    if (-not $e.Installed) { $f.Icon.Child.Opacity = 0.6 }
+    $f.Row.ToolTip = "$($t.Name)`n$(Get-AkariAppSource $t)" + $(if ($t.Keep) { "`nKept by the AkariOS pick (FR33THY's keep-list)" } else { '' })
     [Windows.Controls.ToolTipService]::SetInitialShowDelay($f.Row, 600)
     $f.Row.Add_Click({
         param($s, $a)
@@ -910,32 +866,30 @@ function New-AkariWindowsCard($Item) {
         $x = $script:Win.Rows[[string]$s.Tag]
         if ($x -and $x.Control) { $x.Control.IsChecked = -not $x.Control.IsChecked; Step-AkariWindowsCheck ([string]$s.Tag) }
     })
+    if ($e.Installed) {
+        $cb = [Windows.Controls.CheckBox]::new()
+        $cb.Tag = $t.Id; $cb.IsChecked = $script:WinSel.Contains($t.Id)
+        $cb.Add_Click({ param($s, $a) Step-AkariWindowsCheck ([string]$s.Tag) })
+        Add-AkariStoreCheck $f $cb 'Pick to remove'
+        $e.Control = $cb
+    }
     $e.Row = $f.Row; $e.Act = $f.Act
     Set-AkariWindowsCardAction $e
     $e
 }
 
 function Set-AkariWindowsCardAction($e) {
-    $e.Control = $null
-    if ($e.Installed) {
-        $cb = [Windows.Controls.CheckBox]::new()
-        $cb.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'Check')
-        $cb.Content = 'Remove'; $cb.Tag = $e.Tweak.Id
-        $cb.IsChecked = $script:WinSel.Contains($e.Tweak.Id)
-        $cb.Add_Click({ param($s, $a) Step-AkariWindowsCheck ([string]$s.Tag) })
-        $e.Control = $cb
-        Set-AkariCardActions $e.Act $cb (New-AkariIconText 'circle-check.Filled' 'Installed' 'Ok')
-    } elseif ($e.Restoring) {
+    if ($e.Restoring) {
         $l = New-AkariBusyLine ('Installing' + [char]0x2026) $true
         Set-AkariCardActions $e.Act $l $null
         $l.HorizontalAlignment = 'Stretch'
     } else {
-        $right = if ($e.Restore) {
-            $b = New-AkariSmallButton 'Install' 'download' 'Accent' $e.Tweak.Id { param($s, $a) Start-AkariWindowsRestore ([string]$s.Tag) }
+        $right = if ($e.Installed) { $null } elseif ($e.Restore) {
+            $b = New-AkariSmallButton 'Install' '' 'Btn' $e.Tweak.Id { param($s, $a) Start-AkariWindowsRestore ([string]$s.Tag) }
             $b.ToolTip = $e.Restore.Name
             $b
-        } else { New-AkariText 'Can''t be put back here' 12 'Ter' }
-        Set-AkariCardActions $e.Act (New-AkariText 'Removed' 12 'Ter') $right
+        } else { New-AkariText 'Can''t be put back here' 12 'Mu' }
+        Set-AkariCardActions $e.Act (New-AkariDotText $(if ($e.Installed) { 'Installed' } else { 'Removed' }) $(if ($e.Installed) { 'Ok' } else { 'Ter' })) $right
     }
     Set-AkariStoreCardLook $e.Row ([bool]($e.Control -and $e.Control.IsChecked))
 }
@@ -980,13 +934,22 @@ function Update-AkariWindowsStatus {
 # the search and Only installed: the cards that match, the gone ones left out
 function Set-AkariWindowsFilter {
     if (-not $script:Win) { return }
-    $q = $script:WinQuery
+    $q = $script:DlQuery
     foreach ($e in $script:Win.Rows.Values) {
         $hit = (-not $e.Gone) -and ((-not $q) -or ("$($e.Tweak.Name) $($e.Tweak.Description) $(Get-AkariAppSource $e.Tweak)" -like "*$q*"))
         if ($script:WinOnly -and -not $e.Installed) { $hit = $false }
         $e.Row.Visibility = if ($hit) { 'Visible' } else { 'Collapsed' }
     }
     foreach ($g in $script:Win.Grids.Values) { Update-AkariCardGrid $g }
+    Update-AkariWindowsTitle
+}
+
+# the shown list's title: "Store apps (150)"
+function Update-AkariWindowsTitle {
+    $w = $script:Win
+    if (-not $w -or -not $w.Title) { return }
+    $g = $w.Grids[$script:WinList]
+    $w.Title.Text = "$($script:WinList) ($(@($g.Tag.Cards | Where-Object { $_.Visibility -eq 'Visible' }).Count))"
 }
 
 # one list at a time under its SelectorBar
@@ -999,6 +962,7 @@ function Show-AkariWindowsList([string]$Name) {
         $note = $script:Win.Notes[$k]
         $note.Visibility = if ($on -and $note.Text) { 'Visible' } else { 'Collapsed' }
     }
+    Update-AkariWindowsTitle
     Start-AkariMotion $script:Win.Grids[$Name] Fade 0 1 -Speed Slow
 }
 
@@ -1059,48 +1023,41 @@ function Get-AkariWindowsView {
     $w = @{ Rows = [ordered]@{}; Grids = [ordered]@{}; Notes = @{}; Pick = $null; FeaturesFilled = $false }
     $script:Win = $w
     $view = [Windows.Controls.StackPanel]::new()
-    $lead = New-AkariText 'Windows'' own apps and features. Tick what to remove, then Remove; a removed app AkariOS can put back has Install.' 14 'Mu'
-    $lead.Margin = [Windows.Thickness]::new(0, 0, 0, 12)
-    [void]$view.Children.Add($lead)
-    $sel = New-AkariSelectorBar $AkariRemoveLists $script:WinList { param($v) Show-AkariWindowsList $v }
-    [void]$view.Children.Add($sel.Bar)
-    $bar = [Windows.Controls.DockPanel]::new(); $bar.Margin = [Windows.Thickness]::new(0, 0, 0, 12)
-    $right = [Windows.Controls.StackPanel]::new(); $right.Orientation = 'Horizontal'; $right.VerticalAlignment = 'Center'
-    $w.Count = New-AkariText '0 selected' 12 'Mu'; $w.Count.VerticalAlignment = 'Center'; $w.Count.Margin = [Windows.Thickness]::new(0, 0, 12, 0)
-    [void]$right.Children.Add($w.Count)
-    $w.Go = [Windows.Controls.Button]::new()
-    $w.Go.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'Accent')
-    $c = [Windows.Controls.StackPanel]::new(); $c.Orientation = 'Horizontal'
-    $i = New-AkariIcon 'trash-2' 16 'AccT'; $i.Margin = [Windows.Thickness]::new(0, 0, 8, 0)
-    $w.GoText = [Windows.Controls.TextBlock]::new(); $w.GoText.Text = 'Remove'
-    [void]$c.Children.Add($i); [void]$c.Children.Add($w.GoText)
-    $w.Go.Content = $c; $w.Go.IsEnabled = $false
-    $w.Go.Add_Click({ Start-AkariWindowsRemove })
-    [void]$right.Children.Add($w.Go)
-    [Windows.Controls.DockPanel]::SetDock($right, 'Right'); [void]$bar.Children.Add($right)
-    Enable-AkariBarWrap $bar $right
-    $left = [Windows.Controls.WrapPanel]::new()
-    [void]$left.Children.Add((New-AkariAppsButton 'Select recommended' 'Win11Debloat''s pick: what is on this PC and marked Recommended' { Select-AkariWindowsApps { param($t) $t.Risk -eq 'Safe' } } 'check'))
-    [void]$left.Children.Add((New-AkariAppsButton 'AkariOS' 'The AkariOS debloat (FR33THY''s): every Store app, optional feature, Windows feature and legacy app on this PC except its keep-list' { Select-AkariWindowsApps { param($t) -not $t.Keep } }))
-    [void]$left.Children.Add((New-AkariAppsButton 'Clear' 'Uncheck everything to remove' { Select-AkariWindowsApps { param($t) $false } } -Subtle))
+    $bar = [Windows.Controls.DockPanel]::new(); $bar.Margin = [Windows.Thickness]::new(0, 0, 0, 10)
     $only = [Windows.Controls.CheckBox]::new()
     $only.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'Check')
-    $only.Content = 'Only installed'; $only.IsChecked = $script:WinOnly
-    $only.VerticalAlignment = 'Center'; $only.Margin = [Windows.Thickness]::new(8, 0, 0, 0)
+    $only.Content = 'Only installed'; $only.IsChecked = $script:WinOnly; $only.VerticalAlignment = 'Center'
     $only.Add_Click({ param($s, $a) $script:WinOnly = [bool]$s.IsChecked; Set-AkariWindowsFilter })
-    [void]$left.Children.Add($only)
+    [Windows.Controls.DockPanel]::SetDock($only, 'Right'); [void]$bar.Children.Add($only)
+    Enable-AkariBarWrap $bar $only 420
+    $left = [Windows.Controls.StackPanel]::new(); $left.Orientation = 'Horizontal'
+    $w.Count = New-AkariText '0 selected' 14; $w.Count.VerticalAlignment = 'Center'; $w.Count.Margin = [Windows.Thickness]::new(0, 0, 12, 0)
+    [void]$left.Children.Add($w.Count)
+    $w.Go = [Windows.Controls.Button]::new()
+    $w.Go.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'Accent')
+    $w.GoText = [Windows.Controls.TextBlock]::new(); $w.GoText.Text = 'Remove'
+    $w.Go.Content = $w.GoText; $w.Go.IsEnabled = $false; $w.Go.Margin = [Windows.Thickness]::new(0, 0, 8, 0)
+    $w.Go.Add_Click({ Start-AkariWindowsRemove })
+    [void]$left.Children.Add($w.Go)
+    [void]$left.Children.Add((New-AkariAppsButton 'Refresh' 'Read the apps on this PC again' { Update-AkariDownloads }))
     [void]$bar.Children.Add($left)
     [void]$view.Children.Add($bar)
-    $script:WinQuery = ''
-    $fb = New-AkariFilterBox 'Search Windows apps' 280 { param($q) $script:WinQuery = $q; Set-AkariWindowsFilter }
-    $fb.Box.HorizontalAlignment = 'Left'; $fb.Box.Margin = [Windows.Thickness]::new(0, 0, 0, 12)
-    $w.Filter = $fb.Text
-    [void]$view.Children.Add($fb.Box)
+    $picks = [Windows.Controls.WrapPanel]::new(); $picks.Margin = [Windows.Thickness]::new(0, 0, 0, 0)
+    [void]$picks.Children.Add((New-AkariAppsButton 'Select recommended' 'Win11Debloat''s pick: what is on this PC and marked Recommended' { Select-AkariWindowsApps { param($t) $t.Risk -eq 'Safe' } }))
+    [void]$picks.Children.Add((New-AkariAppsButton 'AkariOS' 'The AkariOS debloat (FR33THY''s): every Store app, optional feature, Windows feature and legacy app on this PC except its keep-list' { Select-AkariWindowsApps { param($t) -not $t.Keep } }))
+    [void]$picks.Children.Add((New-AkariAppsButton 'Clear selection' 'Uncheck everything to remove' { Select-AkariWindowsApps { param($t) $false } }))
+    foreach ($x in $picks.Children) { $x.Margin = [Windows.Thickness]::new(0, 0, 8, 8) }
+    [void]$view.Children.Add($picks)
+    $sel = New-AkariSelectorBar $AkariRemoveLists $script:WinList { param($v) Show-AkariWindowsList $v }
+    $sel.Bar.Margin = [Windows.Thickness]::new(0, 0, 0, 12)
+    [void]$view.Children.Add($sel.Bar)
+    $w.Title = New-AkariSection '' -First
+    [void]$view.Children.Add($w.Title)
     foreach ($name in $AkariRemoveLists) {
-        $note = New-AkariText '' 14 'Mu'; $note.Margin = [Windows.Thickness]::new(0, 0, 0, 8)
+        $note = New-AkariText '' 12 'Mu'; $note.Margin = [Windows.Thickness]::new(2, 0, 0, 10)
         $w.Notes[$name] = $note
         [void]$view.Children.Add($note)
-        $w.Grids[$name] = New-AkariCardGrid 280
+        $w.Grids[$name] = New-AkariCardGrid 300 14 4
         [void]$view.Children.Add($w.Grids[$name])
     }
     Add-AkariWindowsCards 'Store apps' @(Get-AkariAppList $script:Tweaks $script:Groups @($script:Appx.Installed))
@@ -1165,18 +1122,11 @@ function New-AkariStoreCard($Item) {
     $type = New-AkariText $(if ($t.AppType) { "$($t.AppType)" } else { Get-AkariDownloadCategory $t }) 12 'Mu'
     $type.TextWrapping = 'NoWrap'
     [void]$f.Line.Children.Add($type)
-    if ($m = Get-AkariInstallMark $t) {
-        $e.Caution = New-AkariIcon 'triangle-alert.Filled' 12 $m.Brush
-        $e.Caution.Margin = [Windows.Thickness]::new(6, 0, 0, 0); $e.Caution.ToolTip = $m.Tip; $e.Caution.VerticalAlignment = 'Center'
-        [void]$f.Line.Children.Add($e.Caution)
-    }
+    if ($m = Get-AkariInstallMark $t) { $e.Caution = $m }
     $cb = [Windows.Controls.CheckBox]::new()
-    $cb.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'Check')
-    $cb.Tag = $t.Id; $cb.VerticalAlignment = 'Top'; $cb.Margin = [Windows.Thickness]::new(8, -4, -6, 0)
-    $cb.ToolTip = 'Pick it for Install (n)'
+    $cb.Tag = $t.Id
     $cb.Add_Click({ param($s, $a) $x = $script:DlCards[[string]$s.Tag]; if ($x -and -not $x.Muted) { Set-AkariStoreSelected $x ([bool]$s.IsChecked) } })
-    [Windows.Controls.DockPanel]::SetDock($cb, 'Right')
-    $f.Top.Children.Insert(1, $cb)
+    Add-AkariStoreCheck $f $cb 'Pick it for Install (n)'
     $f.Row.ToolTip = "$($t.Description)`n$(Get-AkariAppSource $t)".Trim()
     [Windows.Controls.ToolTipService]::SetInitialShowDelay($f.Row, 600)
     $f.Row.Add_Click({
@@ -1209,6 +1159,7 @@ function Update-AkariDownloadsSelection {
     $script:DlParts.GoText.Text = 'Install' + $(if ($n) { " ($n)" } else { '' })
     $script:DlParts.Go.IsEnabled = $n -gt 0
     $script:DlParts.Clear.IsEnabled = $n -gt 0
+    foreach ($b in $script:DlParts.Go, $script:DlParts.Clear) { $b.Visibility = if ($n) { 'Visible' } else { 'Collapsed' } }
 }
 
 # Install (n): the picks into the queue in the order shown
@@ -1229,6 +1180,11 @@ function Set-AkariAppCardState($e, [string]$State, [string]$Why = '') {
     if ($e.Selected -and -not (Test-AkariCardSelectable $e)) { Set-AkariStoreSelected $e $false }
     if ($e.Check) { $e.Check.Visibility = if (Test-AkariCardSelectable $e) { 'Visible' } else { 'Collapsed' } }
     $id = $e.Tweak.Id
+    # the source on the left, "Caution" under it for a paid app or one that adds a driver or service
+    $left = [Windows.Controls.StackPanel]::new(); $left.Margin = [Windows.Thickness]::new(0, 0, 96, 0)
+    $src = New-AkariText (Get-AkariAppSource $e.Tweak) 12 'Mu'; $src.MaxHeight = 32; $src.TextTrimming = 'CharacterEllipsis'
+    [void]$left.Children.Add($src)
+    if ($e.Caution) { $c = New-AkariText 'Caution' 12 $e.Caution.Brush; $c.Margin = [Windows.Thickness]::new(0, 2, 0, 0); $c.ToolTip = $e.Caution.Tip; [void]$left.Children.Add($c) }
     switch ($State) {
         { $_ -in 'Waiting', 'Installing' } {
             $l = New-AkariBusyLine $(if ($State -eq 'Waiting') { 'Waiting' + [char]0x2026 } else { 'Installing' + [char]0x2026 }) ($State -eq 'Installing')
@@ -1236,8 +1192,9 @@ function Set-AkariAppCardState($e, [string]$State, [string]$Why = '') {
             $l.HorizontalAlignment = 'Stretch'
         }
         'Installed' {
-            $ok = New-AkariIconText 'circle-check.Filled' 'Installed' 'Ok'
-            $more = $null
+            $right = [Windows.Controls.StackPanel]::new(); $right.Orientation = 'Horizontal'
+            $ok = New-AkariText 'Installed' 12 'Ok' 'SemiBold'; $ok.TextWrapping = 'NoWrap'; $ok.VerticalAlignment = 'Center'
+            [void]$right.Children.Add($ok)
             if ($e.Tweak.Winget -and -not $e.Tweak.RemoveWith) {
                 $m = [Windows.Controls.ContextMenu]::new()
                 $u = [Windows.Controls.MenuItem]::new(); $u.Header = 'Uninstall'; $u.Tag = $id
@@ -1245,22 +1202,23 @@ function Set-AkariAppCardState($e, [string]$State, [string]$Why = '') {
                 $u.Add_Click({ param($s, $x) Start-AkariUninstall @(Find-AkariTweak ([string]$s.Tag)) })
                 [void]$m.Items.Add($u)
                 $e.Row.ContextMenu = $m
-                $more = New-AkariSmallButton ([string][char]0x2026) '' 'Ghost' $id { param($s, $a) $x = $script:DlCards[[string]$s.Tag]; if ($x -and $x.Row.ContextMenu) { $x.Row.ContextMenu.PlacementTarget = $s; $x.Row.ContextMenu.IsOpen = $true } }
-                $more.ToolTip = 'More'
+                $l = New-AkariBarButton 'Uninstall' { param($s, $a) Start-AkariUninstall @(Find-AkariTweak ([string]$s.Tag)) } 'Link'
+                $l.FontSize = 12; $l.Tag = $id; $l.Margin = [Windows.Thickness]::new(8, 0, 0, 0); $l.VerticalAlignment = 'Center'
+                [void]$right.Children.Add($l)
+                $left.Margin = [Windows.Thickness]::new(0, 0, 134, 0)
             }
-            Set-AkariCardActions $e.Act $ok $more
+            Set-AkariCardActions $e.Act $left $right
             if ($e.Popped) { Start-AkariMotion $ok Pop 0.8 1 -Speed Slow }
         }
         'Failed' {
-            $bad = New-AkariIconText 'error-circle.Filled' 'Failed' 'Bad'
-            $bad.ToolTip = $Why
-            Set-AkariCardActions $e.Act $bad (New-AkariSmallButton 'Try again' '' 'Btn' $id { param($s, $a) Add-AkariInstall ([string]$s.Tag) })
+            $right = [Windows.Controls.StackPanel]::new()
+            $bad = New-AkariText 'Failed' 12 'Bad' 'SemiBold'; $bad.ToolTip = $Why; $bad.HorizontalAlignment = 'Right'
+            [void]$right.Children.Add($bad)
+            $l = New-AkariBarButton 'Try again' { param($s, $a) Add-AkariInstall ([string]$s.Tag) } 'Link'; $l.Tag = $id
+            [void]$right.Children.Add($l)
+            Set-AkariCardActions $e.Act $left $right
         }
-        default {
-            $src = New-AkariText (Get-AkariAppSource $e.Tweak) 12 'Ter'
-            $src.TextWrapping = 'NoWrap'; $src.TextTrimming = 'CharacterEllipsis'; $src.Margin = [Windows.Thickness]::new(0, 0, 96, 0)
-            Set-AkariCardActions $e.Act $src (New-AkariSmallButton 'Install' 'download' 'Accent' $id { param($s, $a) Add-AkariInstall ([string]$s.Tag) })
-        }
+        default { Set-AkariCardActions $e.Act $left (New-AkariSmallButton 'Install' '' 'Btn' $id { param($s, $a) Add-AkariInstall ([string]$s.Tag) }) }
     }
 }
 
@@ -1273,102 +1231,135 @@ function Get-AkariDownloadsView {
     }
     $script:AppLogos = if ($script:Appx.Logos) { $script:Appx.Logos } else { @{} }
     $view = [Windows.Controls.StackPanel]::new()
-    $bar = [Windows.Controls.DockPanel]::new()
-    $bar.Margin = [Windows.Thickness]::new(0, 0, 0, 8)
-    $right = [Windows.Controls.StackPanel]::new(); $right.Orientation = 'Horizontal'; $right.VerticalAlignment = 'Top'
-    $fb = New-AkariFilterBox 'Search apps' 220 { param($q) $script:DlQuery = $q; Set-AkariDownloadsFilter $false }
-    [void]$right.Children.Add($fb.Box)
+    $p = @{}
+    $bar = [Windows.Controls.DockPanel]::new(); $bar.Margin = [Windows.Thickness]::new(0, 0, 0, 10)
+    $right = [Windows.Controls.StackPanel]::new(); $right.Orientation = 'Horizontal'
+    $sl = New-AkariText 'Sort' 12 'Mu'; $sl.VerticalAlignment = 'Center'; $sl.Margin = [Windows.Thickness]::new(0, 0, 6, 0)
+    [void]$right.Children.Add($sl)
+    $cb = [Windows.Controls.ComboBox]::new(); $cb.Width = 200
+    $cb.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'Combo')
+    foreach ($s in $AkariDownloadSorts) { [void]$cb.Items.Add($s) }
+    $cb.SelectedItem = $script:DlSort
+    $cb.Add_SelectionChanged({ param($s, $a) $script:DlSort = [string]$s.SelectedItem; Set-AkariDownloadsOrder; Set-AkariDownloadsFilter $true })
+    [void]$right.Children.Add($cb); $p.Sort = $cb
     [Windows.Controls.DockPanel]::SetDock($right, 'Right'); [void]$bar.Children.Add($right)
-    Enable-AkariBarWrap $bar $right
-    $cats = @('All') + @($AkariDownloadCategories.Keys)
-    $sel = New-AkariSelectorBar $cats $script:DlFilter { param($v) $script:DlFilter = $v; Set-AkariDownloadsFilter $true }
-    $sel.Bar.Margin = [Windows.Thickness]::new(0)
-    [void]$bar.Children.Add($sel.Bar)
+    $p.Count = New-AkariText '0 selected' 14; $p.Count.VerticalAlignment = 'Center'
+    [void]$bar.Children.Add($p.Count)
     [void]$view.Children.Add($bar)
     # several at once: click cards to pick them, then Install (n)
-    $p = @{}
-    $pick = [Windows.Controls.StackPanel]::new(); $pick.Orientation = 'Horizontal'; $pick.HorizontalAlignment = 'Right'
-    $pick.Margin = [Windows.Thickness]::new(0, 0, 0, 12)
-    $p.Count = New-AkariText '0 selected' 12 'Mu'; $p.Count.VerticalAlignment = 'Center'; $p.Count.Margin = [Windows.Thickness]::new(0, 0, 12, 0)
-    [void]$pick.Children.Add($p.Count)
-    $p.Clear = New-AkariAppsButton 'Clear' 'Drop every pick' { Clear-AkariDownloadsSelection } -Subtle
-    [void]$pick.Children.Add($p.Clear)
+    $row = [Windows.Controls.WrapPanel]::new(); $row.Margin = [Windows.Thickness]::new(0, 0, 0, 4)
     $p.Go = [Windows.Controls.Button]::new()
     $p.Go.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'Accent')
-    $c = [Windows.Controls.StackPanel]::new(); $c.Orientation = 'Horizontal'
-    $i = New-AkariIcon 'download' 16 'AccT'; $i.Margin = [Windows.Thickness]::new(0, 0, 8, 0)
     $p.GoText = [Windows.Controls.TextBlock]::new(); $p.GoText.Text = 'Install'
-    [void]$c.Children.Add($i); [void]$c.Children.Add($p.GoText)
-    $p.Go.Content = $c
+    $p.Go.Content = $p.GoText
     $p.Go.Add_Click({ Install-AkariSelected })
-    [void]$pick.Children.Add($p.Go)
-    [void]$view.Children.Add($pick)
-    $script:DlParts = $p
-    $grid = New-AkariCardGrid 280
-    $script:DlCards = [ordered]@{}
-    # by category, in the SelectorBar's order (Gaming first); the Store reinstalls are Windows apps' now
-    $order = @($AkariDownloadCategories.Keys)
-    $items = @(Get-AkariInstallCards $script:Tweaks @($script:Appx.Names) | ForEach-Object { $_.Items } | Where-Object { -not $_.Tweak.Group }) |
-        Sort-Object { [array]::IndexOf($order, (Get-AkariDownloadCategory $_.Tweak)) }, { $_.Tweak.Name }
-    foreach ($item in $items) {
-        $e = New-AkariStoreCard $item
-        Set-AkariAppCardState $e $(if ($script:InstalledIds -and $item.Tweak.Id -in $script:InstalledIds) { 'Installed' } elseif ($item.Tweak.Id -in $script:InstallQueue) { 'Waiting' } else { '' })
-        $script:DlCards[$item.Tweak.Id] = $e
-        Add-AkariGridCard $grid $e.Row
+    $p.Clear = New-AkariAppsButton 'Clear selection' 'Drop every pick' { Clear-AkariDownloadsSelection }
+    foreach ($x in $p.Go, $p.Clear, (New-AkariAppsButton 'Refresh' 'Read which apps are on this PC again' { Update-AkariDownloads }), (New-AkariAppsButton 'Update all' 'Update every app winget knows a newer version of' { Start-AkariUpdateApps })) {
+        $x.Margin = [Windows.Thickness]::new(0, 0, 8, 8); [void]$row.Children.Add($x)
     }
-    [void]$view.Children.Add($grid)
+    [void]$view.Children.Add($row)
+    $script:DlParts = $p
+    $script:DlCards = [ordered]@{}; $script:DlGroups = [ordered]@{}
+    # a fold per app type (Get-AkariInstallCards' order); the Store reinstalls are Windows apps' now
+    foreach ($sec in @(Get-AkariInstallCards $script:Tweaks @($script:Appx.Names))) {
+        $items = @($sec.Items | Where-Object { -not $_.Tweak.Group })
+        if (-not $items.Count) { continue }
+        $fold = New-AkariFold $sec.Title $true "$($items.Count)"
+        $fold.Box.Margin = [Windows.Thickness]::new(0, 0, 0, 14)
+        $grid = New-AkariCardGrid 300 14 4
+        $grid.Margin = [Windows.Thickness]::new(-7, 3, -7, -3)
+        [void]$fold.Body.Children.Add($grid)
+        [void]$view.Children.Add($fold.Box)
+        $g = @{ Box = $fold.Box; Count = $fold.Count; Grid = $grid; Cards = [Collections.Generic.List[object]]::new() }
+        foreach ($item in $items) {
+            $e = New-AkariStoreCard $item
+            Set-AkariAppCardState $e $(if ($script:InstalledIds -and $item.Tweak.Id -in $script:InstalledIds) { 'Installed' } elseif ($item.Tweak.Id -in $script:InstallQueue) { 'Waiting' } else { '' })
+            $script:DlCards[$item.Tweak.Id] = $e
+            $g.Cards.Add($e)
+            Add-AkariGridCard $grid $e.Row
+        }
+        $script:DlGroups[$sec.Title] = $g
+    }
     $script:DlEmpty = New-AkariEmpty 'search' '' ''
     [void]$view.Children.Add($script:DlEmpty)
-    $script:DlGrid = $grid
     $script:DlView = $view
+    Set-AkariDownloadsOrder
     Set-AkariDownloadsFilter $false
     Update-AkariDownloadsSelection
     $view
 }
 
+# the Sort dropdown's order within each type: by name, or the installed apps first / last. Pure: the cards in order
+function Get-AkariDownloadOrder($Cards, [string]$Sort) {
+    $by = @($Cards | Sort-Object { $_.Tweak.Name } -Descending:($Sort -eq 'Name (Z to A)'))
+    switch ($Sort) {
+        'Installed first' { @($by | Where-Object { $_.State -eq 'Installed' }) + @($by | Where-Object { $_.State -ne 'Installed' }) }
+        'Not installed first' { @($by | Where-Object { $_.State -ne 'Installed' }) + @($by | Where-Object { $_.State -eq 'Installed' }) }
+        default { $by }
+    }
+}
+function Set-AkariDownloadsOrder {
+    foreach ($g in $script:DlGroups.Values) {
+        $cards = @(Get-AkariDownloadOrder $g.Cards $script:DlSort)
+        $g.Grid.Tag.Cards.Clear()
+        foreach ($e in $cards) { $g.Grid.Tag.Cards.Add($e.Row) }
+    }
+}
+
+# Refresh: what is on this PC is read again (the picks dropped)
+function Update-AkariDownloads {
+    if ($script:Busy) { Show-AkariMessage "$($script:BusyLabel) is still running. Refresh when it is done." 'Info' 'Downloads'; return }
+    Clear-AkariAppsView
+    $script:ShowInstalled = $false
+    Show-Page
+}
+
 # the cards of the category and search: switching category fades the grid out and rises it back in (12 px, Motion.Slow)
 function Set-AkariDownloadsFilter([bool]$Animate) {
+    if (-not $script:DlView) { return }
     $n = 0
-    foreach ($e in $script:DlCards.Values) {
-        $hit = ($script:DlFilter -eq 'All' -or (Get-AkariDownloadCategory $e.Tweak) -eq $script:DlFilter) -and
-               (-not $script:DlQuery -or "$($e.Tweak.Name)" -like "*$($script:DlQuery)*")
-        $e.Row.Visibility = if ($hit) { 'Visible' } else { 'Collapsed' }
-        if ($hit) { $n++ }
+    foreach ($g in $script:DlGroups.Values) {
+        $k = 0
+        foreach ($e in $g.Cards) {
+            $hit = -not $script:DlQuery -or "$($e.Tweak.Name) $($e.Tweak.Description) $($e.Tweak.AppType)" -like "*$($script:DlQuery)*"
+            $e.Row.Visibility = if ($hit) { 'Visible' } else { 'Collapsed' }
+            if ($hit) { $k++ }
+        }
+        Update-AkariCardGrid $g.Grid
+        $g.Count.Text = "$k"
+        $g.Box.Visibility = if ($k) { 'Visible' } else { 'Collapsed' }
+        $n += $k
+        if ($Animate -and $k) { Start-AkariMotion $g.Grid Fade 0 1 -Speed Slow }
     }
-    Update-AkariCardGrid $script:DlGrid
     $script:DlEmpty.Visibility = if ($n) { 'Collapsed' } else { 'Visible' }
     if (-not $n) { $script:DlEmpty.Tag.Text = "No apps match `"$($script:DlQuery)`"" }
-    if ($Animate) { Start-AkariMotion $script:DlGrid Fade 0 1 -Speed Slow; Start-AkariMotion $script:DlGrid Rise 12 0 -Speed Slow }
 }
 
 function Show-AkariDownloads {
-    # the header; External apps' Update all apps (winutil W4) on its right
-    $up = $null
-    if ($script:DlSection -ne 'Windows') {
-        $up = New-AkariAppsButton 'Update all apps' 'Update every app winget knows a newer version of' { Start-AkariUpdateApps } 'arrow-clockwise'
-        $up.Margin = [Windows.Thickness]::new(0)
-    }
-    Set-AkariHeader @('Downloads') 'Remove Windows'' own apps, or download and install the apps you use.' $up
+    $n = @(Get-AkariInstallList $script:Tweaks | Where-Object { -not $_.Tweak.Group }).Count
+    Set-AkariHeader @('Downloads') "Apps, game launchers, runtimes and tools, installed from winget where possible. $n in the catalogue."
     $sec = New-AkariSelectorBar @($AkariDownloadSections.Values) $AkariDownloadSections[$script:DlSection] {
         param($v)
         $script:DlSection = @($AkariDownloadSections.Keys | Where-Object { $AkariDownloadSections[$_] -eq $v })[0]
         Show-Page
     }
-    $sec.Bar.Margin = [Windows.Thickness]::new(0, 0, 0, 16)
+    $sec.Bar.Margin = [Windows.Thickness]::new(0, 0, 0, 8)
     $script:DlSections = $sec
     [void]$StepBody.Children.Add($sec.Bar)
+    # one search for both sections
+    $fb = New-AkariFilterBox 'Search apps...' 380 { param($q) if ($q -ne $script:DlQuery) { $script:DlQuery = $q; if ($script:DlSection -eq 'Windows') { Set-AkariWindowsFilter } else { Set-AkariDownloadsFilter $false } } }
+    $fb.Box.HorizontalAlignment = 'Left'; $fb.Box.Margin = [Windows.Thickness]::new(0, 0, 0, 16)
+    $fb.Text.Text = $script:DlQuery
+    $script:DlFilterBox = $fb.Text
+    [void]$StepBody.Children.Add($fb.Box)
     if ($script:DlSection -eq 'Windows') {
         [void]$StepBody.Children.Add((Get-AkariWindowsView))
+        Set-AkariWindowsFilter
         Update-AkariWindowsStatus
         return
     }
-    $n = @(Get-AkariInstallList $script:Tweaks | Where-Object { -not $_.Tweak.Group }).Count
-    # the section's lead (Update all apps is in the header)
-    $dp = [Windows.Controls.DockPanel]::new(); $dp.Margin = [Windows.Thickness]::new(0, 0, 0, 16)
-    $lead = New-AkariText "Apps, game launchers, runtimes and tools, installed from winget where possible. $n in the catalogue." 14 'Mu'
-    [void]$dp.Children.Add($lead)
-    [void]$StepBody.Children.Add($dp)
     [void]$StepBody.Children.Add((Get-AkariDownloadsView))
+    Set-AkariDownloadsFilter $false
     # which apps are on this PC: read once a session, in a job that leaves the page usable
     if ($script:DlView -and -not $script:ShowInstalled) { Start-AkariInstalledRead }
 }
